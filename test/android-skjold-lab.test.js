@@ -60,7 +60,7 @@ test('filene finnes, og Skjold Lab er koblet inn i Mer, sidene, tilbake, dyplenk
   assert.match(code('AppViewModel.kt'), /"skjold", "deler" -> skjoldLink76\(uri\)/);
   const nav = code('Glimt.kt');
   assert.match(nav, /"skjold" -> openSkjold76\(\)/);
-  assert.ok(nav.indexOf('"skjold", "Skjold Lab"') < nav.indexOf('"kart", "Familie"'), 'Skjold-snarveien før Familie');
+  assert.ok(nav.indexOf('"skjold", "Verksted"') < nav.indexOf('"kart", "Familie"'), 'Skjold-snarveien før Familie');
   assert.match(nav, /navShortcut32b\(t\)\?\.takeIf \{ it\.second != "kart" \|\| !skjoldKnows76\(t\) \}/, '«hvor er M3-skruene?» går til Glimt');
   assert.match(nav, /glimtAnswered76\(t, r\.open, r\.card, r\.tool, r\.intent, r\.results\)/);
   assert.match(code('ui/Glimt.kt'), /glimtSkj76\?\.takeIf \{ it\.first == a\.q \}\?\.let \{ \(_, u\) -> GlimtSkjold76\(vm, u\) \}/);

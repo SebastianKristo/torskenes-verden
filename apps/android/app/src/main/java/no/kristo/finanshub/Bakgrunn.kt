@@ -141,7 +141,7 @@ fun AppViewModel.useGphoto46(url: String) {
             setPhotoKind("gphoto")
             runCatching { api46 { hlPut("/me/layout", JSONObject().put("papir_bg_gphoto", u)) } }
         } catch (e: ApiException) {
-            p46.gpErr = when { e.status == 404 -> "Serveren støtter ikke Google Photos-album ennå. Oppdater Homelab."; e.status == 400 -> "Må være en delt album-lenke fra Google Photos"; else -> e.message ?: "Fikk ikke hentet albumet" }
+            p46.gpErr = when { e.status == 404 -> "Serveren støtter ikke Google Photos-album ennå. Oppdater Skjoldlab."; e.status == 400 -> "Må være en delt album-lenke fra Google Photos"; else -> e.message ?: "Fikk ikke hentet albumet" }
         } finally { p46.gpBusy = false }
     }
 }

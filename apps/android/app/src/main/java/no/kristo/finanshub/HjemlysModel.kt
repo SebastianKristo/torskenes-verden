@@ -184,7 +184,7 @@ fun AppViewModel.startHjemlys40(etaMs: Long, waitMin: Int, mode: String = p40.hl
             flash("Vel fremme er på · husstanden ser at du er på vei")
             loadHjemlys40(force = true)
         } catch (e: CancellationException) { throw e } catch (e: ApiException) {
-            message = if (e.status == 404) "Vel fremme finnes ikke på serveren ennå. Oppdater Homelab." else e.message
+            message = if (e.status == 404) "Vel fremme finnes ikke på serveren ennå. Oppdater Skjoldlab." else e.message
         } catch (e: Exception) { message = e.message } finally { s.hlBusy = false }
     }
 }

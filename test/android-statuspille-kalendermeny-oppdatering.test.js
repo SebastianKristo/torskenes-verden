@@ -33,12 +33,12 @@ test('Kalender: ingen «‹ Homelab»-linje i headeren, i noen visning', () => {
   const top = block(root, 'private fun TopBar(');
   assert.match(top, /^private fun TopBar\(vm: KalVm\)/, 'TopBar tar ikke lenger imot tilbake-handlingen');
   assert.doesNotMatch(top, /vm\.back/);
-  assert.doesNotMatch(top, /Tilbake til Homelab/);
-  assert.doesNotMatch(top, /"Homelab"/);
+  assert.doesNotMatch(top, /Tilbake til (Homelab|Skjoldlab)/);
+  assert.doesNotMatch(top, /"(Homelab|Skjoldlab)"/);
   assert.match(root, /TopBar\(vm\)\s*MigForslag\(vm\)/);
 });
 
-test('Kalender: raden «Homelab» øverst i menyen, bare når Kalender er åpnet fra Homelab', () => {
+test('Kalender: raden «Skjoldlab» øverst i menyen, bare når Kalender er åpnet fra Skjoldlab-appen', () => {
   const root = code(KAL, 'ui/KalRoot.kt');
   assert.match(root, /Drawer\(vm, onBackToHomelab\)/);
   const menu = code(KAL, 'ui/Sidemeny.kt');
@@ -54,9 +54,9 @@ test('Kalender: raden «Homelab» øverst i menyen, bare når Kalender er åpnet
   // Samme radstil som Innstillinger nederst: 34 dp ikonbrikke, callout fet tittel, footnote undertekst, tynn linje under.
   assert.match(row, /Svg\(Ic\.HOME, 17\.dp, k\.ink, 2\.1f\)/);
   assert.match(row, /Modifier\.size\(34\.dp\)\.clip\(RoundedCornerShape\(10\.dp\)\)\.background\(k\.chip\)/);
-  assert.match(row, /Tx\("Homelab", man\(KType\.callout, FontWeight\.Bold, k\.ink\)\)/);
+  assert.match(row, /Tx\("Skjoldlab", man\(KType\.callout, FontWeight\.Bold, k\.ink\)\)/);
   assert.match(row, /Tx\("Tilbake til appen", man\(KType\.footnote, FontWeight\.Medium, k\.mut\)\)/);
-  assert.match(row, /tap\("Tilbake til Homelab", onClick = onClick\)/);
+  assert.match(row, /tap\("Tilbake til Skjoldlab", onClick = onClick\)/);
   assert.match(row, /drawLine\(k\.line2, Offset\(0f, size\.height\), Offset\(size\.width, size\.height\)/);
   assert.match(code(KAL, 'ui/KalCommon.kt'), /const val HOME = "/);
 });

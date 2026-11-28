@@ -127,7 +127,7 @@ private fun AppViewModel.muErr88(e: Exception): String {
     val m = e.message.orEmpty().trim()
     return when {
         m.startsWith(Api.TOKEN_REFUSED) || e.status == 401 || e.status == 403 -> mediaErr44(e)
-        e.status == 404 && (m.isEmpty() || m.startsWith("Feil ")) -> "Serveren har ikke Musikk ennå – oppdater Homelab."
+        e.status == 404 && (m.isEmpty() || m.startsWith("Feil ")) -> "Serveren har ikke Musikk ennå – oppdater Skjoldlab."
         m.isEmpty() || m.startsWith("Feil ") -> "Fikk ikke kontakt med yubal"
         else -> m // serveren svarer med norsk tekst (også 409 «køen er full»)
     }

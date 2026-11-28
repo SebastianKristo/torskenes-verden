@@ -676,7 +676,7 @@ private fun Ch27Empty(vm: AppViewModel, v: ChatV27, m: ChatModel27?) {
             }
             Ch27Mono(line, v.acc)
             Text("Hva kan jeg hjelpe med?", color = v.ink, fontFamily = v.head, fontWeight = FontWeight.Medium, fontSize = 34.sp, lineHeight = 37.sp)
-            if (s.unavailable) Text("Serveren har ikke Chat ennå. Oppdater Homelab-serveren.", color = v.mut, fontFamily = v.sans, fontSize = 13.sp)
+            if (s.unavailable) Text("Serveren har ikke Chat ennå. Oppdater Skjoldlab-serveren.", color = v.mut, fontFamily = v.sans, fontSize = 13.sp)
             s.error?.let { Text(it, color = CH27_SKY, fontFamily = v.sans, fontSize = 13.sp) }
         }
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {

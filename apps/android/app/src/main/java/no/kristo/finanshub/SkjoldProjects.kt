@@ -192,7 +192,7 @@ private suspend fun AppViewModel.del82(path: String): String = api46 { hlDelete(
 
 internal fun errText82(e: Exception, fallback: String): String = when {
     e is ApiException && e.status == 0 && e.code == null -> NEED_NET76
-    e is ApiException && e.status == 404 && e.code == null -> "Serveren har ikke produkter ennå. Oppdater Homelab."
+    e is ApiException && e.status == 404 && e.code == null -> "Serveren har ikke produkter ennå. Oppdater Skjoldlab."
     e is ApiException && e.status == 429 -> "Vent litt – for mange kall på kort tid."
     e is ApiException -> e.message?.takeIf { it.isNotBlank() } ?: fallback
     else -> uiErr73(e, fallback)

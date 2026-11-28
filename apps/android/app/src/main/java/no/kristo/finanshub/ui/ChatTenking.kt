@@ -582,7 +582,7 @@ internal fun WhatsNew52Card(w: WhatsNew51, onClose: () -> Unit) {
             ) {
                 // Hode (fast)
                 Column(Modifier.fillMaxWidth().padding(24.dp, 22.dp, 24.dp, 14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("NYTT I HOMELAB", color = WN_RED, fontFamily = PaperFonts.mono, fontWeight = FontWeight.SemiBold, fontSize = 10.5.sp, letterSpacing = 1.26.sp)
+                    Text("NYTT I SKJOLDLAB", color = WN_RED, fontFamily = PaperFonts.mono, fontWeight = FontWeight.SemiBold, fontSize = 10.5.sp, letterSpacing = 1.26.sp)
                     Text("Versjon ${w.version}", color = WN_INK, fontFamily = PaperFonts.serif, fontWeight = FontWeight.Medium, fontSize = 28.sp, lineHeight = 31.sp)
                     val date = whatsDate52(w.date)
                     if (date.isNotBlank()) Text(date, color = WN_SUB, fontFamily = PaperFonts.sans, fontWeight = FontWeight.Medium, fontSize = 13.sp)

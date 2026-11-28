@@ -144,7 +144,7 @@ object KalRepo {
             return when (r) {
                 Kal44.Rec.RENEWED -> if (retry && ns != null) sync(ctx, ns, from, to, retry = false) else null
                 Kal44.Rec.REVOKED -> "Innloggingen er utløpt. Logg inn på nytt."
-                Kal44.Rec.OFFLINE -> "Fikk ikke kontakt med Homelab. Viser lagret kalender."
+                Kal44.Rec.OFFLINE -> "Fikk ikke kontakt med Skjoldlab. Viser lagret kalender."
             }
         }
         val t0 = System.currentTimeMillis()

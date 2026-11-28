@@ -70,7 +70,7 @@ class NyheterViewModel(
             _tilstand.update { it.copy(data = svar.data, feil = null) }
             return svar.raw
         } catch (e: ApiException) {
-            val tekst: String? = if (e.status == 404) "Nyheter finnes ikke på serveren ennå. Oppdater Homelab." else e.message
+            val tekst: String? = if (e.status == 404) "Nyheter finnes ikke på serveren ennå. Oppdater Skjoldlab." else e.message
             _tilstand.update { it.copy(feil = tekst) }
             return null
         } finally {

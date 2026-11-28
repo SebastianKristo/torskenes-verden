@@ -208,7 +208,7 @@ internal fun AppViewModel.pollUpd30() {
             if (o == null) {
                 if (lostAt == 0L) lostAt = System.currentTimeMillis()
                 u.lost = true; u.stepText = "Starter tjenestene på nytt …"; u.pct = maxOf(u.pct, 85)
-                if (System.currentTimeMillis() - lostAt > 120_000) { u.phase = "failed"; u.lost = false; u.error = "Fikk ikke kontakt med serveren etter omstart. Sjekk at Homelab kjører."; break }
+                if (System.currentTimeMillis() - lostAt > 120_000) { u.phase = "failed"; u.lost = false; u.error = "Fikk ikke kontakt med serveren etter omstart. Sjekk at Skjoldlab kjører."; break }
                 continue
             }
             lostAt = 0L
@@ -246,7 +246,7 @@ fun AppViewModel.runUpd30(password: String) {
             pollUpd30()
         } catch (e: ApiException) {
             u.pwErr = when {
-                e.status == 403 && e.message?.contains("nettleseren", true) == true -> "Serveren tillater bare oppdatering fra nettleseren. Oppdater Homelab-serveren, eller bruk «Oppdater i nettleseren»."
+                e.status == 403 && e.message?.contains("nettleseren", true) == true -> "Serveren tillater bare oppdatering fra nettleseren. Oppdater Skjoldlab-serveren, eller bruk «Oppdater i nettleseren»."
                 e.status == 404 || e.status == 405 -> if (action == "rollback") "Serveren kan ikke gjenopprette ennå." else "Serveren støtter ikke oppdatering fra appen."
                 else -> e.message ?: "Noe gikk galt"
             }

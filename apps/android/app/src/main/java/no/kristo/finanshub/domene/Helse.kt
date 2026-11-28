@@ -112,7 +112,7 @@ fun AppViewModel.saveHa42(d: HaDevice42, personId: String?, sensors: Set<String>
             }
             flash(if (personId == null) "${d.name} er koblet fra" else "Lagret · første synk henter 30 dager")
         } catch (e: CancellationException) { throw e } catch (e: ApiException) {
-            message = if (e.status == 404) "Serveren har ikke helse fra Home Assistant ennå. Oppdater Homelab." else e.message
+            message = if (e.status == 404) "Serveren har ikke helse fra Home Assistant ennå. Oppdater Skjoldlab." else e.message
         } catch (e: Exception) { message = uiErr73(e, "Fikk ikke lagret") }
     }
 }

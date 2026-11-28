@@ -196,7 +196,7 @@ fun AppViewModel.logoutAll38() {
             logout()
         } catch (e: CancellationException) { throw e } catch (e: Exception) {
             s.allErr = when {
-                e is ApiException && (e.status == 404 || e.status == 405) -> "Serveren støtter ikke dette ennå. Oppdater Homelab-serveren."
+                e is ApiException && (e.status == 404 || e.status == 405) -> "Serveren støtter ikke dette ennå. Oppdater Skjoldlab-serveren."
                 e is ApiException && (e.status == 401 || e.status == 403) -> "Feil passord"
                 e is ApiException && e.status == 429 -> "For mange forsøk. Vent litt."
                 else -> uiErr73(e, "Fikk ikke kontakt med serveren")
@@ -381,7 +381,7 @@ fun AppViewModel.setupTf40(password: String? = null) {
             val o = JSONObject(api40 { hlPost("/auth/2fa/setup", body) })
             val secret = o.s37("secret") ?: throw IllegalStateException("Serveren sendte ingen nøkkel")
             val acct = o.s37("account") ?: account?.username ?: "bruker"
-            val issuer = o.s37("issuer") ?: "Homelab"
+            val issuer = o.s37("issuer") ?: "Skjoldlab"
             val uri = o.s37("otpauth") ?: o.s37("otpauth_uri") ?: o.s37("uri")
                 ?: "otpauth://totp/${java.net.URLEncoder.encode("$issuer:$acct", "UTF-8").replace("+", "%20")}?secret=$secret&issuer=${java.net.URLEncoder.encode(issuer, "UTF-8").replace("+", "%20")}&digits=6&period=30"
             s.tfSetup = TfSetup40(secret, uri, o.s37("qrPng")?.takeIf { it.startsWith("data:image") }, issuer, acct)
@@ -389,7 +389,7 @@ fun AppViewModel.setupTf40(password: String? = null) {
             s.tfStep = 1
         } catch (e: CancellationException) { throw e } catch (e: ApiException) {
             when {
-                e.status == 404 -> s.tfErr = "Serveren støtter ikke oppsett fra appen ennå. Oppdater Homelab."
+                e.status == 404 -> s.tfErr = "Serveren støtter ikke oppsett fra appen ennå. Oppdater Skjoldlab."
                 e.status == 401 || e.status == 403 || (e.message ?: "").contains("passord", true) -> { s.tfNeedPw = true; s.tfErr = if (password != null) "Feil passord. Prøv igjen." else null }
                 else -> s.tfErr = e.message
             }
@@ -490,7 +490,7 @@ fun AppViewModel.loginAs44(u: AsUser44) = launch44 {
         Haptics.success()
         swapAccount44(acc, null, acc.id)
     } catch (e: CancellationException) { throw e } catch (e: ApiException) {
-        flash(when (e.status) { 403 -> "Bare admin kan logge inn som andre (og ikke som en annen admin)."; 404 -> "Logg inn som finnes ikke på serveren ennå. Oppdater Homelab."; else -> e.message ?: "Fikk ikke logget inn" })
+        flash(when (e.status) { 403 -> "Bare admin kan logge inn som andre (og ikke som en annen admin)."; 404 -> "Logg inn som finnes ikke på serveren ennå. Oppdater Skjoldlab."; else -> e.message ?: "Fikk ikke logget inn" })
     } finally { p44.asBusy = false }
 }
 
@@ -566,7 +566,7 @@ fun AppViewModel.transferOwner44(to: AsUser44, password: String) = launch44 {
         loadOwner44()
     } catch (e: CancellationException) { throw e } catch (e: ApiException) {
         p44.ownErr = when {
-            e.status == 404 -> "Overføring finnes ikke på serveren ennå. Oppdater Homelab."
+            e.status == 404 -> "Overføring finnes ikke på serveren ennå. Oppdater Skjoldlab."
             e.code == "needs_2fa" || e.message?.contains("2FA", true) == true -> "${firstName37(to.name)} må slå på 2FA først."
             e.status == 401 || e.code == "reauth" -> "Skriv passordet ditt for å bekrefte."
             else -> e.message
@@ -584,6 +584,6 @@ fun AppViewModel.layoutAct44(u: AsUser44, act: String, locked: Boolean = false) 
         if (act == "lock") { p44.asUsers = p44.asUsers?.map { if (it.id == u.id) it.copy(locked = locked) else it }; p44.asSheet = p44.asSheet?.let { if (it.id == u.id) it.copy(locked = locked) else it } }
         flash(when (act) { "copy-from-me" -> "Oppsettet ditt er kopiert til ${firstName37(u.name)}"; "reset" -> "${firstName37(u.name)} har standardoppsettet"; else -> if (locked) "${firstName37(u.name)} kan ikke endre selv" else "${firstName37(u.name)} kan endre selv" })
     } catch (e: CancellationException) { throw e } catch (e: ApiException) {
-        flash(if (e.status == 404) "Fikk ikke endret: finnes ikke på serveren ennå. Oppdater Homelab." else "Fikk ikke endret: ${e.message}")
+        flash(if (e.status == 404) "Fikk ikke endret: finnes ikke på serveren ennå. Oppdater Skjoldlab." else "Fikk ikke endret: ${e.message}")
     }
 }

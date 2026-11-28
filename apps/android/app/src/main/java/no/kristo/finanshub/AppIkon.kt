@@ -15,18 +15,27 @@ import android.graphics.drawable.Icon
  */
 
 /** Ferdige navn under ikonet på Android (et fritt navn vises bare inne i appen). */
-val APP_LABELS = listOf("Homelab", "Hjem", "Familie", "Finans", "Papir")
+val APP_LABELS = listOf("Skjoldlab", "Hjem", "Familie", "Finans", "Papir")
+
+/**
+ * Navnebyttet Homelab → Skjoldlab: aliasene i manifestet heter fortsatt «…_Homelab» (et påslått alias må overleve
+ * oppdateringen, ellers forsvinner appen fra appskuffen), men etiketten deres er «Skjoldlab».
+ */
+private fun aliasSuffix(label: String): String = if (label == "Skjoldlab") "Homelab" else label
+
+/** Det gamle standardnavnet, lagret lokalt eller på serveren, vises som det nye. */
+fun nyttAppnavn(n: String): String = if (n == "Homelab") "Skjoldlab" else n
 
 private const val ALIAS_PKG = "no.kristo.finanshub"
 
 /** Aliaset for ikon + navn. Ukjent ikon gir standardikonet, og et fritt navn gir standardnavnet. */
 fun launcherAlias24(icon: String, label: String?): String {
     val base = APP_ICONS.firstOrNull { it.first == icon }?.third ?: "IconHus"
-    return if (label != null && label in APP_LABELS) "${base}_$label" else base
+    return if (label != null && label in APP_LABELS) "${base}_${aliasSuffix(label)}" else base
 }
 
 /** Alle aliasene i manifestet som har LAUNCHER. */
-fun allAliases24(): List<String> = APP_ICONS.flatMap { (_, _, a) -> listOf(a) + APP_LABELS.map { "${a}_$it" } }
+fun allAliases24(): List<String> = APP_ICONS.flatMap { (_, _, a) -> listOf(a) + APP_LABELS.map { "${a}_${aliasSuffix(it)}" } }
 
 /**
  * Slår på aliaset og deretter av alle de andre. Gir false (og endrer ingenting) hvis aliaset ikke kunne slås på.

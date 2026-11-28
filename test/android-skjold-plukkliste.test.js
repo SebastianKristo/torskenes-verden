@@ -50,7 +50,7 @@ test('filene finnes og er koblet inn', () => {
   const m = code('SkjoldModel.kt');
   assert.match(m, /Skjold79\.reset\(\)/);
   assert.match(m, /Skjold79\.diagOn -> stopDiag79\(\)/, 'tilbake lukker feilsøkingen');
-  assert.match(m, /loadPick79\(\)/, 'plukklista lastes når Skjold Lab åpnes');
+  assert.match(m, /loadPick79\(\)/, 'plukklista lastes når Verksted åpnes');
 });
 
 test('API-kallene følger CONTRACT79', () => {

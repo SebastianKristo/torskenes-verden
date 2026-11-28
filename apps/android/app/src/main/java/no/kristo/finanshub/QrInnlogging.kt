@@ -194,7 +194,7 @@ fun AppViewModel.closeQrLogin46() {
 }
 
 private fun qrErr46(e: Exception): String = when {
-    e is ApiException && (e.status == 404 || e.status == 405) -> "Serveren har ikke QR-innlogging for appen ennå. Oppdater Homelab, eller logg inn med passord."
+    e is ApiException && (e.status == 404 || e.status == 405) -> "Serveren har ikke QR-innlogging for appen ennå. Oppdater Skjoldlab, eller logg inn med passord."
     e is ApiException && e.status == 429 -> "For mange QR-koder. Vent litt og prøv igjen."
     e is ApiException -> e.message ?: "Noe gikk galt"
     else -> e.message ?: "Ingen nettforbindelse"
@@ -268,7 +268,7 @@ private suspend fun qrGet46(srv: String, path: String, key: String?): String = k
 
 private fun AppViewModel.useToken46(srv: String, token: String, u: JSONObject?): Boolean {
     val uname = u?.s43("username") ?: ""
-    val name = u?.s43("displayName", "name") ?: uname.ifBlank { "Homelab" }
+    val name = u?.s43("displayName", "name") ?: uname.ifBlank { "Skjoldlab" }
     addQrAccount46(srv, LoginResult(token, uname, name, u?.s43("role") ?: "bruker"))
     Haptics.success()
     closeQrLogin46()

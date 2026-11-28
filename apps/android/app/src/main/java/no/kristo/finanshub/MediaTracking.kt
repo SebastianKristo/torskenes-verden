@@ -156,7 +156,7 @@ fun AppViewModel.runDiag50(body: JSONObject = JSONObject()) {
             Med50.diag = MDiag50(o.optBoolean("ok", false), o.s43("summary"), o.optJSONArray("steps").objs50().map(::parseStep50), System.currentTimeMillis())
             if (Med50.diag?.ok == true) Haptics.success() else Haptics.error()
         } catch (e: CancellationException) { throw e } catch (e: ApiException) {
-            Med50.diagErr = when (e.status) { 403 -> "Bare administrator kan kjøre diagnostikken."; 404 -> "Serveren har ikke diagnostikk ennå. Oppdater Homelab."; else -> e.message ?: "Diagnostikken svarte ikke" }
+            Med50.diagErr = when (e.status) { 403 -> "Bare administrator kan kjøre diagnostikken."; 404 -> "Serveren har ikke diagnostikk ennå. Oppdater Skjoldlab."; else -> e.message ?: "Diagnostikken svarte ikke" }
         } catch (e: Exception) { Med50.diagErr = uiErr73(e, "Diagnostikken svarte ikke") }
         finally { Med50.diagBusy = false }
     }

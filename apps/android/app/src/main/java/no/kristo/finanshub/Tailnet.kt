@@ -94,7 +94,7 @@ fun AppViewModel.loadTailnet() = launch44 {
         t.loaded = true
         t.error = null
     } catch (e: CancellationException) { throw e } catch (e: ApiException) {
-        t.error = when (e.status) { 403 -> "Bare administratorer kan se tailnetet."; 404 -> "Serveren har ikke Tailnet ennå (oppdater Homelab)."; else -> e.message }
+        t.error = when (e.status) { 403 -> "Bare administratorer kan se tailnetet."; 404 -> "Serveren har ikke Tailnet ennå (oppdater Skjoldlab)."; else -> e.message }
     } catch (e: Exception) { t.error = e.message }
     try {
         val raw = api44 { hlGet("/tailscale/stats", timeout = 20_000) }

@@ -311,7 +311,7 @@ test('A: Homelab gir bare token til en Kalender-app med samme signeringssertifik
   // Og motsatt vei: Kalender tar bare imot server/token fra en Homelab-app med samme sertifikat.
   const ka = code('KalApi.kt', KAL);
   assert.match(ka, /fun homelabSameKey86\(ctx: Context\): Boolean =\s*runCatching \{ ctx\.packageManager\.checkSignatures\(ctx\.packageName, HOMELAB_PKG\) == android\.content\.pm\.PackageManager\.SIGNATURE_MATCH \}\.getOrDefault\(false\)/);
-  assert.match(ka, /if \(!homelabSameKey86\(ctx\)\) return@withContext null to "Homelab-appen er signert med en annen nøkkel/);
+  assert.match(ka, /if \(!homelabSameKey86\(ctx\)\) return@withContext null to "Skjoldlab-appen er signert med en annen nøkkel/);
   const k41 = code('Innlogging.kt', KAL);
   assert.match(k41, /!KalAuth\.homelabInstalled\(ctx\) \|\| !KalAuth\.homelabSameKey86\(ctx\)\) return@withContext null/);
   assert.match(k41, /if \(KalAuth\.homelabInstalled\(ctx\) && !KalAuth\.homelabSameKey86\(ctx\)\) return@withContext null to/);

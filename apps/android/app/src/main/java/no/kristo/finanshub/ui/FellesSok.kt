@@ -71,10 +71,10 @@ internal fun Search51Page(vm: AppViewModel) {
         delay(if (S51.q.isBlank()) 0 else 220)
         S51.busy = true
         try { S51.res = vm.search51(S51.q, 30); S51.err = null } catch (e: ApiException) {
-            S51.err = if (e.status == 404) "Serveren har ikke felles søk ennå. Oppdater Homelab." else e.message
+            S51.err = if (e.status == 404) "Serveren har ikke felles søk ennå. Oppdater Skjoldlab." else e.message
         } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { S51.err = uiErr73(e, "Kunne ikke søke") } finally { S51.busy = false }
     }
-    Page51("Søk i alt", "Homelab") {
+    Page51("Søk i alt", "Skjoldlab") {
         Row(
             Modifier.fillMaxWidth().height(52.dp).clip(CircleShape).background(p.card).padding(horizontal = 18.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),

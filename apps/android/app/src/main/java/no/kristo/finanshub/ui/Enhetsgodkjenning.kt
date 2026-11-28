@@ -58,14 +58,14 @@ internal fun ApprovalWait51(vm: AppViewModel) {
                 .widthIn(max = 520.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            PLabel("Homelab · ${w.server.substringAfter("://")}")
+            PLabel("Skjoldlab · ${w.server.substringAfter("://")}")
             PSerif(when (w.state) { "denied" -> "Innloggingen\nble avvist"; "expired" -> "Forespørselen\ner utløpt"; "error" -> "Noe gikk galt"; else -> "Venter på\ngodkjenning" }, 36.sp)
             when (w.state) {
                 "pending" -> {
                     Text("Denne telefonen er ikke brukt med kontoen før, og innloggingen kommer fra internett. Den må derfor godkjennes.", color = p.ink, fontSize = 15.sp)
                     PCard {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Step51("1", "Åpne Homelab på en enhet som allerede er logget inn (telefon, nettbrett eller PC).")
+                            Step51("1", "Åpne Skjoldlab på en enhet som allerede er logget inn (telefon, nettbrett eller PC).")
                             Step51("2", "Trykk på varselet «Ny enhet vil logge inn», eller gå til Innstillinger → Konto og sikkerhet.")
                             Step51("3", "Godkjenn. Denne skjermen fortsetter av seg selv.")
                         }

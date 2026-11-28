@@ -172,7 +172,7 @@ internal fun AddSubSheet28(vm: AppViewModel) {
                             }
                         }
                     }
-                    Text("Bilder og kvitteringer leses lokalt av Ollama. Ingenting sendes ut av Homelab.", color = p.mut, fontFamily = PaperFonts.sans, fontSize = 12.5.sp, lineHeight = 18.sp,
+                    Text("Bilder og kvitteringer leses lokalt av Ollama. Ingenting sendes ut av Skjoldlab.", color = p.mut, fontFamily = PaperFonts.sans, fontSize = 12.5.sp, lineHeight = 18.sp,
                         modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 14.dp))
                 }
             }
@@ -331,7 +331,7 @@ internal fun SubShotCard28(vm: AppViewModel) {
         }
         if (err != null && !s.shotBusy) ShotErrButtons28(vm, err)
         Text(
-            if (t.shotEngine == "gemini") "Bildet ble sendt til Google Gemini fordi du ba om det. Det lagres ikke i Homelab."
+            if (t.shotEngine == "gemini") "Bildet ble sendt til Google Gemini fordi du ba om det. Det lagres ikke i Skjoldlab."
             else "Leses lokalt av en bildemodell (qwen2.5vl) på hjemmeserveren. Bildet slettes etter lesing.",
             color = p.mut, fontFamily = PaperFonts.sans, fontSize = 12.sp, lineHeight = 17.sp,
         )
@@ -935,7 +935,7 @@ internal fun SubLog46(vm: AppViewModel, fg: Color, mut: Color, card: Color, pos:
                 runCatching { ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/csv").putExtra(Intent.EXTRA_SUBJECT, "Abonnementslogg").putExtra(Intent.EXTRA_TEXT, subLogCsv46(list)), "Eksporter CSV")) }
             }.padding(8.dp, 4.dp))
         }
-        if (s.missing) { Text("Loggen finnes ikke på serveren ennå. Oppdater Homelab.", color = mut, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 4.dp)); return@Column }
+        if (s.missing) { Text("Loggen finnes ikke på serveren ennå. Oppdater Skjoldlab.", color = mut, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 4.dp)); return@Column }
         if (all == null) { Text(if (s.busy) "Henter loggen …" else "Ingen logg ennå.", color = mut, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 4.dp)); return@Column }
         val since = LocalDate.now().minusMonths(12)
         val nCh = all.count { it.type == "charge" }

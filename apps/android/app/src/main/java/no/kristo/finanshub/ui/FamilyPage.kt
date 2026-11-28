@@ -100,7 +100,7 @@ internal fun FamilyScreen(vm: AppViewModel) {
         if (r.values.any { it }) {
             if (Build.VERSION.SDK_INT >= 29 && ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_BACKGROUND_LOCATION) != PackageManager.PERMISSION_GRANTED) bgPerm.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
             if (shareAfter) vm.famSetSharing("on") else vm.flash("GPS er på")
-        } else vm.message = "Tilgang til posisjon ble avslått. Slå det på i Android-innstillingene for Homelab."
+        } else vm.message = "Tilgang til posisjon ble avslått. Slå det på i Android-innstillingene for Skjoldlab."
     }
     val notifPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     val startSharing: () -> Unit = {
@@ -124,7 +124,7 @@ private fun FamilyServerTooOld(vm: AppViewModel) {
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically), horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text("Familie trenger en nyere server", color = p.textPrimary, fontSize = HomelabType.title3.fontSize, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
-        Text("Oppdater Homelab-serveren til 5.0 eller nyere for å se folk, steder og helse.", color = p.textSecondary, fontSize = HomelabType.subheadline.fontSize, textAlign = TextAlign.Center)
+        Text("Oppdater Skjoldlab-serveren til 5.0 eller nyere for å se folk, steder og helse.", color = p.textSecondary, fontSize = HomelabType.subheadline.fontSize, textAlign = TextAlign.Center)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             androidx.compose.material3.TextButton(onClick = { vm.closeFamily() }) { Text("Tilbake", color = p.textPrimary, fontWeight = FontWeight.SemiBold) }
             androidx.compose.material3.TextButton(onClick = { vm.loadFam50() }) { Text("Prøv igjen", color = p.accent, fontWeight = FontWeight.Bold) }

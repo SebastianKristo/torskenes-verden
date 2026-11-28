@@ -882,7 +882,7 @@ class KalVm(app: Application) : AndroidViewModel(app) {
         val i = android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse("finanshub://settings/glimt")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
         val ok = KalAuth.homelabInstalled(c) && runCatching { c.startActivity(i) }.isSuccess
         if (!ok) session?.server?.let { s -> runCatching { c.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse(s.trimEnd('/') + "/#innstillinger/glimt")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } }
-            ?: showToast("Glimt-innstillingene ligger i Homelab → Innstillinger → Glimt og AI → Glimt")
+            ?: showToast("Glimt-innstillingene ligger i Skjoldlab → Innstillinger → Glimt og AI → Glimt")
     }
 
     /** «Kontoer og synk»: sidemenyen med «Legg til kalender → Konto» åpen. */
@@ -962,7 +962,7 @@ class KalVm(app: Application) : AndroidViewModel(app) {
                         refresh()
                     } catch (e: KalApiException) {
                         ac = ac?.copy(busy = false)
-                        showToast(if (e.status == 404 || e.status == 405) "Serveren støtter ikke iCal-abonnement ennå. Oppdater Homelab." else (e.message ?: "Fikk ikke abonnert"))
+                        showToast(if (e.status == 404 || e.status == 405) "Serveren støtter ikke iCal-abonnement ennå. Oppdater Skjoldlab." else (e.message ?: "Fikk ikke abonnert"))
                     }
                 }
             }
@@ -991,7 +991,7 @@ class KalVm(app: Application) : AndroidViewModel(app) {
         val c = ctx
         val i = android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse("finanshub://settings/kalendere")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
         val ok = KalAuth.homelabInstalled(c) && runCatching { c.startActivity(i) }.isSuccess
-        showToast(if (ok) "$n: logg inn i Homelab, så velger du kalenderne der" else "$n kobles til i Homelab → Innstillinger → Tilkoblinger → Kalender og gjøremål")
+        showToast(if (ok) "$n: logg inn i Skjoldlab, så velger du kalenderne der" else "$n kobles til i Skjoldlab → Innstillinger → Tilkoblinger → Kalender og gjøremål")
     }
 
     fun createCalendar(name: String, color: Long) {
@@ -999,7 +999,7 @@ class KalVm(app: Application) : AndroidViewModel(app) {
         newCal = false
         viewModelScope.launch {
             try { KalRepo.createCalendar(s, name.trim(), color); showToast("La til kalenderen «${name.trim()}»"); refresh() } catch (e: KalApiException) {
-                showToast(if (e.status == 404) "Serveren støtter ikke egne kalendere ennå. Oppdater Homelab." else (e.message ?: "Fikk ikke lagt til kalenderen"))
+                showToast(if (e.status == 404) "Serveren støtter ikke egne kalendere ennå. Oppdater Skjoldlab." else (e.message ?: "Fikk ikke lagt til kalenderen"))
             }
         }
     }
@@ -1057,7 +1057,7 @@ class KalVm(app: Application) : AndroidViewModel(app) {
                 if (f != null) det = f.id
                 else if (t != null && d != null) {
                     // Finner den ikke noe, viser arket data fra lenken.
-                    val x = KEv("x" + (id ?: System.currentTimeMillis().toString()), t, "s", d, s, e ?: s?.let { it + 60 }, loc = "Fra Homelab", editable = false, pending = true)
+                    val x = KEv("x" + (id ?: System.currentTimeMillis().toString()), t, "s", d, s, e ?: s?.let { it + 60 }, loc = "Fra Skjoldlab", editable = false, pending = true)
                     ext = x; det = x.id
                 } else if (id != null) pendingId = id
             }

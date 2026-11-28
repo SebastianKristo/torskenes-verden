@@ -223,7 +223,7 @@ private fun BibleMy37(v: Verse37?, on: Boolean) {
             T37(date37(), 11.5.sp, c.onSecondaryContainer)
         }
         Spacer(GlanceModifier.height(8.dp))
-        if (v == null || !on) T37(if (on) "Åpne Homelab for å hente dagens vers." else "Bibelvers er ikke slått på for denne brukeren.", 14.sp, c.onSecondaryContainer, maxLines = 3)
+        if (v == null || !on) T37(if (on) "Åpne Skjoldlab for å hente dagens vers." else "Bibelvers er ikke slått på for denne brukeren.", 14.sp, c.onSecondaryContainer, maxLines = 3)
         else T37("«${v.text}»", 15.sp, c.onSecondaryContainer, maxLines = 4, italic = true, modifier = GlanceModifier.defaultWeight())
         Spacer(GlanceModifier.height(6.dp))
         Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -258,7 +258,7 @@ private fun BibleSamsung37(v: Verse37?, on: Boolean) {
             T37(date37(), 11.5.sp, cp37(0xFF8F897C))
         }
         Spacer(GlanceModifier.height(6.dp))
-        if (v == null || !on) T37(if (on) "Åpne Homelab for å hente dagens vers." else "Bibelvers er ikke slått på for denne brukeren.", 14.sp, cp37(0xFF1B1A17), maxLines = 3)
+        if (v == null || !on) T37(if (on) "Åpne Skjoldlab for å hente dagens vers." else "Bibelvers er ikke slått på for denne brukeren.", 14.sp, cp37(0xFF1B1A17), maxLines = 3)
         else T37("«${v.text}»", 15.sp, cp37(0xFF1B1A17), maxLines = 4, italic = true, modifier = GlanceModifier.defaultWeight())
         Spacer(GlanceModifier.height(6.dp))
         Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

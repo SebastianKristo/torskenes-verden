@@ -639,7 +639,7 @@ private val NAV32B: List<Triple<Regex, String, String>> = listOf(
     Triple(Regex("finans|økonomi|saldo|konto"), "finans", "Økonomi"),
     Triple(Regex("abonnement|prøveperiode"), "abo", "Abonnement"),
     Triple(Regex("domene"), "domener", "Domener"),
-    Triple(Regex("skjold|sorteringsskap|skuffeskap"), "skjold", "Skjold Lab"), // prompt 76
+    Triple(Regex("skjold|verksted|sorteringsskap|skuffeskap"), "skjold", "Verksted"), // prompt 76
     Triple(Regex("familie|posisjon|hvor er"), "kart", "Familie"),
     Triple(Regex("middag|matplan|oppskrift|\\bmat\\b"), "mat", "Mat"),
     Triple(Regex("gjøremål|to-do|todo|huskeliste|handleliste"), "huske", "Gjøremål"),

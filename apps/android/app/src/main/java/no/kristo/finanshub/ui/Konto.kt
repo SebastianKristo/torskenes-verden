@@ -595,7 +595,7 @@ private fun TfCodes40(vm: AppViewModel, ctx: Context, final: Boolean) {
         PButton("Lagre / Del", Modifier.weight(1f), kind = "line", height = 44.dp) {
             runCatching {
                 ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain")
-                    .putExtra(Intent.EXTRA_SUBJECT, "Reservekoder · Homelab").putExtra(Intent.EXTRA_TEXT, codes.joinToString("\n")), "Lagre reservekodene").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    .putExtra(Intent.EXTRA_SUBJECT, "Reservekoder · Skjoldlab").putExtra(Intent.EXTRA_TEXT, codes.joinToString("\n")), "Lagre reservekodene").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
         }
     }
@@ -615,7 +615,7 @@ private fun TfDone40(vm: AppViewModel) {
     Column(Modifier.fillMaxWidth().padding(top = 30.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(Modifier.size(72.dp).clip(CircleShape).background(p.posSoft), contentAlignment = Alignment.Center) { Icon(Icons.Filled.Check, contentDescription = "Ferdig", tint = p.pos, modifier = Modifier.size(41.dp)) }
         PSerif("Totrinnsbekreftelse er på", 28.sp)
-        Text("Denne telefonen er merket som pålitelig enhet. Fra internett ber Homelab om koden når du logger inn.", color = p.mut, fontSize = 14.sp, textAlign = TextAlign.Center)
+        Text("Denne telefonen er merket som pålitelig enhet. Fra internett ber Skjoldlab om koden når du logger inn.", color = p.mut, fontSize = 14.sp, textAlign = TextAlign.Center)
         PButton("Ferdig", Modifier.fillMaxWidth()) { vm.p40.tfOpen = false; vm.loadTf40() }
     }
 }

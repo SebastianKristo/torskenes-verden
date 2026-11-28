@@ -226,7 +226,7 @@ class K39State(private val vm: KalVm) {
             val sk = vm.cals.firstOrNull { Kal39.role(it) == "s" }
             val e: String? = if (schoolEmpty && sk != null) Kal39Repo.save(s, sk.serverId ?: sk.id, JSONObject().put("url", u))
             else try { no.kristo.kalender.Kal35Repo.addIcal(s, u, p.name.ifEmpty { Kal39.host(u) }, Kal39.COLORS["s"] ?: 0xFF2F7A4F); null }
-            catch (x: no.kristo.kalender.KalApiException) { if (x.status == 404) "Serveren støtter ikke iCal-abonnement ennå. Oppdater Homelab." else x.message }
+            catch (x: no.kristo.kalender.KalApiException) { if (x.status == 404) "Serveren støtter ikke iCal-abonnement ennå. Oppdater Skjoldlab." else x.message }
             busy = false
             if (e == null) { vm.showToast("Abonnerer på «${p.name.ifEmpty { Kal39.host(u) }}»"); url = ""; preview = null; addOn = false; vm.refresh() } else err = e
         }
@@ -548,7 +548,7 @@ fun CalEdit39Page(vm: KalVm, c: KCal) {
                     }
                     else -> {
                         SrcRow39("Type", if (badge == "HA") "Home Assistant" else "Egen kalender", true)
-                        SrcRow39("Lagres", c.p39?.sourceLabel?.ifEmpty { "I Homelab" } ?: "I Homelab")
+                        SrcRow39("Lagres", c.p39?.sourceLabel?.ifEmpty { "I Skjoldlab" } ?: "I Skjoldlab")
                     }
                 }
             }

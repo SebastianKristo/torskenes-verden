@@ -235,7 +235,7 @@ test('Q19 (runde 4): SMB-veiviseren har ingen reserve mot /browse for eldre serv
   assert.match(raw(join(ROOT, 'server/smb-browse.js')), /api\.post\('\/list'/);
   assert.doesNotMatch(smb, /"\/browse"/);
   assert.match(smb, /val o = JSONObject\(smbPost30\("\/list", body\)\)/);
-  assert.match(smb, /e is ApiException && e\.status == 404 -> Smb30Err\("Serveren har ikke veiviseren ennå\. Oppdater Homelab\."/, 'for gammel server får en melding');
+  assert.match(smb, /e is ApiException && e\.status == 404 -> Smb30Err\("Serveren har ikke veiviseren ennå\. Oppdater Skjoldlab\."/, 'for gammel server får en melding');
 });
 
 test('Q19 (runde 4): QR-innloggingen har ingen reserve mot /auth/qr og /finish for eldre servere', () => {

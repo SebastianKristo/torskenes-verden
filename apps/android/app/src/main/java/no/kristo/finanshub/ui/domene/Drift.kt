@@ -228,7 +228,7 @@ internal fun UpdPwSheet30(vm: AppViewModel) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(Modifier.fillMaxWidth().padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                PSerif(if (rollback) "Gjenopprett ${u.current.ifBlank { "forrige versjon" }}" else "Oppdater Homelab", 24.sp, modifier = Modifier.weight(1f), maxLines = 1)
+                PSerif(if (rollback) "Gjenopprett ${u.current.ifBlank { "forrige versjon" }}" else "Oppdater Skjoldlab", 24.sp, modifier = Modifier.weight(1f), maxLines = 1)
                 SheetButton30("Avbryt", "secondary", onClick = close)
             }
             Text(
@@ -422,7 +422,7 @@ internal fun LoggerScreen44(vm: AppViewModel) {
         PSerif("Logger", 34.sp, modifier = Modifier.padding(start = 18.dp, bottom = 2.dp))
         Text("Docker-logger, feil og feilsøking", color = p.mut, fontSize = 13.sp, modifier = Modifier.padding(start = 18.dp, bottom = 8.dp))
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = listState, contentPadding = PaddingValues(16.dp, 0.dp, 16.dp, 24.dp + navB), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (t.logsMissing) item { Text("Logger finnes ikke på serveren ennå. Oppdater Homelab.", color = p.mut, fontSize = 13.sp) }
+            if (t.logsMissing) item { Text("Logger finnes ikke på serveren ennå. Oppdater Skjoldlab.", color = p.mut, fontSize = 13.sp) }
             t.logsErr?.let { e -> item {
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(p.card).padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(e, color = RED44u, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)

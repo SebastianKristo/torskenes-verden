@@ -171,7 +171,7 @@ internal fun BirthdaysScreen24(vm: AppViewModel) {
             item {
                 Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     BdLabel("WIDGETS PÅ TELEFONEN")
-                    Text("Hold inne på hjemskjermen → Widgets → Homelab: «Bursdager» viser de tre neste, og + legger til en ny." +
+                    Text("Hold inne på hjemskjermen → Widgets → Skjoldlab: «Bursdager» viser de tre neste, og + legger til en ny." +
                         (if (no.kristo.finanshub.widget.S24.isSamsung) " På Samsung finnes også «Bursdager · Samsung» i samme størrelse som Samsungs egne widgets." else ""),
                         color = p.textTertiary, fontSize = HomelabType.footnote.fontSize, lineHeight = 17.sp, modifier = Modifier.padding(horizontal = 4.dp))
                 }
@@ -323,7 +323,7 @@ private fun BdFormCard(vm: AppViewModel) {
             Text(when (dest) {
                 "google" -> "Lagres som årlig heldagshendelse i «${s.gCals.firstOrNull { it.id == s.google.calendarId }?.name ?: s.google.calendarId ?: "Bursdager"}»" + (s.google.email?.let { " på $it" } ?: "") + "."
                 "ha" -> "Lagres i ${s.ha.entityId} via Home Assistant."
-                else -> "Lagres bare i Homelab. Koble til en kalender for å synke."
+                else -> "Lagres bare i Skjoldlab. Koble til en kalender for å synke."
             }, color = p.textTertiary, fontSize = HomelabType.footnote.fontSize, lineHeight = 17.sp)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -407,7 +407,7 @@ internal fun BdCalendars(vm: AppViewModel, ctx: android.content.Context) {
             Column(Modifier.weight(1f)) {
                 Text("Google Kalender", color = p.textPrimary, fontWeight = FontWeight.Bold, fontSize = HomelabType.callout.fontSize)
                 Text(when {
-                    s.localOnly -> "Trenger en nyere Homelab-server"
+                    s.localOnly -> "Trenger en nyere Skjoldlab-server"
                     !g.configured -> "Ikke satt opp · Tilkoblinger → Google Kalender"
                     g.error != null && !g.connected -> g.error
                     g.connected -> listOfNotNull(g.email, g.syncedAt?.let { "synket ${clock24(it)}" } ?: "kobler til …").joinToString(" · ")
@@ -472,7 +472,7 @@ private fun BdHaPart(vm: AppViewModel) {
             Column(Modifier.weight(1f)) {
                 Text("Home Assistant", color = p.textPrimary, fontWeight = FontWeight.Bold, fontSize = HomelabType.callout.fontSize)
                 Text(when {
-                    s.localOnly -> "Trenger en nyere Homelab-server"
+                    s.localOnly -> "Trenger en nyere Skjoldlab-server"
                     ha.error != null -> ha.error
                     ha.entityId != null -> ha.entityId + (ha.syncedAt?.let { " · importert ${clock24(it)}" } ?: "")
                     else -> "Velg kalender og importer"

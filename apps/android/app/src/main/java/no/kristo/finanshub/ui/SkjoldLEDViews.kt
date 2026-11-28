@@ -260,7 +260,7 @@ internal fun LedScreen78(vm: AppViewModel) {
         // prompt 79: får tilkobling men lyser ikke? Veiviseren tester vanlig farge mot enkelt-LED og gir et hint.
         PButton("🔧 Feilsøk LED", Modifier.fillMaxWidth().semantics { contentDescription = "Feilsøk LED: finn ut hvorfor stripa ikke lyser" }, kind = "line", height = 44.dp) { saved { vm.startDiag79(cab.id) } }
         PHead("Kalibrering", if (d.overrides.isEmpty()) null else "${d.overrides.size} skuffer")
-        Text("Én LED lyser om gangen. Trykk på skuffen som lyser, så husker Skjold Lab det. Bruk «Neste» for LED-er mellom skuffene.", color = p.textTertiary, fontSize = HomelabType.footnote.fontSize)
+        Text("Én LED lyser om gangen. Trykk på skuffen som lyser, så husker Verksted det. Bruk «Neste» for LED-er mellom skuffene.", color = p.textTertiary, fontSize = HomelabType.footnote.fontSize)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             PButton("Start veiviseren", Modifier.weight(1f), kind = "line", height = 44.dp) { saved { vm.startCal78() } }
             if (d.overrides.isNotEmpty()) PButton("Fjern overstyringer", Modifier.weight(1f), kind = "line", height = 44.dp) { clearOverrides78() }

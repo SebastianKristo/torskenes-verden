@@ -351,7 +351,7 @@ internal suspend fun AppViewModel.createDirect29(text: String, r: Quick29Parse) 
         if (id != null) kal26.reminders = kal26.reminders + (id to (if (allDay) "none" else "1h"))
         quickDone29(Quick29Job(id ?: "local", "done", text, id, r.title, d, r.start, quickLabel29(d, r.start), local = true))
     } catch (e: ApiException) {
-        quickFailed29(text, r, if (e.status == 404) "Serveren kan ikke lagre hendelser ennå. Oppdater Homelab-serveren." else e.message ?: "Fikk ikke lagret")
+        quickFailed29(text, r, if (e.status == 404) "Serveren kan ikke lagre hendelser ennå. Oppdater Skjoldlab-serveren." else e.message ?: "Fikk ikke lagret")
     }
 }
 

@@ -204,7 +204,7 @@ fun AppViewModel.claudePreview43(name: String, mime: String, data: ByteArray?, m
             val mem = o.optJSONArray("memory")
             s.impMemPick = (0 until (mem?.length() ?: 0)).filter { i -> mem?.optJSONObject(i)?.let { m -> m.b43(!m.b43(false, "exists"), "selected") } ?: true }.toSet()
         } catch (e: CancellationException) { throw e } catch (e: ApiException) {
-            s.impErr = if (e.status == 404) "Serveren har ikke Claude-import ennå. Oppdater Homelab." else e.message
+            s.impErr = if (e.status == 404) "Serveren har ikke Claude-import ennå. Oppdater Skjoldlab." else e.message
         } catch (e: Exception) { s.impErr = uiErr73(e, "Fikk ikke lest fila") }
         finally { s.impBusy = false }
     }
@@ -339,7 +339,7 @@ data class ChatDoc27(val id: String, val name: String, val sub: String)
 val CHAT27_PERSONAS = listOf(
     Triple("standard", "Standard", ""),
     Triple("okonomi", "Økonomi", "Svar kort og bruk tall i kroner. Bruk dataene fra Økonomi når de finnes."),
-    Triple("homelab", "Homelab", "Du hjelper med Docker, Home Assistant, Proxmox og Python. Gi konkrete kommandoer."),
+    Triple("homelab", "Skjoldlab", "Du hjelper med Docker, Home Assistant, Proxmox og Python. Gi konkrete kommandoer."),
     Triple("norsklarer", "Norsklærer", "Rett språket og forklar kort hvorfor."),
 )
 
@@ -1060,7 +1060,7 @@ fun AppViewModel.sendChat27(text: String, confirm: Boolean = false, noData: Bool
                 s.sheet = "guard"
                 return@launch
             }
-            err = if (e.code == 404) "Serveren har ikke Chat ennå. Oppdater Homelab-serveren." else e.message
+            err = if (e.code == 404) "Serveren har ikke Chat ennå. Oppdater Skjoldlab-serveren." else e.message
         } catch (e: Exception) {
             if (!s.stopped) err = uiErr73(e, "Fikk ikke kontakt med serveren")
         }

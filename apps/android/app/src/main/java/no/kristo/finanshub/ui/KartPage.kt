@@ -219,7 +219,7 @@ internal fun KartPage46(vm: AppViewModel) {
         if (k.missing) {
             Column(Modifier.align(Alignment.Center).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 PSerif("Kart finnes ikke på serveren ennå", 22.sp)
-                Text("Oppdater Homelab for å få holdeplasser, sanntid og soner.", color = p.textTertiary, fontSize = HomelabType.callout.fontSize)
+                Text("Oppdater Skjoldlab for å få holdeplasser, sanntid og soner.", color = p.textTertiary, fontSize = HomelabType.callout.fontSize)
                 PButton("‹ Tilbake", kind = "line", height = 44.dp) { vm.closeKart46() }
             }
             return@BoxWithConstraints

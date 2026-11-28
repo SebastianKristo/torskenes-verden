@@ -256,7 +256,7 @@ fun AppViewModel.runBk29() {
             pollBk29()
         } catch (e: ApiException) {
             s.runPct = null
-            flash(if (e.status == 404) "Serveren har ikke systembackup ennå. Oppdater Homelab-serveren." else "Fikk ikke startet backup: " + bkErr29(e))
+            flash(if (e.status == 404) "Serveren har ikke systembackup ennå. Oppdater Skjoldlab-serveren." else "Fikk ikke startet backup: " + bkErr29(e))
         }
     }
 }

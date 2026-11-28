@@ -183,7 +183,7 @@ fun AppViewModel.loadAi34() { loadAiStatus34(); loadAiModels34(); loadAiRouting3
 
 private fun AppViewModel.aiFail34(e: Throwable) {
     val s = p34
-    if (e is ApiException && (e.status == 404 || e.status == 405)) { s.aiMissing = true; s.aiErr = "Serveren har ikke AI-kontroll ennå. Oppdater Homelab-serveren."; return }
+    if (e is ApiException && (e.status == 404 || e.status == 405)) { s.aiMissing = true; s.aiErr = "Serveren har ikke AI-kontroll ennå. Oppdater Skjoldlab-serveren."; return }
     s.aiErr = e.message ?: "Fikk ikke kontakt med serveren"
 }
 

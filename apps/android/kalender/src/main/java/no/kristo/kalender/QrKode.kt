@@ -350,7 +350,7 @@ object Kal46Qr {
             val dev = "Kalender (Android · ${KalApi.device})"
             val (st, raw) = http("POST", base.trimEnd('/') + "/api/auth/qr/session",
                 org.json.JSONObject().put("app", "kalender").put("platform", "android").put("device", dev), null, null)
-            if (st == 404 || st == 405) { phase = "err"; err = "Serveren har ikke QR-innlogging ennå. Oppdater Homelab-serveren."; return@launch }
+            if (st == 404 || st == 405) { phase = "err"; err = "Serveren har ikke QR-innlogging ennå. Oppdater Skjoldlab-serveren."; return@launch }
             if (st == 429) { phase = "err"; err = "For mange forsøk. Vent litt og prøv igjen."; return@launch }
             if (st == 0) { phase = "err"; err = "Fikk ikke kontakt med serveren (${Kal46Srv.display(base)})."; return@launch }
             val o = runCatching { org.json.JSONObject(raw) }.getOrNull()
@@ -386,7 +386,7 @@ object Kal46Qr {
                         KalAuth.rememberServer(ctx, base.trimEnd('/'))
                         phase = "done"; matrix = null
                         vm.signedIn41(s)
-                        vm.showToast("✓ Logget inn som " + s.name.ifBlank { "Homelab-kontoen" })
+                        vm.showToast("✓ Logget inn som " + s.name.ifBlank { "Skjoldlab-kontoen" })
                         return@launch
                     }
                 }
@@ -428,8 +428,8 @@ object Kal46Qr {
 
     private fun msgFor(e: KalApiException): String = when (e.status) {
         0 -> "Fikk ikke kontakt med serveren. Prøv igjen."
-        403 -> "Denne innloggingen kan ikke godkjenne andre enheter. Bruk Homelab på mobilen, eller logg inn på nytt."
-        404, 405 -> "Serveren har ikke QR-innlogging ennå. Oppdater Homelab-serveren."
+        403 -> "Denne innloggingen kan ikke godkjenne andre enheter. Bruk Skjoldlab på mobilen, eller logg inn på nytt."
+        404, 405 -> "Serveren har ikke QR-innlogging ennå. Oppdater Skjoldlab-serveren."
         409, 410 -> "Koden er allerede brukt eller utløpt. Be om en ny kode på den andre enheten."
         429 -> "For mange forsøk. Vent litt og prøv igjen."
         else -> e.message ?: "Kunne ikke lese koden."
@@ -471,7 +471,7 @@ object Kal46Qr {
                 scanMsg = when {
                     !approve -> "Innloggingen ble avvist. Den andre enheten får en ny kode."
                     o.optBoolean("needs2fa") -> "Godkjent. Skriv koden fra autentiseringsappen på den andre enheten for å fullføre."
-                    else -> "$askDevice er logget inn som $askAccount. Du finner den under Innstillinger → Enheter og widgets i Homelab."
+                    else -> "$askDevice er logget inn som $askAccount. Du finner den under Innstillinger → Enheter og widgets i Skjoldlab."
                 }
             } catch (e: KalApiException) { scanPhase = "err"; scanMsg = msgFor(e) }
         }

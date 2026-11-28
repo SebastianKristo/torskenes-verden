@@ -125,7 +125,7 @@ internal fun diagHint79(red: Boolean?, blue: Boolean?): String? = when {
     red == null || blue == null -> null
     !red && !blue -> "Ingen av dem lyste: feilen er i maskinvaren eller WLED-oppsettet. Sjekk datapinnen (GPIO) under «LED Preferences» i WLED, " +
         "LED-typen (WS2812B, fargerekkefølge GRB) og antall LED-er, felles jord mellom ESP32 og strømforsyningen, nivåskifter (3,3 → 5 V) og at stripa får strøm."
-    red && !blue -> "Stripa lyste rødt, men ikke én LED blått: da er feilen hos oss (styringen av enkelt-LED-er). Rapporter dette – oppdater Homelab og prøv igjen."
+    red && !blue -> "Stripa lyste rødt, men ikke én LED blått: da er feilen hos oss (styringen av enkelt-LED-er). Rapporter dette – oppdater Skjoldlab og prøv igjen."
     red && blue -> "Begge lyste, så WLED virker. Lyser feil skuff, er det kalibreringen eller indeksen: sjekk rader, start og retning, eller kjør kalibreringsveiviseren."
     else -> "Én LED lyste, men ikke hele stripa: strømmen strekker trolig ikke til. Sjekk strømforsyningen og strømbegrensningen (maks mA) i «LED Preferences» i WLED."
 }
@@ -482,7 +482,7 @@ fun AppViewModel.runDiag79() {
             Haptics.success()
         } catch (e: CancellationException) { throw e } catch (e: Exception) {
             if (seq == s.diagSeq) {
-                s.diagErr = if (e is ApiException && e.status == 404 && e.code == null) "Serveren har ikke feilsøking ennå. Oppdater Homelab." else errText79(e, "Feilsøkingen feilet.")
+                s.diagErr = if (e is ApiException && e.status == 404 && e.code == null) "Serveren har ikke feilsøking ennå. Oppdater Skjoldlab." else errText79(e, "Feilsøkingen feilet.")
                 Haptics.error()
             }
         } finally { if (seq == s.diagSeq) s.diagBusy = false }

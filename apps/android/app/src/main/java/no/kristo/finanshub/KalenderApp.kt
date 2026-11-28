@@ -113,11 +113,11 @@ class KalenderLoginProvider33 : ContentProvider() {
         if (KalenderApp33.PKG !in caller) return Bundle().apply { putString("error", "Bare Kalender-appen kan logge inn her.") }
         // Prompt 86 (AND86): pakkenavnet kan hvem som helst bruke. Kallerens signeringssertifikat må være det samme som Homelab-appens
         // eget (samme nøkkel) – sjekkes direkte her, i tillegg til signature-tillatelsen over.
-        if (!sameSigner86(ctx, Binder.getCallingUid())) return Bundle().apply { putString("error", "Kalender-appen er signert med en annen nøkkel enn Homelab-appen.") }
-        val store = runCatching { AccountStore(ctx) }.getOrNull() ?: return Bundle().apply { putString("error", "Fikk ikke lest kontoen i Homelab-appen.") }
+        if (!sameSigner86(ctx, Binder.getCallingUid())) return Bundle().apply { putString("error", "Kalender-appen er signert med en annen nøkkel enn Skjoldlab-appen.") }
+        val store = runCatching { AccountStore(ctx) }.getOrNull() ?: return Bundle().apply { putString("error", "Fikk ikke lest kontoen i Skjoldlab-appen.") }
         val list = runCatching { store.load() }.getOrDefault(emptyList())
         val acc = list.firstOrNull { it.id == store.active() } ?: list.firstOrNull()
-            ?: return Bundle().apply { putString("error", if (method == "continue41") "not_logged_in" else "Logg inn i Homelab-appen først.") }
+            ?: return Bundle().apply { putString("error", if (method == "continue41") "not_logged_in" else "Logg inn i Skjoldlab-appen først.") }
         // Prompt 41 («Fortsett som …» uten app-bytte):
         //  continue41 → {name, username, server, local, external, device_token?} – hvem som er innlogget og adressene (Kalender spør aldri om adresse).
         //    device_token er kortlivet og engangs (POST /api/auth/device-token, 15 min); Kalender bytter det selv på
@@ -134,7 +134,7 @@ class KalenderLoginProvider33 : ContentProvider() {
         if (method == "exchange41") {
             val r = runBlocking { withTimeoutOrNull(15_000) { deviceExchange41(acc) } }
             return Bundle().apply {
-                if (r == null) putString("error", "Homelab-serveren svarte ikke. Prøv igjen, eller logg inn med brukernavn og passord.")
+                if (r == null) putString("error", "Skjoldlab-serveren svarte ikke. Prøv igjen, eller logg inn med brukernavn og passord.")
                 else { putString("server", acc.external.ifBlank { acc.server }); putString("local", acc.local); putString("token", r.first); r.second?.let { putString("refresh", it) }
                     putString("username", acc.username); putString("name", acc.name) }
             }
@@ -142,7 +142,7 @@ class KalenderLoginProvider33 : ContentProvider() {
         val device = (arg ?: "Kalender (Android · ${Build.MANUFACTURER} ${Build.MODEL})").take(60)
         val token = runBlocking { withTimeoutOrNull(15_000) { companionToken(acc, device) } }
         return Bundle().apply {
-            if (token == null) putString("error", "Homelab-serveren svarte ikke. Prøv igjen, eller logg inn med brukernavn og passord.")
+            if (token == null) putString("error", "Skjoldlab-serveren svarte ikke. Prøv igjen, eller logg inn med brukernavn og passord.")
             else {
                 putString("server", acc.server)
                 putString("token", token)

@@ -664,7 +664,7 @@ internal fun PaperLogin(vm: AppViewModel) {
     val pend = vm.pending
     Box(Modifier.fillMaxSize().background(p.bg)) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding()) {
-            GateHero(if (pend != null) "Homelab · ${pend.server.substringAfter("://")}" else "Homelab", if (pend != null) "Totrinns-\nbekreftelse" else "${greetingFor()},\nvelkommen hjem")
+            GateHero(if (pend != null) "Skjoldlab · ${pend.server.substringAfter("://")}" else "Skjoldlab", if (pend != null) "Totrinns-\nbekreftelse" else "${greetingFor()},\nvelkommen hjem")
             Column(Modifier.widthIn(max = 520.dp).fillMaxWidth().padding(26.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
                 if (pend == null) {
                     if (noContact && !showServer) LoginNoContact41(onRetry = { vm.p41.loginNoContact = false; if (pw.isNotBlank() && !vm.busy) vm.login(server, user, pw) },

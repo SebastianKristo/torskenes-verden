@@ -114,7 +114,7 @@ private suspend fun health89(url: String): Pair<Boolean, String> {
         Api(url, null).request("GET", "/health", prefix = Api.HOMELAB, timeout = 5_000, read = 5_000)
         true to "Tilkoblet · $host"
     } catch (e: CancellationException) { throw e } catch (e: ApiException) {
-        if (e.status == 0) false to "Fikk ikke kontakt med $host" else false to "Svarer ikke som Homelab (HTTP ${e.status})"
+        if (e.status == 0) false to "Fikk ikke kontakt med $host" else false to "Svarer ikke som Skjoldlab (HTTP ${e.status})"
     } catch (_: Exception) { false to "Fikk ikke kontakt med $host" }
 }
 

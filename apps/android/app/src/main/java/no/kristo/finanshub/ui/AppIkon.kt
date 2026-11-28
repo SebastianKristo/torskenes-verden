@@ -50,15 +50,15 @@ internal fun AppNameSheet24(vm: AppViewModel) {
     val p = PaperPal.current
     val ctx = LocalContext.current
     var name by remember { mutableStateOf(vm.appName) }
-    val v = name.trim().ifBlank { "Homelab" }
+    val v = name.trim().ifBlank { "Skjoldlab" }
     val preset = v in APP_LABELS
     ModalBottomSheet(onDismissRequest = { vm.appNameEdit = false }, containerColor = p.bg, contentColor = p.ink) {
         Column(Modifier.fillMaxWidth().imePadding().padding(18.dp, 0.dp, 18.dp, 30.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             PSerif("Navn på appen", 24.sp)
             Text("Vises øverst på Oversikt, i widgets og i varsler.", color = p.mut, fontSize = 13.sp)
             // Under ikonet står et ferdig navn (eller standardnavnet), siden Android ikke kan endre etiketten fritt.
-            HomePreview24(vm.appInfo.icon, if (preset) v else (vm.launcherLabel ?: "Homelab"))
-            PField("Navn (maks 20 tegn)", name, { name = it.take(20) }, placeholder = "Homelab", onDone = { vm.saveAppName(name); vm.appNameEdit = false })
+            HomePreview24(vm.appInfo.icon, if (preset) v else (vm.launcherLabel ?: "Skjoldlab"))
+            PField("Navn (maks 20 tegn)", name, { name = it.take(20) }, placeholder = "Skjoldlab", onDone = { vm.saveAppName(name); vm.appNameEdit = false })
             Text("${name.length} / 20", color = p.mut, fontSize = 11.5.sp, fontFamily = PaperFonts.mono)
             PLabel("Ferdige navn (også under ikonet)")
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -67,7 +67,7 @@ internal fun AppNameSheet24(vm: AppViewModel) {
             if (!preset) Text("Navnet under ikonet på hjemskjermen kan bare være et av de ferdige navnene på Android. Det frie navnet brukes inne i appen.",
                 color = p.lab, fontSize = 12.5.sp)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PButton("Tilbakestill", Modifier.weight(1f), kind = "line", height = 50.dp) { name = "Homelab" }
+                PButton("Tilbakestill", Modifier.weight(1f), kind = "line", height = 50.dp) { name = "Skjoldlab" }
                 PButton("Lagre", Modifier.weight(1f), height = 50.dp) { vm.saveAppName(name); vm.appNameEdit = false }
             }
             if (!preset) Text("Legg til snarvei med eget navn ›", color = p.ink, fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp,

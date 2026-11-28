@@ -620,7 +620,7 @@ object B73 {
         Item73("fokus", "Dagens fokus", "Det viktigste i dag, valgt av Glimt", true), Item73("gjore", "Gjøremål · 3 viktigste", "Fra Gjøremål", true),
         Item73("reise", "Min reise", "Ruter: neste avgang og når du må gå", true), Item73("regn", "Regninger denne uka", "Fra Finans", true),
         Item73("kveld", "Nytt i kveld", "Nye episoder og filmer fra Media", true), Item73("nyheter", "Nyheter", "Sammendrag fra Nyheter", true),
-        Item73("pakker", "Pakker", "Sporing på vei", false), Item73("homelab", "Homelab-status", "Varsler fra serveren", false),
+        Item73("pakker", "Pakker", "Sporing på vei", false), Item73("homelab", "Skjoldlab-status", "Varsler fra serveren", false),
         Item73("domener", "Domener og SSL", "Utløper snart", false), Item73("klaer", "Klær i dag", "Hva du bør ha på deg, fra Vær", true),
         Item73("abo", "Prøveperioder", "Fra Abonnementer", true), Item73("bibel", "Bibelvers", "Dagens vers", true),
         Item73("familie", "Familie", "De som deler posisjon", true), Item73("skole", "Skole og jobb", "Prøver og frister neste 7 dager", true),

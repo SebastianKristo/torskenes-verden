@@ -1022,7 +1022,7 @@ internal fun ShareHome30(vm: AppViewModel, d: HomeDetail24, invite: (String, Str
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(p.surfaceRaised).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         PSerif("Del boligen", HomelabType.headline.fontSize, maxLines = 1)
         if (!old) {
-            Label30("BRUKERE I HOMELAB")
+            Label30("BRUKERE I SKJOLDLAB")
             when {
                 users == null -> Text("Henter brukere …", color = p.textTertiary, style = HomelabType.subheadline)
                 users.isEmpty() -> Text("Alle brukerne har allerede tilgang.", color = p.textTertiary, style = HomelabType.subheadline)
@@ -1073,7 +1073,7 @@ internal fun ShareHome30(vm: AppViewModel, d: HomeDetail24, invite: (String, Str
             keyboardActions = KeyboardActions(onSend = { if (email.isNotBlank()) { invite(email, s.shareRole); email = "" } }),
             decorationBox = { inner ->
                 Box(Modifier.fillMaxWidth().height(46.dp).clip(RoundedCornerShape(14.dp)).background(p.surface).border(1.dp, p.line, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp), contentAlignment = Alignment.CenterStart) {
-                    if (email.isEmpty()) Text(if (old) "Navn eller e-post" else "Eller e-post til noen utenfor Homelab", color = p.textTertiary, style = HomelabType.callout, maxLines = 1)
+                    if (email.isEmpty()) Text(if (old) "Navn eller e-post" else "Eller e-post til noen utenfor Skjoldlab", color = p.textTertiary, style = HomelabType.callout, maxLines = 1)
                     inner()
                 }
             },

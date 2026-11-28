@@ -466,7 +466,7 @@ fun AppViewModel.loadSkjold76() = launch46 {
         if (e.status == 404) s.missing = true
         else if (e.status == 0 && fromCache76()) Unit
         else s.err = e.message
-    } catch (e: Exception) { s.err = uiErr73(e, "Kunne ikke hente Skjold Lab.") }
+    } catch (e: Exception) { s.err = uiErr73(e, "Kunne ikke hente Verksted.") }
 }
 
 private fun AppViewModel.saveCabs76(arr: JSONArray) {
@@ -840,7 +840,7 @@ fun AppViewModel.printLabels76(ctx: Context, cabId: String?) = act76 {
     wv.webViewClient = object : LokalWebKlient() { // prompt 86: http:// bare på lokalt nett
         override fun onPageFinished(view: android.webkit.WebView, url: String?) {
             val pm = ctx.getSystemService(Context.PRINT_SERVICE) as? android.print.PrintManager ?: return
-            runCatching { pm.print("Skjold Lab etiketter", view.createPrintDocumentAdapter("Skjold Lab etiketter"), android.print.PrintAttributes.Builder().build()) }
+            runCatching { pm.print("Verksted etiketter", view.createPrintDocumentAdapter("Verksted etiketter"), android.print.PrintAttributes.Builder().build()) }
         }
     }
     wv.loadDataWithBaseURL(base.trimEnd('/') + "/", html, "text/html", "utf-8", null)

@@ -57,7 +57,7 @@ private val WIDGETS: Map<String, Triple<String, String, ImageVector>> = mapOf(
     "srv" to Triple("Serverstatus", "CPU, minne, lagring og oppetid", Icons.Filled.Dns),
     "ruter" to Triple("Ruter-avganger", "Neste avganger fra holdeplassen", Icons.Filled.DirectionsBus),
 )
-private val HL_NAMES = mapOf("hl" to "Homelab", "home" to "Finans", "trk" to "Sporing", "dom" to "Domener", "mat" to "Mat")
+private val HL_NAMES = mapOf("hl" to "Skjoldlab", "home" to "Finans", "trk" to "Sporing", "dom" to "Domener", "mat" to "Mat")
 private val FIN_NAMES = mapOf("home" to "Oversikt", "list" to "Liste", "finn" to "Finn", "bud" to "Budsjett", "ai" to "Søk", "mer" to "Mer")
 
 @Composable
@@ -122,7 +122,7 @@ internal fun WidgetGallery(vm: AppViewModel) {
 /** Navigasjonslinjene i Homelab og Finans: nytt navn (tomt = standard), rekkefølge og skjul. */
 @Composable
 internal fun NavEditors(vm: AppViewModel) {
-    NavEditor(vm, "Navigasjon · Homelab", "hlTabs", "hl.", vm.layout.hlTabs, HL_NAMES, HomeLayout.FIXED_HL)
+    NavEditor(vm, "Navigasjon · Skjoldlab", "hlTabs", "hl.", vm.layout.hlTabs, HL_NAMES, HomeLayout.FIXED_HL)
     NavEditor(vm, "Navigasjon · Finans", "finTabs", "fin.", vm.layout.finTabs, FIN_NAMES, HomeLayout.FIXED_FIN)
     Text("Trykk på et navn for å endre det. Tomt felt gir standardnavnet.", color = C.text2, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 8.dp))
 }

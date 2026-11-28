@@ -241,7 +241,7 @@ object Kal35Repo {
         }
         KHaList35(o.optBoolean("connected", l.isNotEmpty()), l)
     } catch (e: KalApiException) {
-        KHaList35(false, emptyList(), if (e.status == 404) "Serveren støtter ikke Home Assistant-kalendere ennå. Oppdater Homelab." else e.message)
+        KHaList35(false, emptyList(), if (e.status == 404) "Serveren støtter ikke Home Assistant-kalendere ennå. Oppdater Skjoldlab." else e.message)
     }
 
     /** POST /api/kalender/calendars/ha {entities:[…]} → {calendars}. Farger fordeles fra startfargen (som i fasiten). */
@@ -627,14 +627,14 @@ object Kal39Repo {
             KGMapCal39(gid, n, hexIn(c.optStrOrNull("color")) ?: 0xFF6B665C, acc, r)
         }
         KGMap39(o.optBoolean("connected", false), o.optStrOrNull("email").orEmpty(), l, legacy = true)
-    } catch (e: KalApiException) { KGMap39(error = if (e.status == 404) "Serveren støtter ikke Google-kalendere ennå. Oppdater Homelab." else e.message, legacy = true) }
+    } catch (e: KalApiException) { KGMap39(error = if (e.status == 404) "Serveren støtter ikke Google-kalendere ennå. Oppdater Skjoldlab." else e.message, legacy = true) }
 
     /** PUT {map:{googleId: 'p'|'b'|null}} → full synk i bakgrunnen. → feilmelding (null = ok). */
     suspend fun saveMap(s: KalSession, m: KGMap39): String? {
-        if (m.legacy) return "Homelab-serveren må oppdateres for å lagre koblingen."
+        if (m.legacy) return "Skjoldlab-serveren må oppdateres for å lagre koblingen."
         val map = JSONObject()
         m.calendars.forEach { map.put(it.googleId, if (it.role == "x") JSONObject.NULL else it.role) }
         return try { s.api.request("PUT", "/api/kalender/google/mapping", JSONObject().put("map", map)); null }
-        catch (e: KalApiException) { if (e.status == 404) "Homelab-serveren må oppdateres for å lagre koblingen." else e.message }
+        catch (e: KalApiException) { if (e.status == 404) "Skjoldlab-serveren må oppdateres for å lagre koblingen." else e.message }
     }
 }

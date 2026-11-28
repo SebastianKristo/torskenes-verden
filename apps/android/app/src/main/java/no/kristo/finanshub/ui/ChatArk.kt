@@ -230,7 +230,7 @@ private fun Ch27ModelSheet(vm: AppViewModel, v: ChatV27) {
     }
     val loc = s.models.filter { !it.sky && it.installed }
     val sky = s.models.filter { it.sky }
-    if (s.models.isEmpty()) Text(if (s.unavailable) "Serveren har ikke Chat ennå. Oppdater Homelab-serveren." else s.error ?: "Henter modeller …", color = v.mut, fontFamily = v.sans, fontSize = 14.sp)
+    if (s.models.isEmpty()) Text(if (s.unavailable) "Serveren har ikke Chat ennå. Oppdater Skjoldlab-serveren." else s.error ?: "Henter modeller …", color = v.mut, fontFamily = v.sans, fontSize = 14.sp)
     if (loc.isNotEmpty()) { Ch27Label(v, "LOKALT · OLLAMA PÅ HJEMMESERVEREN"); rows(loc) }
     if (sky.isNotEmpty()) { Ch27Label(v, "SKY"); rows(sky) }
     Text("Sky-modeller merkes SKY. Før dine data eller vedlegg sendes dit, får du spørsmål om det.", color = v.mut, fontFamily = v.sans, fontSize = 12.5.sp, lineHeight = 18.sp,

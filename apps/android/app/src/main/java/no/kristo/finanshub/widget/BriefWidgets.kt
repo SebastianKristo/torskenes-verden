@@ -348,7 +348,7 @@ private fun M41Brief35(b: Brief34?, pose: Int, say: String?) {
         verticalAlignment = Alignment.CenterVertically) {
         Fig35W(b, pose, 30.dp)
         Spacer(GlanceModifier.width(10.dp))
-        T34(say ?: b?.summary ?: "Åpne Homelab for å lage briefen.", 13.sp, c.onPrimaryContainer, if (say != null) FontWeight.Bold else FontWeight.Normal, maxLines = 2, modifier = GlanceModifier.defaultWeight())
+        T34(say ?: b?.summary ?: "Åpne Skjoldlab for å lage briefen.", 13.sp, c.onPrimaryContainer, if (say != null) FontWeight.Bold else FontWeight.Normal, maxLines = 2, modifier = GlanceModifier.defaultWeight())
         b?.wx?.now?.let { t ->
             Spacer(GlanceModifier.width(8.dp))
             Box(GlanceModifier.height(30.dp).cornerRadius(15.dp).background(c.onPrimaryContainer).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
@@ -369,7 +369,7 @@ private fun M44Brief35(b: Brief34?, pose: Int, say: String?) {
             Spacer(GlanceModifier.width(10.dp))
             Column(GlanceModifier.defaultWeight()) {
                 T34(briefTitle34(b?.kind ?: briefKind34()), 15.sp, c.onPrimaryContainer, FontWeight.Bold)
-                T34(say ?: b?.summary ?: "Åpne Homelab for å lage briefen.", 12.5.sp, c.onPrimaryContainer, if (say != null) FontWeight.Bold else FontWeight.Normal, maxLines = 2)
+                T34(say ?: b?.summary ?: "Åpne Skjoldlab for å lage briefen.", 12.5.sp, c.onPrimaryContainer, if (say != null) FontWeight.Bold else FontWeight.Normal, maxLines = 2)
             }
         }
         Spacer(GlanceModifier.height(10.dp))
@@ -438,7 +438,7 @@ private fun MBrief34(b: Brief34?, pose: Int, say: String?) {
         Spacer(GlanceModifier.height(10.dp))
         if (say != null) Box(GlanceModifier.cornerRadius(12.dp).background(c.onPrimaryContainer).padding(horizontal = 10.dp, vertical = 6.dp)) {
             T34(say, 13.sp, c.primaryContainer, FontWeight.Bold, maxLines = 2)
-        } else T34(b?.summary ?: "Åpne Homelab for å lage briefen.", 13.5.sp, c.onPrimaryContainer, maxLines = 2)
+        } else T34(b?.summary ?: "Åpne Skjoldlab for å lage briefen.", 13.5.sp, c.onPrimaryContainer, maxLines = 2)
         Spacer(GlanceModifier.defaultWeight())
         if (b != null && size.height >= 150.dp) Row(GlanceModifier.fillMaxWidth()) {
             b.chips.take(if (size.width >= 320.dp) 3 else 2).forEachIndexed { i, ch ->
@@ -505,7 +505,7 @@ private fun SBrief34(b: Brief34?, pose: Int, say: String?) {
             Spacer(GlanceModifier.height(6.dp))
             if (say != null) Box(GlanceModifier.cornerRadius(12.dp).background(cp34(0xFF22476B)).padding(horizontal = 10.dp, vertical = 6.dp)) {
                 T34(say, 13.sp, cp34(0xFFFFFFFF), FontWeight.Bold, maxLines = 3)
-            } else T34(b?.summary ?: "Åpne Homelab for å lage briefen.", 13.sp, cp34(S_SUB35), maxLines = 3)
+            } else T34(b?.summary ?: "Åpne Skjoldlab for å lage briefen.", 13.sp, cp34(S_SUB35), maxLines = 3)
             Spacer(GlanceModifier.defaultWeight())
             T34("Åpne brief ›", 12.sp, cp34(S_BLUE35), FontWeight.Bold)
         }
@@ -528,7 +528,7 @@ private fun S44Brief35(b: Brief34?, pose: Int, say: String?) {
             Spacer(GlanceModifier.width(10.dp))
             Column(GlanceModifier.defaultWeight()) {
                 T34(briefTitle34(b?.kind ?: briefKind34()), 16.sp, cp34(S_INK35), FontWeight.Bold)
-                T34(say ?: b?.summary ?: "Åpne Homelab for å lage briefen.", 12.5.sp, cp34(S_SUB35), if (say != null) FontWeight.Bold else FontWeight.Normal, maxLines = 2)
+                T34(say ?: b?.summary ?: "Åpne Skjoldlab for å lage briefen.", 12.5.sp, cp34(S_SUB35), if (say != null) FontWeight.Bold else FontWeight.Normal, maxLines = 2)
             }
         }
         Spacer(GlanceModifier.height(10.dp))
