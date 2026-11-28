@@ -56,7 +56,7 @@ const tog = (on, attrs, n, s) => `<button class="p24-tog" ${attrs} role="switch"
 function addCard() {
   const f = BD.f ?? (BD.f = f0()), G = BD.d?.google ?? {}, H = BD.d?.ha ?? {};
   const dests = [['google', 'Google Kalender', G.connected], ['ha', 'Home Assistant', !!H.entityId], ['local', 'Bare her', true]].filter((x) => x[2]);
-  const note = f.saveTo === 'google' ? `Lagres som årlig heldagshendelse i Google Kalender${G.email ? ` på ${G.email}` : ''}.` : f.saveTo === 'ha' ? `Lagres i ${H.entityId} via Home Assistant.` : BD.local ? 'Lagres bare på denne enheten. Serveren støtter ikke bursdager ennå.' : 'Lagres bare i Homelab. Koble til en kalender for å synke.';
+  const note = f.saveTo === 'google' ? `Lagres som årlig heldagshendelse i Google Kalender${G.email ? ` på ${G.email}` : ''}.` : f.saveTo === 'ha' ? `Lagres i ${H.entityId} via Home Assistant.` : BD.local ? 'Lagres bare på denne enheten. Serveren støtter ikke bursdager ennå.' : 'Lagres bare i Skjoldlab. Koble til en kalender for å synke.';
   return `<form class="p24-bdadd" data-p24form="bdsave"><b class="p24-h22">${BD.editId ? 'Rediger bursdag' : 'Ny bursdag'}</b>
     <input class="p24-in" data-p24in="bdf" data-k="name" value="${esc(f.name)}" placeholder="Navn" maxlength="60" autocomplete="off">
     <div class="p24-dmy"><select class="p24-in" data-p24in="bdf" data-k="day">${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}"${+f.day === i + 1 ? ' selected' : ''}>${i + 1}.</option>`).join('')}</select>

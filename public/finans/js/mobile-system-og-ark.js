@@ -396,7 +396,7 @@ export function sysView() {
     <div class="n31-top"><a class="n31-back" href="${back}" data-swipeback aria-label="Tilbake">${CHEV}<span>Tilbake</span></a><span class="n31-k">Programvareoppdatering</span><h1 class="n31-h">System</h1></div>
     <section class="n31-hero" aria-label="Nordlys OS ${esc(nv)}"><i class="n31-arc a1" aria-hidden="true"></i><i class="n31-arc a2" aria-hidden="true"></i>${P36.sherlockHtml()}
       <div class="n31-hr"><span class="n31-big">${esc(big)}</span>${adm ? `<button type="button" class="n31-chk" data-p30="upchk" ${k === 'run' || UP.chk ? 'disabled' : ''}>${UP.chk ? 'Ser etter …' : 'Se etter'}</button>` : ''}</div>
-      <div class="n31-hb"><span class="n31-hs">${esc(hstate)}</span><span class="n31-name">Nordlys<span>OS</span></span><span class="n31-host">Homelab · ${esc(location.hostname)}</span>
+      <div class="n31-hb"><span class="n31-hs">${esc(hstate)}</span><span class="n31-name">Nordlys<span>OS</span></span><span class="n31-host">Skjoldlab · ${esc(location.hostname)}</span>
         ${P ? `<div class="n31-prog p36-cpw">${cm ? P36.carpOnBar(P.pct, 34, cm) : ''}<span class="n31-bar"><i style="width:${P.pct}%"></i></span><span class="n31-pl"><span>${esc(P.text)}</span><span class="p30-mono">${P.pct} %</span></span>
           <div class="n31-steps">${STEPS.map(([, n], i) => `<span class="${i < si ? 'ok' : i === si ? 'on' : ''}">${i < si ? '✓' : i === si ? glimt(14, 'think') : '○'} ${esc(n)}</span>`).join('')}</div></div>` : ''}</div></section>
     <div class="n31-card"><div class="n31-row"><span class="m-grow"><b>Programvareversjon</b><span class="p30-mono">${esc(verLine)}</span></span><span class="n31-inst${fresh ? ' ok' : ''}">${esc(inst)}</span></div>
@@ -412,7 +412,7 @@ export function sysView() {
 export function sysBottom() {
   if (m.screen !== 'nordlys' || !updAdmin()) return '';
   const k = upState(), P = k === 'run' ? progress() : null;
-  const [lab, sub, cls] = k === 'run' ? [`Oppdaterer … ${P.pct} %`, 'Du kan bruke Homelab mens den oppdateres.', 'run']
+  const [lab, sub, cls] = k === 'run' ? [`Oppdaterer … ${P.pct} %`, 'Du kan bruke Skjoldlab mens den oppdateres.', 'run']
     : k === 'done' ? ['Ferdig', 'Endringene er aktive på web og i appen.', 'ok']
     : k === 'fresh' ? [UP.chk ? 'Ser etter …' : 'Du har siste versjon', 'Sist sjekket nå', 'off']
     : k === 'fail' ? ['Prøv igjen', U.d?.status?.error || 'Oppdateringen feilet', '']

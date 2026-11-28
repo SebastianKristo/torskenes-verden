@@ -238,7 +238,7 @@ async function avSearch() {
   if (q.length < 2) { AV.res = null; AV.sErr = ''; draw(); return; }
   AV.busy = true; draw();
   try { AV.res = await hlApi(`/ruter/search?q=${encodeURIComponent(q)}`); AV.sErr = ''; }
-  catch (e) { AV.res = []; AV.sErr = e.status === 404 ? 'Søk etter stopp krever en nyere server. Oppdater Homelab.' : e.message; }
+  catch (e) { AV.res = []; AV.sErr = e.status === 404 ? 'Søk etter stopp krever en nyere server. Oppdater Skjoldlab.' : e.message; }
   AV.busy = false; draw();
   const el = document.getElementById('p16-avq'); if (el) { el.focus({ preventScroll: true }); el.setSelectionRange(el.value.length, el.value.length); }
 }
@@ -265,7 +265,7 @@ export const FM = { d: null, err: '', sel: null, track: {}, zone: null, zoneMode
 let mapEl = null, map = null, layer = null, famTimer = null, watchId = null;
 export async function famLoad() {
   try { FM.d = await hlApi('/family'); if (Array.isArray(FM.d?.members)) FM.d.members = P22.groupMembers(FM.d.members); FM.err = ''; }
-  catch (e) { FM.err = e.status === 404 ? 'Familie og kart krever en nyere server. Oppdater Homelab.' : e.message; }
+  catch (e) { FM.err = e.status === 404 ? 'Familie og kart krever en nyere server. Oppdater Skjoldlab.' : e.message; }
   if (FM.sel) await trackLoad(FM.sel);
   clearTimeout(famTimer);
   famTimer = setTimeout(() => { if (m.screen === 'fam') famLoad().then(() => { draw(); }).catch(() => {}); }, 30000);

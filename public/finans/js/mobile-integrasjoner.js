@@ -31,17 +31,17 @@ const META = {
   google: ['Informasjon', 'G', '#4285F4', 'OAuth-klient for Google Kalender', [['Lag en OAuth-klient', 'console.cloud.google.com → API-er og tjenester → Legitimasjon → Opprett OAuth-klient-ID (Nettapplikasjon).'], ['Omdirigering', 'Legg inn https://<din adresse>/api/birthdays/google/callback som autorisert omdirigerings-URI.']]],
   entur: ['Transport og pakker', 'R', '#d0605a', 'Sanntid for avganger', [['Velg et navn', 'Entur krever en identifikator på formen «firma-app». Ingen nøkkel trengs.']]],
   mybring: ['Transport og pakker', 'B', '#7BC144', 'Sporing hos Posten og Bring', [['Lag nøkkel', 'Logg inn på mybring.com → Innstillinger → API. Opprett en nøkkel og kopier den.'], ['Bruker', 'API-brukeren er e-posten du logger inn med.']]],
-  postnord: ['Transport og pakker', 'PN', '#00A0D6', 'Sporing uten konto og uten nøkkel', [['Ingen oppsett', 'Lim inn et PostNord-nummer i Sporing (00370…, 2 bokstaver + 9 sifre + SE/DK/NO/FI). Homelab bruker det offentlige sporingsoppslaget, som postnord.no. Teststatus: «OK · offentlig endepunkt».'], ['API-nøkkel (valgfri)', 'Har du en nøkkel fra developer.postnord.com, brukes det offisielle API-et først.']]], // prompt 41
+  postnord: ['Transport og pakker', 'PN', '#00A0D6', 'Sporing uten konto og uten nøkkel', [['Ingen oppsett', 'Lim inn et PostNord-nummer i Sporing (00370…, 2 bokstaver + 9 sifre + SE/DK/NO/FI). Skjoldlab bruker det offentlige sporingsoppslaget, som postnord.no. Teststatus: «OK · offentlig endepunkt».'], ['API-nøkkel (valgfri)', 'Har du en nøkkel fra developer.postnord.com, brukes det offisielle API-et først.']]], // prompt 41
   parcelsapp: ['Transport og pakker', 'PA', '#4B5BD6', 'Reserve for alle transportører', [['Hent nøkkel', 'parcelsapp.com → API → Dashboard. Gratisnivået holder for vanlig bruk.']]],
   t212: ['Økonomi', 'T', '#13a37f', 'Aksjer og kontoer', null],
   bank: ['Økonomi', 'BK', '#2b5d8a', 'Banker og filimport', null],
-  imap: ['Økonomi', '@', '#6d4aff', 'IMAP eller Proton Mail Bridge', [['Lag app-passord', 'Gmail: Google-konto → Sikkerhet → App-passord. Proton: bruk Bridge-passordet fra Proton Mail Bridge.'], ['Videresend', 'Send kvitteringer til mottaksadressen, eller la Homelab lese en egen mappe.']]],
+  imap: ['Økonomi', '@', '#6d4aff', 'IMAP eller Proton Mail Bridge', [['Lag app-passord', 'Gmail: Google-konto → Sikkerhet → App-passord. Proton: bruk Bridge-passordet fra Proton Mail Bridge.'], ['Videresend', 'Send kvitteringer til mottaksadressen, eller la Skjoldlab lese en egen mappe.']]],
   finn: ['Økonomi', 'F', '#0063FB', 'Varsler og handler', [['Varsler', 'Lagre søk på Finn med varsel til e-postadressen over.']]],
   ai: ['AI', 'G', '#4b6cf0', 'AI-tolkning av kvitteringer og søk', null],
   cloudflare: ['Informasjon', 'CF', '#F38020', 'Domener, trafikk og oppetid', [['Lag token', 'dash.cloudflare.com → Min profil → API-tokener → Opprett. Velg malen «Les analyser» for alle soner.'], ['Konto-ID', 'Står i høyre kolonne på oversikten for et domene.']]],
   met: ['Informasjon', 'Yr', '#1f8fd6', 'Værvarsel', [['Identifiser deg', 'MET krever en User-Agent med kontaktinfo. Ingen nøkkel.']]],
   map: ['Informasjon', '◎', '#3f7a6e', 'Kartverket, MapTiler og Stadia', null],
-  icons: ['Annet', '✦', '#5b6478', 'Iconify via Homelab-cache', null],
+  icons: ['Annet', '✦', '#5b6478', 'Iconify via Skjoldlab-cache', null],
   photos: ['Annet', '▣', '#6b5a3a', 'Bakgrunnsbilder fra Unsplash og Pexels', null],
   // Prompt 43 (claude-code-integrasjoner-media.md): MEDIA-gruppen med steg-for-steg-oppsett. Kodeblokkene kan kopieres med ett trykk.
   sonarr: ['Media', 'So', '#2f9fd8', 'Serier · søk og nedlasting', [
@@ -62,7 +62,7 @@ const META = {
   qbittorrent: ['Media', 'qB', '#2f67ba', 'Nedlastinger, kø og fartsgrense', [
     { t: 'Slå på Web UI', s: 'qBittorrent → Verktøy → Innstillinger → Web UI → huk av «Web User Interface», port 8080. I Docker-imaget linuxserver/qbittorrent er det på fra start, og loggen viser et midlertidig passord første gang.', code: 'docker logs qbittorrent | grep -i password' },
     { t: 'Eget brukernavn og passord', s: 'Under Autentisering: bytt brukernavn og sett et sterkt passord. Skriv de samme her.' },
-    { t: 'Tillat bare Homelab-serveren', s: 'Har du «Bypass authentication for clients in whitelisted IP subnets» på, legg bare inn serverens IP. Ikke åpne Web UI mot internett; appen går via home.kristo.no.' },
+    { t: 'Tillat bare Skjoldlab-serveren', s: 'Har du «Bypass authentication for clients in whitelisted IP subnets» på, legg bare inn serverens IP. Ikke åpne Web UI mot internett; appen går via home.kristo.no.' },
     { t: 'Kategorier og mapper', s: 'Høyreklikk i Kategorier → Legg til: tv-sonarr → /data/downloads/tv og radarr → /data/downloads/film. Magnet-lenker du legger til selv kan få en av disse eller ingen.' },
     { t: 'Varsel når en nedlasting er ferdig', s: 'Innstillinger → Nedlastinger → «Kjør eksternt program når torrent er ferdig»:', code: 'curl -s -X POST https://home.kristo.no/api/media/hook/qbit -d "hash=%I&name=%N"' },
     { t: 'Alt-hastighet', s: 'Innstillinger → Fart → Alternative fartsgrenser, f.eks. 5 MB/s ned og 1 MB/s opp. Knappen i Media slår den av og på.' }]],
@@ -73,7 +73,7 @@ const META = {
     { t: 'Indeksere bak Cloudflare', s: 'Kjør FlareSolverr og legg den til under Settings → Indexers → + → FlareSolverr med taggen flaresolverr. Sett samme tagg på indekseren som blir stoppet.', code: 'docker run -d --name flaresolverr -p 8191:8191 ghcr.io/flaresolverr/flaresolverr' },
     { t: 'Varsler', s: 'Settings → Notifications → + → Webhook, On Health Issue.', code: 'https://home.kristo.no/api/media/hook/prowlarr' }]],
   jellyfin: ['Media', 'Je', '#8a5ad6', 'Spill av og oppdater biblioteket', [
-    { t: 'Lag API-nøkkel', s: 'Dashbord → Avansert → API-nøkler → +. Kall den Homelab.' },
+    { t: 'Lag API-nøkkel', s: 'Dashbord → Avansert → API-nøkler → +. Kall den Skjoldlab.' },
     { t: 'Bibliotek', s: 'Bibliotekene må peke på /data/media/tv og /data/media/film, de samme mappene som Sonarr og Radarr.' },
     { t: 'Oppdater når noe er nytt', s: 'Sonarr og Radarr → Settings → Connect → + → Emby / Jellyfin. Samme adresse og API-nøkkel.' },
     { t: 'Spill av fra Media', s: 'Velg Jellyfin under Media → ⚙ → Spill av med. «▶ Spill av» åpner riktig episode eller film.' }]],

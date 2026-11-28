@@ -49,7 +49,7 @@ function colorsBox() {
 /** Prompt 29: Kalender på web med toppmeny eller i fullskjerm (calendar_web_layout). */
 function layoutBox() {
   const v = webLayout(), seg = (k, n) => `<button type="button" class="kal-seg-b kal-seg40-b" data-kal-layout="${k}" aria-pressed="${v === k}">${n}</button>`;
-  return `<section class="sg"><h3 class="sg-t">Kalender på web</h3><div class="sg-box"><div class="sg-row"><span class="sg-txt"><b>Visning</b><span>${v === 'full' ? 'Kalenderen dekker hele vinduet uten Homelab-menyen. ✕ eller Esc lukker.' : 'Homelab-menyen øverst, kalenderen fyller resten.'}</span></span>
+  return `<section class="sg"><h3 class="sg-t">Kalender på web</h3><div class="sg-box"><div class="sg-row"><span class="sg-txt"><b>Visning</b><span>${v === 'full' ? 'Kalenderen dekker hele vinduet uten Skjoldlab-menyen. ✕ eller Esc lukker.' : 'Skjoldlab-menyen øverst, kalenderen fyller resten.'}</span></span>
     <span class="kal-seg kal-seg40" role="group" aria-label="Visning">${seg('menu', 'Med toppmeny')}${seg('full', 'Fullskjerm')}</span></div></div>
     <div class="sg-note">Valget huskes for deg og brukes neste gang Kalender åpnes. I fullskjerm lukker ✕ eller Esc kalenderen.</div></section>`;
 }

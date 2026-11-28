@@ -334,7 +334,7 @@ export const findSel = (sel) => { tagAnchors(); const id = /^\[data-hl="/.test(s
    ===================================================================== */
 /** «Glimt fikk ikke svar fra {modell}: {feil}». Serveren kan sende {error, model}; ellers brukes feilteksten. */
 export function aiErrText(e, model) {
-  const msg = String(e?.message ?? e ?? 'ukjent feil').replace(/^Homelab svarte /, 'serveren svarte ');
+  const msg = String(e?.message ?? e ?? 'ukjent feil').replace(/^Skjoldlab svarte /, 'serveren svarte ');
   if (/^Glimt fikk ikke svar/.test(msg)) return msg;
   return `Glimt fikk ikke svar fra ${model || e?.model || 'modellen'}: ${msg}`;
 }

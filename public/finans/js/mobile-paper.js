@@ -165,15 +165,15 @@ const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 export const FIN_MAIN = ['hjem', 'liste', 'finn', 'fmer'];
 export const FIN_SUB = ['budsjett', 'kv', 'fast', 'konto', 'aks', 'sub', 'dir', 'imp', 'rap', 'sok', 'skann', 'opp'];
 export const ctxOf = (scr) => (scr === 'dom' ? 'dom' : FIN_MAIN.includes(scr) || FIN_SUB.includes(scr) ? 'fin' : 'main');
-const ABO_BACK = { mer: 'Mer', hl: 'Homelab', hjem: 'Oversikt', fmer: 'Mer', liste: 'Liste', finn: 'Finn', sok: 'Søk', set: 'Innstillinger', brief: 'Brief', huske: 'Gjøremål', kal: 'Kalender' };
-const NAMES = { hl: 'Homelab', mer: 'Mer', fmer: 'Mer', hjem: 'Oversikt', liste: 'Transaksjoner', finn: 'Finn', mat: 'Mat', spor: 'Sporing', set: 'Innstillinger', sok: 'Søk', dom: 'Domener' };
+const ABO_BACK = { mer: 'Mer', hl: 'Skjoldlab', hjem: 'Oversikt', fmer: 'Mer', liste: 'Liste', finn: 'Finn', sok: 'Søk', set: 'Innstillinger', brief: 'Brief', huske: 'Gjøremål', kal: 'Kalender' };
+const NAMES = { hl: 'Skjoldlab', mer: 'Mer', fmer: 'Mer', hjem: 'Oversikt', liste: 'Transaksjoner', finn: 'Finn', mat: 'Mat', spor: 'Sporing', set: 'Innstillinger', sok: 'Søk', dom: 'Domener' };
 // Hvor pila øverst til venstre går: Finans-fanene og de andre hovedfanene går hjem, undersider til forelderen.
 // Prompt 24: i profilene Finans + Boliger og Boliger-profil er Boliger roten. Finans-fanene og Finans → Mer har ingen
 // tilbake-knapp, og all «tilbake til Hjem» går til Boliger (også fra Domener).
 function parentOf(scr) {
   const r0 = parentOf0(scr);
   // Fase 6 (Q3): «tilbake til Hjem» fra Økonomi er Homelab-skallet (/), ikke Homelab-siden inne i /finans/.
-  const r = r0[0] === 'hl' ? ['/', 'Homelab'] : r0;
+  const r = r0[0] === 'hl' ? ['/', 'Skjoldlab'] : r0;
   if (!P24.profRoot()) return r;
   if ((finScreens().includes(scr) || scr === 'fmer') && !(m.detail && ['liste', 'sok', 'hjem'].includes(scr)) && !(scr === 'dir' && m.sub) && !(scr === 'finn' && m.sub)) return [null, ''];
   return r[0] === 'hl' && scr !== 'hl' ? ['dir', 'Boliger'] : r;
@@ -186,19 +186,19 @@ function parentOf0(scr) {
   if (scr === 'set' && m.sub) return ['set', 'Alle innstillinger'];
   if (scr === 'mat' && m.sub) return ['mat', 'Mat'];
   // Domener: pila (og sveip tilbake) går alltid hjem, også når Domener ble åpnet fra Mer.
-  if (scr === 'dom') return m.sub === 'admin' ? ['dom', 'Domener'] : ['hl', 'Homelab'];
+  if (scr === 'dom') return m.sub === 'admin' ? ['dom', 'Domener'] : ['hl', 'Skjoldlab'];
   if (scr === 'skann' && m.rc) return ['back', 'Kvitteringer'];
   if (scr === 'aks' && m.sub) return ['aks', 'Aksjer'];
   if (scr === 'dir' && m.sub) return ['dir', 'Boliger'];
-  if (['avg', 'fam', 'vaer', 'huske'].includes(scr)) return ['hl', 'Homelab'];
+  if (['avg', 'fam', 'vaer', 'huske'].includes(scr)) return ['hl', 'Skjoldlab'];
   if (scr === 'imp') return ['set', 'Innstillinger']; // O3: Import bor i Innstillinger
-  if (finScreens().includes(scr) || scr === 'fmer' || scr === 'hjem') return ['hl', 'Homelab'];
+  if (finScreens().includes(scr) || scr === 'fmer' || scr === 'hjem') return ['hl', 'Skjoldlab'];
   // Prompt 38: Abonnement går tilbake dit det ble åpnet fra (Mer, Hjem, Oversikt, Finans → Mer, Innstillinger, brief).
   if (scr === 'sub' && m.aboFrom && m.aboFrom !== 'sub' && ABO_BACK[m.aboFrom]) return [m.aboFrom, ABO_BACK[m.aboFrom]];
   if (FIN_SUB.includes(scr)) return ['fmer', 'Mer'];
   if (['media', 'nyheter'].includes(scr)) return ['mer', 'Mer'];
-  if (scr === 'set') return [m.setFrom && m.setFrom !== 'set' ? m.setFrom : 'hl', NAMES[m.setFrom] ?? 'Homelab'];
-  return ['hl', 'Homelab'];
+  if (scr === 'set') return [m.setFrom && m.setFrom !== 'set' ? m.setFrom : 'hl', NAMES[m.setFrom] ?? 'Skjoldlab'];
+  return ['hl', 'Skjoldlab'];
 }
 
 /** Fase 6 (Q4): filtrene øverst på Faste betalinger (Abonnementer = sub, Faste utgifter = fast, Planlagte trekk = egen side med saldoprognose). */

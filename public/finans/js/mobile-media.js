@@ -75,7 +75,7 @@ async function rApi(sub, opts) {
   try { return await mApi(`${RADP}${sub}`, opts); }
   catch (e) { if (e.status === 404 && RADP === '/movies') { try { const r = await mApi(`/movie${sub}`, opts); RADP = '/movie'; return r; } catch (e2) { throw e2; } } throw e; }
 }
-const errText = (e) => (e?.status === 401 ? 'Utlogget fra Homelab · logg inn igjen' : e?.status === 504 ? 'Tjenesten brukte for lang tid · prøv igjen' : e?.status === 404 ? 'Krever en nyere Homelab-server' : e?.status === 403 ? 'Du har ikke tilgang til Media. Be en administrator om tilgang.' : e?.status === 503 || /ECONNREFUSED|ikke konfigurert|not configured/i.test(e?.message ?? '') ? 'Tjenesten er ikke satt opp eller svarer ikke' : e?.message ?? 'Noe gikk galt');
+const errText = (e) => (e?.status === 401 ? 'Utlogget fra Skjoldlab · logg inn igjen' : e?.status === 504 ? 'Tjenesten brukte for lang tid · prøv igjen' : e?.status === 404 ? 'Krever en nyere Skjoldlab-server' : e?.status === 403 ? 'Du har ikke tilgang til Media. Be en administrator om tilgang.' : e?.status === 503 || /ECONNREFUSED|ikke konfigurert|not configured/i.test(e?.message ?? '') ? 'Tjenesten er ikke satt opp eller svarer ikke' : e?.message ?? 'Noe gikk galt');
 async function load(key, fn, force = false, max = 20000) {
   if (D.busy[key] || (!force && D.t[key] && Date.now() - D.t[key] < max)) return;
   D.busy[key] = true;
@@ -269,12 +269,12 @@ const poster = (x, w, h, cls = '', inner = '') => `<span class="p43-pst ${cls}" 
 const toggle = (on) => `<span class="p43-tg${on ? ' on' : ''}" aria-hidden="true"><i></i></span>`;
 const empty = (key, what) => {
   if (D.err.forbid) return `<div class="p43-empty"><b>Ingen tilgang</b><span>${esc(D.err.forbid)}</span></div>`;
-  if (D.miss[key]) return `<div class="p43-empty"><b>${esc(what)} er ikke tilgjengelig ennå</b><span>Media krever en nyere Homelab-server. Oppdater serveren, og sett opp tjenestene under Innstillinger → Tilkoblinger → Media.</span><a class="p43-btn" href="#/set/integ">Åpne Integrasjoner ›</a></div>`;
+  if (D.miss[key]) return `<div class="p43-empty"><b>${esc(what)} er ikke tilgjengelig ennå</b><span>Media krever en nyere Skjoldlab-server. Oppdater serveren, og sett opp tjenestene under Innstillinger → Tilkoblinger → Media.</span><a class="p43-btn" href="#/set/integ">Åpne Integrasjoner ›</a></div>`;
   // Prompt 44 (claude-code-media-mobil-ikke-innlogget.md): samme kilde som Innstillinger (backend-status). Skill mellom «Ikke satt opp»,
   // «Svarer ikke» og «Utlogget fra Homelab» – aldri «ikke logget inn» når backend bare er treg.
   const sk = { upc: 'sonarr', ser: 'sonarr', mov: 'radarr', tor: 'qbittorrent', idx: 'prowlarr' }[key];
   const so = sk && Array.isArray(D.status?.services) ? D.status.services.find((y) => String(y.id ?? y.name).toLowerCase().replace('qbit', 'qbittorrent').replace('qbittorrenttorrent', 'qbittorrent') === sk) : null;
-  if (D.err[key] && /Utlogget/.test(D.err[key])) return `<div class="p43-empty"><b>Utlogget fra Homelab</b><span>Logg inn igjen for å se ${esc(what)}.</span><button type="button" class="p43-btn" data-p43m="relogin">Logg inn</button></div>`;
+  if (D.err[key] && /Utlogget/.test(D.err[key])) return `<div class="p43-empty"><b>Utlogget fra Skjoldlab</b><span>Logg inn igjen for å se ${esc(what)}.</span><button type="button" class="p43-btn" data-p43m="relogin">Logg inn</button></div>`;
   if (D.err[key] && so && so.configured === false && !so.mock) return `<div class="p43-empty"><b>${esc(what)} er ikke satt opp</b><span>Legg inn adresse og API-nøkkel på serveren under Tilkoblinger → Media.</span><a class="p43-btn" href="#/set/integ">Åpne Integrasjoner ›</a></div>`;
   if (D.err[key]) return `<div class="p43-empty"><b>${esc(what)} svarer ikke</b><span>${esc(D.err[key])}</span><span class="p43-row"><button type="button" class="p43-btn" data-p43m="retry">Prøv igjen</button><a class="p43-btn ghost" href="#/set/integ">Integrasjoner ›</a></span></div>`;
   return '<div class="m-spin"></div>';
@@ -1067,7 +1067,7 @@ async function idxSave() {
     const ms = r?.ms ?? Math.round(performance.now() - t0), apps = [a.son && 'Sonarr', a.rad && 'Radarr'].filter(Boolean);
     haptic('ok'); flash(r?.message ?? `${x.name} lagt til · svarte på ${ms} ms${apps.length ? ` · synket til ${apps.join(' og ')}` : ''}`);
     M.sh = null; M.ia = null; await loadIdx(true);
-  } catch (e) { a.busy = false; a.err = e.status === 404 ? 'Krever en nyere Homelab-server' : e.message; haptic('err'); }
+  } catch (e) { a.busy = false; a.err = e.status === 404 ? 'Krever en nyere Skjoldlab-server' : e.message; haptic('err'); }
   draw();
 }
 export function input43m(e, t) {

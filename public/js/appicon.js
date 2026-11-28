@@ -3,8 +3,8 @@
 // tegnes som SVG og settes som favicon og apple-touch-icon.
 export const ICONS = [['hus', 'Huset med stativ'], ['monogram', 'Papir-monogram'], ['rom', 'Fire rom']];
 // Prompt 39: standardikonet er «Papir-monogram» (H· på rødt med brettet hjørne). Valgt ikon beholdes.
-const app = { name: 'Homelab', icon: 'monogram' };
-export const appName = () => app.name || 'Homelab';
+const app = { name: 'Skjoldlab', icon: 'monogram' };
+export const appName = () => app.name || 'Skjoldlab';
 export const appIcon = () => app.icon || 'monogram';
 
 const escX = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -50,7 +50,7 @@ function touchPng(svg) {
 
 /** Setter navn og ikon i siden (favicon, apple-touch-icon og tittelens etternavn). */
 export async function applyAppIdentity(v = {}) {
-  if (v.name !== undefined) app.name = String(v.name || '').trim() || 'Homelab';
+  if (v.name !== undefined) app.name = String(v.name || '').trim() || 'Skjoldlab';
   if (v.icon !== undefined) app.icon = ICONS.some(([k]) => k === v.icon) ? v.icon : 'monogram';
   const svg = iconSvg();
   setLink('icon', dataUrl(svg), 'image/svg+xml');

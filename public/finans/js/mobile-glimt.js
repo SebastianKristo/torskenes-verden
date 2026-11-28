@@ -518,7 +518,7 @@ export function trialBody() {
   return `<form class="p31-trai" data-p31f="trparse"><span class="p31-trl">✦ SKRIV DET MED EGNE ORD</span><div><input id="p31-trai" data-p31in="ai" value="${esc(T.ai)}" placeholder="Viaplay gratis i 14 dager, påminn meg" enterkeyhint="go" autocomplete="off" aria-label="Beskriv prøveperioden"><button type="submit">Fyll ut</button></div></form>
     <div class="s28-list">${fld('Tjeneste', 'p31-trs', T.service, 'Viaplay', 'text', 'text', 0)}${fld('Prøven slutter', 'p31-tre', T.end, '', 'date', 'text', 1)}${fld('Pris etterpå', 'p31-trp', T.price, '149 kr/mnd', 'text', 'decimal', 2)}</div>
     <div class="s28-cyc"><span class="s28-lab">VARSLE MEG</span><div class="p31-rems">${REMS.map(([d, n]) => `<button type="button" data-p31="trrem" data-d="${d}" aria-pressed="${T.rem.includes(d)}">${n}</button>`).join('')}</div></div>
-    <div class="p31-pv" aria-label="Forhåndsvisning av varselet"><span class="p31-pvi">H</span><span class="m-grow"><span class="p31-pvh"><b>HOMELAB</b><span>${esc(pvWhen)}</span></span><b>${esc(pvT)}</b><span>${esc(pvB)}</span></span></div>
+    <div class="p31-pv" aria-label="Forhåndsvisning av varselet"><span class="p31-pvi">H</span><span class="m-grow"><span class="p31-pvh"><b>SKJOLDLAB</b><span>${esc(pvWhen)}</span></span><b>${esc(pvT)}</b><span>${esc(pvB)}</span></span></div>
     <button type="button" class="s28-pri" data-p31="trsave" ${T.busy ? 'disabled' : ''}>${T.busy ? 'Lagrer …' : 'Lagre påminnelse'}</button>`;
 }
 async function trialSave(after) {

@@ -371,9 +371,9 @@ async function applyPreset() {
   if (!navigator.onLine) { toast('Endringer krever nett. Prøv igjen når du er tilkoblet.'); return; }
   try {
     if (isNew) {
-      const name = U.name.trim() && U.name !== 'Nytt skap' && U.name !== 'Tilleggsskap (3D-print)' ? U.name.trim() : 'Skjold Lab-hylla';
+      const name = U.name.trim() && U.name !== 'Nytt skap' && U.name !== 'Tilleggsskap (3D-print)' ? U.name.trim() : 'Verksted-hylla';
       const r = await sk('/cabinets', { method: 'POST', json: { name, preset: { id: PRESET81.id, etasjer: e } } });
-      toast('Skjold Lab-hylla er lagt til');
+      toast('Verksted-hylla er lagt til');
       await loadCabs(true); S.setup = null; S.cabId = r.id ?? S.cabId;
       go(`#/skjold/oppsett/${encodeURIComponent(r.id)}`);
       return;

@@ -24,7 +24,7 @@ function observe() {
 }
 
 for (const p of PROFILER) {
-  test(`Skjold Lab: ingen layoutskift i siden under lasting (${p.navn})`, async (t) => {
+  test(`Verksted: ingen layoutskift i siden under lasting (${p.navn})`, async (t) => {
     if (!E) return t.skip('ingen nettleser');
     const ctx = await E.browser.newContext({ ...p.ctx, serviceWorkers: 'block' });
     t.after(() => ctx.close());
@@ -40,7 +40,7 @@ for (const p of PROFILER) {
     await page.waitForTimeout(p.vent);
     const skift = await page.evaluate(() => window.__sk);
     const sum = skift.reduce((a, x) => a + x.v, 0);
-    assert.ok(sum < 0.05, `CLS i Skjold Lab ${sum.toFixed(3)}: ${skift.map((x) => `${x.v.toFixed(3)} ${x.n}`).join(' | ')}`);
+    assert.ok(sum < 0.05, `CLS i Verksted ${sum.toFixed(3)}: ${skift.map((x) => `${x.v.toFixed(3)} ${x.n}`).join(' | ')}`);
     assert.equal(await page.locator('#sk76 .sk76-empty b', { hasText: 'Ingen deler ennå' }).count(), 0, 'mock-dataene har deler');
   });
 }

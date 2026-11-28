@@ -20,12 +20,12 @@ function show(n) {
   $('j-back').hidden = !(n === 2 || n === 3);
   $('j-lab').textContent = n <= 3 ? `STEG ${n} AV 3` : 'FERDIG';
   bars(Math.min(n, 3));
-  const H = { 1: ['Hei! Hva heter du?', `${data?.invitedBy ? `${data.invitedBy} har invitert deg` : 'Du er invitert'} til ${data?.serverName ?? 'Homelab'}.`],
+  const H = { 1: ['Hei! Hva heter du?', `${data?.invitedBy ? `${data.invitedBy} har invitert deg` : 'Du er invitert'} til ${data?.serverName ?? 'Skjoldlab'}.`],
     2: ['Velg et passord', 'Du logger inn med brukernavnet og passordet. Passkey kan legges til etterpå.'],
     3: ['Hva vil du dele?', 'Forslaget er fra den som inviterte deg. Du kan endre det når som helst i Innstillinger.'],
     4: ['Velkommen!', ''] }[n];
   $('j-h').textContent = H[0]; $('j-sub').textContent = H[1];
-  $('j-btn').textContent = n === 3 ? 'Bli med' : n === 4 ? 'Åpne Homelab' : 'Neste';
+  $('j-btn').textContent = n === 3 ? 'Bli med' : n === 4 ? 'Åpne Skjoldlab' : 'Neste';
   const f = form.querySelector(`[data-step="${n}"] input`); if (f) setTimeout(() => f.focus(), 30);
   err('');
 }
@@ -35,7 +35,7 @@ async function load() {
   const r = await post('/api/onboard51/preview', inv).catch(() => null);
   if (!r?.ok) { $('j-h').textContent = r?.j?.code === 'used' ? 'Invitasjonen er allerede brukt' : r?.j?.code === 'expired' ? 'Invitasjonen er utløpt' : 'Fant ikke invitasjonen'; $('j-sub').textContent = r?.j?.error ?? 'Sjekk nettet og prøv igjen.'; return; }
   data = r.j;
-  $('j-brand').textContent = data.serverName || 'Homelab';
+  $('j-brand').textContent = data.serverName || 'Skjoldlab';
   $('j-title').textContent = `Bli med, ${String(data.name).split(' ')[0]}`;
   $('j-name').value = data.name ?? '';
   $('j-user').value = data.usernameSuggestion ?? '';

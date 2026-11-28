@@ -29,19 +29,19 @@ test('fanetittelen følger Innstillinger og settes tilbake når de lukkes (E-B10
   if (!E) return t.skip('ingen nettleser');
   const { page, errors } = await open(t);
   await page.goto(`${BASE}/#/kalender`);
-  await page.waitForFunction(() => document.title === 'Kalender · Homelab', null, { timeout: 15_000 });
+  await page.waitForFunction(() => document.title === 'Kalender · Skjoldlab', null, { timeout: 15_000 });
   // Slik åpner menyene innstillingene (openSettings), med siden under i historikken.
   await page.evaluate(async () => { const src = [...document.scripts].map((x) => x.src).find((x) => /\/js\/app\.js/.test(x)); (await import(new URL('settings.js', src).href)).openSettings('look'); });
   assert.equal(await heading(page), 'Utseende');
-  await page.waitForFunction(() => document.title === 'Utseende · Innstillinger · Homelab', null, { timeout: 5_000 });
+  await page.waitForFunction(() => document.title === 'Utseende · Innstillinger · Skjoldlab', null, { timeout: 5_000 });
   await page.click('.set-nav [data-tab="varsel"]');
-  await page.waitForFunction(() => document.title === 'Varsler · Innstillinger · Homelab', null, { timeout: 5_000 });
+  await page.waitForFunction(() => document.title === 'Varsler · Innstillinger · Skjoldlab', null, { timeout: 5_000 });
   await page.click('[data-set-done]');
-  await page.waitForFunction(() => document.title === 'Kalender · Homelab', null, { timeout: 5_000 });
+  await page.waitForFunction(() => document.title === 'Kalender · Skjoldlab', null, { timeout: 5_000 });
   // Direkte lenke til en side i innstillingene.
   await page.goto(`${BASE}/#/innstillinger/konto`);
   await heading(page);
-  await page.waitForFunction(() => document.title === 'Konto og sikkerhet · Innstillinger · Homelab', null, { timeout: 5_000 });
+  await page.waitForFunction(() => document.title === 'Konto og sikkerhet · Innstillinger · Skjoldlab', null, { timeout: 5_000 });
   assert.deepEqual(errors, []);
 });
 

@@ -58,7 +58,7 @@ async function tfDisable() {
 }
 function tfOpen() { Object.assign(TF, { open: true, step: tfOn() ? 9 : 0, d: null, code: '', err: '', codes: [], saved: false, qr: false, cp: false, cc: false, pw: '', needPw: false, off: false }); haptic('tap'); draw(); }
 const TT = ['Velg metode', 'Koble til autentiseringsappen', 'Skriv inn koden', 'Lagre reservekodene', 'Totrinnsbekreftelse er på'];
-const TS = ['Du setter det opp her i appen. Det tar et minutt.', 'Trykk knappen, så legger autentiseringsappen på denne telefonen inn Homelab av seg selv.', 'Skriv de 6 sifrene som vises i autentiseringsappen nå.', 'Bruk en av disse hvis du mister telefonen. Hver kode virker én gang.', 'Kontoen din er nå beskyttet med passord og kode.'];
+const TS = ['Du setter det opp her i appen. Det tar et minutt.', 'Trykk knappen, så legger autentiseringsappen på denne telefonen inn Skjoldlab av seg selv.', 'Skriv de 6 sifrene som vises i autentiseringsappen nå.', 'Bruk en av disse hvis du mister telefonen. Hver kode virker én gang.', 'Kontoen din er nå beskyttet med passord og kode.'];
 export function tfLayer() {
   if (!TF.open) return '';
   const st = TF.step, sec = String(TF.d?.secret ?? '').replace(/\s/g, ''), grp = sec.replace(/(.{4})/g, '$1 ').trim();
@@ -114,7 +114,7 @@ export async function tfBind(k, x, e) {
     case 'tfqr': TF.qr = !TF.qr; draw(); return true;
     case 'tfnext': TF.step = 2; TF.err = ''; draw(); setTimeout(() => document.getElementById('p40-tfc')?.focus(), 60); return true;
     case 'tfcc': try { await navigator.clipboard?.writeText(TF.codes.join('\n')); } catch {} TF.cc = true; haptic('ok'); draw(); return true;
-    case 'tfshare': try { await navigator.share?.({ title: 'Homelab reservekoder', text: TF.codes.join('\n') }); } catch {} return true;
+    case 'tfshare': try { await navigator.share?.({ title: 'Skjoldlab reservekoder', text: TF.codes.join('\n') }); } catch {} return true;
     case 'tfsaved': TF.saved = !TF.saved; haptic('tab'); draw(); return true;
     case 'tffin': if (!TF.saved) return true; TF.step = 4; TF.st = { ...(TF.st ?? {}), enabled: true, backupLeft: TF.codes.length || TF.st?.backupLeft }; if (m.me) m.me.totp = true; haptic('ok'); draw(); return true;
     case 'tfregen': await tfRegen(); return true;

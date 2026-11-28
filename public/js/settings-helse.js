@@ -64,7 +64,7 @@ function platformStatus(kind) {
   const h = self?.health, src = String(h?.source ?? h?.sourceLabel ?? '');
   const on = mine.length > 0 && (!src || (kind === 'apple' ? /apple|healthkit|ios/i.test(src) : /connect|android/i.test(src)) || !!h);
   const dev = mine[0];
-  return { on, s: dev ? `Koblet til via appen · ${dev.name}${h?.updatedAt ? ` · synket ${ago(h.updatedAt)}` : ''}` : `Ingen ${kind === 'apple' ? 'iPhone' : 'Android-telefon'} med Homelab-appen`, devs: mine };
+  return { on, s: dev ? `Koblet til via appen · ${dev.name}${h?.updatedAt ? ` · synket ${ago(h.updatedAt)}` : ''}` : `Ingen ${kind === 'apple' ? 'iPhone' : 'Android-telefon'} med Skjoldlab-appen`, devs: mine };
 }
 
 /** Familie-fanen i Innstillinger. H = {group, row, note}. */
@@ -79,7 +79,7 @@ export function fam42View(H, sub) {
     : `Hent helsesensorer fra HA Companion · ${devs.length} ${devs.length === 1 ? 'enhet' : 'enheter'}`;
   const sh = F.fam?.me?.shareHealth ?? {};
   const chips = `<div class="f42-chips" role="group" aria-label="Hva deles med familien">${SHARE.map(([k, n]) => `<button type="button" class="f42-chip${sh[k] ? ' on' : ''}" data-f42-share="${k}" aria-pressed="${!!sh[k]}">${esc(n)}</button>`).join('')}</div>`;
-  const devRows = [...ap.devs.map((d) => ['Apple Health', d]), ...hc.devs.map((d) => ['Health Connect', d])].map(([k, d]) => row({ t: d.name || 'Enhet', s: `${k} · Homelab-appen${d.lastSeen ? ` · sist sett ${ago(d.lastSeen)}` : ''}`, v: d.battery != null ? `${Math.round(d.battery)} %` : '', k: 'enhet telefon helse' }));
+  const devRows = [...ap.devs.map((d) => ['Apple Health', d]), ...hc.devs.map((d) => ['Health Connect', d])].map(([k, d]) => row({ t: d.name || 'Enhet', s: `${k} · Skjoldlab-appen${d.lastSeen ? ` · sist sett ${ago(d.lastSeen)}` : ''}`, v: d.battery != null ? `${Math.round(d.battery)} %` : '', k: 'enhet telefon helse' }));
   return {
     groups: [
       group('Helse (Familie)', [
@@ -88,7 +88,7 @@ export function fam42View(H, sub) {
         row({ t: 'Home Assistant · Mobilapp', s: haS, v: linked ? `${linked} koblet` : '', btn: 'Velg', go: 'familie|hahealth', k: 'home assistant ha companion sensorer skritt puls søvn' }),
         row({ t: 'Hva deles med familien', s: 'Skritt, søvn, puls, aktivitet, trening og vekt. Hver person velger selv i sin app eller her. Trening og vekt er av til du slår dem på.', k: 'deling helse personvern trening vekt' }),
         chips,
-      ], 'Apple Health og Health Connect kan bare leses av Homelab-appen på telefonen. Den sender dataene dine hit omtrent hvert 15. minutt til din egen Helse-side. Familien ser bare det du har valgt å dele.'),
+      ], 'Apple Health og Health Connect kan bare leses av Skjoldlab-appen på telefonen. Den sender dataene dine hit omtrent hvert 15. minutt til din egen Helse-side. Familien ser bare det du har valgt å dele.'),
       devRows.length ? group('Dine enheter', devRows) : null,
     ].filter(Boolean),
   };
@@ -119,7 +119,7 @@ function haView(H) {
     const dr = F.draft[d.id] ?? { personId: null, sensors: [] }, has = d.sensors.length > 0, m = mOf(dr.personId);
     const os = kindOf(d) === 'tablet' ? 'tablet' : d.platform === 'ios' ? 'ios' : d.platform === 'android' ? 'android' : 'other', [ib, ic, osn] = OSC[os];
     const icon = os === 'tablet' ? '<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M11 18h2"/>' : '<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>';
-    const chips = has && m ? `<div class="ha45-chips">${d.sensors.map((k) => { const on = dr.sensors.includes(k); return `<button type="button" class="ha45-chip${on ? ' on' : ''}" data-f45-sen="${esc(d.id)}" data-k="${esc(k)}" aria-pressed="${on}">${on ? '✓ ' : ''}${esc(SENS[k] ?? k.replace(/_/g, ' '))}</button>`; }).join('')}</div>${os === 'ios' ? '<span class="ha45-ios">Begrenset på iPhone: bare skritt, etasjer og aktivitet. Puls og søvn krever Homelab-appen.</span>' : ''}` : '';
+    const chips = has && m ? `<div class="ha45-chips">${d.sensors.map((k) => { const on = dr.sensors.includes(k); return `<button type="button" class="ha45-chip${on ? ' on' : ''}" data-f45-sen="${esc(d.id)}" data-k="${esc(k)}" aria-pressed="${on}">${on ? '✓ ' : ''}${esc(SENS[k] ?? k.replace(/_/g, ' '))}</button>`; }).join('')}</div>${os === 'ios' ? '<span class="ha45-ios">Begrenset på iPhone: bare skritt, etasjer og aktivitet. Puls og søvn krever Skjoldlab-appen.</span>' : ''}` : '';
     const stale = d.unavailableSince ? `<span class="ha45-ios">Ingen data fra ${esc(d.name)} siden ${new Date(d.unavailableSince).toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' })}</span>` : '';
     return `<div class="ha45-r${has ? '' : ' none'}${i ? ' bt' : ''}"><div class="ha45-rm"><span class="ha45-ic" style="background:${ib};color:${ic}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg></span>
       <span class="ha45-rt"><b>${esc(d.name || d.id)}</b><span><em class="${has ? 'ok' : ''}">${esc(d.healthText ?? (has ? `${d.sensors.length} helsesensorer` : 'Ingen helsesensorer'))}</em>${esc(d.os ?? osn)}${d.model ? ` · ${esc(d.model)}` : ''}</span></span>
@@ -170,8 +170,8 @@ export async function fam42Click(e, render) {
   const b = e.target.closest('[data-f42]');
   if (!b) return false;
   const a = b.dataset.f42;
-  if (a === 'apple') { toast('Apple Health: endre tilgang i Helse-appen → Deling → Apper → Homelab', { ms: 4000 }); return true; }
-  if (a === 'hc') { toast('Health Connect: endre tilgang i Innstillinger → Health Connect → Apper → Homelab', { ms: 4000 }); return true; }
+  if (a === 'apple') { toast('Apple Health: endre tilgang i Helse-appen → Deling → Apper → Skjoldlab', { ms: 4000 }); return true; }
+  if (a === 'hc') { toast('Health Connect: endre tilgang i Innstillinger → Health Connect → Apper → Skjoldlab', { ms: 4000 }); return true; }
   if (a === 'hasave') {
     const devices = Object.entries(F.draft ?? {}).map(([id, d]) => ({ id, personId: d.personId || null, sensors: d.personId ? d.sensors : [] }));
     F.busy = true; render();

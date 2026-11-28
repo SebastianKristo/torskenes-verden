@@ -308,7 +308,7 @@ async function obLink() {
   OB.busy = true; OB.err = ''; draw();
   const body = { ...(OB.isNew ? { newProfileName: OB.newN.trim() } : { profileId: OB.sel }), consents: { ...OB.ln, ...(OB.isNew ? { subs: false } : {}) } };
   try { const r = await hlApi('/onboarding/link', { method: 'POST', json: body }); OB.prof = r?.profile ?? obProf() ?? { name: OB.newN.trim() }; OB.st = 3; vib([10, 40, 10]); haptic('ok'); lsSet('p37_onb_done', true); }
-  catch (e) { OB.err = e.status === 409 ? 'Profilen er allerede koblet til en annen bruker. Velg en annen, eller spør admin.' : e.status === 404 ? 'Serveren har ikke profiler ennå. Oppdater Homelab.' : e.message; haptic('err'); }
+  catch (e) { OB.err = e.status === 409 ? 'Profilen er allerede koblet til en annen bruker. Velg en annen, eller spør admin.' : e.status === 404 ? 'Serveren har ikke profiler ennå. Oppdater Skjoldlab.' : e.message; haptic('err'); }
   OB.busy = false; draw();
 }
 /** Innstillinger → Konto: raden «Profil i husstanden». */

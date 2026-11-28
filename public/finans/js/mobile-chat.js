@@ -15,7 +15,7 @@ import { vw } from '/assets/js/lib/viewport.js'; // vindusstørrelsen uten tvung
 const LOC0 = [['llama3.1:8b', 'Llama 3.1', '8B · 4,9 GB', 'Tekst'], ['gemma3:12b', 'Gemma 3', '12B · 8,1 GB', 'Tekst og bilde'], ['qwen2.5vl:7b', 'Qwen 2.5 VL', '7B · 6,0 GB', 'Leser bilder og kvitteringer'], ['deepseek-r1:8b', 'DeepSeek R1', '8B · 5,2 GB', 'Tenker før den svarer']];
 const SKY0 = [['gemini-2.5-flash', 'Gemini 2.5 Flash', 'Google · sky', 'Rask, bilder og lange dokumenter', 'gemini'], ['groq-llama-3.3-70b', 'Llama 3.3 70B', 'Groq · sky', 'Veldig rask tekst', 'groq']];
 const LIB = [['llama3.2:3b', 'Llama 3.2', '3B · 2,0 GB'], ['qwen3:8b', 'Qwen 3', '8B · 5,2 GB'], ['mistral:7b', 'Mistral', '7B · 4,1 GB'], ['phi4:14b', 'Phi-4', '14B · 9,1 GB']];
-const PERS = [['std', 'Standard', ''], ['oko', 'Økonomi', 'Svar kort og bruk tall i kroner. Bruk dataene fra Økonomi når de finnes.'], ['kode', 'Homelab', 'Du hjelper med Docker, Home Assistant, Proxmox og Python. Gi konkrete kommandoer.'], ['norsk', 'Norsklærer', 'Rett språket og forklar kort hvorfor.']];
+const PERS = [['std', 'Standard', ''], ['oko', 'Økonomi', 'Svar kort og bruk tall i kroner. Bruk dataene fra Økonomi når de finnes.'], ['kode', 'Skjoldlab', 'Du hjelper med Docker, Home Assistant, Proxmox og Python. Gi konkrete kommandoer.'], ['norsk', 'Norsklærer', 'Rett språket og forklar kort hvorfor.']];
 const SUGG = [['Hva har jeg brukt på mat i oktober?', 'Bruker Mine data', 'data'], ['Hva står det om oppsigelse i husleiekontrakten?', 'Fra kunnskapsbasen', 'kb'], ['Lag en handleliste til taco for fire', '', ''], ['Forklar Docker-volumer enkelt', '', '']];
 const DEF = { persona: 'std', system: '', temperature: 0.7, topP: 0.9, numCtx: 8192 };
 
@@ -247,7 +247,7 @@ async function run(o = {}) {
       }
       throw new Error(j.error || 'Serveren avviste meldingen');
     }
-    if (res.status === 404) throw Object.assign(new Error('Chat krever en nyere Homelab-server. Oppdater serveren for å snakke med Ollama, Gemini eller Groq.'), { soft: true });
+    if (res.status === 404) throw Object.assign(new Error('Chat krever en nyere Skjoldlab-server. Oppdater serveren for å snakke med Ollama, Gemini eller Groq.'), { soft: true });
     if (!res.ok || !res.body) { const j = await res.json().catch(() => null); throw new Error(j?.error || `Serveren svarte ${res.status}`); }
     const rd = res.body.getReader(), dec = new TextDecoder();
     let buf = '';

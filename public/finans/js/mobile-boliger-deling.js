@@ -116,13 +116,13 @@ export function accessTab(d) {
   if (!d.isOwner) return `${members}<div class="pp-card"><span class="pp-mut">Bare eieren kan dele boligen med flere.</span></div>`;
   const sel = B30.sel.filter((id) => (L || []).some((u) => u.id === id)), names = sel.map((id) => L.find((u) => u.id === id)?.name ?? '');
   const btn = sel.length === 0 ? 'Send invitasjon' : sel.length === 1 ? `Del med ${names[0]}` : sel.length === 2 ? `Del med ${names[0]} og ${names[1]}` : `Del med ${sel.length} personer`;
-  const grid = L === null ? '<div class="m-spin"></div>' : L === false ? '<span class="pp-mut">Serveren kan ikke vise brukerne ennå. Oppdater Homelab.</span>'
+  const grid = L === null ? '<div class="m-spin"></div>' : L === false ? '<span class="pp-mut">Serveren kan ikke vise brukerne ennå. Oppdater Skjoldlab.</span>'
     : L.length ? `<div class="b30-grid">${L.map((u) => { const on = sel.includes(u.id); return `<button type="button" class="b30-u${on ? ' on' : ''}" data-b30="pick" data-id="${esc(u.id)}" aria-pressed="${on}">${u.avatarUrl ? `<span class="b30-av img" style="background-image:url('${esc(u.avatarUrl)}')"></span>` : `<span class="b30-av" style="background:${esc(u.color || '#6b6558')}">${esc(u.initial || (u.name || '?').charAt(0))}</span>`}<b class="m-ell">${esc(u.name)}</b><span class="pp-mut m-ell">${esc(u.relation ?? '')}</span><span class="b30-ck" aria-hidden="true">${CHECK}</span></button>`; }).join('')}</div>`
     : '<span class="pp-mut">Alle brukerne har allerede tilgang.</span>';
   return `${members}<form class="pp-card b30-share" data-b30form="share"><b class="pp-serif b30-h">Del boligen</b>
-    <span class="pp-lab">BRUKERE I HOMELAB</span>${grid}
+    <span class="pp-lab">BRUKERE I SKJOLDLAB</span>${grid}
     <span class="pp-lab">ROLLE</span><div class="b30-roles">${ROLES.map(([k, n]) => `<button type="button" data-b30="role" data-k="${k}" aria-pressed="${B30.role === k || (k === 'uploader' && B30.role === 'editor')}">${n}</button>`).join('')}</div>
-    ${sel.length ? '' : `<input class="sinp p16-inp" type="email" data-b30in="email" value="${esc(B30.email)}" placeholder="Eller e-post til noen utenfor Homelab" autocomplete="off">`}
+    ${sel.length ? '' : `<input class="sinp p16-inp" type="email" data-b30in="email" value="${esc(B30.email)}" placeholder="Eller e-post til noen utenfor Skjoldlab" autocomplete="off">`}
     <button type="submit" class="pp-btn ink b30-go" ${B30.busy ? 'disabled' : ''}>${B30.busy ? 'Deler …' : esc(btn)}</button></form>`;
 }
 async function share(fid) {

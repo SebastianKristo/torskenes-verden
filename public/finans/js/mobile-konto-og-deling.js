@@ -243,7 +243,7 @@ async function shareSave(HK, reload) {
     else if (nl && HK.d) HK.d.lists = HK.d.lists.map((x) => (String(x.id) === String(nl.id) ? { ...x, ...nl } : x));
     SH.list = null; flash(SH.sel.length ? 'Listen er delt ✓' : 'Listen er ikke delt lenger ✓');
     await reload?.();
-  } catch (e) { SH.err = e.status === 404 ? 'Deling av lister krever en nyere server. Oppdater Homelab.' : e.status === 403 ? 'Bare eieren kan dele listen.' : e.message; }
+  } catch (e) { SH.err = e.status === 404 ? 'Deling av lister krever en nyere server. Oppdater Skjoldlab.' : e.status === 403 ? 'Bare eieren kan dele listen.' : e.message; }
   SH.busy = false; draw();
 }
 

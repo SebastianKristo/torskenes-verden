@@ -25,7 +25,7 @@ export function trackGroup46(row, group) {
   const rows = d.sources.map((s) => row({ t: s.name, s: s.text, k: 'sporing posten bring postnord konto logg inn pakker', logo: DOM[s.id] ?? null, ini: s.name,
     v: s.kind === 'number' ? 'Alltid på' : s.connected ? (s.state === 'ok' ? 'Tilkoblet' : s.state === 'reauth' ? 'Logg inn' : 'Feil') : 'Av', vc: COL[s.kind === 'number' ? 'ok' : s.connected ? s.state : 'off'],
     btn: s.kind === 'number' ? 'Vis' : s.connected ? 'Endre' : 'Logg inn', go: `int|trk46:${s.id}` }));
-  return group('Sporing · kontoer', rows, 'Med konto finner Homelab pakkene dine automatisk. Sporing med nummer virker alltid, uten konto og uten nøkkel. Innloggingen lagres kryptert på serveren og vises aldri i appen.');
+  return group('Sporing · kontoer', rows, 'Med konto finner Skjoldlab pakkene dine automatisk. Sporing med nummer virker alltid, uten konto og uten nøkkel. Innloggingen lagres kryptert på serveren og vises aldri i appen.');
 }
 
 /** Undersiden for én kilde. */
@@ -45,7 +45,7 @@ export function trackSub46(id, note) {
     </div></section>` : '';
   const acts = s.connected ? `<div class="sg-acts"><button class="sg-btn" data-trk46-sync="${esc(s.id)}"${busy ? ' disabled' : ''}>${busy === 'sync' ? 'Oppdaterer …' : 'Oppdater nå'}</button><button class="sg-btn" data-trk46-off="${esc(s.id)}">Logg ut</button></div>` : '';
   const my = s.mybring ? note(`${esc(s.mybring.text)}. Legges inn under «Sporing · delt i husstanden» → Bring (reserve når kontoen ikke er koblet til).`) : '';
-  const comp = s.state === 'compat' ? note('PostNord har byttet nøkkelen appen bruker. Du trenger ikke logge inn på nytt – Homelab må oppdateres.') : '';
+  const comp = s.state === 'compat' ? note('PostNord har byttet nøkkelen appen bruker. Du trenger ikke logge inn på nytt – Skjoldlab må oppdateres.') : '';
   return { title: s.name, sub: 'Integrasjoner · Sporing', html: `${head}${comp}<div class="sg-acts">${logins}</div>${m ? `<div class="sg-note ${m.ok ? 'green' : 'red'}">${esc(m.text)}</div>` : ''}${guide}${acts}${my}` };
 }
 

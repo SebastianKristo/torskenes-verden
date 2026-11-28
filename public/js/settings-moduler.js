@@ -59,7 +59,7 @@ export function mediaView45(H) {
       row({ t: 'Vis i Kalender', s: 'Egen kalender «Media» i Kalender-appen', tog: p.calendar !== false, act: 'data-s45-mpref="calendar"', k: 'media kalender kommer snart' }),
     ]),
     group('Spill av med', [{ html: `<div class="sg-row"><span class="sg-txt"><b>Avspilling</b><span>Hvor «Spill av» åpner serier og filmer</span></span>${players}</div>`, q: 'spill av med jellyfin plex avspilling' }]),
-    group('Tjenester', svc, `API-nøklene lagres på serveren. Appen snakker bare med Homelab. Adresser og nøkler: <button type="button" class="s45-link" data-go="int">Tilkoblinger → Media</button>.`),
+    group('Tjenester', svc, `API-nøklene lagres på serveren. Appen snakker bare med Skjoldlab. Adresser og nøkler: <button type="button" class="s45-link" data-go="int">Tilkoblinger → Media</button>.`),
   ];
   if (S?.admin) groups.push(diagGroup50(H)); // prompt 50 (SRVMEDIA50): ledd 2–6 grønt/rødt
   if (S?.admin) {

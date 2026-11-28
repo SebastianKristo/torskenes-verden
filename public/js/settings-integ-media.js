@@ -31,7 +31,7 @@ const DEF = [
     fields: [F('url', 'Web UI-adresse', 'url', 'http://home.kristo.no:8080'), F('username', 'Brukernavn', 'text', 'admin'), F('password', 'Passord', 'secret'), F('savePath', 'Standard lagringsmappe', 'text', '/data/downloads', true)],
     steps: [['Slå på Web UI', 'Verktøy → Innstillinger → Web UI → port 8080. I Docker står et midlertidig passord i loggen:', 'docker logs qbittorrent | grep -i password'],
       ['Eget brukernavn og sterkt passord', 'Bytt fra standardbrukeren i Web UI-innstillingene.'],
-      ['Bare Homelab-serveren', 'Tillat bare Homelab-serverens IP. Ikke åpne Web UI mot internett.'],
+      ['Bare Skjoldlab-serveren', 'Tillat bare Skjoldlab-serverens IP. Ikke åpne Web UI mot internett.'],
       ['Kategorier', 'tv-sonarr → /data/downloads/tv og radarr → /data/downloads/film.'],
       ['Varsel når ferdig', 'Innstillinger → Nedlastinger → «Kjør eksternt program når torrent er ferdig»:', 'curl -s -X POST https://home.kristo.no/api/media/hook/qbit -d "hash=%I&name=%N"'],
       ['Alt-hastighet', 'Fart → Alternative fartsgrenser, f.eks. 5 MB/s ned. Slås av og på fra Media.']] },
@@ -44,7 +44,7 @@ const DEF = [
       ['Webhook for helse', 'Settings → Connect → Webhook (On Health Issue).', 'https://home.kristo.no/api/media/hook/prowlarr']] },
   { id: 'jellyfin', name: 'Jellyfin', sub: 'Spill av · dyplenke til episode og film', domain: 'jellyfin.org',
     fields: [F('url', 'Adresse', 'url', 'http://home.kristo.no:8096'), F('apiKey', 'API-nøkkel', 'secret'), F('user', 'Bruker', 'text', 'sebastian', true)],
-    steps: [['Lag en API-nøkkel', 'Dashbord → API-nøkler → + → kall den «Homelab».'],
+    steps: [['Lag en API-nøkkel', 'Dashbord → API-nøkler → + → kall den «Skjoldlab».'],
       ['Bibliotek', 'Legg til bibliotek på /data/media/tv og /data/media/film.'],
       ['Oppdater biblioteket automatisk', 'Sonarr og Radarr → Settings → Connect → Emby / Jellyfin.'],
       ['Velg spiller', 'Media → ⚙ → Spill av med → Jellyfin.']] },
@@ -117,7 +117,7 @@ export function cfgGuide43(g) {
   return `<section class="sg m43i-how"><h3 class="sg-t">Slik setter du det opp</h3><ol class="m43i-steps">${stepsHtml(d.steps)}</ol></section>`;
 }
 const stepsHtml = (L) => L.map(([tt, dd, code], i) => `<li class="m43i-step"><span class="m43i-n">${i + 1}</span><div><b>${esc(tt)}</b>${dd ? `<span>${esc(dd)}</span>` : ''}${code ? `<div class="m43i-code"><pre>${esc(code)}</pre><button type="button" class="m43i-copy" data-m43i-copy="${esc(code)}">${copied === code ? '✓ Kopiert' : 'Kopier'}</button></div>` : ''}</div></li>`).join('');
-export const mediaNote43 = (admin) => (admin ? 'Sonarr, Radarr, qBittorrent, Prowlarr, Jellyfin og Plex. Nøklene lagres kryptert på serveren; appene snakker bare med Homelab, som proxer videre.' : 'Settes opp av administrator. Du ser status her.');
+export const mediaNote43 = (admin) => (admin ? 'Sonarr, Radarr, qBittorrent, Prowlarr, Jellyfin og Plex. Nøklene lagres kryptert på serveren; appene snakker bare med Skjoldlab, som proxer videre.' : 'Settes opp av administrator. Du ser status her.');
 
 export const mediaMissing43 = () => DEF.filter((d) => status(svc(d.id))[0] !== 'Tilkoblet').length;
 

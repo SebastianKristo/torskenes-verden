@@ -280,7 +280,7 @@ export function finMerGrid() {
   // Fase 6 (Q3): Økonomis undermeny i samme rekkefølge og med samme navn som sidemenyen på desktop. Faste betalinger samler
   // Abonnementer, Faste utgifter og Planlagte trekk (summen fra serveren); Import ligger under Innstillinger (O3).
   const T = [
-    ...(P24.profRoot() ? [['hl', 'Homelab', 'Pakker, avganger og widgets']] : []), // Prompt 24: Homelab som flis i profilene
+    ...(P24.profRoot() ? [['hl', 'Skjoldlab', 'Pakker, avganger og widgets']] : []), // Prompt 24: Homelab som flis i profilene
     ['liste', 'Transaksjoner', 'Alle transaksjoner'],
     ['budsjett', 'Budsjett', s?.budgetTotal ? `${n0(s.left ?? 0)} kr ${(s.left ?? 0) < 0 ? 'over' : 'igjen'}` : 'Ikke satt opp'],
     ['fast', 'Faste betalinger', D.fb ? `${n0(D.fb.monthly ?? 0)} kr/mnd` : D.rec ? `${n0(recNext)} kr/mnd` : 'Abonnementer og faste utgifter'],

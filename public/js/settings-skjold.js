@@ -9,8 +9,8 @@ import { TAB_IC } from './settings-search.js';
 export const SKJ77_IC = 'M4 4h16v6H4zM4 14h16v6H4zM10 7h4M10 17h4';
 TAB_IC.skjold = ['#5b6b3a', SKJ77_IC]; // ikon: skuffeskap (oliven)
 /** Fanen (settes inn i TABS i settings.js): [id, navn, undertekst, seksjon, ikon]. */
-export const TABS77 = [['skjold', 'Skjold Lab', 'Glimt foreslår navn, kategori og bilder for delene', 'Moduler', SKJ77_IC]];
-export const ALIAS77 = { skjoldlab: 'skjold', 'skjold-lab': 'skjold', deler: 'skjold', komponenter: 'skjold', skuffeskap: 'skjold' };
+export const TABS77 = [['skjold', 'Verksted', 'Glimt foreslår navn, kategori og bilder for delene', 'Moduler', SKJ77_IC]];
+export const ALIAS77 = { verksted: 'skjold', skjoldlab: 'skjold', 'skjold-lab': 'skjold', deler: 'skjold', komponenter: 'skjold', skuffeskap: 'skjold' };
 export const SET77_DEF = Object.freeze({ webImages: true, autoSuggestOnPhoto: true });
 const KW = 'skjold lab deler komponenter skuffer glimt forslag foreslå navn kategori bilde bilder nett søk automatisk kamera rydd opp';
 const ROWS = [
@@ -62,9 +62,9 @@ export function skjView77(H, rerender) {
   if (rerender) rr = rerender;
   loadSet77();
   const s = set77();
-  const g = group('Glimt i Skjold Lab', ROWS.map(([k, t, sub, kw]) => row({ t, s: sub, tog: s[k], act: `data-skj77-set="${k}"`, k: `${KW} ${kw}` })),
+  const g = group('Glimt i Verksted', ROWS.map(([k, t, sub, kw]) => row({ t, s: sub, tog: s[k], act: `data-skj77-set="${k}"`, k: `${KW} ${kw}` })),
     st.err ? `Serveren svarte: ${esc(st.err)}` : '');
-  const g2 = group('Rydd opp', [row({ t: 'Rydd opp med Glimt', s: 'Åpnes fra ⋯ i Skjold Lab. Ingenting endres før du godkjenner.', k: `${KW} rydd opp gjennomgang` })]);
+  const g2 = group('Rydd opp', [row({ t: 'Rydd opp med Glimt', s: 'Åpnes fra ⋯ i Verksted. Ingenting endres før du godkjenner.', k: `${KW} rydd opp gjennomgang` })]);
   return { groups: [g, g2] };
 }
 /** Klikk i Innstillinger. true = håndtert. */

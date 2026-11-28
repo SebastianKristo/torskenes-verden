@@ -33,7 +33,7 @@ const st = {
   recovery: false,
   bg: BGO.some((b) => b[0] === lsGet(BG_KEY)) ? lsGet(BG_KEY) : 'oslo',
   userEdited: false,
-  app: 'Homelab',
+  app: 'Skjoldlab',
   qr: false, // prompt 38: serveren har QR-innlogging
   passkey: false, // prompt 51: serveren og nettleseren kan passkeys
   restore: false, // prompt 90: gå til Innstillinger → Backup etter oppsettet (gjenopprett fra fil)
@@ -53,10 +53,10 @@ const TEXT = {
     ['STEG 1 AV 4', 'Velkommen til din nye server', 'Gi deg selv og serveren et navn. Det kan endres senere.', 'Neste'],
     ['STEG 2 AV 4', 'Innlogging', 'Velg brukernavn og passord. Tofaktor kan slås på etterpå.', 'Neste'],
     ['STEG 3 AV 4', 'Velg bakgrunn', 'Bildet øverst på alle sider. Kan endres når som helst.', 'Neste'],
-    ['STEG 4 AV 4', 'Nesten ferdig', 'Sjekk at alt stemmer.', 'Start Homelab'],
+    ['STEG 4 AV 4', 'Nesten ferdig', 'Sjekk at alt stemmer.', 'Start Skjoldlab'],
   ],
   '2fa': ['TOTRINNSBEKREFTELSE', 'Skriv inn koden', 'Åpne autentiseringsappen og skriv inn den sekssifrede koden.', 'Bekreft'],
-  login: ['LOGG INN', 'Logg inn på Homelab', 'Bruk brukernavnet og passordet for serveren din.', 'Logg inn'],
+  login: ['LOGG INN', 'Logg inn på Skjoldlab', 'Bruk brukernavnet og passordet for serveren din.', 'Logg inn'],
 };
 
 function render(focus = true) {
@@ -85,7 +85,7 @@ function render(focus = true) {
   if (show.s1) $('g-langs').querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.lang === lang())));
   if (show.s3) $('g-bgs').innerHTML = BGO.map(([k, n, s]) => `<button type="button" class="gate-bg" data-bg="${k}" aria-pressed="${st.bg === k}"><i style="background-image:${bgCss(k)}"></i><b>${n}</b><span>${s}</span></button>`).join('');
   if (show.s4) {
-    const rows = [['Admin', name || '–'], ['Server', form.serverName.value.trim() || 'Homelab'], ['Brukernavn', form.newUsername.value.trim().toLowerCase() || '–'], ['Bakgrunn', bgOf(st.bg)[1]], ['Tema', 'Papir · lys']];
+    const rows = [['Admin', name || '–'], ['Server', form.serverName.value.trim() || 'Skjoldlab'], ['Brukernavn', form.newUsername.value.trim().toLowerCase() || '–'], ['Bakgrunn', bgOf(st.bg)[1]], ['Tema', 'Papir · lys']];
     const box = $('g-sum'); box.replaceChildren();
     for (const [a, b] of rows) { const d = document.createElement('div'), x = document.createElement('span'), y = document.createElement('b'); x.textContent = a; y.textContent = b; d.append(x, y); box.append(d); }
   }
@@ -179,7 +179,7 @@ async function onboard() {
   }
   if (S < 3) return go({ step: S + 1 });
   const { ok, status, data } = await post('/api/setup', {
-    adminName: form.adminName.value.trim(), serverName: form.serverName.value.trim() || 'Homelab',
+    adminName: form.adminName.value.trim(), serverName: form.serverName.value.trim() || 'Skjoldlab',
     username: form.newUsername.value.trim().toLowerCase(), password: form.newPassword.value,
   });
   if (!ok) {
@@ -267,7 +267,7 @@ fetch('/api/setup/status').then((r) => r.json()).then(async (s) => {
 
 // Appnavnet (Innstillinger → App) i merket og fanetittelen, og ikonet som favicon.
 loadAppIdentity().then(({ name }) => {
-  st.app = name || 'Homelab';
+  st.app = name || 'Skjoldlab';
   $('g-brand').textContent = st.app;
   document.title = `Logg inn · ${st.app}`;
   render(false);

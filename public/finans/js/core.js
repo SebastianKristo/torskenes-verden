@@ -348,7 +348,7 @@ export async function hlApi(path, opts = {}) {
   if (opts.json !== undefined) { init.body = JSON.stringify(opts.json); init.headers['Content-Type'] = 'application/json'; delete init.json; }
   const res = await fetch('/api' + path, init);
   const data = res.headers.get('content-type')?.includes('json') ? await res.json() : null;
-  if (!res.ok) { const e = new Error(data?.error || `Homelab svarte ${res.status}`); e.status = res.status; throw e; }
+  if (!res.ok) { const e = new Error(data?.error || `Skjoldlab svarte ${res.status}`); e.status = res.status; throw e; }
   return data;
 }
 

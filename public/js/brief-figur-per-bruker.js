@@ -3,7 +3,7 @@
 // Admin får alltid alle kortene; barn mister Regninger, Nytt i kveld, Homelab, Domener og Aksjer.
 import { esc, api, overlay } from './lokale-modeller.js';
 
-const COLS = [['children', 'Barn', 'Uten Regninger, Nytt i kveld, Homelab, Domener og Aksjer'], ['homelab', 'Homelab', 'Kortet med tjenestene og Start-knappen'],
+const COLS = [['children', 'Barn', 'Uten Regninger, Nytt i kveld, Skjoldlab, Domener og Aksjer'], ['homelab', 'Skjoldlab', 'Kortet med tjenestene og Start-knappen'],
   ['domains', 'Domener', 'Kortet med domener som går ut'], ['stocks', 'Aksjer', 'Kortet med aksjer']];
 const SRC = { user: 'valgt selv', default: 'standard du har satt', standard: 'ingen standard satt' };
 let ACC = null, CH = null, msg = '', busy = false;

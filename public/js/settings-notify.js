@@ -84,8 +84,8 @@ async function testNotify() {
   if ('Notification' in window) {
     if (Notification.permission === 'default') await Notification.requestPermission().catch(() => {});
     if (Notification.permission === 'granted') {
-      try { new Notification('Testvarsel', { body: 'Slik ser varslene fra Homelab ut på denne enheten.', icon: document.querySelector('link[rel="icon"]')?.href, silent: true }); }
-      catch { const sw = await navigator.serviceWorker?.getRegistration?.(); sw?.showNotification('Testvarsel', { body: 'Slik ser varslene fra Homelab ut på denne enheten.', silent: true }); }
+      try { new Notification('Testvarsel', { body: 'Slik ser varslene fra Skjoldlab ut på denne enheten.', icon: document.querySelector('link[rel="icon"]')?.href, silent: true }); }
+      catch { const sw = await navigator.serviceWorker?.getRegistration?.(); sw?.showNotification('Testvarsel', { body: 'Slik ser varslene fra Skjoldlab ut på denne enheten.', silent: true }); }
       S.msg = 'Testvarsel sendt.';
     } else S.msg = Notification.permission === 'denied' ? 'Varsler er blokkert i nettleseren. Tillat dem i nettleserens innstillinger for denne siden.' : 'Varselet ble ikke vist: tillatelse mangler.';
   } else S.msg = 'Denne nettleseren støtter ikke varsler. Lyd og vibrasjon er testet.';
@@ -104,7 +104,7 @@ export function notifyView(h) {
   const sound = SOUNDS.find(([k]) => k === n.sound)?.[1] ?? 'Pling';
   const groups = [
     h.group('Varsler', [
-      h.row({ t: 'Varsler', s: n.on ? 'Homelab kan varsle deg' : 'Ingen varsler sendes', tog: !!n.on, act: 'data-nf-tog="on"' }),
+      h.row({ t: 'Varsler', s: n.on ? 'Skjoldlab kan varsle deg' : 'Ingen varsler sendes', tog: !!n.on, act: 'data-nf-tog="on"' }),
       h.row({ t: 'Stille timer', s: `${n.quietFrom}–${n.quietTo}: ingen lyd eller vibrasjon`, tog: n.quietOn !== false, act: 'data-nf-tog="quietOn"' }),
       n.quietOn !== false ? `<div class="sg-row"><span class="sg-txt"><b>Fra og til</b><span>Varsler kommer fortsatt, men stille</span></span><span class="nf-times"><input type="time" value="${esc(n.quietFrom)}" data-nf-time="quietFrom" aria-label="Stille fra"><span>–</span><input type="time" value="${esc(n.quietTo)}" data-nf-time="quietTo" aria-label="Stille til"></span></div>` : '',
       h.row({ t: 'AI-svar i bakgrunnen', k: 'glimt ai svar varsel push bakgrunn', s: n.on ? 'Får du svar mens du er ute av appen, kommer det som varsel' : 'Følger hovedbryteren «Varsler» (av)', tog: !!n.on && n.ai_bg_notify !== false, act: 'data-nf-tog="ai_bg_notify"', disabled: !n.on }),
@@ -114,7 +114,7 @@ export function notifyView(h) {
       updNotifyRow(h),
       pushSupported()
         ? h.row({ t: 'Varsler på denne enheten', k: 'push web push nettleser tillatelse', s: S.pushBusy ? 'Slår på …' : S.push?.subscribed ? 'Glimt-svar, prøveperioder og oppdateringer kommer også når fanen er lukket' : Notification.permission === 'denied' ? 'Blokkert i nettleseren. Tillat varsler for denne siden i nettleserens innstillinger.' : 'Nettleseren spør om tillatelse når du slår dette på', tog: !!S.push?.subscribed, act: 'data-nf-act="push"', disabled: S.pushBusy || Notification.permission === 'denied' })
-        : h.row({ t: 'Tillatelse på denne enheten', s: 'Nettleseren må tillate varsler fra Homelab', v: pt, vc: pc, btn: 'Notification' in window && Notification.permission === 'granted' ? false : 'Spør', act: 'data-nf-act="perm"' }),
+        : h.row({ t: 'Tillatelse på denne enheten', s: 'Nettleseren må tillate varsler fra Skjoldlab', v: pt, vc: pc, btn: 'Notification' in window && Notification.permission === 'granted' ? false : 'Spør', act: 'data-nf-act="perm"' }),
       h.row({ t: 'Test varsel', s: 'Spiller lyden, vibrerer og viser et varsel', btn: 'Test', act: 'data-nf-act="test"' }),
     ], S.err ? esc(S.err) : S.msg ? esc(S.msg) : ''),
     h.group('Moduler', GROUPS.filter(([, id]) => modul(id)).map(([k, id, s]) => h.row({ t: modul(id).navn, s, tog: n.groups[k] !== false, act: `data-nf-grp="${k}"` })), 'Slår du av en modul, kommer ingen varsler fra den på noen av enhetene dine.'),

@@ -23,7 +23,7 @@ const VERSION = '2.6';
 
 /* ---------- Navn og ikon på appen (settings.app_name, GET/PUT /api/app) ---------- */
 
-export const appName = () => (String(L.name ?? '').trim() || 'Homelab');
+export const appName = () => (String(L.name ?? '').trim() || 'Skjoldlab');
 /** Leser appName/appIcon fra /api/me/layout (per bruker, går foran serverens felles navn). */
 export function takeApp(r) { if (!r) return; if (typeof r.appName === 'string' && r.appName.trim()) { L.name = r.appName.trim().slice(0, 20); L.own = 1; } if (['hus', 'monogram', 'rom'].includes(r.appIcon)) { L.icon = r.appIcon; L.ownIc = 1; } keep(); applyIcon(); }
 export const appIcon = () => (['hus', 'monogram', 'rom'].includes(L.icon) && (L.ownIc || L.icon !== 'hus') ? L.icon : 'monogram');
@@ -89,8 +89,8 @@ function nameSheet() {
   const v = P17.nv;
   return `<div class="sheet-bg" data-p17="nmx"></div><div class="pp-sheet" role="dialog" aria-label="Navn på appen"><span class="pp-grab"></span>
     <div class="pp-sh">Navn på appen</div>
-    <input class="sinp p17-nmin" id="p17-nm" data-p17in="nm" value="${esc(v)}" maxlength="20" placeholder="Homelab" autocomplete="off" aria-label="Navn på appen">
-    <div class="pp-chips">${['Homelab', 'Torskenes Verden'].map((x) => `<button class="pp-fchip" data-p17="nmset" data-v="${esc(x)}" aria-pressed="${v === x}">${esc(x)}</button>`).join('')}</div>
+    <input class="sinp p17-nmin" id="p17-nm" data-p17in="nm" value="${esc(v)}" maxlength="20" placeholder="Skjoldlab" autocomplete="off" aria-label="Navn på appen">
+    <div class="pp-chips">${['Skjoldlab', 'Torskenes Verden'].map((x) => `<button class="pp-fchip" data-p17="nmset" data-v="${esc(x)}" aria-pressed="${v === x}">${esc(x)}</button>`).join('')}</div>
     <span class="pp-mut">Vises øverst på Oversikt, i innloggingen, i varsler og i nettleserfanen.</span>
     <div class="p17-two"><button class="pp-btn" data-p17="nmx">Avbryt</button><button class="pp-btn ink" data-p17="nmsave" ${v.trim() ? '' : 'disabled'}>Lagre</button></div></div>`;
 }
@@ -346,7 +346,7 @@ export function huskeView() {
     ${all || AR || HK.local ? '' : listShareLine(listOf(HK.cur), mem, m.me?.id ?? currentUser())}
     ${HK.err ? `<div class="pp-card pp-mut">${esc(HK.err)}</div>` : ''}
     ${groups.map(([t, a, an, ak]) => `<span class="pp-lab p32-gh"><span>${t}</span>${an ? `<button type="button" class="p32-gb" data-p17="${ak}">${an}</button>` : ''}</span><div class="pp-card p17-tks">${a.map((x) => taskRow(x, all || AR)).join('')}</div>`).join('') || `<div class="pp-card pp-mut">${AR ? 'Ingenting i arkivet. Fullførte oppgaver arkiveres automatisk etter 7 dager.' : `Ingen oppgaver i ${esc(curN)}.`}</div>`}
-    ${HK.local ? '<span class="pp-mut" style="font-size:12px;padding:0 4px">Lagres på denne enheten til serveren har Gjøremål. Oppdater Homelab for å dele listen med familien.</span>' : '<span class="pp-mut" style="font-size:12px;padding:0 4px">Listene dine er private. Velg en liste og trykk «Del liste» for å dele den med navngitte personer.</span>'}</div>`;
+    ${HK.local ? '<span class="pp-mut" style="font-size:12px;padding:0 4px">Lagres på denne enheten til serveren har Gjøremål. Oppdater Skjoldlab for å dele listen med familien.</span>' : '<span class="pp-mut" style="font-size:12px;padding:0 4px">Listene dine er private. Velg en liste og trykk «Del liste» for å dele den med navngitte personer.</span>'}</div>`;
 }
 /** Hjem-kortet: de tre neste oppgavene med avkrysning. */
 export function huskeWidget() {
@@ -433,7 +433,7 @@ export const CMP = { open: false, d: {}, err: '', busy: false };
 export async function cmpLoad(place) {
   CMP.busy = true; CMP.err = ''; draw();
   try { const WXM = await import('./mobile-wx.js'); CMP.d[place] = await hlApi(`/weather/compare?${WXM.placeQuery ? WXM.placeQuery(place) : `place=${encodeURIComponent(place)}`}`); }
-  catch (e) { CMP.err = e.status === 404 ? 'Sammenligningen krever en nyere server. Oppdater Homelab.' : e.message; }
+  catch (e) { CMP.err = e.status === 404 ? 'Sammenligningen krever en nyere server. Oppdater Skjoldlab.' : e.message; }
   CMP.busy = false; draw();
 }
 export const cmpEntry = () => `<button class="vx-card p17-cmpb" data-p17="cmp"><span class="p17-cmpi p30-logos">${brandImg(YR_LOGO, 30)}${brandImg(STORM_LOGO, 30)}</span><span class="m-grow p17-rt"><b>Sammenlign Yr og Storm</b><small>Temperatur og nedbør side om side</small></span><span aria-hidden="true">›</span></button>`;

@@ -168,7 +168,7 @@ export const THEMES = {
   lys: { name: 'Papir · lys', desc: 'Papirtone, grønn aksent, serif-tall', bg: '#f4f1ea', side: '#ece7dc', surf: '#faf8f3', line: '#e2ddd2', ink: '#1c1b19', faint: '#8a8478', acc: '#1f4d3a', warn: '#c8553d', d: "'Instrument Serif',serif", dw: 400, rs: '6px', meta: '#f4f1ea' },
   mork: { name: 'Papir · mørk', desc: 'Samme oppsett i mørkt, mintgrønn aksent', bg: '#121210', side: '#0d0d0c', surf: '#1a1a17', line: '#2a2925', ink: '#ece8df', faint: '#8a8478', acc: '#6fbf8e', warn: '#e07a5f', d: "'Instrument Serif',serif", dw: 400, rs: '6px', meta: '#121210' },
   // Glass: forhåndsvisningen viser Homelabs glass-tokens (tokens.css), som finans.css bruker for data-theme=glod.
-  glod: { name: 'Glass', desc: 'Mørkt glass, oransje aksent, som Homelab', bg: '#07080b', side: '#0c0d10', surf: '#191b20', line: '#25272c', ink: '#eef0f4', faint: '#8a93a6', acc: '#ff7a3d', warn: '#f59a8f', d: 'Outfit,sans-serif', dw: 600, rs: '8px', meta: '#07080b' },
+  glod: { name: 'Glass', desc: 'Mørkt glass, oransje aksent, som Skjoldlab', bg: '#07080b', side: '#0c0d10', surf: '#191b20', line: '#25272c', ink: '#eef0f4', faint: '#8a93a6', acc: '#ff7a3d', warn: '#f59a8f', d: 'Outfit,sans-serif', dw: 600, rs: '8px', meta: '#07080b' },
 };
 const lsGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
@@ -204,7 +204,7 @@ function lookTab() {
       <span class="th-meta"><span><b>${esc(t.name)}</b><small>${esc(t.desc)}</small></span>${cur === k ? '<span class="th-ok" aria-hidden="true">✓</span>' : ''}</span></button>`).join('')}</div>
     <div class="box" style="justify-content:space-between;gap:20px"><div><b style="font-weight:600;font-size:15px">Kompakt sidemeny</b><div class="note" style="font-size:13px;margin-top:2px">Vis bare ikoner i sidemenyen</div></div>
       <button class="toggle" role="switch" aria-checked="${comp}" data-act="compact-nav" aria-label="Kompakt sidemeny"></button></div>
-    <div class="note" style="font-size:13px">Økonomi følger temaet i Homelab. Valget her endrer også Homelab, med en gang og på alle nettlesere. Mobilappene har egne valg under Innstillinger → Utseende der.</div>`;
+    <div class="note" style="font-size:13px">Økonomi følger temaet i Skjoldlab. Valget her endrer også Skjoldlab, med en gang og på alle nettlesere. Mobilappene har egne valg under Innstillinger → Utseende der.</div>`;
 }
 
 function shell(content) {
@@ -233,7 +233,7 @@ function shell(content) {
         })()}
         <a class="icon-btn" href="#/kv" aria-label="Varsler: ${b.reviewCount} kvitteringer til gjennomgang">${icon('bell', 18)}${b.reviewCount ? '<span class="dot"></span>' : ''}</a>
         <a class="me" href="#/inn" title="${esc(me.name ?? '')}" aria-label="Innstillinger for ${esc(me.name ?? 'deg')}"><div class="av">${me.avatarUrl ? `<img src="${esc(me.avatarUrl)}" alt="">` : esc(ini(me.name ?? me.username))}</div></a>
-        <a class="close" href="/" aria-label="Tilbake til Homelab" title="Tilbake til Homelab">×</a>
+        <a class="close" href="/" aria-label="Tilbake til Skjoldlab" title="Tilbake til Skjoldlab">×</a>
       </div>
     </header>
     ${u.page === 'ai' ? '' : aiPanel()}
@@ -876,7 +876,7 @@ function settingsPage() {
     const when = (ms) => (ms ? new Date(ms).toLocaleDateString('nb-NO', { day: 'numeric', month: 'short', year: 'numeric' }) : null);
     body = `<div style="display:flex;flex-direction:column;gap:12px">
     <div class="sub" style="font-size:13px">Mobilappen åpnes på <b class="mono">/finans/</b> eller i de native appene, og logger inn med brukernavn og passord (og 2FA-kode hvis det er på).</div>
-    <div class="sub" style="font-size:13px">Personlige tokens gir tilgang til Økonomi-API-et uten innlogging, f.eks. for iOS-snarveien som laster opp kvitteringer (<span class="mono">POST /finans/api/receipts</span>), Home Assistant, Excel Power Query eller skript (<span class="mono">Authorization: Bearer fh_pat_…</span>). De gir aldri tilgang til resten av homelab. Bare hashen lagres.</div>
+    <div class="sub" style="font-size:13px">Personlige tokens gir tilgang til Økonomi-API-et uten innlogging, f.eks. for iOS-snarveien som laster opp kvitteringer (<span class="mono">POST /finans/api/receipts</span>), Home Assistant, Excel Power Query eller skript (<span class="mono">Authorization: Bearer fh_pat_…</span>). De gir aldri tilgang til resten av Skjoldlab. Bare hashen lagres.</div>
     ${(S.tokens ?? []).map((tk) => `<div class="edit-row"><span class="grow"><b style="font-weight:500">${esc(tk.name)}</b>${tk.expired ? ' <span class="pill" style="background:var(--warn-soft);color:var(--acc-l)">utløpt</span>' : ''}<br><span class="note mono" style="font-size:12px">${tk.scopes.join(' · ')}</span><br><span class="note" style="font-size:12px">Laget ${when(tk.created)} · ${tk.lastUsed ? 'sist brukt ' + when(tk.lastUsed) : 'aldri brukt'} · ${tk.expires ? (tk.expired ? 'utløp ' : 'utløper ') + when(tk.expires) : 'utløper aldri'}</span></span><button class="btn sm danger" data-del-token="${tk.id}">Trekk tilbake</button></div>`).join('') || '<div class="note">Ingen tokens.</div>'}
     <form data-form="token" class="box" style="flex-direction:column;align-items:stretch;gap:12px;padding:16px"><b style="font-weight:600">Nytt token</b>
       <div class="form-grid"><label class="f">Navn<input class="inp" name="name" placeholder="F.eks. iPhone-snarvei" required></label>

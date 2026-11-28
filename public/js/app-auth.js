@@ -21,25 +21,25 @@ function back(params) {
   location.href = u;
 }
 function card(inner) { root.innerHTML = `<div class="aa41-card">${inner}</div>`; }
-function fail(t, sub = '') { card(`<span class="aa41-k">HOMELAB</span><b class="aa41-t">${esc(t)}</b>${sub ? `<span class="aa41-s">${esc(sub)}</span>` : ''}`); }
+function fail(t, sub = '') { card(`<span class="aa41-k">SKJOLDLAB</span><b class="aa41-t">${esc(t)}</b>${sub ? `<span class="aa41-s">${esc(sub)}</span>` : ''}`); }
 
 async function main() {
   const name = APPS[P.client];
   if (!name) return fail('Ukjent app', 'Lenken mangler eller har feil «client».');
   if (!redirectOk(P.redirect)) return fail('Ugyldig retur-adresse', `${name} kan bare sende deg tilbake til kalender://auth.`);
-  if (!/^[\w.~-]{8,256}$/.test(P.state) || !/^[A-Za-z0-9_-]{43,128}$/.test(P.cc)) return fail('Lenken er ufullstendig', 'Mangler state eller PKCE-utfordring. Prøv «Logg inn med Homelab-appen» på nytt.');
+  if (!/^[\w.~-]{8,256}$/.test(P.state) || !/^[A-Za-z0-9_-]{43,128}$/.test(P.cc)) return fail('Lenken er ufullstendig', 'Mangler state eller PKCE-utfordring. Prøv «Logg inn med Skjoldlab-appen» på nytt.');
   let me = null;
   try {
     const r = await fetch('/api/me', { credentials: 'same-origin', headers: { Accept: 'application/json' } });
     if (r.status === 401) { location.replace(`/login?next=${encodeURIComponent(location.pathname + location.search)}`); return; }
     if (r.ok) me = await r.json();
   } catch { /* nettverksfeil */ }
-  if (!me) return fail('Får ikke kontakt med Homelab', 'Sjekk nettet og prøv igjen.');
+  if (!me) return fail('Får ikke kontakt med Skjoldlab', 'Sjekk nettet og prøv igjen.');
   const who = me.me?.name || me.name || me.me?.username || me.username || '';
   const ini = who.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
   card(`<span class="aa41-ic" aria-hidden="true"><b>${new Date().getDate()}</b></span>
-    <span class="aa41-k">HOMELAB · INNLOGGING</span><b class="aa41-t">Logge inn i ${esc(name)}?</b>
-    <span class="aa41-s">${esc(name)} ber om å bruke kontoen din. Den får se kalenderne og innstillingene dine. Du kan logge ut av ${esc(name)} når som helst, og utlogging i Homelab logger ut ${esc(name)} også.</span>
+    <span class="aa41-k">SKJOLDLAB · INNLOGGING</span><b class="aa41-t">Logge inn i ${esc(name)}?</b>
+    <span class="aa41-s">${esc(name)} ber om å bruke kontoen din. Den får se kalenderne og innstillingene dine. Du kan logge ut av ${esc(name)} når som helst, og utlogging i Skjoldlab logger ut ${esc(name)} også.</span>
     <span class="aa41-who"><i>${esc(ini)}</i><span><b>${esc(who)}</b><small>${esc(location.host)}</small></span></span>
     <div class="aa41-acts"><button type="button" class="aa41-no" data-aa="no">Avvis</button><button type="button" class="aa41-ok" data-aa="ok">Godkjenn</button></div>
     <span class="aa41-err" role="status"></span>`);
@@ -54,7 +54,7 @@ async function main() {
         body: JSON.stringify({ client: P.client, redirect: P.redirect, state: P.state, code_challenge: P.cc, code_challenge_method: 'S256' }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d.code) throw new Error(`${d.error || 'Fikk ikke godkjent'} (HTTP ${r.status})`);
-      card(`<span class="aa41-k">HOMELAB</span><b class="aa41-t">✓ Godkjent</b><span class="aa41-s">Sender deg tilbake til ${esc(name)} …</span>`);
+      card(`<span class="aa41-k">SKJOLDLAB</span><b class="aa41-t">✓ Godkjent</b><span class="aa41-s">Sender deg tilbake til ${esc(name)} …</span>`);
       back({ code: d.code });
     } catch (err) {
       root.querySelectorAll('button').forEach((x) => { x.disabled = false; });

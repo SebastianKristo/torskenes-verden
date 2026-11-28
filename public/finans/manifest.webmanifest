@@ -1,7 +1,7 @@
 {
-  "name": "Økonomi · Homelab",
+  "name": "Økonomi · Skjoldlab",
   "short_name": "Økonomi",
-  "description": "Økonomi i Homelab – budsjett, transaksjoner, faste betalinger og kvitteringsskanning",
+  "description": "Økonomi i Skjoldlab – budsjett, transaksjoner, faste betalinger og kvitteringsskanning",
   "lang": "nb",
   "id": "/finans/",
   "start_url": "/finans/",

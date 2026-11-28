@@ -31,7 +31,7 @@ const mark = (page, sels) => page.evaluate((s) => {
 }, sels);
 const still = (page) => page.evaluate(() => Object.fromEntries(Object.entries(window.__n87).map(([k, n]) => [k, !!n && n.isConnected])));
 
-test('Homelab: Mat → Familie → Mat uten at skallet tegnes på nytt, uten bakgrunnskall og uten dokument-forespørsel', async (t) => {
+test('Skjoldlab: Mat → Familie → Mat uten at skallet tegnes på nytt, uten bakgrunnskall og uten dokument-forespørsel', async (t) => {
   if (!E) return t.skip('ingen nettleser');
   // Fase 6 (Q6): Smarthjem og Studie står ikke fast i toppmenyen lenger; Mat og Familie gjør det (data-r er modul-id-en).
   const { ctx, page, errors, docs } = await open('/#/matplan');
@@ -51,7 +51,7 @@ test('Homelab: Mat → Familie → Mat uten at skallet tegnes på nytt, uten bak
   await ctx.close();
 });
 
-test('Homelab: tilbake-knappen gir forrige fane med samme scroll-posisjon', async (t) => {
+test('Skjoldlab: tilbake-knappen gir forrige fane med samme scroll-posisjon', async (t) => {
   if (!E) return t.skip('ingen nettleser');
   const { ctx, page, docs } = await open('/#/dash');
   await page.evaluate(() => window.scrollTo(0, 350));

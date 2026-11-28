@@ -10,7 +10,7 @@ export const HELP = {
   plausible: 'Lag en Stats API-nøkkel i Plausible. Gir besøkende, sider, henvisere, land og enheter. Statuskoder og sikkerhet krever Cloudflare.',
   umami: 'Oppgi adressen til Umami-instansen og en API-nøkkel. Gir besøkende, sider, henvisere, land og enheter.',
   gsc: 'Ingen token trengs. Bruker Google-tilkoblingen over (kun lesetilgang). Gir klikk, visninger, søkeord og sider fra Google Søk. Oppetid, SSL og WHOIS kommer fra Overvåking; trafikk og DNS krever Cloudflare.',
-  uptime: 'Ingen token trengs. Homelab sjekker domenet hvert 5. minutt, og leser SSL-sertifikat, DNS og utløpsdato (RDAP).',
+  uptime: 'Ingen token trengs. Skjoldlab sjekker domenet hvert 5. minutt, og leser SSL-sertifikat, DNS og utløpsdato (RDAP).',
 };
 
 const S = { gsc: null, gscErr: '', gscBusy: '', imp: null, impTab: 'gsc', list: null, err: null, form: { name: '', source: 'cloudflare', url: '', token: '' }, formErr: '', msg: '', busy: false, guide: false, test: null };
@@ -21,7 +21,7 @@ const CF_URL = 'https://dash.cloudflare.com/profile/api-tokens';
 const STEPS = [
   ['Åpne API-tokens', 'Logg inn på dash.cloudflare.com. Trykk på profilikonet øverst til høyre → «My Profile» → «API Tokens».', 'dash.cloudflare.com/profile/api-tokens', [['My Profile', ''], ['API Tokens', '', 1], ['API Keys', '']]],
   ['Lag et eget token', 'Trykk «Create Token». Bla ned til «Custom token» og trykk «Get started». Ikke bruk Global API Key.', '…/api-tokens/create', [['Edit zone DNS', 'Use template'], ['Read analytics and logs', 'Use template'], ['Custom token', 'Get started', 1]]],
-  ['Gi tokenet et navn', 'Skriv for eksempel «Homelab statistikk» i «Token name».', '…/api-tokens/create', [['Token name', 'Homelab statistikk', 1]]],
+  ['Gi tokenet et navn', 'Skriv for eksempel «Skjoldlab statistikk» i «Token name».', '…/api-tokens/create', [['Token name', 'Skjoldlab statistikk', 1]]],
   ['Legg til tillatelser', 'Under «Permissions»: trykk «+ Add more» for hver linje. Alle skal være «Read».', '…/api-tokens/create', [['Zone · Zone', 'Read', 1], ['Zone · DNS', 'Read', 1], ['Zone · Analytics', 'Read', 1], ['Zone · Firewall Services', 'Read', 1], ['Account · Registrar: Domains', 'Read', 1]]],
   ['Velg domenet', 'Under «Zone Resources»: Include → Specific zone → velg domenet ditt. Under «Account Resources»: Include → kontoen din (trengs for utløpsdato).', '…/api-tokens/create', [['Zone Resources', 'Include · Specific zone · {dom}', 1], ['Account Resources', 'Include · Din konto', 1], ['Client IP Address Filtering', '(valgfritt)'], ['TTL', '(valgfritt)']]],
   ['Opprett og kopier', 'Trykk «Continue to summary» → «Create Token». Kopier tokenet med en gang, det vises bare én gang.', '…/api-tokens/create', [['Continue to summary', ''], ['Create Token', '', 1], ['Kopier token', '••••••••••••a91F', 1]]],
@@ -31,10 +31,10 @@ const GSC_URL = 'https://search.google.com/search-console';
 const GSTEPS = [
   ['Åpne Search Console og logg inn', 'Gå til search.google.com/search-console og logg inn med Google-kontoen som eier domenet.', 'search.google.com/search-console', [['Søk etter eiendom', ''], ['+ Legg til eiendom', '', 1]]],
   ['Legg til eiendom → «Domene»', 'Velg typen «Domene» (ikke «URL-prefiks») og skriv domenet uten https://, f.eks. {dom}.', '…/search-console/welcome', [['Domene', '{dom}', 1], ['URL-prefiks', '']]],
-  ['Bekreft med DNS', 'Google viser en TXT-post. Legg den inn i Cloudflare → DNS → Records → Add record (Type TXT, navn @). Har Cloudflare-tokenet DNS:Edit, kan Homelab gjøre det for deg («Legg inn for meg»).', 'dash.cloudflare.com/…/dns/records', [['Type', 'TXT', 1], ['Name', '@'], ['Content', 'google-site-verification=…', 1]]],
+  ['Bekreft med DNS', 'Google viser en TXT-post. Legg den inn i Cloudflare → DNS → Records → Add record (Type TXT, navn @). Har Cloudflare-tokenet DNS:Edit, kan Skjoldlab gjøre det for deg («Legg inn for meg»).', 'dash.cloudflare.com/…/dns/records', [['Type', 'TXT', 1], ['Name', '@'], ['Content', 'google-site-verification=…', 1]]],
   ['Trykk «Bekreft»', 'Tilbake i Search Console: trykk «Bekreft». Det tar fra minutter til 24 timer. TXT-posten må bli liggende.', '…/search-console', [['Bekreft', '', 1]]],
   ['Første gang: legg til omdirigering', 'Bare én gang, for den som eier Google-klienten: console.cloud.google.com → APIs & Services → Credentials → OAuth-klienten → «Authorized redirect URIs» → legg til {cb}. Slå også på «Google Search Console API» under Library. Uten dette svarer Google «Error 400: redirect_uri_mismatch».', 'console.cloud.google.com/apis/credentials', [['Authorized redirect URIs', '{cb}', 1]]],
-  ['Koble til Homelab', 'Trykk «Koble til med Google» her og godta «Se Search Console-data for de bekreftede nettstedene dine».', 'accounts.google.com', [['Se Search Console-data', 'Tillat', 1]]],
+  ['Koble til Skjoldlab', 'Trykk «Koble til med Google» her og godta «Se Search Console-data for de bekreftede nettstedene dine».', 'accounts.google.com', [['Se Search Console-data', 'Tillat', 1]]],
   ['Velg domenene', 'Eiendommene vises i listen. Trykk «+ Legg til» eller «Bruk». De siste 16 månedene hentes i bakgrunnen.', 'home · Innstillinger · Domener', [['{dom}', '+ Legg til', 1]]],
 ];
 function gscGuideHtml() {
@@ -42,11 +42,11 @@ function gscGuideHtml() {
   const cb = S.gsc?.redirectUri || `${location.origin}/api/gsc/callback`;
   return `<div class="cfg-guide" data-dom-gclose><div class="cfg-gp" role="dialog" aria-modal="true" aria-labelledby="cfg-gt">
     <div class="cfg-gh"><div><span class="cfg-gk">GOOGLE SEARCH CONSOLE · CA. 5 MINUTTER</span><h2 id="cfg-gt">Koble til Google Search Console</h2></div>${sheetBtn('Ferdig', 'data-dom-gclose', 'pri')}</div>
-    <span class="cfg-glead">Search Console gir klikk, visninger, søkeord og sider fra Google Søk for domenene dine. Homelab får bare lesetilgang.</span>
+    <span class="cfg-glead">Search Console gir klikk, visninger, søkeord og sider fra Google Søk for domenene dine. Skjoldlab får bare lesetilgang.</span>
     <a class="cfg-gopen" href="${GSC_URL}" target="_blank" rel="noopener noreferrer"><span>Åpne Search Console</span><span aria-hidden="true">↗</span></a>
     ${GSTEPS.map(([t, d, url, rows], i) => `<div class="cfg-st"><div class="cfg-st-h"><span class="cfg-st-n">${i + 1}</span><div><b>${esc(t)}</b><span>${esc(d.replace('{dom}', dom).replace('{cb}', cb))}</span></div></div>
       <div class="cfg-sk" aria-hidden="true"><div class="cfg-sk-b"><i></i><i></i><span data-no-i18n>${esc(url)}</span></div><div class="cfg-sk-in">${rows.map(([a, b, hl]) => `<div class="cfg-sk-r${hl ? ' hl' : ''}"><span data-no-i18n>${esc(String(a).replace('{dom}', dom))}</span><em data-no-i18n>${esc(String(b).replace('{dom}', dom).replace('{cb}', cb))}</em></div>`).join('')}</div></div></div>`).join('')}
-    <div class="cfg-gnote">Homelab ber bare om lesetilgang (webmasters.readonly). Du kan trekke tilgangen tilbake når som helst på myaccount.google.com/permissions eller med «Koble fra» her.</div>
+    <div class="cfg-gnote">Skjoldlab ber bare om lesetilgang (webmasters.readonly). Du kan trekke tilgangen tilbake når som helst på myaccount.google.com/permissions eller med «Koble fra» her.</div>
   </div></div>`;
 }
 async function loadGsc() {
@@ -112,11 +112,11 @@ function guideHtml() {
   const dom = S.form.name.trim() || 'eksempel.no';
   return `<div class="cfg-guide" data-dom-gclose><div class="cfg-gp" role="dialog" aria-modal="true" aria-labelledby="cfg-gt">
     <div class="cfg-gh"><div><span class="cfg-gk">CLOUDFLARE · CA. 3 MINUTTER</span><h2 id="cfg-gt">Lag et API-token for statistikk</h2></div>${sheetBtn('Ferdig', 'data-dom-gclose', 'pri')}</div>
-    <span class="cfg-glead">Tokenet gir Homelab lesetilgang til trafikk, DNS, sikkerhet og utløpsdato for domenet. Det kan ikke endre noe i Cloudflare.</span>
+    <span class="cfg-glead">Tokenet gir Skjoldlab lesetilgang til trafikk, DNS, sikkerhet og utløpsdato for domenet. Det kan ikke endre noe i Cloudflare.</span>
     <a class="cfg-gopen" href="${CF_URL}" target="_blank" rel="noopener noreferrer"><span>Åpne API-tokens i Cloudflare</span><span aria-hidden="true">↗</span></a>
     ${STEPS.map(([t, d, url, rows], i) => `<div class="cfg-st"><div class="cfg-st-h"><span class="cfg-st-n">${i + 1}</span><div><b>${esc(t)}</b><span>${esc(d)}</span></div></div>
       <div class="cfg-sk" aria-hidden="true"><div class="cfg-sk-b"><i></i><i></i><span data-no-i18n>${esc(url)}</span></div><div class="cfg-sk-in">${rows.map(([a, b, hl]) => `<div class="cfg-sk-r${hl ? ' hl' : ''}"><span data-no-i18n>${esc(a)}</span><em data-no-i18n>${esc(String(b).replace('{dom}', dom))}</em></div>`).join('')}</div></div></div>`).join('')}
-    <div class="cfg-gnote">Tokenet vises bare én gang i Cloudflare. Lim det inn i feltet «API-token» og trykk «Test token». Homelab lagrer det kryptert på serveren, aldri i nettleseren.</div>
+    <div class="cfg-gnote">Tokenet vises bare én gang i Cloudflare. Lim det inn i feltet «API-token» og trykk «Test token». Skjoldlab lagrer det kryptert på serveren, aldri i nettleseren.</div>
   </div></div>`;
 }
 function testHtml() {

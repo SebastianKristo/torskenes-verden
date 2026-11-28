@@ -25,7 +25,7 @@ const svg = (d, s = 18, w = 2) => `<svg width="${s}" height="${s}" viewBox="0 0 
 const isAdmin = () => m.me?.role === 'admin' || m.me?.isMainAdmin === true;
 const reduce = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
 const paper = () => !!document.querySelector('#app > .m.papir');
-const NEWER = 'Krever en nyere Homelab-server';
+const NEWER = 'Krever en nyere Skjoldlab-server';
 const errMsg = (e) => (e?.status === 404 || e?.status === 405 ? NEWER : e?.message || 'Noe gikk galt');
 const sw = (on) => `<span class="p45-sw${on ? ' on' : ''}" aria-hidden="true"><i></i></span>`;
 const SCAN_IC = 'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8';

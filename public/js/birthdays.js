@@ -105,7 +105,7 @@ function form() {
   const f = S.f, g = S.d?.google, ha = S.d?.ha;
   const dests = [['google', 'Google Kalender', g?.connected], ['ha', 'Home Assistant', !!ha?.entityId], ['local', 'Bare her', true]].filter((d) => d[2]);
   const calName = (S.gcals ?? []).find((c) => c.id === g?.calendarId)?.name ?? g?.calendarId ?? 'Bursdager';
-  const note = f.saveTo === 'google' ? `Lagres som årlig heldagshendelse i «${calName}»${g?.email ? ` på ${g.email}` : ''}.` : f.saveTo === 'ha' ? `Lagres i ${ha?.entityId} via Home Assistant.` : 'Lagres bare i Homelab. Koble til en kalender for å synke.';
+  const note = f.saveTo === 'google' ? `Lagres som årlig heldagshendelse i «${calName}»${g?.email ? ` på ${g.email}` : ''}.` : f.saveTo === 'ha' ? `Lagres i ${ha?.entityId} via Home Assistant.` : 'Lagres bare i Skjoldlab. Koble til en kalender for å synke.';
   return `<form class="bd-form" data-bd-form>
     <b class="bd-ft">${S.editId ? 'Rediger bursdag' : 'Ny bursdag'}</b>
     <input class="bd-in" name="name" value="${esc(f.name)}" placeholder="Navn" autocomplete="off" maxlength="80" aria-label="Navn">

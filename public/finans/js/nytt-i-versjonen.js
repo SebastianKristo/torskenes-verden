@@ -71,7 +71,7 @@ export function showWhatsNew52(w, { manual = false } = {}) {
   veil.className = 'wn52f-veil';
   const date = dateNo(w);
   veil.innerHTML = `<section class="wn52f" role="dialog" aria-modal="true" aria-labelledby="wn52f-t">
-    <header class="wn52f-head"><div class="wn52f-lbl">${esc(clean52(w.label || 'Nytt i Homelab'))}</div><h2 id="wn52f-t">${esc(clean52(w.heading || `Versjon ${w.version ?? ''}`))}</h2>${date ? `<div class="wn52f-date">${esc(date)}</div>` : ''}</header>
+    <header class="wn52f-head"><div class="wn52f-lbl">${esc(clean52(w.label || 'Nytt i Skjoldlab'))}</div><h2 id="wn52f-t">${esc(clean52(w.heading || `Versjon ${w.version ?? ''}`))}</h2>${date ? `<div class="wn52f-date">${esc(date)}</div>` : ''}</header>
     <div class="wn52f-body"><ul class="wn52f-list" tabindex="0" aria-label="Endringer">${pts.map((x) => { const long = x.text.length > 220 || x.more; return `<li>${x.title ? `<h3>${esc(x.title)}</h3>` : ''}${x.text ? `<p${long ? ' class="clamp"' : ''}>${esc(body52(x))}</p>${long ? '<button type="button" class="wn52f-more" aria-expanded="false">Les mer</button>' : ''}` : ''}</li>`; }).join('') || '<li><p>Feilrettinger og forbedringer.</p></li>'}</ul><span class="wn52f-fade" aria-hidden="true"></span></div>
     <footer class="wn52f-foot"><button type="button" class="wn52f-ok">Ok</button></footer></section>`;
   document.body.appendChild(veil);

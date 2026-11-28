@@ -53,18 +53,18 @@ test('desktop: gamle adresser videresendes til den nye plassen', async (t) => {
   await ctx.close();
 });
 
-test('mobil: /finans/ åpner Økonomi med egen undermeny og vei tilbake til Homelab', async (t) => {
+test('mobil: /finans/ åpner Økonomi med egen undermeny og vei tilbake til Skjoldlab', async (t) => {
   if (!E) return t.skip('ingen nettleser');
   const { ctx, page, errors } = await open('/finans/', { mobile: true });
   const i = await info(page);
   assert.equal(i.h1, 'Økonomi');
   assert.deepEqual(i.tabs, ['Oversikt', 'Transaksjoner', 'Budsjett', 'Faste betalinger', 'Mer']);
-  assert.equal(await page.locator('.pp-back[href="/"]').first().textContent(), '‹ Homelab');
+  assert.equal(await page.locator('.pp-back[href="/"]').first().textContent(), '‹ Skjoldlab');
   assert.deepEqual(errors, []);
   await ctx.close();
 });
 
-test('mobil: Homelab-sider åpnes i Homelab-skallet, Faste betalinger har filtrene', async (t) => {
+test('mobil: Skjoldlab-sider åpnes i Skjoldlab-skallet, Faste betalinger har filtrene', async (t) => {
   if (!E) return t.skip('ingen nettleser');
   const { ctx, page, errors } = await open('/finans/#/spor', { mobile: true });
   assert.equal(new URL(page.url()).pathname, '/');

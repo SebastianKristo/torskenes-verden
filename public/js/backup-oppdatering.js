@@ -60,7 +60,7 @@ function backupHtml(b) {
   const tg = b.targets.map((t, i) => row66({ ic: TARGET_IC[t.id] ?? 'hdd', dot: t.lastState === 'failed' ? 'bad' : t.lastOkAt ? 'ok' : 'off', t: t.label, s: `${t.repo} · ${t.lastOkAt ? `siste backup ${when(t.lastOkAt)}` : 'ingen backup ennå'}${t.lastError ? ` · ${t.lastError}` : ''}`, sc: t.lastError ? 'warn' : '',
     right: i === 0 ? b66('run', 'Ta backup nå', { kind: 'ink', dis: !!run }) : '' }));
   if (!b.targets.length) tg.push(row66({ ic: 'hdd', dot: 'off', t: 'Lokal disk', s: 'Ingen backupmål er slått på', right: b66('run', 'Ta backup nå', { kind: 'ink', dis: true }) }));
-  if (run) tg.push(row66({ ic: 'refresh', dot: 'busy', t: run.kind === 'backup' ? 'Backup pågår …' : 'Tester gjenoppretting …', s: 'Du kan bruke Homelab mens den går.' }));
+  if (run) tg.push(row66({ ic: 'refresh', dot: 'busy', t: run.kind === 'backup' ? 'Backup pågår …' : 'Tester gjenoppretting …', s: 'Du kan bruke Skjoldlab mens den går.' }));
   tg.push(row66({ ic: 'clock', dot: b.enabled ? 'ok' : 'off', t: 'Automatisk restic-backup hver natt', s: `restic${b.restic?.version ? ` ${b.restic.version}` : ''}${b.restic?.available === false ? ` · ${b.restic.error ?? 'restic mangler'}` : ''}`, sc: b.restic?.available === false ? 'warn' : '',
     right: swb(b.enabled, `data-p51o="autotog"${O.busy ? ' disabled' : ''}`, 'Automatisk restic-backup hver natt') }));
   if (!b.targets.some((t) => t.id === 'offsite')) tg.push(row66({ ic: 'cloud', dot: 'off', t: 'Utenfor huset', s: 'Ikke satt opp · Backblaze B2 eller S3, kryptert før det forlater serveren', right: b66('settings', 'Sett opp') }));

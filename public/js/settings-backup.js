@@ -155,7 +155,7 @@ export function backupView(h) {
   const b2 = (cloud.enabled || B.cloudOpen) && cloud.provider !== 'gdrive';
   const fld = (name, label, v, ph, secret = false) => `<label class="sg-field"><span>${esc(label)}</span><input name="${name}" data-bk-cl="${name}" type="${secret ? 'password' : 'text'}" value="${secret ? '' : esc(v ?? '')}" placeholder="${esc(ph)}" autocomplete="off" spellcheck="false"></label>`;
   const where = [
-    h.row({ t: 'Lagres på', s: `Homelab-disk · ${S.target?.path || '/srv/backup'}`, v: 'Lokal' }),
+    h.row({ t: 'Lagres på', s: `Skjoldlab-disk · ${S.target?.path || '/srv/backup'}`, v: 'Lokal' }),
     ...smbRows(h, S),
     tog(h, { t: 'Krypter backup', k: 'kryptering aes nøkkel', s: 'AES-256 · gjenopprettingsnøkkelen vises én gang.', key: 'encrypt', on: S.encrypt }),
     S.encrypt || S.keySet ? h.row({ t: 'Gjenopprettingsnøkkel', s: S.keySet ? 'Lagret. Lag en ny hvis du har mistet den (eldre backuper trenger den gamle).' : 'Ikke laget ennå. Kreves for kryptering.', btn: S.keySet ? 'Ny nøkkel' : 'Lag nøkkel', act: 'data-bk="key"' }) : '',
@@ -220,7 +220,7 @@ function sendChunk(blob, headers, onProgress) {
 }
 async function uploadFile(file) {
   if (!file) return;
-  if (!/\.tar\.(gz|zst)(\.enc)?$/i.test(file.name)) { B.up = { err: 'Velg en backupfil fra Homelab (.tar.gz eller .tar.zst, eventuelt .enc).' }; rerender(); return; }
+  if (!/\.tar\.(gz|zst)(\.enc)?$/i.test(file.name)) { B.up = { err: 'Velg en backupfil fra Skjoldlab (.tar.gz eller .tar.zst, eventuelt .enc).' }; rerender(); return; }
   const U = B.up = { name: file.name, total: file.size, sent: 0, busy: true, checking: false, err: '' };
   rerender();
   let id = null, off = 0, last = 0, res = null;

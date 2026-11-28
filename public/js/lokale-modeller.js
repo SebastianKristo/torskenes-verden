@@ -65,7 +65,7 @@ const LICENSES53 = [
 ];
 export function openAbout53() {
   overlay(`<h2>Om / Lisenser</h2>
-    <p class="dal53-muted">Homelab bruker modeller som kjører lokalt i huset. Tekst, bilder og lyd sendes ikke ut for å bli behandlet.</p>
+    <p class="dal53-muted">Skjoldlab bruker modeller som kjører lokalt i huset. Tekst, bilder og lyd sendes ikke ut for å bli behandlet.</p>
     <h3>Tredjepartsmodeller</h3>
     <ul class="dal53-lic">${LICENSES53.map((l) => `<li><b>${esc(l.name)}</b><br>${esc(l.what)}<br><span class="dal53-muted">${esc(l.credit)} · <a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.lic)}</a></span></li>`).join('')}</ul>
     <p class="dal53-muted">Desert Ant Labs-modellene er gratis under 100 000 aktive enheter per plattform per modell. Modellene, svarene og loggene deres brukes ikke til å trene en konkurrerende modell.

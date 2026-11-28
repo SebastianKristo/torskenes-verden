@@ -288,7 +288,7 @@ function secHtml(k) {
     const L = (src ?? []).filter(fn).sort((a, b) => (isReady(b) - isReady(a)) || (stepOf(b) - stepOf(a)));
     TT.vis = L;
     const one = TT.sel?.size === 1 ? L.find((p) => TT.sel.has(String(p.id))) : null;
-    return `${selBar(L)}${one ? P26.sporVia(one) : ''}${TR.err ? `<div class="pp-card pp-mut">${esc(TR.err)}</div>` : ''}${TR.missing ? '<div class="pp-card pp-mut">Serveren har ikke Sporing ennå. Oppdater Homelab for å spore pakker.</div>' : ''}
+    return `${selBar(L)}${one ? P26.sporVia(one) : ''}${TR.err ? `<div class="pp-card pp-mut">${esc(TR.err)}</div>` : ''}${TR.missing ? '<div class="pp-card pp-mut">Serveren har ikke Sporing ennå. Oppdater Skjoldlab for å spore pakker.</div>' : ''}
       ${src === null ? '<div class="m-spin"></div>' : L.map(pkCard).join('') || `<div class="pp-mut" style="padding:16px 4px;font-size:14px">${TT.tab === 'arch' ? 'Ingen arkiverte sendinger.' : 'Ingen pakker her.'}</div>`}
       ${P37B.trkKeyLine() ?? (TR.data?.parcelsapp?.configured ? `<span class="pp-mut" style="font-size:12px;padding:0 4px">ParcelsApp: ${n0(TR.data.parcelsapp.used ?? 0)} av ${n0(TR.data.parcelsapp.limit ?? 3)} oppslag brukt denne måneden</span>` : '')}`; // prompt 37: husstandens nøkkel
   }
@@ -300,7 +300,7 @@ function secHtml(k) {
   if (k === 'notify') return `<span class="pp-lab">VARSLER</span><div class="pp-card pp-tight">${notifyRows()}</div>`;
   if (k === 'carriers') {
     const C = TR.data?.carriers ?? [];
-    return `<span class="pp-lab">TRANSPORTØRER</span><div class="pp-card pp-tight">${C.map((c) => `<div class="pp-tog">${badge(c.id, 32, c.logo)}<span class="m-grow"><b>${esc(c.name ?? carOf(c.id).name)}</b></span><span class="${c.configured ? 'pp-pos' : 'pp-mut'}" style="font-size:12.5px">${c.configured ? 'Tilkoblet' : 'Mangler nøkkel'}</span></div>`).join('') || '<div class="pp-mut" style="padding:12px 14px">Nøklene legges inn i Homelab → Innstillinger → Tilkoblinger → Reise og pakker.</div>'}</div>`;
+    return `<span class="pp-lab">TRANSPORTØRER</span><div class="pp-card pp-tight">${C.map((c) => `<div class="pp-tog">${badge(c.id, 32, c.logo)}<span class="m-grow"><b>${esc(c.name ?? carOf(c.id).name)}</b></span><span class="${c.configured ? 'pp-pos' : 'pp-mut'}" style="font-size:12.5px">${c.configured ? 'Tilkoblet' : 'Mangler nøkkel'}</span></div>`).join('') || '<div class="pp-mut" style="padding:12px 14px">Nøklene legges inn i Skjoldlab → Innstillinger → Tilkoblinger → Reise og pakker.</div>'}</div>`;
   }
   return '';
 }
@@ -316,7 +316,7 @@ export function paperTrkSheet() {
     <a class="pp-card p17-golink" href="#/set/varsler"><span class="m-grow"><b>Varsler</b><span class="pp-mut">Pakkevarsler ligger nå under Innstillinger → Varsler</span></span><span aria-hidden="true">›</span></a>
     <span class="pp-lab">KILDER</span><div class="pp-card pp-tight">${sourceRows()}</div>
     ${P37B.trkKeysSection()}
-    <span class="pp-lab">PARCELSAPP</span><div class="pp-card pp-tight"><div class="pp-tog"><span class="m-grow"><b>Reserve for ukjente transportører</b><span class="pp-mut">${TR.data?.parcelsapp?.configured ? `${n0(TR.data.parcelsapp.used ?? 0)} av ${n0(TR.data.parcelsapp.limit ?? 3)} oppslag brukt denne måneden` : 'Legg inn nøkkelen i Homelab → Innstillinger → Tilkoblinger → Reise og pakker. Gratisplanen har 3 oppslag i måneden.'}</span></span><span class="${TR.data?.parcelsapp?.configured ? 'pp-pos' : 'pp-mut'}" style="font-size:12.5px">${TR.data?.parcelsapp?.configured ? 'Tilkoblet' : 'Mangler nøkkel'}</span></div></div>
+    <span class="pp-lab">PARCELSAPP</span><div class="pp-card pp-tight"><div class="pp-tog"><span class="m-grow"><b>Reserve for ukjente transportører</b><span class="pp-mut">${TR.data?.parcelsapp?.configured ? `${n0(TR.data.parcelsapp.used ?? 0)} av ${n0(TR.data.parcelsapp.limit ?? 3)} oppslag brukt denne måneden` : 'Legg inn nøkkelen i Skjoldlab → Innstillinger → Tilkoblinger → Reise og pakker. Gratisplanen har 3 oppslag i måneden.'}</span></span><span class="${TR.data?.parcelsapp?.configured ? 'pp-pos' : 'pp-mut'}" style="font-size:12.5px">${TR.data?.parcelsapp?.configured ? 'Tilkoblet' : 'Mangler nøkkel'}</span></div></div>
     ${secHtml('carriers')}
     <span class="pp-mut" style="line-height:1.45">E-post leses via Proton Mail Bridge hvert 15. minutt. Finn-handler med Fiks ferdig hentes automatisk.</span></div>`;
 }

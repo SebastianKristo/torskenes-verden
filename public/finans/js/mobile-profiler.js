@@ -32,7 +32,7 @@ const PROF_DEF = {
   finans_boliger: { startRoute: 'finans/boliger', homeNav: ['finans'], finNav: ['boliger', 'sok', 'liste', 'oversikt', 'kvitteringer'] },
   boliger: { startRoute: 'finans/boliger', homeNav: ['finans', 'domener'], finNav: ['boliger', 'kvitteringer', 'oversikt', 'sok'] },
 };
-const PROF_N = [['standard', 'Standard', 'Oversikt, Økonomi, Mat og Mer · vanlige Økonomi-faner'], ['finans_boliger', 'Finans + Boliger', 'Åpner i Boliger · Boliger, Søk, Liste, Oversikt, Kvitteringer · Homelab under Mer'], ['boliger', 'Boliger-profil', 'Bare Finans og Domener, med Boliger først']];
+const PROF_N = [['standard', 'Standard', 'Oversikt, Økonomi, Mat og Mer · vanlige Økonomi-faner'], ['finans_boliger', 'Finans + Boliger', 'Åpner i Boliger · Boliger, Søk, Liste, Oversikt, Kvitteringer · Skjoldlab under Mer'], ['boliger', 'Boliger-profil', 'Bare Finans og Domener, med Boliger først']];
 let PROFS = PROF_DEF, profT = 0, applying = false;
 /** Prompt 39: navnet på valgt profil (undertekst på raden Appprofil). */
 export const profName = () => (profile() === 'custom' ? 'Egendefinert' : PROF_N.find(([k]) => k === profile())?.[1] ?? 'Standard');
@@ -127,10 +127,10 @@ const IDX = [
   ['kat', 'Kategorier og budsjett', 'Økonomi', '#/set/kat', 'kategori budsjett'], ['regel', 'Regler', 'Økonomi', '#/set/regel', 'regel automatisk'],
   ['bank', 'Bankimport', 'Økonomi', '#/set/bank', 'bank dnb csv import'], ['t212', 'Aksjer · Trading 212', 'Økonomi', '#/set/t212', 'aksje trading212 t212 fond'], ['fanelinje', 'Fanelinje og Mer i Økonomi', 'Økonomi', '#/set/fanelinje', 'fane faner navigasjon'], ['sub', 'Faste betalinger', 'Økonomi', '#/sub', 'abonnement'],
   // Prompt 39: alt med utseende og farger ligger i Homelab → Tilpass (#/set/tilpass).
-  ['tilpass', 'Tilpass', 'Homelab', '#/set/tilpass', 'tilpass utseende tema farge farger ikon navn fanelinje bakgrunn customize mørk lys papir', 'theme'],
-  ['appnavn', 'Navn på appen', 'Homelab · Tilpass', '#/set/tilpass', 'navn app tittel'], ['appikon', 'App-ikon', 'Homelab · Tilpass', '#/set/tilpass', 'ikon logo app'], ['hjemnav', 'Fanelinje på Oversikt', 'Homelab · Tilpass', '#/set/fanelinje', 'fane faner hjem navigasjon'], ['navstil', 'Fanelinje-stil', 'Homelab · Tilpass', '#/set/tilpass', 'fane fanelinje stil ikoner tekst navn navigasjon'],
-  ['mod', 'Moduler', 'Homelab', '#/set/mod', 'modul widget sporing domener mat'], ['rss', 'Nyheter', 'Homelab', '#/nyheter', 'rss nyheter kilder ikon'],
-  ['look', 'Tema og farger', 'Homelab · Tilpass', '#/set/tilpass', 'tema mørk lys farge farger papir utseende ikonfarger aksent', 'theme'], ['bakgrunn', 'Bakgrunn på Oversikt', 'Homelab · Tilpass', '#/set/bakgrunn', 'bakgrunn bilde planeter vær oslo', 'bg'],
+  ['tilpass', 'Tilpass', 'Skjoldlab', '#/set/tilpass', 'tilpass utseende tema farge farger ikon navn fanelinje bakgrunn customize mørk lys papir', 'theme'],
+  ['appnavn', 'Navn på appen', 'Skjoldlab · Tilpass', '#/set/tilpass', 'navn app tittel'], ['appikon', 'App-ikon', 'Skjoldlab · Tilpass', '#/set/tilpass', 'ikon logo app'], ['hjemnav', 'Fanelinje på Oversikt', 'Skjoldlab · Tilpass', '#/set/fanelinje', 'fane faner hjem navigasjon'], ['navstil', 'Fanelinje-stil', 'Skjoldlab · Tilpass', '#/set/tilpass', 'fane fanelinje stil ikoner tekst navn navigasjon'],
+  ['mod', 'Moduler', 'Skjoldlab', '#/set/mod', 'modul widget sporing domener mat'], ['rss', 'Nyheter', 'Skjoldlab', '#/nyheter', 'rss nyheter kilder ikon'],
+  ['look', 'Tema og farger', 'Skjoldlab · Tilpass', '#/set/tilpass', 'tema mørk lys farge farger papir utseende ikonfarger aksent', 'theme'], ['bakgrunn', 'Bakgrunn på Oversikt', 'Skjoldlab · Tilpass', '#/set/bakgrunn', 'bakgrunn bilde planeter vær oslo', 'bg'],
   ['haptic', 'Haptikk', 'App · Varsler og haptikk', '#/set/hap', 'haptikk vibrasjon vibrer', 'haptic'], ['varsler', 'Varsler og haptikk', 'App', '#/set/varsler', 'varsel push lyd bursdager', 'push'], ['quiet', 'Stille timer', 'App · Varsler', '#/set/varsler', 'stille timer natt lyd', 'quiet'], ['kal', 'Kalendere', 'App', '#/set/kal', 'kalender google home assistant ha ical canvas skole timeplan synk'], ['integ', 'Integrasjoner', 'App', '#/set/integ', 'integrasjon nøkkel api'],
   ['bd', 'Bursdager', 'Mer', '#/bd', 'bursdag'], ['kalside', 'Kalender', 'Mer', '#/kal', 'timeplan prøver frister skole uke måned agenda'],
 ];

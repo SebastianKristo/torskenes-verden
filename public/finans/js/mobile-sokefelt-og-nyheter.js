@@ -247,7 +247,7 @@ async function shotRead(f) {
   try { SH.thumb = await new Promise((ok) => { const rd = new FileReader(); rd.onload = () => ok(rd.result); rd.onerror = () => ok(null); rd.readAsDataURL(f); }); } catch { SH.thumb = null; }
   draw();
   try { const fd = new FormData(); fd.append('image', f, f.name || 'skjermbilde.png'); SH.r = await api('/subscriptions/from-screenshot', { method: 'POST', body: fd }); }
-  catch (e) { SH.err = e.status === 404 ? 'Serveren kan ikke lese skjermbilder ennå. Oppdater Homelab, eller legg til manuelt.' : e.message; }
+  catch (e) { SH.err = e.status === 404 ? 'Serveren kan ikke lese skjermbilder ennå. Oppdater Skjoldlab, eller legg til manuelt.' : e.message; }
   SH.busy = false; draw();
 }
 const subBody = (r) => ({ name: r.tjeneste, plan: r.plan || undefined, price: r.pris != null ? r.pris / 100 : undefined, cycle: r.syklus === 'år' ? 'yearly' : 'monthly', nextDate: r.neste_trekk || undefined, category: r.kategori || undefined, domain: r.domain || undefined, logoUrl: r.logoUrl || undefined });

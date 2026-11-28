@@ -89,7 +89,7 @@ function healHtml() {
   const s = he.settings;
   const steps = [...new Set([1, 3, 5, 10, s.maxPerHour].filter((n) => Number.isFinite(n)))].sort((a, b) => a - b);
   const main = sec('SELVREPARASJON', [
-    row66({ ic: 'wrench', dot: s.on ? 'ok' : 'off', t: 'Start containere på nytt automatisk', s: 'Unhealthy eller død → omstart via Docker-proxyen. Homelab selv startes aldri på nytt herfra.', right: swb(s.on, 'data-o51="healtog"', 'Start containere på nytt automatisk') }),
+    row66({ ic: 'wrench', dot: s.on ? 'ok' : 'off', t: 'Start containere på nytt automatisk', s: 'Unhealthy eller død → omstart via Docker-proxyen. Skjoldlab selv startes aldri på nytt herfra.', right: swb(s.on, 'data-o51="healtog"', 'Start containere på nytt automatisk') }),
     row66({ ic: 'refresh', t: 'Maks omstarter per time', s: 'Per container. Når grensen nås, får du et issue-utkast med loggene (hemmeligheter maskert).', right: seg(steps.map((n) => [n, String(n)]), s.maxPerHour, (n) => `data-o51="max:${n}"`, 'Maks omstarter per time') }),
   ].join(''));
   const dr = he.drafts.length ? sec('ISSUE-UTKAST', he.drafts.map((d) => row66({ ic: 'bug', dot: 'warn', t: d.title, s: `${d.count > 1 ? `${d.count} ganger · ` : ''}${ago(d.updatedAt)}`,

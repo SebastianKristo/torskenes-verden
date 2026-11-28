@@ -388,7 +388,7 @@ async function invitePanel(created = null) {
     } catch { err.textContent = 'Uten nett – prøv igjen'; }
   });
   P.list.querySelectorAll('[data-x51-copy]').forEach((b) => b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(b.dataset.x51Copy); toast('Lenken er kopiert'); } catch { toast('Kunne ikke kopiere'); } }));
-  P.list.querySelectorAll('[data-x51-share]').forEach((b) => b.addEventListener('click', () => navigator.share({ title: 'Bli med i Homelab', url: b.dataset.x51Share }).catch(() => {})));
+  P.list.querySelectorAll('[data-x51-share]').forEach((b) => b.addEventListener('click', () => navigator.share({ title: 'Bli med i Skjoldlab', url: b.dataset.x51Share }).catch(() => {})));
   P.list.querySelectorAll('[data-x51-revoke]').forEach((b) => b.addEventListener('click', async () => {
     if (!confirm('Trekke tilbake invitasjonen? Lenken og QR-koden slutter å virke.')) return;
     await fetch(`/api/onboard51/invites/${encodeURIComponent(b.dataset.x51Revoke)}`, { method: 'DELETE', credentials: 'same-origin' }).catch(() => {});

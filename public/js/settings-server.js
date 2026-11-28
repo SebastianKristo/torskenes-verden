@@ -96,14 +96,14 @@ async function test(url) {
   if (u.origin === location.origin) {
     const r = await fetch('/api/discovery', { cache: 'no-store', credentials: 'same-origin' }).catch(() => null);
     const ms = Math.round(performance.now() - t0);
-    if (r?.ok) return { ok: true, text: `✓ Homelab svarer på ${u.host} · ${ms} ms` };
+    if (r?.ok) return { ok: true, text: `✓ Skjoldlab svarer på ${u.host} · ${ms} ms` };
     return { ok: false, text: `Fikk ikke svar fra ${u.host}${r ? ` (HTTP ${r.status})` : ''}` };
   }
   if (u.protocol === 'http:' && location.protocol === 'https:') return { ok: false, text: 'Testes ikke: en https-side prøver aldri en http-adresse. Adressen lagres likevel, og appene tester den selv.' };
   return new Promise((res) => {
     const img = new Image(), to = setTimeout(() => { img.src = ''; res({ ok: false, text: `${u.host} svarte ikke innen 5 s` }); }, 5000);
-    img.onload = () => { clearTimeout(to); res({ ok: true, text: `✓ Homelab svarer på ${u.host} · ${Math.round(performance.now() - t0)} ms` }); };
-    img.onerror = () => { clearTimeout(to); res({ ok: false, text: `Fant ikke Homelab på ${u.host}` }); };
+    img.onload = () => { clearTimeout(to); res({ ok: true, text: `✓ Skjoldlab svarer på ${u.host} · ${Math.round(performance.now() - t0)} ms` }); };
+    img.onerror = () => { clearTimeout(to); res({ ok: false, text: `Fant ikke Skjoldlab på ${u.host}` }); };
     img.src = `${u.origin}/assets/icons/icon.svg?t=${Date.now()}`;
   });
 }

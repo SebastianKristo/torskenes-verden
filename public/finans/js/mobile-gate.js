@@ -24,7 +24,7 @@ function hero(kick, title) {
 }
 function view() {
   const host = location.host;
-  if (G.step === 'login') return `${hero(`Homelab · ${host}`, 'Hei,\nvelkommen hjem')}
+  if (G.step === 'login') return `${hero(`Skjoldlab · ${host}`, 'Hei,\nvelkommen hjem')}
     <form class="pp-gform" data-g="login" novalidate>
       <label>BRUKERNAVN<input name="username" value="${esc(G.user)}" autocomplete="username" autocapitalize="off" spellcheck="false" ${G.user ? '' : 'autofocus'}></label>
       <label>PASSORD<input name="password" type="password" autocomplete="current-password" ${G.user ? 'autofocus' : ''}></label>
@@ -32,7 +32,7 @@ function view() {
       <label class="pp-gchk"><input type="checkbox" name="remember" checked>Husk denne enheten på lokalt nett</label>
       <button type="submit" class="pp-gbtn" ${G.busy ? 'disabled' : ''}>${G.busy ? 'Logger inn …' : 'Logg inn'}</button>
       <a class="pp-glink" href="/login?next=/finans/">Åpne den vanlige innloggingen</a></form>`;
-  if (G.step === '2fa') return `${hero(`Homelab · ${G.user}`, 'Totrinns-\nbekreftelse')}
+  if (G.step === '2fa') return `${hero(`Skjoldlab · ${G.user}`, 'Totrinns-\nbekreftelse')}
     <form class="pp-gform" data-g="totp" novalidate><span style="font-size:15px;line-height:1.45">Skriv inn den sekssifrede koden fra autentiseringsappen.</span>
       <input name="code" class="pp-gcode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="••••••" aria-label="Kode" autofocus>
       ${G.err ? `<span class="pp-gerr" role="alert">${esc(G.err)}</span>` : ''}
@@ -77,7 +77,7 @@ function bindGate() {
         if (data.needsTotp) { G.ticket = data.ticket; G.user = data.username || u; G.step = '2fa'; return mount(); }
         if (ok) return done();
         G.err = data.error || 'Feil brukernavn eller passord.';
-      } catch { G.busy = false; G.err = 'Får ikke kontakt med Homelab. Prøv igjen, eller endre serveradressen i Innstillinger → Konto og sikkerhet → Server.'; }
+      } catch { G.busy = false; G.err = 'Får ikke kontakt med Skjoldlab. Prøv igjen, eller endre serveradressen i Innstillinger → Konto og sikkerhet → Server.'; }
       return mount();
     }
     if (k === 'totp') {

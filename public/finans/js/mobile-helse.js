@@ -20,7 +20,7 @@ async function haLoad(force = false) {
   if (HH.busy || (!force && HH.t[v] && Date.now() - HH.t[v] < 30000)) return;
   HH.busy = true;
   try { HH.d[v] = await hlApi(`/family/health/ha?view=${v}`); HH.err[v] = ''; }
-  catch (e) { HH.err[v] = e.status === 404 ? 'Krever en nyere Homelab-server' : e.status === 403 ? 'Bare administratorer kan koble telefoner til personer.' : e.message; HH.d[v] ??= null; }
+  catch (e) { HH.err[v] = e.status === 404 ? 'Krever en nyere Skjoldlab-server' : e.status === 403 ? 'Bare administratorer kan koble telefoner til personer.' : e.message; HH.d[v] ??= null; }
   HH.busy = false; HH.t[v] = Date.now();
   if (on()) draw();
 }
@@ -40,7 +40,7 @@ function devRow(D, d, i) {
     <span class="m-grow"><b class="m-ell">${esc(d.name ?? 'Enhet')}</b><span class="p45-hds"><span class="p45-pill${has ? ' g' : ''}">${esc(d.healthText ?? (has ? `${sens.length} helsesensorer` : 'Ingen helsesensorer'))}</span>${esc(osOf(d))}</span></span>
     <button type="button" class="p45-pp" data-p45h="pick" data-id="${esc(d.id)}" aria-label="Velg person: ${esc(P?.name ?? 'Velg')}" ${isAdmin() ? '' : 'disabled'}><span style="background:${P?.c ?? '#8f897c'}">${esc(P ? nb(P.name).slice(0, 1).toUpperCase() : '+')}</span>${P ? esc(nb(P.name).split(' ')[0]) : 'Velg'} ▾</button></div>
     ${has && o ? `<div class="p45-hsx">${sens.map((x) => { const v = sel.includes(x.key); return `<button type="button" class="p45-hch${v ? ' on' : ''}" data-p45h="sens" data-id="${esc(d.id)}" data-k="${esc(x.key)}" aria-pressed="${v}" ${isAdmin() ? '' : 'disabled'}>${v ? '✓ ' : ''}${esc(x.label ?? SENS_N[x.key] ?? x.key)}</button>`; }).join('')}</div>` : ''}
-    ${o && (d.limited || (d.platform === 'ios' && !tab)) ? `<span class="p45-hlim">${esc(d.limitedText ?? 'Begrenset på iPhone: bare skritt, etasjer og aktivitet. Puls og søvn krever Homelab-appen.')}</span>` : ''}
+    ${o && (d.limited || (d.platform === 'ios' && !tab)) ? `<span class="p45-hlim">${esc(d.limitedText ?? 'Begrenset på iPhone: bare skritt, etasjer og aktivitet. Puls og søvn krever Skjoldlab-appen.')}</span>` : ''}
     ${d.unavailableSince ? `<span class="p45-hlim">Ingen data fra ${esc(d.name)} siden ${esc(new Date(d.unavailableSince).toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' }))}</span>` : ''}</div>`;
 }
 export function haView() {

@@ -112,7 +112,7 @@ function libView() {
 }
 export function avsView(embedded = false) {
   if (!A.t.now) reload();
-  if (A.miss && !A.d.now) return `${embedded ? '' : ''}<div class="p44a-empty"><b>Avspilling er ikke tilgjengelig ennå</b><span>Krever en nyere Homelab-server.</span></div>`;
+  if (A.miss && !A.d.now) return `${embedded ? '' : ''}<div class="p44a-empty"><b>Avspilling er ikke tilgjengelig ennå</b><span>Krever en nyere Skjoldlab-server.</span></div>`;
   const S = srvState(), on = S.find((s) => s.k === A.srv);
   return `<div class="p44a${embedded ? ' emb' : ''}">
     <div class="p44a-srv">${S.map((s) => `<button type="button" class="${A.srv === s.k ? 'on' : ''}" data-p44a="srv" data-k="${s.k}"><i style="background:${s.on ? '#3fbf7a' : '#b9b2a4'}"></i>${s.n}</button>`).join('')}</div>
@@ -135,7 +135,7 @@ async function pinStart() {
       if (!A.pin || Date.now() - A.pin.t0 > 5 * 60e3) { clearInterval(A.poll); if (A.pin) { A.pin = null; flash('Plex-innloggingen gikk ut på tid'); draw(); } return; }
       try { const s = await hlApi(`/playback/plex/pin/${encodeURIComponent(A.pin.id)}`); if (s?.status === 'expired') { clearInterval(A.poll); A.pin = null; flash('Plex-koden gikk ut · prøv igjen'); draw(); return; } if (s?.status === 'ok' || s?.ok === true || s?.done || s?.connected) { clearInterval(A.poll); A.pin = null; haptic('ok'); flash('Koblet til Plex ✓'); A.t = {}; reload(); } } catch {}
     }, 2000);
-  } catch (e) { flash(e.status === 404 ? 'Krever en nyere Homelab-server' : e.message, 'err'); }
+  } catch (e) { flash(e.status === 404 ? 'Krever en nyere Skjoldlab-server' : e.message, 'err'); }
 }
 export function avsInput() { return false; }
 export async function avsSubmit(e, f) { if (!f.matches?.('[data-p44af="hq"]')) return false; e.preventDefault(); A.q = String(f.q.value ?? '').trim(); draw(); await avsLoad(); draw(); return true; }

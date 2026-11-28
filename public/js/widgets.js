@@ -68,11 +68,11 @@ function howSheet() {
   const w = (G.lists[srvPf()] ?? []).find((x) => x.id === h.id), S = SZ[h.size]; if (!w || !S) return '';
   const n = `${w.name} · ${S[0].toLowerCase()}`, pf = G.pf;
   const steps = pf === 'ios'
-    ? (isLock(h.size) ? ['Hold inne på låseskjermen og trykk Tilpass → Låseskjerm.', 'Trykk på feltet under klokka.', `Velg Homelab og «${n}».`] : ['Hold inne på et tomt sted på Hjem-skjermen til ikonene vugger.', 'Trykk + oppe til venstre og søk etter «Homelab».', `Velg «${n}», sveip til riktig størrelse og trykk «Legg til widget».`])
-    : ['Åpne Homelab-appen → Innstillinger → Enheter og widgets → Widgets, og trykk «Legg til på startskjermen» – da legger Android den rett inn.', `Eller: hold inne på et tomt sted på Hjem-skjermen → Widgets → Homelab → «${n}» (${S[1]}).`, pf === 'samsung' ? 'Vises ikke Homelab i lista: Innstillinger → Apper → One UI Home → Tving avslutning, og prøv igjen.' : 'Hold inne på widgeten etterpå for å endre størrelse.'];
+    ? (isLock(h.size) ? ['Hold inne på låseskjermen og trykk Tilpass → Låseskjerm.', 'Trykk på feltet under klokka.', `Velg Skjoldlab og «${n}».`] : ['Hold inne på et tomt sted på Hjem-skjermen til ikonene vugger.', 'Trykk + oppe til venstre og søk etter «Skjoldlab».', `Velg «${n}», sveip til riktig størrelse og trykk «Legg til widget».`])
+    : ['Åpne Skjoldlab-appen → Innstillinger → Enheter og widgets → Widgets, og trykk «Legg til på startskjermen» – da legger Android den rett inn.', `Eller: hold inne på et tomt sted på Hjem-skjermen → Widgets → Skjoldlab → «${n}» (${S[1]}).`, pf === 'samsung' ? 'Vises ikke Skjoldlab i lista: Innstillinger → Apper → One UI Home → Tving avslutning, og prøv igjen.' : 'Hold inne på widgeten etterpå for å endre størrelse.'];
   return `<div class="wg43-bg" data-wg43-close><div class="wg43-sh" role="dialog" aria-modal="true" aria-label="Legg til ${esc(n)}"><b class="wg43-sht">Legg til «${esc(n)}»</b>
     <ol class="wg43-st">${steps.map((t, i) => `<li><span>${i + 1}</span><span>${esc(t)}</span></li>`).join('')}</ol>
-    <span class="wg43-mut">${pf === 'ios' ? `Apple lar ikke apper legge til widgets selv. Widgeten heter «${esc(n)}» under Homelab i galleriet.` : 'Widgetene finnes bare i Homelab-appen for Android (APK), ikke i nettleseren.'}</span>
+    <span class="wg43-mut">${pf === 'ios' ? `Apple lar ikke apper legge til widgets selv. Widgeten heter «${esc(n)}» under Skjoldlab i galleriet.` : 'Widgetene finnes bare i Skjoldlab-appen for Android (APK), ikke i nettleseren.'}</span>
     <button type="button" class="wg43-done" data-wg43-close>Ferdig</button></div></div>`;
 }
 function inner() {
@@ -80,7 +80,7 @@ function inner() {
   if (!src) { setTimeout(load); return `${pfTabs()}<div class="skeleton" style="min-height:220px;border-radius:18px"></div>`; }
   const list = src.map((w) => ({ ...w, sizes: w.sizes.filter((x) => pf === 'ios' || !isLock(x.size)) })).filter((w) => w.sizes.length);
   const chips = [['all', 'Alle'], ...list.map((w) => [w.id, w.name])];
-  const intro = pf === 'ios' ? 'Alle widgetene fra Homelab. Hold inne på Hjem-skjermen og trykk + for å legge til. Låseskjerm-widgets legges til fra låseskjermen.' : 'Alle widgetene fra Homelab. I appen for Android trykker du «Legg til på startskjermen», så legger Android den rett inn. Hold inne på widgeten etterpå for å endre størrelse.';
+  const intro = pf === 'ios' ? 'Alle widgetene fra Skjoldlab. Hold inne på Hjem-skjermen og trykk + for å legge til. Låseskjerm-widgets legges til fra låseskjermen.' : 'Alle widgetene fra Skjoldlab. I appen for Android trykker du «Legg til på startskjermen», så legger Android den rett inn. Hold inne på widgeten etterpå for å endre størrelse.';
   return `${pfTabs()}
     <span class="wg43-mut">${esc(intro)} Forhåndsvisningene viser eksempeldata.</span>
     <div class="wg43-chips">${chips.map(([k, n]) => `<button type="button" class="${G.f === k ? 'on' : ''}" aria-pressed="${G.f === k}" data-wg43-f="${esc(k)}">${esc(n)}</button>`).join('')}</div>

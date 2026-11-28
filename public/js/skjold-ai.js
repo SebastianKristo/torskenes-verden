@@ -234,13 +234,13 @@ export function mountEdit77(form, F) {
 
 /* ================= ⋯-meny og ⚙ i toppen ================= */
 
-export const headBtns77 = () => `<span class="sk77-hw"><button type="button" class="sk76-btn sk77-ib" data-sk77="gear" aria-label="Innstillinger for Glimt i Skjold Lab" aria-expanded="${A.gear}" title="Innstillinger">⚙</button><button type="button" class="sk76-btn sk77-ib" data-sk77="menu" aria-haspopup="menu" aria-expanded="${A.menu}" aria-label="Flere valg">⋯</button>${A.menu ? `<span class="sk77-menu" role="menu"><a role="menuitem" href="#/skjold/rydd" data-sk77="menu-go">✦ Rydd opp med Glimt</a><button type="button" role="menuitem" data-sk77="gear-open">⚙ Innstillinger</button></span>` : ''}</span>`;
+export const headBtns77 = () => `<span class="sk77-hw"><button type="button" class="sk76-btn sk77-ib" data-sk77="gear" aria-label="Innstillinger for Glimt i Verksted" aria-expanded="${A.gear}" title="Innstillinger">⚙</button><button type="button" class="sk76-btn sk77-ib" data-sk77="menu" aria-haspopup="menu" aria-expanded="${A.menu}" aria-label="Flere valg">⋯</button>${A.menu ? `<span class="sk77-menu" role="menu"><a role="menuitem" href="#/skjold/rydd" data-sk77="menu-go">✦ Rydd opp med Glimt</a><button type="button" role="menuitem" data-sk77="gear-open">⚙ Innstillinger</button></span>` : ''}</span>`;
 export function gearHtml77() {
   if (!A.gear) return '';
   const s = set77();
   const sw = (k, t, sub) => `<button type="button" class="sk77-sw" role="switch" aria-checked="${!!s[k]}" data-sk77-set="${k}"><span><b>${esc(t)}</b><small>${esc(sub)}</small></span><i aria-hidden="true"></i></button>`;
   return `<div class="sk76-card sk77-gear" role="region" aria-label="Innstillinger for Glimt">
-    <div class="sk77-ch"><span class="sk76-kick">GLIMT I SKJOLD LAB</span><button type="button" class="sk77-x" data-sk77="gear" aria-label="Lukk">×</button></div>
+    <div class="sk77-ch"><span class="sk76-kick">GLIMT I VERKSTED</span><button type="button" class="sk77-x" data-sk77="gear" aria-label="Lukk">×</button></div>
     ${sw('webImages', 'Finn bilder på nett', 'Søk etter bilde av delen via SearXNG eller Wikimedia Commons')}
     ${sw('autoSuggestOnPhoto', 'Foreslå automatisk når jeg tar bilde', 'Glimt foreslår navn, kategori og specs fra bildet')}
     <button type="button" class="sk76-link" data-sk77="all-settings">Alle innstillinger ›</button>

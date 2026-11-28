@@ -39,7 +39,7 @@ export function spanFieldsHtml81(d) {
 
 /* ---------------- Forhåndsoppsettet ---------------- */
 
-export const PRESET81 = { id: 'skjoldlab3d', name: 'Skjold Lab-hylla (3D-print)', short: 'Skjold Lab-hylla (3D)', etasjer: [4, 5] };
+export const PRESET81 = { id: 'skjoldlab3d', name: 'Verksted-hylla (3D-print)', short: 'Verksted-hylla (3D)', etasjer: [4, 5] };
 /** Tallene for bekreftelsen (samme som serveren: 4 etasjer = 11 rader, 5 = 13). */
 export const PRESET_SIZES81 = { 4: { rows: 11, cols: 11, big: 8, wide: 10, single: 69 }, 5: { rows: 13, cols: 11, big: 10, wide: 10, single: 83 } };
 /** «Skapet blir 11 × 11 med 8 store og 10 brede skuffer». */

@@ -74,7 +74,7 @@ function heroHtml(ph, d) {
   }
   return `<section class="ny-hero" data-ph="${ph}"><span class="ny-arc a" aria-hidden="true"></span><span class="ny-arc b" aria-hidden="true"></span>
     <div class="ny-top"><span class="ny-big" data-no-i18n>${esc(big)}</span><button type="button" class="ny-chk" data-hl="chk" data-upd="check" ${ph === 'run' || U.checking ? 'disabled' : ''}>${U.checking ? 'Ser etter …' : '<span class="ny-chk-l">Se etter oppdatering</span><span class="ny-chk-s">Se etter</span>'}</button></div>
-    <div class="ny-bot"><span class="ny-st" role="status">${esc(stTxt)}</span><span class="ny-name">Nordlys<span>OS</span></span><span class="ny-host">${esc(store.me?.serverName || 'Homelab')} · <span data-no-i18n>${esc(host())}</span></span>${prog}</div></section>`;
+    <div class="ny-bot"><span class="ny-st" role="status">${esc(stTxt)}</span><span class="ny-name">Nordlys<span>OS</span></span><span class="ny-host">${esc(store.me?.serverName || 'Skjoldlab')} · <span data-no-i18n>${esc(host())}</span></span>${prog}</div></section>`;
 }
 
 function btnHtml(ph, d) {
@@ -82,7 +82,7 @@ function btnHtml(ph, d) {
   const B = {
     avail: ['Oppdater nå', 'blue', 'Tar backup først · ca. 2 minutter · serveren starter på nytt', 'go'],
     setup: ['Ikke satt opp', 'grey', 'Oppdatering fra appen er ikke slått på. Se under.', ''],
-    run: [`Oppdaterer … ${p?.pct ?? 0} %`, 'blue busy', 'Du kan bruke Homelab mens den oppdateres.', ''],
+    run: [`Oppdaterer … ${p?.pct ?? 0} %`, 'blue busy', 'Du kan bruke Skjoldlab mens den oppdateres.', ''],
     done: ['Ferdig', 'green', 'Endringene er aktive på web og i appen.', 'ack'],
     fresh: ['Du har siste versjon', 'grey', d?.checkedAt ? `Sist sjekket ${ago(d.checkedAt)}` : 'Sist sjekket nå', ''],
     checking: ['Ser etter …', 'grey', 'Henter siste versjon fra GitHub.', ''],

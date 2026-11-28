@@ -192,7 +192,7 @@ async function recStart() {
   if (!c || c.rec) return;
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } }); }
-  catch (e) { V.msg = { text: e?.name === 'NotAllowedError' ? 'Mikrofonen er blokkert. Gi Homelab lov i nettleserens innstillinger for nettstedet.' : 'Fikk ikke tilgang til mikrofonen.' }; repaint(); return; }
+  catch (e) { V.msg = { text: e?.name === 'NotAllowedError' ? 'Mikrofonen er blokkert. Gi Skjoldlab lov i nettleserens innstillinger for nettstedet.' : 'Fikk ikke tilgang til mikrofonen.' }; repaint(); return; }
   const type = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm'].find((t) => MediaRecorder.isTypeSupported?.(t));
   const mr = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
   Object.assign(REC, { mr, stream, chunks: [], t0: Date.now() });

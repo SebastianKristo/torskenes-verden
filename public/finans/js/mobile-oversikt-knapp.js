@@ -24,7 +24,7 @@ const svg = (d, s = 24, w = 2.2) => `<svg width="${s}" height="${s}" viewBox="0 
    1. Hjem-knapp i fanelinja
    ===================================================================== */
 export const NH_OPTS = [
-  ['standard', 'Standard', '«‹ Homelab» øverst, som i dag'],
+  ['standard', 'Standard', '«‹ Skjoldlab» øverst, som i dag'],
   ['1a', 'Egen Oversikt-knapp', 'Rund knapp til venstre for fanelinja'],
   ['1b', 'Oversikt først i linjen', 'Oversikt-ikon som første plass, skilt med en strek'],
   ['1c', 'Oversikt i midten', 'Hevet rød knapp midt i fanelinja'],
@@ -94,7 +94,7 @@ function pv(k) {
   const tab = (on, g) => (on ? `<span class="p42-pvon">${g}</span>` : `<span class="p42-pvt">${g}</span>`);
   const bar = (inner, cls = '') => `<span class="p42-pvbar${cls}">${inner}</span>`;
   const base = tab(true, '◎') + tab(false, '≡') + tab(false, '⌕');
-  if (k === 'standard') return `<span class="p42-pvcol"><span class="p42-pvback">‹ Homelab</span>${bar(base + tab(false, '⋯'))}</span>`;
+  if (k === 'standard') return `<span class="p42-pvcol"><span class="p42-pvback">‹ Skjoldlab</span>${bar(base + tab(false, '⋯'))}</span>`;
   if (k === '1a') return `<span class="p42-pvrow"><span class="p42-pvha">⌂</span>${bar(base + tab(false, '⋯'), ' grow')}</span>`;
   if (k === '1b') return bar(`<span class="p42-pvhb">⌂</span>${base}${tab(false, '⋯')}`);
   if (k === '1c') return bar(`${tab(true, '◎')}${tab(false, '≡')}<span class="p42-pvhc">⌂</span>${tab(false, '⌕')}${tab(false, '⋯')}`, ' vis');
@@ -115,7 +115,7 @@ function pickSheet() {
   if (!NH.pick) return '';
   return `<div class="p37-scrim${NH.seen ? ' p42-still' : ''}" data-p42="nhx"></div><div class="p37-sheet p42-nhsheet${NH.seen ? ' p42-still' : ''}" role="dialog" aria-modal="true" aria-label="Oversikt-knapp"><span class="p37-grab"></span>
     <div class="p42-shh"><b class="pp-serif">Oversikt-knapp</b><button type="button" class="p42-done" data-p42="nhx">Ferdig</button></div>
-    <span class="p42-mut">Velg hvordan du kommer tilbake til Oversikt. Med en Oversikt-knapp i fanelinja forsvinner «‹ Homelab» øverst.</span>
+    <span class="p42-mut">Velg hvordan du kommer tilbake til Oversikt. Med en Oversikt-knapp i fanelinja forsvinner «‹ Skjoldlab» øverst.</span>
     <div class="p42-nhlist" role="radiogroup" aria-label="Oversikt-knapp">${NH_OPTS.map((o) => optCard(o, false)).join('')}</div></div>`;
 }
 // Arket glir bare inn første gang; et valg tegner siden på nytt uten at animasjonen starter igjen.
@@ -143,9 +143,9 @@ export function healthGroup(grp, row) {
   ]);
 }
 const HS_HINT = {
-  apple: 'Apple Health: endre tilgang i Helse-appen → Deling → Apper → Homelab',
-  hc: 'Health Connect: endre tilgang i Innstillinger → Health Connect → Apper → Homelab',
-  ha: 'Home Assistant: velg person → enhet → sensorer (skritt, puls, søvn …) i Homelab-appen',
+  apple: 'Apple Health: endre tilgang i Helse-appen → Deling → Apper → Skjoldlab',
+  hc: 'Health Connect: endre tilgang i Innstillinger → Health Connect → Apper → Skjoldlab',
+  ha: 'Home Assistant: velg person → enhet → sensorer (skritt, puls, søvn …) i Skjoldlab-appen',
 };
 
 /* =====================================================================

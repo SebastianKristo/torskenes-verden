@@ -31,7 +31,7 @@ export function applyHlTheme() {
   const logo = document.querySelector('header.top .logo');
   if (logo) {
     logo.dataset.os ??= logo.textContent;
-    logo.textContent = theme === '2c' ? (appName() !== 'Homelab' ? appName() : store.me?.serverName || 'Homelab') : logo.dataset.os;
+    logo.textContent = theme === '2c' ? (appName() !== 'Skjoldlab' ? appName() : store.me?.serverName || 'Skjoldlab') : logo.dataset.os;
   }
   // Profilmenyen (prompt 30: profile-menu.js) tegnes på nytt med riktig «Bytt til …»-tekst.
   document.dispatchEvent(new Event('hl:menu'));
@@ -219,7 +219,7 @@ const HEAD = {
   mer: () => ['Alle sider', 'Mer'],
   familiekalender: () => ['Kalender · hvem kjører? · henting og bringing', 'Familie'], // prompt 51 (MEDFAM51); Fase 6 (Q5): filteret Familie i Kalender
   mediakveld: () => ['Eget bibliotek · hvem er hjemme', 'I kveld'], // prompt 51 (MEDFAM51)
-  skjold: () => ['Deler · skuffer · skap', 'Skjold Lab'], // prompt 76 (SKJWEB)
+  skjold: () => ['Deler · skuffer · skap', 'Verksted'], // prompt 76 (SKJWEB)
   helse: () => ['Søvn · trening · vekt · bare for deg', 'Helse'], // prompt 57
 };
 

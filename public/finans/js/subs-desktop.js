@@ -60,7 +60,7 @@ function trialSheet() {
       <label>Prøven slutter<input type="date" name="e" value="${esc(T.e)}" min="${isoToday()}" data-str-f="e"></label>
       <label>Pris etterpå<input name="p" value="${esc(T.p)}" placeholder="149 kr/mnd" inputmode="decimal" data-str-f="p"></label></div>
     <div class="se-f"><span class="se-l str-cap">VARSLE MEG</span><div class="str-rem">${REMIND_OPTIONS.map((o) => `<button type="button" class="se-chip" data-str-rem="${o.days}" aria-pressed="${T.rem.includes(o.days)}">${esc(o.label)}</button>`).join('')}</div></div>
-    ${pv ? `<div class="str-pv" aria-label="Forhåndsvisning av varselet"><i>H</i><span><small><b>HOMELAB</b><span>${esc(pv.when)}</span></small><strong>${esc(pv.title)}</strong><em>${esc(pv.body)}</em></span></div>` : ''}
+    ${pv ? `<div class="str-pv" aria-label="Forhåndsvisning av varselet"><i>H</i><span><small><b>SKJOLDLAB</b><span>${esc(pv.when)}</span></small><strong>${esc(pv.title)}</strong><em>${esc(pv.body)}</em></span></div>` : ''}
     ${T.err ? `<span class="str-err" role="alert">${esc(T.err)}</span>` : ''}
     <button type="button" class="str-save" data-str="save" ${T.busy ? 'disabled' : ''}>${T.busy ? 'Lagrer …' : 'Lagre påminnelse'}</button>
   </div></div>`;

@@ -186,7 +186,7 @@ function sheetHtml() {
   const n = P.items.length;
   return `<div class="sk79-sh">
       <span class="sk79-grab" aria-hidden="true"></span>
-      <div class="sk79-shh"><div><span class="sk76-kick">SKJOLD LAB</span><h2 id="sk79-h" class="sk79-h2">Plukkliste <em>${esc(n === 1 ? '1 del' : `${n} deler`)}</em></h2></div>
+      <div class="sk79-shh"><div><span class="sk76-kick">VERKSTED</span><h2 id="sk79-h" class="sk79-h2">Plukkliste <em>${esc(n === 1 ? '1 del' : `${n} deler`)}</em></h2></div>
       <button type="button" class="sk77-x sk79-x" data-sk79="close" aria-label="Lukk plukklista">×</button></div>
       ${litLine()}
     </div>
@@ -320,7 +320,7 @@ export function diagHtml79(c) {
   let body = '';
   const busy = D.busy ? ' disabled aria-busy="true"' : '';
   if (D.phase === 'intro') {
-    body = `<ol class="sk79-plan"><li>Vi sjekker at WLED svarer, og leser segmentet.</li><li><b>Hele stripa lyser rødt i 3 s</b> med vanlig farge.</li><li><b>Én LED lyser blått i 3 s</b> slik Skjold Lab tenner skuffer.</li><li>Lyset settes tilbake slik det var.</li></ol>
+    body = `<ol class="sk79-plan"><li>Vi sjekker at WLED svarer, og leser segmentet.</li><li><b>Hele stripa lyser rødt i 3 s</b> med vanlig farge.</li><li><b>Én LED lyser blått i 3 s</b> slik Verksted tenner skuffer.</li><li>Lyset settes tilbake slik det var.</li></ol>
       <p class="sk76-mut sk78-p">Stå slik at du ser stripa, og trykk Start.</p>
       <div class="sk79-yn"><button type="button" class="sk76-btn pri" data-sk79="diag-run">Start feilsøking</button></div>`;
   } else if (D.phase === 'check' || D.phase === 'restore') {

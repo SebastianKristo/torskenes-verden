@@ -36,7 +36,7 @@ const meId = () => String(m.me?.id ?? '');
 const first = (s) => String(s ?? '').trim().split(/\s+/)[0] || '';
 const AVC = ['#3b5d8a', '#7a5ad6', '#2f6b4a', '#b23a2a', '#a0671a', '#c2477a', '#3d7f8a'];
 const colOf = (id, c) => c || AVC[[...String(id ?? '')].reduce((a, ch) => a + ch.charCodeAt(0), 0) % AVC.length];
-const NEWER = 'Krever en nyere Homelab-server';
+const NEWER = 'Krever en nyere Skjoldlab-server';
 const errMsg = (e) => (e?.status === 404 || e?.status === 405 ? NEWER : e?.message || 'Noe gikk galt');
 let toastT = null;
 /** Toast med valgfri Angre-knapp (egen, så den kan ha handling). */
@@ -389,7 +389,7 @@ export const setRowHuske = () => row('#/set/huske', 'Gjøremål', haSub(), '', '
 function haSub() { const d = P22.HA.d; return `Synk med Home Assistant · ${d?.enabled ? 'på' : 'av'}`; }
 export function homelabGroup() {
   if (!isAdmin()) return '';
-  return grp('HOMELAB', [row('#/set/logger', 'Logger', 'Docker-logger, feil og feilsøking', '', 'list', 'logger')]);
+  return grp('SKJOLDLAB', [row('#/set/logger', 'Logger', 'Docker-logger, feil og feilsøking', '', 'list', 'logger')]);
 }
 export function huskeSet() {
   if (!HK.d) { tasksLoad().then(() => { if (m.screen === 'set') draw(); }).catch(() => {}); return '<div class="m-spin"></div>'; }
@@ -480,7 +480,7 @@ export function kontoGroups() {
   } else if (isAdmin()) {
     const others = (AS.users ?? []).filter((u) => u.id !== meId());
     const rows = others.map((u) => { const L = AS.lay[u.id]; if (!L) layLoad(u.id); const lk = !!L?.locked; return `<button type="button" class="opt-row p17-row" data-p44="aspick" data-id="${esc(u.id)}">${av(u, 34)}<span class="m-grow p17-rt"><b>${esc(u.name)}</b><small>${esc([u.device, u.role === 'admin' ? 'admin' : '', lk ? 'låst oppsett' : 'kan endre selv'].filter(Boolean).join(' · '))}</small></span><span class="sval p44-red">Velg ›</span></button>`; });
-    out.push(grp('FAMILIE · LOGG INN SOM', rows.length ? rows : [`<div class="opt-row p17-row"><span class="m-grow p17-rt"><b>${AS.users ? 'Ingen andre brukere ennå' : 'Henter brukere …'}</b><small>Nye brukere legges til av admin i Homelab.</small></span></div>`]));
+    out.push(grp('FAMILIE · LOGG INN SOM', rows.length ? rows : [`<div class="opt-row p17-row"><span class="m-grow p17-rt"><b>${AS.users ? 'Ingen andre brukere ennå' : 'Henter brukere …'}</b><small>Nye brukere legges til av admin i Skjoldlab.</small></span></div>`]));
   }
   // SERVER · EIER (GET /api/server/owner → {owner:{id, name, since}, me:{isOwner, canTransfer, needsApproval}, pending:[…], candidates:[…]})
   const O = AS.ownD ?? {}, users = AS.users ?? [];
@@ -520,7 +520,7 @@ async function asLogin(u) {
     if (prev && !prev.miss) ls.set(`papir_as_prev_${u.id}`, prev);
     vib(15); haptic('ok');
     setTimeout(() => { location.hash = '#/hl'; location.reload(); }, 60);
-  } catch (e) { AS.busy = false; flash(e.status === 403 && !/Homelab svarte/.test(e.message) ? e.message : e.status === 403 ? 'Bare admin kan logge inn som andre (og ikke som en annen admin eller eieren).' : errMsg(e)); draw(); }
+  } catch (e) { AS.busy = false; flash(e.status === 403 && !/Skjoldlab svarte/.test(e.message) ? e.message : e.status === 403 ? 'Bare admin kan logge inn som andre (og ikke som en annen admin eller eieren).' : errMsg(e)); draw(); }
 }
 async function asLogout() {
   const a = asCur(); if (!a) return;
@@ -532,7 +532,7 @@ async function asLogout() {
   setTimeout(() => { location.hash = '#/set/konto'; location.reload(); }, 60);
 }
 async function asUndo(id, path) {
-  if (path || id) { try { await realFetch(path || `/api/users/${encodeURIComponent(id)}/layout/undo`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }).then((x) => { if (!x.ok) throw Object.assign(new Error(`Homelab svarte ${x.status}`), { status: x.status }); }); toast('Endringene er angret.'); return; } catch (e) { if (e.status !== 404) { toast(errMsg(e)); return; } } }
+  if (path || id) { try { await realFetch(path || `/api/users/${encodeURIComponent(id)}/layout/undo`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }).then((x) => { if (!x.ok) throw Object.assign(new Error(`Skjoldlab svarte ${x.status}`), { status: x.status }); }); toast('Endringene er angret.'); return; } catch (e) { if (e.status !== 404) { toast(errMsg(e)); return; } } }
   const prev = ls.get(`papir_as_prev_${id}`);
   if (!prev) { toast('Fant ikke oppsettet fra før.'); return; }
   try { await hlApi(`/users/${encodeURIComponent(id)}/layout`, { method: 'PUT', json: prev }); toast('Endringene er angret.'); } catch (e) { toast(errMsg(e)); }

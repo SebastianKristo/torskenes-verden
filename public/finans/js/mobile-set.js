@@ -66,9 +66,9 @@ const link = (label, href, sub = '') => `<a class="opt-row" href="${href}"><span
 function profile(big = false) {
   const me = m.me ?? {};
   const sz = big ? 58 : 44;
-  return `<a class="opt-row" href="#/set/konto"><span class="m-av${avatarUrl() ? ' img' : ''}" style="width:${sz}px;height:${sz}px;font-size:${big ? 22 : 17}px">${avInner()}</span><span class="m-grow"><b style="font-size:${big ? 19 : 16}px;font-weight:600">${esc(meName())}</b><br><span style="font-size:13px;opacity:.65">${me.username ? `@${esc(me.username)}` : 'Homelab'}${me.role ? ` · ${esc(me.role)}` : ''} · ${esc(me.serverName || location.host)}</span></span><span style="opacity:.5">›</span></a>`;
+  return `<a class="opt-row" href="#/set/konto"><span class="m-av${avatarUrl() ? ' img' : ''}" style="width:${sz}px;height:${sz}px;font-size:${big ? 22 : 17}px">${avInner()}</span><span class="m-grow"><b style="font-size:${big ? 19 : 16}px;font-weight:600">${esc(meName())}</b><br><span style="font-size:13px;opacity:.65">${me.username ? `@${esc(me.username)}` : 'Skjoldlab'}${me.role ? ` · ${esc(me.role)}` : ''} · ${esc(me.serverName || location.host)}</span></span><span style="opacity:.5">›</span></a>`;
 }
-const PAGES = { tilpass: 'Tilpass', appprofil: 'Appprofil', integ: 'Integrasjoner', kal: 'Kalendere', varsler: 'Varsler og haptikk', mod: 'Moduler', profil: 'Profil', bakgrunn: 'Bakgrunn', fanelinje: 'Fanelinje', konto: 'Kontoer', sik: 'Sikkerhet', tok: 'API-tokens', look: 'Utseende', nav: 'Navigasjonslinje', dom: 'Domener', scan: 'Skanning og AI', notif: 'Varsler', hap: 'Haptikk', sokbar: 'Søkebar', srv: 'Server og synk', data: 'Data og lagring', om: 'Om Homelab', fai: 'AI og tolkning', kat: 'Kategorier', regel: 'Regler', bank: 'Bank og import', t212: 'Aksjer · Trading 212', bk: 'Backup og data', oppd: 'Oppdatering', sysbk: 'Backup', widgets: 'Widgets', kalapp: 'Kalender-appen', huske: 'Gjøremål', logger: 'Logger', media: 'Media', ruter: 'Ruter', helseha: 'Home Assistant', nyheter: 'Nyheter' }; // prompt 45: Innstillinger samlet // prompt 44: Gjøremål (HA-synk) og Logger
+const PAGES = { tilpass: 'Tilpass', appprofil: 'Appprofil', integ: 'Integrasjoner', kal: 'Kalendere', varsler: 'Varsler og haptikk', mod: 'Moduler', profil: 'Profil', bakgrunn: 'Bakgrunn', fanelinje: 'Fanelinje', konto: 'Kontoer', sik: 'Sikkerhet', tok: 'API-tokens', look: 'Utseende', nav: 'Navigasjonslinje', dom: 'Domener', scan: 'Skanning og AI', notif: 'Varsler', hap: 'Haptikk', sokbar: 'Søkebar', srv: 'Server og synk', data: 'Data og lagring', om: 'Om Skjoldlab', fai: 'AI og tolkning', kat: 'Kategorier', regel: 'Regler', bank: 'Bank og import', t212: 'Aksjer · Trading 212', bk: 'Backup og data', oppd: 'Oppdatering', sysbk: 'Backup', widgets: 'Widgets', kalapp: 'Kalender-appen', huske: 'Gjøremål', logger: 'Logger', media: 'Media', ruter: 'Ruter', helseha: 'Home Assistant', nyheter: 'Nyheter' }; // prompt 45: Innstillinger samlet // prompt 44: Gjøremål (HA-synk) og Logger
 const when = (t) => (t ? new Date(t).toLocaleDateString('nb-NO', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'aldri');
 const aiMode = () => { const st = S.boot?.settings ?? {}; return st.provider === 'gemini' ? 'gemini' : st.provider === 'groq' ? 'groq' : st.fallback ? 'both' : 'ollama'; };
 
@@ -119,7 +119,7 @@ const PAGE = {
       <span class="pp-lab p17-gl">IKONFARGER</span>${iconThemeRow()}
       ${grp('BAKGRUNN', [row('#/set/bakgrunn', 'Bakgrunn på Oversikt', 'Toppbilde, vær, planeter eller eget bilde', PHOTO_N[pref('photo')] ?? 'Ingen', 'look', 'bakgrunn')])}
       ${globalThis.P41?.holidayGroup?.() ?? '' /* prompt 41: HØYTIDER · 17. mai */}
-      ${G('Forside', [chips('startL', 'Startside', [['homelab', 'Homelab'], ['fin-hjem', 'Økonomi · Oversikt'], ['fin-liste', 'Økonomi · Transaksjoner'], ['fin-budsjett', 'Økonomi · Budsjett']], st)], st === 'homelab' ? 'Appen åpner på Homelab.' : 'Appen åpner i Økonomi, og hjem-knappen går til Økonomi.')}
+      ${G('Forside', [chips('startL', 'Startside', [['homelab', 'Skjoldlab'], ['fin-hjem', 'Økonomi · Oversikt'], ['fin-liste', 'Økonomi · Transaksjoner'], ['fin-budsjett', 'Økonomi · Budsjett']], st)], st === 'homelab' ? 'Appen åpner på Skjoldlab.' : 'Appen åpner i Økonomi, og hjem-knappen går til Økonomi.')}
       <span class="pp-lab p17-gl">FANELINJE · FLERE VALG</span>${P32.secNavSettings()}`;
   },
   // Prompt 39 (claude-code-innst-appprofil-underside.md): PROFIL-gruppen er flyttet hit fra toppen av Innstillinger.
@@ -136,7 +136,7 @@ const PAGE = {
   profil: () => {
     const me = m.me ?? {};
     return `${P36.kontoTop()}
-      ${G('Konto', [val('Brukernavn', me.username ? `@${esc(me.username)}` : '–'), val('Rolle', me.role === 'admin' ? 'Administrator' : me.role ? 'Bruker' : '–'), val('Tofaktor', me.totp ? '● På' : '○ Av', me.totp ? '#2f7a4f' : '')], 'Profilbildet vises i alle appene og i Homelab på PC. Navn og brukernavn endres av admin i Homelab → Innstillinger → Husstand.')}
+      ${G('Konto', [val('Brukernavn', me.username ? `@${esc(me.username)}` : '–'), val('Rolle', me.role === 'admin' ? 'Administrator' : me.role ? 'Bruker' : '–'), val('Tofaktor', me.totp ? '● På' : '○ Av', me.totp ? '#2f7a4f' : '')], 'Profilbildet vises i alle appene og i Skjoldlab på PC. Navn og brukernavn endres av admin i Skjoldlab → Innstillinger → Husstand.')}
       ${G('', [nav('konto', 'Kontoer og brukere', '', 'users', '#5E8BFF'), nav('sik', 'Sikkerhet', me.totp ? '2FA på' : '', 'shield', '#34C759')])}
       ${G('', [P38.qrRow()])}${P38.oktGroup(G) /* prompt 38: ØKT */}`;
   },
@@ -149,7 +149,7 @@ const PAGE = {
     'Nettappen er logget inn med én konto om gangen. Flere kontoer i samme app, og raskt bytte ved å holde inne profilbildet, finnes i iOS- og Android-appene.')}
     ${globalThis.P44?.kontoGroups?.() ?? '' /* prompt 44: FAMILIE · LOGG INN SOM og SERVER · EIER */}
     ${globalThis.P41?.serverGroup?.() ?? '' /* prompt 41: SERVER · lokal og ekstern adresse */}
-    ${G('Brukere', [link('Administrer brukere', '/', 'Homelab → Innstillinger → Konto og sikkerhet')], 'Nye brukere opprettes av admin i Homelab. Hver bruker har egne tokens og varsler.')}
+    ${G('Brukere', [link('Administrer brukere', '/', 'Skjoldlab → Innstillinger → Konto og sikkerhet')], 'Nye brukere opprettes av admin i Skjoldlab. Hver bruker har egne tokens og varsler.')}
     ${G('', [P38.qrRow()])}${P38.oktGroup(G) /* prompt 38: ØKT – Lås skjermen, Logg ut, Logg ut av alle enheter */}`,
 
   sik: () => {
@@ -158,7 +158,7 @@ const PAGE = {
     return `${G('Lås', [tog('lock', 'Krev innlogging etter tid i bakgrunnen', 'Face ID og fingeravtrykk finnes i de native appene', pref('lock')),
         chips('lockAfter', 'Lås etter', [['0', 'Umiddelbart'], ['1', '1 min'], ['5', '5 min'], ['15', '15 min']], pref('lockAfter')),
         tog('appHide', 'Skjul beløp i appveksleren', 'Uskarpt bilde når du bytter app', pref('appHide'))])}
-      ${globalThis.P40?.tfaGroup ? globalThis.P40.tfaGroup(G) : G('Tofaktor', [val(`2FA for ${m.me?.username ? '@' + esc(m.me.username) : 'kontoen'}`, tfa === undefined ? '–' : tfa ? '● På · TOTP' : '○ Av', tfa ? '#7BE3A0' : tfa === false ? '#F2B56B' : ''), link(tfa ? 'Administrer 2FA' : 'Sett opp 2FA', '/', 'Homelab → Innstillinger → Konto og sikkerhet')],
+      ${globalThis.P40?.tfaGroup ? globalThis.P40.tfaGroup(G) : G('Tofaktor', [val(`2FA for ${m.me?.username ? '@' + esc(m.me.username) : 'kontoen'}`, tfa === undefined ? '–' : tfa ? '● På · TOTP' : '○ Av', tfa ? '#7BE3A0' : tfa === false ? '#F2B56B' : ''), link(tfa ? 'Administrer 2FA' : 'Sett opp 2FA', '/', 'Skjoldlab → Innstillinger → Konto og sikkerhet')],
         'Bruk en autentiseringsapp som 1Password, Google Authenticator eller Aegis.') /* prompt 40: oppsett i appen (mobile-totrinn.js) */}
       ${G('Pålitelige enheter', d?.devices?.length ? d.devices.map((x) => val(`${esc(x.name)}${x.current ? ' · denne' : ''}`, when(x.lastSeen), x.current ? '#7BE3A0' : '')) : [val('Ingen pålitelige enheter', '')],
         d ? (d.lan ? 'Du er på lokalt nett nå.' : 'Du er ikke på lokalt nett nå. Fra internett kreves alltid passord.') : '')}`;
@@ -187,11 +187,11 @@ const PAGE = {
         <button class="mini" data-sact="navmv" data-k="${key}" data-i="${i}" data-j="${i - 1}" aria-label="Flytt ${esc(def0)} opp" ${i ? '' : 'disabled style="opacity:.3"'}>▲</button><button class="mini" data-sact="navmv" data-k="${key}" data-i="${i}" data-j="${i + 1}" aria-label="Flytt ${esc(def0)} ned" ${i < a.length - 1 ? '' : 'disabled style="opacity:.3"'}>▼</button>
         ${fixed.includes(id) ? '<span class="sval" style="width:51px;text-align:center">Alltid</span>' : `<button class="swb" data-sact="navtog" data-id="${id}" role="switch" aria-checked="${!hid}" aria-label="Vis ${esc(def0)}"><span class="sw" aria-checked="${!hid}"></span></button>`}</div>`;
     }).join('');
-    return `${G('Homelab', [rows('hlTabs', HLTABS, FIXED_HL, 'hl')])}${G('Økonomi', [rows('finTabs', FINTABS, FIXED_FIN, 'fin')], 'Et tomt navn gir standardnavnet. Endringene gjelder iPhone, Android og brettbar, og lagres på kontoen din.')}
+    return `${G('Skjoldlab', [rows('hlTabs', HLTABS, FIXED_HL, 'hl')])}${G('Økonomi', [rows('finTabs', FINTABS, FIXED_FIN, 'fin')], 'Et tomt navn gir standardnavnet. Endringene gjelder iPhone, Android og brettbar, og lagres på kontoen din.')}
       ${G('', [btn('Tilbakestill navigasjon', 'navreset', '#FF8A80')])}`;
   },
 
-  dom: () => `${G('Domener', [link('Administrer domener', '#/dom/admin', 'Legg til eller fjern domener'), link('Åpne Domener', '#/dom')], 'Listen deles med Homelab på PC. API-token per domene legges inn på web: Homelab → Innstillinger → Moduler → Domener.')}`,
+  dom: () => `${G('Domener', [link('Administrer domener', '#/dom/admin', 'Legg til eller fjern domener'), link('Åpne Domener', '#/dom')], 'Listen deles med Skjoldlab på PC. API-token per domene legges inn på web: Skjoldlab → Innstillinger → Moduler → Domener.')}`,
 
   scan: () => `${G('Skanneknappen', [chips('scanTap', 'Trykk på skann', [['cam', 'Åpne kamera'], ['sheet', 'Vis valg']], pref('scanTap'))], 'Hold inne skanneknappen for å velge fra Bilder eller Filer.')}
     ${G('Bilde', [tog('crop', 'Beskjær automatisk', 'Hold kvitteringen innenfor rammen i kameraet', pref('crop')), tog('origImg', 'Lagre originalbildet', 'Lagres sammen med kvitteringen på serveren', pref('origImg')), tog('wifi', 'Last opp bare på Wi-Fi', 'Ellers settes filer i kø', pref('wifi'))])}
@@ -201,8 +201,8 @@ const PAGE = {
     const st = S.boot?.settings ?? {};
     const perm = 'Notification' in window ? Notification.permission : 'unsupported';
     return `${G('Send varsel når', [tog('srv:nRc', 'Kvittering er lest', 'Når AI er ferdig og noe må bekreftes', st.nRc), tog('srv:n80', 'Budsjett passerer 80 %', '', st.n80), tog('nSub', 'Abonnement trekkes snart', 'Dagen før trekk', pref('nSub')), tog('nDom', 'Domene eller SSL utløper', '30 og 7 dager før', pref('nDom')), tog('nWeek', 'Ukesoppsummering', 'Søndag kl. 18', pref('nWeek'))],
-      perm === 'denied' ? 'Varsler er blokkert i nettleseren. Tillat dem i nettleserens innstillinger for dette nettstedet.' : perm === 'unsupported' ? 'Denne nettleseren støtter ikke varsler. Legg Homelab til på Hjem-skjermen, eller bruk de native appene.' : 'Nettappen varsler mens den er åpen i bakgrunnen. Push-varsler når appen er lukket finnes i de native appene.')}
-      ${G('Sporing', trkPrefRows(), 'Gjelder pakker i Sporing-fanen i Homelab. Standard er alle på, unntatt Forsinket.')}`;
+      perm === 'denied' ? 'Varsler er blokkert i nettleseren. Tillat dem i nettleserens innstillinger for dette nettstedet.' : perm === 'unsupported' ? 'Denne nettleseren støtter ikke varsler. Legg Skjoldlab til på Hjem-skjermen, eller bruk de native appene.' : 'Nettappen varsler mens den er åpen i bakgrunnen. Push-varsler når appen er lukket finnes i de native appene.')}
+      ${G('Sporing', trkPrefRows(), 'Gjelder pakker i Sporing-fanen i Skjoldlab. Standard er alle på, unntatt Forsinket.')}`;
   },
 
   hap: () => {
@@ -223,7 +223,7 @@ const PAGE = {
 
   sokbar: () => {
     const x = T.srch;
-    return `${x ? G('Google-søk', [tog('srch:suggest', 'Vis forslag fra Google mens du skriver', '', x.suggest), tog('srch:save', 'Lagre søkehistorikk', `${x.n} søk lagret · deles med Homelab på PC`, x.save)]) : G('', [val('Søkebar', 'Krever nyere server')])}
+    return `${x ? G('Google-søk', [tog('srch:suggest', 'Vis forslag fra Google mens du skriver', '', x.suggest), tog('srch:save', 'Lagre søkehistorikk', `${x.n} søk lagret · deles med Skjoldlab på PC`, x.save)]) : G('', [val('Søkebar', 'Krever nyere server')])}
       ${G('Historikk', [`<label class="opt-row"><span class="m-grow" style="color:var(--m-acc);font-weight:500">Importer Google-historikk (.json)<br><span style="font-size:12.5px;opacity:.65;color:inherit">Google Takeout → Mine aktiviteter → Søk</span></span><input class="m-file" type="file" accept=".json,application/json" data-takeout></label>`, btn('Tøm søkehistorikk', 'srchclear', '#FF8A80')],
         'Google gir ikke tilgang til søkehistorikken din via API. Last ned den fra Google Takeout og importer filen her.')}`;
   },

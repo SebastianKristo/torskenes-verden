@@ -880,7 +880,7 @@ function rcptTab() {
     ].join('');
   })();
   const cats = (H.categories ?? []).length ? `Kategoriforslag velges fra ${H.categories.length} kategorier: ${H.categories.slice(0, 6).join(', ')}${H.categories.length > 6 ? ' …' : ''}.` : '';
-  return `${ban}${sec('STEG I KJEDEN', steps, { note: `Rekkefølgen er A → B → C → Tesseract, ellers legges kvitteringen i kø og prøves igjen; første steg som består kontrollen, vinner. Selve lesingen på telefonen slås på i Homelab-appen.${can ? '' : ' Bare administrator kan endre stegene.'}`, hl: 'ai-r48' })}
+  return `${ban}${sec('STEG I KJEDEN', steps, { note: `Rekkefølgen er A → B → C → Tesseract, ellers legges kvitteringen i kø og prøves igjen; første steg som består kontrollen, vinner. Selve lesingen på telefonen slås på i Skjoldlab-appen.${can ? '' : ' Bare administrator kan endre stegene.'}`, hl: 'ai-r48' })}
     ${sec('TOLKING', model + L.tolk.join(''), { note: cats })}${lfm72 ? sec('LFM-MOTORER (TEST)', lfm72, { note: `${F72.note ?? ''} Standard er Apple Vision + qwen3:8b. Bytt bare der evalen (eval/receipts72.mjs) viser at LFM er bedre.${can ? '' : ' Bare administrator kan endre.'}` }) : ''}${L.logo.length ? sec('LOGOER', L.logo.join(''), { note: 'Logoer finnes uten at AI gjetter: Brønnøysundregistrene, Wikidata, nettstedet selv og (valgfritt) Gemini med bare butikknavnet.' }) : ''}
     ${X.msg ? `<p class="ac-note ${X.ok ? '' : 'bad'}" role="status">${esc(X.msg)}</p>` : ''}`;
 }

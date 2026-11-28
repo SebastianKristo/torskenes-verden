@@ -54,7 +54,7 @@ function mergeTools(id, msgs) {
   return out;
 }
 
-const PERS = [['standard', 'Standard'], ['okonomi', 'Økonomi'], ['homelab', 'Homelab'], ['norsklarer', 'Norsklærer']];
+const PERS = [['standard', 'Standard'], ['okonomi', 'Økonomi'], ['homelab', 'Skjoldlab'], ['norsklarer', 'Norsklærer']];
 const CTXS = [4096, 8192, 16384, 32768];
 const SUGG = [['Hva har jeg brukt på mat i oktober?', 'Bruker Mine data', { data: 1 }], ['Hva står det om oppsigelse i husleiekontrakten?', 'Fra kunnskapsbasen', { kb: 1 }], ['Lag en handleliste til taco for fire', '', {}], ['Forklar Docker-volumer enkelt', '', {}]];
 const DEF = { persona: 'standard', system: '', temperature: 0.7, topP: 0.9, numCtx: 8192, theme: 'papir' };
@@ -178,7 +178,7 @@ function useLocal70() {
   if (loc) C.draftModel = loc.id;
   else if (!C.models.some((x) => x.id === C.draftModel)) C.draftModel = C.models.find((x) => x.installed)?.id || C.draftModel;
   if (!C.list) C.list = c.list ?? { pinned: [], folders: [], chats: [] };
-  if (L70.mode === 'feil') C.err = 'Fikk ikke kontakt med Homelab. Prøv igjen om litt.';
+  if (L70.mode === 'feil') C.err = 'Fikk ikke kontakt med Skjoldlab. Prøv igjen om litt.';
   ready70();
 }
 async function refreshList() {

@@ -195,7 +195,7 @@ function kontoView() {
     // Prompt 38: «Lås skjermen» og «Logg ut» er flyttet hit fra sidemenyen (web og mobil), + «Logg ut av alle enheter».
     group('Økt', [
       row({ t: 'Lås skjermen', k: 'lås låse skjerm pin', s: 'Låser med en gang. Passord (eller Face ID i appen) for å fortsette · Ctrl+Alt+L', btn: 'Lås', act: 'data-set-lock', ico: svg(P.lock, 16), ic: '#2b5d8a' }),
-      row({ t: 'Logg ut', k: 'logg ut sign out', tc: 'var(--red,#e0675a)', s: 'Logger ut av Homelab på denne enheten og glemmer den.', btn: 'Logg ut', act: 'data-set-logout', ico: svg(P.out, 16), ic: '#b23a2a' }),
+      row({ t: 'Logg ut', k: 'logg ut sign out', tc: 'var(--red,#e0675a)', s: 'Logger ut av Skjoldlab på denne enheten og glemmer den.', btn: 'Logg ut', act: 'data-set-logout', ico: svg(P.out, 16), ic: '#b23a2a' }),
       row({ t: 'Logg ut av alle enheter', k: 'alle økter enheter logg ut overalt', s: sessCount38 == null ? 'Ugyldiggjør alle økter. Krever passordet.' : `${sessCount38} ${sessCount38 === 1 ? 'økt' : 'økter'} er logget inn nå. Krever passordet.`, btn: 'Logg ut alle', act: 'data-set-logoutall', ico: svg('M3 12h4M17 12h4M12 3v4M12 17v4M8 8l8 8M16 8l-8 8', 16), ic: '#7a3b6b' }),
     ]),
   ].filter(Boolean) };
@@ -286,7 +286,7 @@ function lookView() {
       row({ t: 'Lagre søkehistorikk', s: 'Vises når du klikker i søkefeltet, også i mobilappen.', tog: !!sq.save, act: 'data-toggle="sq:save"' }),
       row({ t: 'Søkehistorikk', v: `${sq.hist?.length ?? 0} søk`, btn: 'Åpne', go: 'look|hist' }),
     ]),
-    group('Kvitteringer', [row({ t: 'Kategorier', s: 'Navn og farger på kvitteringene i Homelab.', v: String(s.categories?.length ?? 0), go: 'look|cats' })]),
+    group('Kvitteringer', [row({ t: 'Kategorier', s: 'Navn og farger på kvitteringene i Skjoldlab.', v: String(s.categories?.length ?? 0), go: 'look|cats' })]),
   ] };
   if (sub === 'bg') return bgView();
   if (sub === 'style') return { title: 'Stil på søkebar', sub: 'Utseende · Søkebar', html: `<div class="srch-opts">${SEARCH_STYLES.map(srchPreview).join('')}</div>` };
@@ -297,7 +297,7 @@ function lookView() {
     + note('Google lar ikke andre sider lese søkehistorikken direkte. Eksporter den fra takeout.google.com og importer filen her, så kommer de gamle søkene med i forslagene.') };
   if (sub === 'cats') {
     const cats = s.categories.map((cat, i) => `<div class="sg-row cat-row"><input type="color" value="${cat.color}" data-ci="${i}" data-ck="color" aria-label="Farge"><input class="tab-name" value="${esc(cat.name)}" data-ci="${i}" data-ck="name" aria-label="Navn" maxlength="30"><button class="sg-pill danger" data-cdel="${i}" aria-label="Slett ${esc(cat.name)}">Slett</button></div>`).join('');
-    return { title: 'Kategorier', sub: 'Utseende · Kvitteringer', html: box('Kategorier', cats, 'Brukes på kvitteringene i Homelab. Økonomi har egne kategorier.')
+    return { title: 'Kategorier', sub: 'Utseende · Kvitteringer', html: box('Kategorier', cats, 'Brukes på kvitteringene i Skjoldlab. Økonomi har egne kategorier.')
       + '<div class="sg-acts"><button class="sg-btn" data-cadd>+ Ny kategori</button></div>' };
   }
   sub = null; return lookView();
@@ -432,8 +432,8 @@ const NOTES = {
   'Ruter (Entur)': 'Én strekning per linje: Fra (NSR-ID) &gt; Til (NSR-ID). Finn stopp-ID på stoppested.entur.org.',
   Cloudflare: 'Tokenet trenger Zone, DNS, Analytics, Registrar og Firewall Services: Read. Domener legges til under Domener → Administrer domener.',
   'Kalender / timeplan': 'iCal-adressen finner du i Canvas (Kalender → Kalenderfeed) eller Outlook (Publiser kalender).',
-  Plex: 'Plex må være tilgjengelig fra serveren som kjører Homelab.',
-  Jellyfin: 'Jellyfin må være tilgjengelig fra serveren som kjører Homelab.',
+  Plex: 'Plex må være tilgjengelig fra serveren som kjører Skjoldlab.',
+  Jellyfin: 'Jellyfin må være tilgjengelig fra serveren som kjører Skjoldlab.',
 };
 // Veiledning når serveren ikke sender egen (g.help): [tittel, tekst, kode?]
 const GUIDE = {
@@ -445,7 +445,7 @@ const GUIDE = {
   ],
   Jellyfin: [
     ['Finn adressen', 'Adressen er IP-en til serveren med port 8096, for eksempel http://192.168.1.20:8096.'],
-    ['Lag en API-nøkkel', 'I Jellyfin: Kontrollpanel → Avansert → API-nøkler → +. Gi den navnet Homelab og kopier nøkkelen.'],
+    ['Lag en API-nøkkel', 'I Jellyfin: Kontrollpanel → Avansert → API-nøkler → +. Gi den navnet Skjoldlab og kopier nøkkelen.'],
     ['Skriv brukernavnet', '«Nylig lagt til» hentes for én bruker. Skriv brukernavnet du logger inn med i Jellyfin.'],
     ['Test', 'Trykk Test tilkobling. Testen henter servernavn, versjon og antall som spiller nå.'],
   ],
@@ -612,7 +612,7 @@ const H = { group, row, note };
 const glimtView = () => ({ html: glimtSettingsHtml({ figs: true }), search: [group('Glimt', [
   row({ t: 'Glimt-figur', s: 'Velg vert: Glimt, Halo, Boble, Antenne, Bane, Pastell, Natt, Sky, Dråpe, Ugle, Stjerne, Spire, Gris eller Blekksprut', go: 'glimt', btn: 'Åpne', k: 'glimt figur karakter maskot gris ugle sky blekksprut' }),
   row({ t: 'Glimt-brief', s: 'Morgen-, dags-, kvelds- og nattbrief med klokkeslett', go: 'glimt', btn: 'Åpne', k: 'brief morgenbrief kveldsbrief varsel guide venner' }),
-  row({ t: 'Innhold i briefen', s: 'Velg hvilke kort Brief viser og rekkefølgen (vær, kalender, regninger, reise …)', go: 'glimt', btn: 'Åpne', k: 'innhold i briefen kort now brief rekkefølge skjul vis regninger reise homelab domener pakker' }), // prompt 73
+  row({ t: 'Innhold i briefen', s: 'Velg hvilke kort Brief viser og rekkefølgen (vær, kalender, regninger, reise …)', go: 'glimt', btn: 'Åpne', k: 'innhold i briefen kort now brief rekkefølge skjul vis regninger reise skjoldlab homelab domener pakker' }), // prompt 73
   row({ t: 'Stemme og opplesning', s: 'Les opp, stemmemotor (OpenAI, ElevenLabs, Azure, VoxCPM2 lokalt), stemme, språk og tempo', go: 'glimt', btn: 'Åpne', k: 'stemme opplesning les opp tts tale engelsk tempo openai elevenlabs azure voxcpm' }),
   row({ t: 'Stemmer', s: 'Lag stemme fra beskrivelse, klon en stemme, egen stemme for nyhetsleseren (VoxCPM2 på Mac mini-en)', go: 'glimt', btn: 'Åpne', k: 'stemmer klone klon stemmekloning voxcpm nyhetsleser nyhetsoppleser egen stemme beskrivelse' }), // prompt 57
 ])] });
@@ -640,7 +640,7 @@ function kontoView65() {
   if (sub || !v.groups) return v;
   return join65(v, [{ v: sikkerhetView51(H), moved: 'Sikkerhet' }]);
 }
-const peopleGroup65 = () => (isAdmin() ? movedGroup65(group('Brief og Glimt-figur', [row({ t: 'Brief og Glimt-figur', k: 'brief figur glimt-figur barn homelab domener aksjer standard per bruker', s: 'Hvem som er barn, hvem som får Homelab, Domener og Aksjer, og hvilken figur hver bruker starter med', act: 'data-p65-people', btn: 'Åpne' })]), 'System') : null);
+const peopleGroup65 = () => (isAdmin() ? movedGroup65(group('Brief og Glimt-figur', [row({ t: 'Brief og Glimt-figur', k: 'brief figur glimt-figur barn skjoldlab homelab domener aksjer standard per bruker', s: 'Hvem som er barn, hvem som får Skjoldlab, Domener og Aksjer, og hvilken figur hver bruker starter med', act: 'data-p65-people', btn: 'Åpne' })]), 'System') : null);
 function zoneLink65() {
   return group('Sonevarsler', [row({ t: 'Sonevarsler', k: 'sonevarsel posisjonsvarsel kommer går familie per sone per person', s: 'Av og på per person og per sone – under Varsler', go: 'varsel', btn: 'Varsler' })]);
 }
@@ -1008,7 +1008,7 @@ export function bindSettings() {
     if (e.target.closest('[data-back]')) { sub = null; render(); return; }
     if (e.target.closest('[data-setq-clear]')) { q = ''; render(); m.querySelector('[data-setq]')?.focus(); return; }
     if (e.target.closest('[data-set-lock]')) return signOut(false);
-    if (e.target.closest('[data-set-logout]')) { if (confirm('Logge ut av Homelab på denne enheten?')) signOut(true); return; }
+    if (e.target.closest('[data-set-logout]')) { if (confirm('Logge ut av Skjoldlab på denne enheten?')) signOut(true); return; }
     if (e.target.closest('[data-set-logoutall]')) { import('./account-session.js').then((m) => m.logoutAll()); return; }
     if (e.target.closest('[data-open-fh-mail]')) { location.href = '/finans/?desktop=1#/inn'; return; }
     if (e.target.closest('[data-hp-edit]')) { closeSettings(); toggleHeadEdit(true); return; }

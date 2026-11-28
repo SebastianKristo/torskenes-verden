@@ -27,7 +27,7 @@ export function smbNameError(n) {
   return null;
 }
 const HINTS = {
-  host: ['Sjekk at IP-adressen eller navnet er riktig, og at NAS-en er på.', 'Slå på SMB på NAS-en – Synology: Kontrollpanel → Filtjenester → SMB. QNAP: Nettverks- og filtjenester → Win/Mac/NFS. Windows: Innstillinger → Nettverk → Deling.', 'NAS-en og Homelab-serveren må være på samme hjemmenett.'],
+  host: ['Sjekk at IP-adressen eller navnet er riktig, og at NAS-en er på.', 'Slå på SMB på NAS-en – Synology: Kontrollpanel → Filtjenester → SMB. QNAP: Nettverks- og filtjenester → Win/Mac/NFS. Windows: Innstillinger → Nettverk → Deling.', 'NAS-en og Skjoldlab-serveren må være på samme hjemmenett.'],
   auth: ['Bruk en bruker som finnes på NAS-en (ikke nødvendigvis den på PC-en).', 'Prøv «Gjest» hvis den delte mappen er åpen for alle.', 'Domene trengs sjelden. På Windows kan det være navnet på PC-en.'],
   access: ['Gi brukeren lese- og skrivetilgang til den delte mappen på NAS-en.', 'Eller gå tilbake og logg inn med en annen bruker.'],
   proto: ['Slå på SMB3 (eller minst SMB2) på NAS-en. Det gamle SMB1 er usikkert og støttes ikke.'],
@@ -262,7 +262,7 @@ const field = (f, lab, type, ph, extra = '') => `<label class="smbw-f"><span>${e
 
 function step0() {
   const list = W.servers ?? [];
-  return `<p class="smbw-lead">Homelab leter etter NAS-er og PC-er med fildeling (SMB) på hjemmenettet.</p>
+  return `<p class="smbw-lead">Skjoldlab leter etter NAS-er og PC-er med fildeling (SMB) på hjemmenettet.</p>
     <div class="smbw-bar"><span class="smbw-lab">Funnet på nettverket</span><button type="button" class="smbw-mini" data-w="scan" ${W.scanning ? 'disabled' : ''} aria-label="Søk igjen">↻ ${W.scanning ? 'Søker …' : 'Søk igjen'}</button></div>
     <div class="smbw-list">${W.scanning && !list.length ? spin('Leter etter servere … (opptil 6 sekunder)')
       : list.length ? list.map((s, i) => row(`data-w="server" data-i="${i}"`, s.name && s.name !== s.host ? s.name : s.host, [s.host !== s.ip && s.name !== s.host ? s.host : '', s.ip].filter(Boolean).join(' · '))).join('')

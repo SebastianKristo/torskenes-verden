@@ -116,7 +116,7 @@ export function foldHome() {
   const w = hlData()?.weather, kick = new Date().toLocaleDateString('nb-NO', { weekday: 'long', day: 'numeric', month: 'long' });
   const av = m.me?.avatarUrl ? `<img src="${esc(m.me.avatarUrl)}" alt="">` : esc(firstName().slice(0, 1).toUpperCase());
   const main = `<aside class="p41-fmain" aria-label="Glimt">${PAPER.heroLayers()}<span class="p41-fov" aria-hidden="true"></span>
-    <div class="p41-fin"><div class="p41-ftop"><span class="p41-fapp">${esc(PAPER.appNameOf?.() ?? 'Homelab')}</span><a class="p41-fav" href="#/set" aria-label="Innstillinger">${av}</a></div>
+    <div class="p41-fin"><div class="p41-ftop"><span class="p41-fapp">${esc(PAPER.appNameOf?.() ?? 'Skjoldlab')}</span><a class="p41-fav" href="#/set" aria-label="Innstillinger">${av}</a></div>
       <span class="p41-fk">${esc(kick.charAt(0).toUpperCase() + kick.slice(1))}</span><b class="p41-ft">${esc(greetOf())},<br>${esc(firstName())}</b>
       ${w ? `<a class="p41-fw" href="#/vaer" data-p41="fwx"><b>${w.temp != null ? Math.round(w.temp) + '°' : '–'}</b><span>${esc(w.text ?? '')}${w.updated ? ` · ${esc(hm(w.updated))}` : ''} ›</span></a>` : ''}
       <div class="p41-fbot">${A.h12 ? `<div class="p41-fbr">${A.h12}</div>` : ''}<div class="p41-fsr">${A.h1}</div></div></div></aside>`;
@@ -317,7 +317,7 @@ export function serverGroup() {
     ${rowS('local', 'Lokal adresse', D.local, 'Brukes når du er hjemme på Wi-Fi')}
     <button type="button" class="opt-row p17-row" data-p41="srvauto" role="switch" aria-checked="${D.auto !== false}"><span class="m-grow p17-rt"><b>Bytt automatisk</b><small>Lokal når den svarer innen 1,5 s, ellers ekstern${SV.now ? ` · nå: ${SV.now}` : ''}</small></span>${sw(D.auto !== false)}</button>
     <button type="button" class="opt-row p17-row p47-rst" data-p41="srvrst"${isDef || SV.rst ? ' disabled' : ''}><span class="m-grow p17-rt"><b>Tilbakestill til standard</b><small>${isDef ? (SV.def.local ? 'Begge adressene er standard' : 'Ekstern adresse er standard') : esc(SV.def.local ? `${hostOf(SV.def.external)} og ${hostOf(SV.def.local)}` : `${hostOf(SV.def.external)} · lokal adresse beholdes`)}</small></span></button></div>
-    <div class="snote">Adressene lagres på kontoen din og brukes av Homelab og Kalender på alle enheter. Du trenger ikke skrive dem når du logger inn.${location.protocol === 'https:' ? ' Denne siden er åpnet over https og prøver aldri http-adressen.' : ''}</div>`;
+    <div class="snote">Adressene lagres på kontoen din og brukes av Skjoldlab og Kalender på alle enheter. Du trenger ikke skrive dem når du logger inn.${location.protocol === 'https:' ? ' Denne siden er åpnet over https og prøver aldri http-adressen.' : ''}</div>`;
 }
 const hostOf = (u) => { try { return new URL(u).host; } catch { return String(u ?? ''); } };
 async function srvReset() {
@@ -516,7 +516,7 @@ export async function bind41(e, t) {
     case 'srvedit': e.preventDefault(); SV.sheet = k; SV.f[k] = (SV.d ?? {})[k] || SV.def[k] || ''; SV.test = ''; haptic('tap'); draw(); setTimeout(() => document.getElementById('p41-srvin')?.focus(), 80); return true;
     case 'srvx': e.preventDefault(); SV.sheet = null; draw(); return true;
     case 'srvauto': e.preventDefault(); { const auto = (SV.d ?? {}).auto === false; SV.d = { ...(SV.d ?? {}), auto }; haptic('tab'); hlApi('/me/server', { method: 'PUT', json: SV.d }).catch(() => lsSet('p41_server', SV.d)); probeNow(); draw(); } return true;
-    case 'srvtest': e.preventDefault(); { const v = String(SV.f[SV.sheet] ?? '').trim(); if (!/^https?:\/\//i.test(v)) { SV.test = 'Adressen må starte med http:// eller https://'; draw(); return true; } SV.busy = true; draw(); const p = await ping(v, 4000); SV.busy = false; SV.test = p.ok ? `✓ Homelab svarer på ${v.replace(/^https?:\/\//, '')} · ${p.ms} ms` : p.skip ? (location.protocol === 'https:' ? 'Testes ikke: en https-side prøver aldri en http-adresse. Appene tester den selv.' : 'Kan ikke testes fra nettleseren. Appene tester den selv.') : 'Får ikke kontakt med Homelab på den adressen'; draw(); } return true;
+    case 'srvtest': e.preventDefault(); { const v = String(SV.f[SV.sheet] ?? '').trim(); if (!/^https?:\/\//i.test(v)) { SV.test = 'Adressen må starte med http:// eller https://'; draw(); return true; } SV.busy = true; draw(); const p = await ping(v, 4000); SV.busy = false; SV.test = p.ok ? `✓ Skjoldlab svarer på ${v.replace(/^https?:\/\//, '')} · ${p.ms} ms` : p.skip ? (location.protocol === 'https:' ? 'Testes ikke: en https-side prøver aldri en http-adresse. Appene tester den selv.' : 'Kan ikke testes fra nettleseren. Appene tester den selv.') : 'Får ikke kontakt med Skjoldlab på den adressen'; draw(); } return true;
     case 'srvt47': e.preventDefault(); { const v = (SV.d ?? {})[k]; if (!v) return true; SV.st[k] = { state: 'run', text: 'Tester …' }; haptic('tap'); draw(); SV.st[k] = await probe47(v, 4000); draw(); } return true;
     case 'srvrst': e.preventDefault(); await srvReset(); return true;
     case 'mai': e.preventDefault(); maiSet(x.dataset.v); return true;

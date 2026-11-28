@@ -221,7 +221,7 @@ function sheetHtml() {
   const s = K.sheet; if (!s) return '';
   const pw = (lbl) => `<label class="p38-pw"><span>${lbl}</span><input type="password" name="password" autocomplete="current-password" required autofocus></label>`;
   let body = '';
-  if (s === 'out') body = `<b class="p38-sht">Logge ut?</b><span class="p38-shs">Logge ut av Homelab på denne enheten?</span><button type="button" class="p38-ink red" data-p38="outgo">Logg ut</button><button type="button" class="p38-gh" data-p38="shx">Avbryt</button>`;
+  if (s === 'out') body = `<b class="p38-sht">Logge ut?</b><span class="p38-shs">Logge ut av Skjoldlab på denne enheten?</span><button type="button" class="p38-ink red" data-p38="outgo">Logg ut</button><button type="button" class="p38-gh" data-p38="shx">Avbryt</button>`;
   else if (s === 'outall') body = `<form data-p38f="outall" class="p38-shf"><b class="p38-sht">Logg ut av alle enheter?</b><span class="p38-shs">Alle økter avsluttes${K.sessions != null ? ` (${K.sessions} ${K.sessions === 1 ? 'enhet' : 'enheter'})` : ''}, også denne. Apper med token må logge inn på nytt.</span>${pw('BEKREFT MED PASSORD')}${K.err ? `<span class="p38-err" role="alert">${esc(K.err)}</span>` : ''}<button type="submit" class="p38-ink red" ${K.busy ? 'disabled' : ''}>${K.busy ? 'Logger ut …' : 'Logg ut av alle'}</button><button type="button" class="p38-gh" data-p38="shx">Avbryt</button></form>`;
   else if (s === 'qr') body = qrSheet();
   if (!body) return '';
@@ -238,7 +238,7 @@ export function lockShow() {
   if (lockEl) return;
   lockEl = document.createElement('div');
   lockEl.className = `p38-lock${dark() ? ' pd' : ''}`; lockEl.setAttribute('role', 'dialog'); lockEl.setAttribute('aria-modal', 'true'); lockEl.setAttribute('aria-label', 'Låst');
-  const nm = m.me?.name ?? 'Homelab', av = m.me?.avatarUrl;
+  const nm = m.me?.name ?? 'Skjoldlab', av = m.me?.avatarUrl;
   lockEl.innerHTML = `<div class="p38-lin"><span class="p38-lav">${av ? `<img src="${esc(av)}" alt="">` : esc(String(nm)[0] ?? 'H')}</span><b>Låst</b><span>${esc(nm)}${m.me?.username ? ` · @${esc(m.me.username)}` : ''}</span>
     <form class="p38-lf"><input type="password" name="password" autocomplete="current-password" placeholder="Passord" aria-label="Passord"><button type="submit">Lås opp</button></form>
     ${webauthnOk() ? '<button type="button" class="p38-lbio" data-l="bio">Lås opp med Face ID</button>' : ''}<span class="p38-lerr" role="alert"></span>
@@ -276,7 +276,7 @@ async function bioCheck() {
   const id = lsGet('p38_cred');
   try {
     if (id) { await navigator.credentials.get({ publicKey: { challenge: rnd(32), allowCredentials: [{ type: 'public-key', id: unb64(id) }], userVerification: 'required', timeout: 60000 } }); return true; }
-    const c = await navigator.credentials.create({ publicKey: { challenge: rnd(32), rp: { name: 'Homelab', id: location.hostname }, user: { id: rnd(16), name: m.me?.username ?? 'homelab', displayName: m.me?.name ?? 'Homelab' }, pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' }, timeout: 60000 } });
+    const c = await navigator.credentials.create({ publicKey: { challenge: rnd(32), rp: { name: 'Skjoldlab', id: location.hostname }, user: { id: rnd(16), name: m.me?.username ?? 'homelab', displayName: m.me?.name ?? 'Skjoldlab' }, pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' }, timeout: 60000 } });
     if (c?.rawId) lsSet('p38_cred', b64(c.rawId));
     return !!c;
   } catch { return false; }
@@ -327,7 +327,7 @@ export async function qrOpen() {
         const r = await det.detect(video);
         const c = r.map((x) => qrCode(x.rawValue)).find(Boolean);
         if (c) { vib(12); camStop(); qrScan(c); return; }
-        if (r.length) msg.textContent = 'Det er ikke en Homelab-innloggingskode.';
+        if (r.length) msg.textContent = 'Det er ikke en Skjoldlab-innloggingskode.';
       }
     } catch {}
     scanT = setTimeout(loop, 250);
@@ -339,7 +339,7 @@ export async function qrScan(code) {
   Q.code = code; Q.st = 'ask'; Q.busy = true; Q.err = ''; Q.info = null; Q.needPw = false; K.sheet = 'qr'; draw();
   Q.bio = await bioAvail();
   try { Q.info = await hlApi('/auth/qr/scan', { method: 'POST', json: { code } }); }
-  catch (e) { Q.err = e.status === 404 ? 'QR-innlogging finnes ikke på serveren ennå. Oppdater Homelab.' : e.status === 410 ? 'Koden er utløpt. Den nye skjermen viser en ny kode – skann igjen.' : e.status === 429 ? 'For mange forsøk. Vent litt.' : e.message; haptic('err'); }
+  catch (e) { Q.err = e.status === 404 ? 'QR-innlogging finnes ikke på serveren ennå. Oppdater Skjoldlab.' : e.status === 410 ? 'Koden er utløpt. Den nye skjermen viser en ny kode – skann igjen.' : e.status === 429 ? 'For mange forsøk. Vent litt.' : e.message; haptic('err'); }
   Q.busy = false; draw();
 }
 function qrSheet() {
@@ -463,7 +463,7 @@ export async function submit38(e, t) {
       const r = await hlApi('/auth/logout-all', { method: 'POST', json: { password: pw } });
       flash(`Logget ut av ${r?.count ?? 'alle'} ${r?.count === 1 ? 'enhet' : 'enheter'}`);
       setTimeout(() => logout(), 600);
-    } catch (err) { K.err = err.status === 404 ? 'Serveren støtter ikke dette ennå. Oppdater Homelab.' : err.status === 401 || err.status === 403 ? 'Feil passord' : err.status === 429 ? 'For mange forsøk. Vent litt.' : err.message; haptic('err'); }
+    } catch (err) { K.err = err.status === 404 ? 'Serveren støtter ikke dette ennå. Oppdater Skjoldlab.' : err.status === 401 || err.status === 403 ? 'Feil passord' : err.status === 429 ? 'For mange forsøk. Vent litt.' : err.message; haptic('err'); }
     K.busy = false; draw(); return true;
   }
   if (f === 'qrpw') {

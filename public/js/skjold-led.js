@@ -236,7 +236,7 @@ export function ledSetupHtml78(c) {
     ${diagHtml79(c)}
     ${ovs.length ? `<details class="sk78-ovs"><summary>Overstyrte skuffer (${ovs.length})</summary><ul>${ovs.map(([k, v]) => { const [r, co] = k.split('-').map(Number); return `<li><span><b>${esc(short76(r, co))}</b> ${esc(long76(r, co))}</span><span>LED ${esc(v)}</span><button type="button" class="sk76-link" data-sk78-rmov="${esc(k)}">Fjern</button></li>`; }).join('')}</ul></details>` : ''}
     <div class="sk78-set"><span class="sk76-kick">FOR ALLE SKAP</span>
-      ${autoSw('autoLocateOpen', 'Lys opp automatisk når jeg åpner et treff', 'Skuffen lyser når du åpner en del i Skjold Lab')}
+      ${autoSw('autoLocateOpen', 'Lys opp automatisk når jeg åpner et treff', 'Skuffen lyser når du åpner en del i Verksted')}
       ${autoSw('autoLocateGlimt', 'Glimt lyser opp skuffen', 'Når du spør Glimt «hvor er M3-skruene?», lyser skuffen')}
     </div>
   </section>`;

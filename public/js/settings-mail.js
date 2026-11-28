@@ -15,10 +15,10 @@ async function call(path, opts = {}) {
 
 const GUIDE = [
   ['Sjekk abonnementet', 'Proton Mail har ingen vanlig IMAP-server. Tilgang går gjennom Proton Mail Bridge, som bare finnes på betalte planer (Mail Plus, Unlimited, Duo, Family og Business).'],
-  ['Start Bridge på homelaben', 'Bridge ligger allerede i docker-compose.yml som profilen «mail», på samme nettverk som Homelab. Portene publiseres ikke mot internett.', 'docker compose --profile mail up -d protonmail-bridge'],
+  ['Start Bridge på homelaben', 'Bridge ligger allerede i docker-compose.yml som profilen «mail», på samme nettverk som Skjoldlab. Portene publiseres ikke mot internett.', 'docker compose --profile mail up -d protonmail-bridge'],
   ['Logg inn første gang', 'Kjør oppsettet i terminalen. Skriv login og logg inn med Proton-adresse, passord og 2FA-kode. Vent til synkroniseringen er ferdig.', 'docker compose --profile mail run --rm protonmail-bridge init\n>>> login'],
   ['Hent brukernavn og passord', 'Skriv info i samme terminal. Brukernavnet er Proton-adressen. Passordet er et eget Bridge-passord som Bridge lager – ikke Proton-passordet ditt. Skriv exit, og start Bridge på nytt.', '>>> info\nIMAP port: 1143\nUsername:  navn@proton.me\nPassword:  (kopier denne)\nSecurity:  STARTTLS\n>>> exit\ndocker compose --profile mail up -d'],
-  ['Finn vert og port', 'Fra Homelab-containeren er verten navnet på tjenesten, protonmail-bridge, og porten 143 (imaget videresender 143 til Bridge sin 1143). Kjører Bridge-appen på samme maskin uten Docker: 127.0.0.1 og 1143.'],
+  ['Finn vert og port', 'Fra Skjoldlab-containeren er verten navnet på tjenesten, protonmail-bridge, og porten 143 (imaget videresender 143 til Bridge sin 1143). Kjører Bridge-appen på samme maskin uten Docker: 127.0.0.1 og 1143.'],
   ['Lag en mappe og et filter i Proton', 'På mail.proton.me: Innstillinger → Filtre → Legg til filter. For eksempel: emne inneholder «kvittering», «ordre» eller «receipt», eller avsender er butikken. Handling: flytt til mappen Kvitteringer. Lag også undermappen Lest. I Bridge heter egne mapper Folders/Navn og etiketter Labels/Navn.'],
   ['Fyll ut feltene og test', 'Trykk Test tilkobling. Første gang lagres (pinnes) Bridge sitt selvsignerte sertifikat. Ferdige e-poster flyttes til «Flytt ferdige til», så de ikke leses to ganger.'],
 ];

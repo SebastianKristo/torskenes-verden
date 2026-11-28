@@ -79,7 +79,7 @@ export async function submit33(e, t) {
 const stepList = (l) => `<ol class="p33-steps" style="margin:0;padding:2px 0 2px 20px;display:flex;flex-direction:column;gap:7px;font-size:14.5px;line-height:1.5;flex:1;min-width:0">${l.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>`;
 /** «Slik legger du til widget» med steg for iPhone, Samsung og Android. */
 export function widgetsPage() {
-  return `<div class="snote">Widgets krever Homelab- eller Kalender-appen fra App Store/APK. En nettapp (PWA) lagt på Hjem-skjermen kan ikke ha widgets.</div>
+  return `<div class="snote">Widgets krever Skjoldlab- eller Kalender-appen fra App Store/APK. En nettapp (PWA) lagt på Hjem-skjermen kan ikke ha widgets.</div>
     ${WIDGET_STEPS.map(([, n, l]) => `<span class="pp-lab p17-gl">${esc(n.toUpperCase())}</span><div class="list p17-list p33-list"><div class="opt-row">${stepList(l)}</div></div>`).join('')}
     <div class="snote">${esc(WIDGET_NOTE)}</div>`;
 }

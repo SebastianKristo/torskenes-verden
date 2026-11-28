@@ -43,7 +43,7 @@ function stats() {
 }
 export function studieView() {
   if (!ST.docs) { studieLoad().then(draw).catch(() => {}); return '<div class="m-spin"></div>'; }
-  if (ST.miss) return `${upload(true)}<div class="p44s-empty"><b>Dokumenter er ikke tilgjengelig ennå</b><span>Krever en nyere Homelab-server. Glimt leser vitnemål og karakterutskrifter på hjemmeserveren din.</span></div>`;
+  if (ST.miss) return `${upload(true)}<div class="p44s-empty"><b>Dokumenter er ikke tilgjengelig ennå</b><span>Krever en nyere Skjoldlab-server. Glimt leser vitnemål og karakterutskrifter på hjemmeserveren din.</span></div>`;
   const cur = (ST.docs ?? []).find((d) => d.id === ST.sel);
   return `<div class="p44s">
     ${upload(false)}
@@ -102,13 +102,13 @@ async function uploadFiles(files) {
       const res = await fetch('/api/study/documents', { method: 'POST', body: fd });
       const up = Math.round(performance.now() - t0);
       const j = res.headers.get('content-type')?.includes('json') ? await res.json() : null;
-      if (!res.ok) { const e = new Error(j?.error || `Homelab svarte ${res.status}`); e.status = res.status; throw e; }
+      if (!res.ok) { const e = new Error(j?.error || `Skjoldlab svarte ${res.status}`); e.status = res.status; throw e; }
       const st0 = j?.doc?.steps ?? j?.steps, S = Array.isArray(st0) ? st0.map((x) => ({ n: x.label ?? x.n ?? x.name, ms: x.key === 'upload' ? up : x.ms ?? null, ok: x.ok })) : [{ n: 'Lastet opp, lest og analysert', ms: up }];
       ST.steps = S; draw();
       const d = nDoc(j?.doc ?? j);
       ST.docs = [d, ...(ST.docs ?? []).filter((x) => x.id !== d.id)]; ST.sel = d.id; haptic('ok');
       flash(`✦ Glimt leste «${d.t}»`);
-    } catch (e) { flash(e.status === 404 ? 'Krever en nyere Homelab-server' : e.status === 413 ? 'Fila er for stor' : e.message, 'err'); }
+    } catch (e) { flash(e.status === 404 ? 'Krever en nyere Skjoldlab-server' : e.status === 413 ? 'Fila er for stor' : e.message, 'err'); }
     await new Promise((r) => setTimeout(r, 700));
     ST.busy = null; ST.steps = []; draw();
   }
@@ -128,7 +128,7 @@ export async function studieSubmit(e, f) {
   catch (err) {
     const d = (ST.docs ?? []).find((x) => x.id === id), w = q.toLowerCase().split(/\s+/).filter((x) => x.length > 2);
     const hit = d?.rows.filter((r) => w.some((x) => r.n.toLowerCase().includes(x))) ?? [];
-    ST.ans[id] = hit.length ? hit.map((r) => `${r.n}: ${r.g}${r.sp ? ` (${nb(r.sp)} sp)` : ''}`).join(' · ') : /strøk|stryk/.test(q) ? (d?.rows.some((r) => r.g === 'F') ? `Ja, strøk i ${d.rows.filter((r) => r.g === 'F').map((r) => r.n).join(', ')}` : 'Ingen strøk.') : err.status === 404 ? 'Krever en nyere Homelab-server.' : err.message;
+    ST.ans[id] = hit.length ? hit.map((r) => `${r.n}: ${r.g}${r.sp ? ` (${nb(r.sp)} sp)` : ''}`).join(' · ') : /strøk|stryk/.test(q) ? (d?.rows.some((r) => r.g === 'F') ? `Ja, strøk i ${d.rows.filter((r) => r.g === 'F').map((r) => r.n).join(', ')}` : 'Ingen strøk.') : err.status === 404 ? 'Krever en nyere Skjoldlab-server.' : err.message;
   }
   ST.asking = false; draw(); return true;
 }
@@ -143,14 +143,14 @@ export async function studieBind(e, t) {
   if (a === 're') {
     ST.re = d.id; draw();
     try { const r = await hlApi(d.retry?.path?.replace(/^\/api/, '') ?? `/study/documents/${encodeURIComponent(d.id)}/reanalyze`, { method: 'POST', json: {} }); const nd = nDoc(r?.doc ?? r); ST.docs = ST.docs.map((y) => (y.id === d.id ? nd : y)); haptic(nd.st === 'failed' ? 'err' : 'ok'); flash(nd.stT || 'Analysert på nytt'); }
-    catch (err) { flash(err.status === 404 ? 'Krever en nyere Homelab-server' : err.message, 'err'); }
+    catch (err) { flash(err.status === 404 ? 'Krever en nyere Skjoldlab-server' : err.message, 'err'); }
     ST.re = null; draw(); return true;
   }
-  if (a === 'apply') { try { const r = await hlApi(`/study/documents/${encodeURIComponent(d.id)}/apply`, { method: 'POST', json: {} }); d.applied = true; haptic('ok'); flash(`${r?.added ?? d.rows.length} emner lagt i Studie og Kalender ✓`); } catch (err) { flash(err.status === 404 ? 'Krever en nyere Homelab-server' : err.message, 'err'); } draw(); return true; }
+  if (a === 'apply') { try { const r = await hlApi(`/study/documents/${encodeURIComponent(d.id)}/apply`, { method: 'POST', json: {} }); d.applied = true; haptic('ok'); flash(`${r?.added ?? d.rows.length} emner lagt i Studie og Kalender ✓`); } catch (err) { flash(err.status === 404 ? 'Krever en nyere Skjoldlab-server' : err.message, 'err'); } draw(); return true; }
   if (a === 'share') {
-    try { const res = await fetch(`/api/study/documents/${encodeURIComponent(d.id)}/pdf?copy=1`); if (!res.ok) throw Object.assign(new Error(`Homelab svarte ${res.status}`), { status: res.status }); const b = await res.blob(), file = new File([b], `${d.t} (kopi).pdf`, { type: 'application/pdf' });
+    try { const res = await fetch(`/api/study/documents/${encodeURIComponent(d.id)}/pdf?copy=1`); if (!res.ok) throw Object.assign(new Error(`Skjoldlab svarte ${res.status}`), { status: res.status }); const b = await res.blob(), file = new File([b], `${d.t} (kopi).pdf`, { type: 'application/pdf' });
       if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: d.t }); else { const u = URL.createObjectURL(b); const l = document.createElement('a'); l.href = u; l.download = file.name; l.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); } }
-    catch (err) { if (err?.name !== 'AbortError') flash(err.status === 404 ? 'Deling som PDF krever en nyere Homelab-server' : err.message); }
+    catch (err) { if (err?.name !== 'AbortError') flash(err.status === 404 ? 'Deling som PDF krever en nyere Skjoldlab-server' : err.message); }
     return true;
   }
   if (a === 'del') {

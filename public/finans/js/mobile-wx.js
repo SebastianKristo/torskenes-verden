@@ -87,7 +87,7 @@ export async function wxLoad(force = false) {
   catch (e) {
     const w = hlData()?.weather;
     if (p === 'oslo' && w) { WX.d[p] = { ...fromHome(w), _t: Date.now() }; WX.err = ''; }
-    else WX.err = e.status === 404 ? 'Værvisningen krever en nyere server. Oppdater Homelab.' : e.message;
+    else WX.err = e.status === 404 ? 'Værvisningen krever en nyere server. Oppdater Skjoldlab.' : e.message;
   }
   // Yr og Pent lastes automatisk når værsiden åpnes eller stedet byttes (eldre server: /weather/compare).
   if (WX.d[p] && !WX.d[p].compare && !CMP.d[p] && !CMP.busy) cmpLoad(p).catch?.(() => {});

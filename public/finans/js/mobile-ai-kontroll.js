@@ -25,7 +25,7 @@ const tg = (on) => `<span class="p34-sw${on ? ' on' : ''}" aria-hidden="true"><i
 const lab = (t, r = '') => `<span class="p34a-lab"><span>${t}</span>${r ? `<span>${r}</span>` : ''}</span>`;
 const SV = (d, s = 17) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const STC = { ok: 'var(--pp-pos)', degraded: 'var(--pp-warn)', warn: 'var(--pp-warn)', off: 'var(--pp-line)' };
-const missMsg = 'Serveren har ikke AI-kontroll ennå. Oppdater Homelab (Nordlys OS) for å styre modeller, ruting og nøkler herfra.';
+const missMsg = 'Serveren har ikke AI-kontroll ennå. Oppdater Skjoldlab (Nordlys OS) for å styre modeller, ruting og nøkler herfra.';
 
 /* ---------- Lasting ---------- */
 async function get(key, path, force = false, ttl = 15000) {

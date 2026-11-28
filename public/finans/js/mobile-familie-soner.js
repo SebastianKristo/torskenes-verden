@@ -349,7 +349,7 @@ function healthBlock() {
       ${wk.length ? `<div class="f22-wk" aria-label="Skritt siste 7 dager">${wk.map((d, i) => `<span style="height:${Math.max(8, ((d.steps ?? 0) / mx) * 100).toFixed(0)}%;background:${i === wk.length - 1 ? c : `${c}55`}"></span>`).join('')}</div>` : ''}</div>`;
   }).join('');
   return `${cards}${list.some((p) => !isMe(p)) ? '' : '<div class="f22-card"><b class="f22-h" style="font-size:18px">Ingen deler helse med deg ennå</b><span class="f22-mut">Helsedeling er av som standard.</span></div>'}
-    <span class="f22-note" style="padding:0 4px">Apple Health og Health Connect kan bare leses av appen på telefonen. Homelab-appen sender et sammendrag hit hvert 15. minutt, og bare det personen har valgt å dele.</span>`;
+    <span class="f22-note" style="padding:0 4px">Apple Health og Health Connect kan bare leses av appen på telefonen. Skjoldlab-appen sender et sammendrag hit hvert 15. minutt, og bare det personen har valgt å dele.</span>`;
 }
 export function famView22() {
   if (FM.err && !FM.d) return `<div class="f22"><div class="f22-card f22-mut">${esc(FM.err)}</div></div>`;
@@ -539,7 +539,7 @@ export async function bind(e, t) {
       try { await hlApi(`/family/zones/${encodeURIComponent(x.dataset.z)}/notify`, { method: 'PUT', json: { userId: u, ...nv } }); } catch (err) { z.notify[u] = cur; flash(err.message); }
       break;
     }
-    case 'hsrc': flash(x.dataset.k === 'apple' ? 'Åpne Homelab-appen på iPhone for å godkjenne Apple Health' : 'Åpne Homelab-appen på Android for å godkjenne Health Connect'); return true;
+    case 'hsrc': flash(x.dataset.k === 'apple' ? 'Åpne Skjoldlab-appen på iPhone for å godkjenne Apple Health' : 'Åpne Skjoldlab-appen på Android for å godkjenne Health Connect'); return true;
     case 'hshare': {
       const me = FM.d?.me ?? {}, on = !Object.values(me.shareHealth ?? {}).some(Boolean), sh = Object.fromEntries(['steps', 'restingHr', 'hr', 'sleep', 'activeKcal', 'week'].map((q) => [q, on]));
       FM.d.me = { ...me, shareHealth: sh }; draw();

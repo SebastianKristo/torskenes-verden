@@ -59,14 +59,14 @@ const LOCAL = [
   ['ai-dal53', 'Lokale modeller (Desert Ant Labs)', 'Glimt og AI → AI → Modeller → Lokale modeller', 'ai', 'desert ant labs eye redact gist tongue emo moderator clear voz lokale modeller forhåndslast', 'ai-dal53'], // prompt 65: fra System → Mer
   ['brukere', 'Inviter bruker', 'Husstand → Legg til', 'users', 'bruker rolle tilgang ny inviter', 'invite'],
   ['familie', 'Helse (Husstand)', 'Husstand → Helse', 'users', 'familie helse apple health health connect barn foresatte'], // prompt 65
-  ['brief-figur', 'Brief og Glimt-figur per bruker', 'Husstand → Brief og Glimt-figur', 'users', 'brief figur glimt-figur barn homelab domener aksjer standard', 'people55'], // prompt 65: fra System → Mer
+  ['brief-figur', 'Brief og Glimt-figur per bruker', 'Husstand → Brief og Glimt-figur', 'users', 'brief figur glimt-figur barn skjoldlab homelab domener aksjer standard', 'people55'], // prompt 65: fra System → Mer
   ['passord', 'Bytt passord', 'Konto og sikkerhet → Passord', 'konto/pw', 'passord endre bytt'],
   ['passkeys', 'Passkeys', 'Konto og sikkerhet → Passkeys', 'konto', 'passkey webauthn face id touch id windows hello sikkerhet innloggingslogg sperrer nøkler'], // prompt 65: fra Sikkerhet
   ['profilbilde', 'Profilbilde og navn', 'Konto og sikkerhet → Profil', 'konto/me', 'bilde avatar navn profil'],
   ['2fa', 'Totrinnsbekreftelse', 'Konto og sikkerhet → Totrinnsbekreftelse (2FA)', 'konto', '2fa totp kode tofaktor sikkerhet totrinn', '2fa'],
   ['enheter', 'Pålitelige enheter', 'Konto og sikkerhet → Pålitelige enheter', 'konto/devices', 'enhet lokalt nett lan'],
   // Prompt 34 (claude-code-innst-ai-sok-highlight.md): mål-id per handling, så søket tar deg til knappen og markerer den.
-  ['upd', 'Oppdater Homelab', 'Server → System → Oppdater nå', 'system', 'oppdater oppdatere update nordlys installer', 'upd'],
+  ['upd', 'Oppdater Skjoldlab', 'Server → System → Oppdater nå', 'system', 'oppdater oppdatere update nordlys installer', 'upd'],
   ['chk', 'Se etter oppdatering', 'Server → System → Se etter oppdatering', 'system', 'oppdatering versjon sjekk ny build programvare', 'chk'],
   ['pw', 'Krev passord for å oppdatere', 'Server → System → Krev passord', 'system', 'krev passord oppdater sikkerhet', 'pw'],
   ['logg44', 'Logger', 'Server → Logger', 'logger', 'logg logger log docker feil feilsøking container'],
@@ -98,7 +98,7 @@ const LOCAL = [
   ['faste-oppgaver', 'Faste oppgaver', 'Glimt og AI → Glimt → Faste oppgaver', 'faste-oppgaver', 'faste oppgaver planlagte planlagt påminnelse minn meg strømpris varsel betinget hver morgen kjør nå pause prisområde'], // prompt 62
   ['kvalitet', 'Kvalitet', 'Glimt og AI → Glimt → Kvalitet', 'kvalitet', 'kvalitet ukerapport uke statistikk første forsøk rettelser hurtigvei svartid nattlig eval regresjon test rapport kjør nå'], // prompt 64
   ['sporing70', 'Sporing: kilder og transportører', 'Moduler → Sporing', 'sporing', 'sporing pakke pakker pakkesporing transportør transportører postnord bring posten dhl ups 17track proton e-post finn arkiv arkivering'], // prompt 70
-  ['skjold77', 'Skjold Lab: bilder og forslag fra Glimt', 'Moduler → Skjold Lab', 'skjold', 'skjold lab deler komponenter glimt forslag foreslå navn kategori bilde bilder nett automatisk kamera rydd'], // prompt 77
+  ['skjold77', 'Verksted: bilder og forslag fra Glimt', 'Moduler → Verksted', 'skjold', 'verksted skjold lab skjoldlab deler komponenter glimt forslag foreslå navn kategori bilde bilder nett automatisk kamera rydd'], // prompt 77
 ].map(([id, title, path, web, kw, anchor]) => ({ id, title, path, keywords: kw.split(' '), description: '', route: { web }, ...(anchor ? { anchor } : {}) }));
 
 /** Mål-id → velger når elementet ikke har data-hl selv (eller fanen i AI-kontroll som må åpnes først). */

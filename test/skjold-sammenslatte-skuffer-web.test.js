@@ -91,9 +91,9 @@ test('skuffdetaljer og forhåndsoppsett', () => {
   assert.deepEqual([PRESET_SIZES81[4].big, PRESET_SIZES81[4].wide, PRESET_SIZES81[4].single], [s4.big, s4.wide, s4.single]);
   assert.deepEqual([PRESET_SIZES81[5].big, PRESET_SIZES81[5].wide, PRESET_SIZES81[5].single], [10, 10, 83]);
   const box = presetBoxHtml81(5);
-  assert.match(box, /Bruk Skjold Lab-hylla \(3D-print\)/);
+  assert.match(box, /Bruk Verksted-hylla \(3D-print\)/);
   assert.match(box, /aria-pressed="true" data-sk81-et="5">5 etasjer/);
-  assert.match(presetBoxHtml81(4, { isNew: true }), /Legg til Skjold Lab-hylla \(3D\)/);
+  assert.match(presetBoxHtml81(4, { isNew: true }), /Legg til Verksted-hylla \(3D\)/);
 });
 
 test('koblingen i appen: tegning, valg, skuffdetaljer, oppsett og CSS', () => {

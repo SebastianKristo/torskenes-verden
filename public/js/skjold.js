@@ -302,7 +302,7 @@ function drawerHtml() {
 const root = () => document.getElementById('sk76');
 function shellHtml() {
   return `<header class="sk76-head">
-      <div><span class="sk76-kick">SKJOLD LAB</span><h1 class="sk76-h1">Deler <em>og skuffer</em></h1></div>
+      <div><span class="sk76-kick">VERKSTED</span><h1 class="sk76-h1">Deler <em>og skuffer</em></h1></div>
       <div class="sk76-acts">
         <a class="sk76-btn pri" href="#/skjold/ny">+ Ny del</a>
         <a class="sk76-btn" href="#/skjold/oppsett">Skap</a>
@@ -592,7 +592,7 @@ function bind() {
 }
 
 /** Skallet som app.js tegner med en gang (rute #/skjold). */
-export function renderShell76() { return '<section class="sk76" id="sk76" aria-label="Skjold Lab" aria-busy="true"></section>'; }
+export function renderShell76() { return '<section class="sk76" id="sk76" aria-label="Verksted" aria-busy="true"></section>'; }
 /** Kalles etter at app.js har tegnet siden. */
 export async function mount(view) {
   const el = view.querySelector('#sk76');

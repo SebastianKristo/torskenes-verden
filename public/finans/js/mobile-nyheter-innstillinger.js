@@ -14,7 +14,7 @@ import { WX } from './mobile-wx.js';
 import { newsSetBody, newsLoad, paperState as P } from './mobile-paper.js';
 import * as KART from './mobile-kart.js';
 
-const NEWER = 'Krever en nyere Homelab-server';
+const NEWER = 'Krever en nyere Skjoldlab-server';
 const errMsg = (e) => (e?.status === 404 || e?.status === 405 ? NEWER : e?.message || 'Noe gikk galt');
 const reduce = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
 

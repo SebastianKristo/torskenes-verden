@@ -17,7 +17,7 @@ widget('n_lab', { render() {
     return `<a class="row" href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc(title)}"><span style="display:flex;gap:10px;align-items:center"><span class="dot" style="background:${color}"></span>${esc(s.name)}</span><span class="mono muted" style="font-size:12px">${esc(s.host)}${isMobile() ? '' : ' ↗'}</span></a>`;
   }).join('') : '<div class="skeleton"></div>'.repeat(4);
   const up = h ? h.services.filter((s) => s.up).length : 0;
-  return `<div class="card-head"><div class="card-title">Homelab</div>${h ? `<span class="mono sub" style="font-size:12px">${up}/${h.services.length} oppe</span>` : ''}</div>${rows}${errBox('health', 'Helsesjekk')}`;
+  return `<div class="card-head"><div class="card-title">Skjoldlab</div>${h ? `<span class="mono sub" style="font-size:12px">${up}/${h.services.length} oppe</span>` : ''}</div>${rows}${errBox('health', 'Helsesjekk')}`;
 } });
 
 // Snarveiene fra brukerens oppsett: nettsider på internett og tjenester på lokalnettet hver for seg.

@@ -112,7 +112,7 @@ function confirmMic() {
     const ov = document.createElement('div');
     ov.className = 'v54-ov';
     ov.innerHTML = `<div class="v54-dlg" role="dialog" aria-modal="true" aria-labelledby="v54-h"><h2 id="v54-h">Bruke mikrofonen?</h2>
-      <p>Homelab gjør tale om til tekst når du holder inne eller trykker på mikrofonen. Nettleseren spør deg om lov etterpå.</p>
+      <p>Skjoldlab gjør tale om til tekst når du holder inne eller trykker på mikrofonen. Nettleseren spør deg om lov etterpå.</p>
       <p class="v54-mut">Opptaket sendes bare til serveren i huset og Mac mini-en (NB-Whisper fra Nasjonalbiblioteket for norsk, Voz eller Phonon for engelsk). Det sendes aldri ut av huset, og det lagres ikke.</p>
       <div class="v54-row"><button type="button" class="v54-b" data-v54-no>Avbryt</button><button type="button" class="v54-b pri" data-v54-yes>Tillat mikrofon</button></div></div>`;
     const end = (v) => { ov.remove(); document.removeEventListener('keydown', key, true); if (v) { try { localStorage.setItem(LS_OK, '1'); } catch { /* */ } } done(v); };
@@ -233,7 +233,7 @@ const isSearchBtn = (btn) => !!btn?.matches?.('[data-v54-mic]') && !!btn.closest
 async function start(btn, target, hold, kb = false) {
   if (R.state !== 'idle') return;
   if (!canRecord()) {
-    say(window.isSecureContext ? 'Nettleseren kan ikke ta opp lyd her.' : '<b>Mikrofonen virker bare over https.</b> Åpne Homelab via https-adressen (eller appen) for å snakke.', btn, 6000);
+    say(window.isSecureContext ? 'Nettleseren kan ikke ta opp lyd her.' : '<b>Mikrofonen virker bare over https.</b> Åpne Skjoldlab via https-adressen (eller appen) for å snakke.', btn, 6000);
     return;
   }
   R.state = 'asking';
@@ -242,7 +242,7 @@ async function start(btn, target, hold, kb = false) {
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } }); }
   catch (e) {
     R.state = 'idle';
-    say(e?.name === 'NotAllowedError' ? 'Mikrofonen er blokkert. Gi Homelab lov i nettleserens innstillinger for nettstedet (hengelåsen ved adressen).' : e?.name === 'NotFoundError' ? 'Fant ingen mikrofon.' : 'Fikk ikke tilgang til mikrofonen.', btn, 7000);
+    say(e?.name === 'NotAllowedError' ? 'Mikrofonen er blokkert. Gi Skjoldlab lov i nettleserens innstillinger for nettstedet (hengelåsen ved adressen).' : e?.name === 'NotFoundError' ? 'Fant ingen mikrofon.' : 'Fikk ikke tilgang til mikrofonen.', btn, 7000);
     return;
   }
   const type = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm'].find((t) => MediaRecorder.isTypeSupported?.(t));

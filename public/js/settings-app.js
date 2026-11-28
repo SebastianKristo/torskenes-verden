@@ -6,7 +6,7 @@ import { ICONS, iconSvg, appName, appIcon, saveAppIdentity, loadAppIdentity } fr
 import { RELEASES, WIDGET_STEPS, WIDGET_NOTE, KAL_APP } from './widget-help.js';
 import { widgetsGallery43 } from './widgets.js'; // prompt 43: Widgets-galleriet
 
-const SUGGEST = ['Homelab', 'Torskenes Verden'];
+const SUGGEST = ['Skjoldlab', 'Torskenes Verden'];
 const S = { draft: null, msg: '', err: '', busy: false, loaded: false };
 let rerender = () => {};
 const admin = () => store.me?.me?.role === 'admin';
@@ -30,7 +30,7 @@ function widgetsView(h) {
 function kalAppView(h) {
   return { title: 'Kalender-appen', sub: 'Enheter og widgets · Egen app for kalenderen', groups: [
     h.group('Om appen', [`<div class="sg-row wh-lead">${esc(KAL_APP.lead)}</div>`, steps(KAL_APP.points)]),
-    h.group('Last ned', [`<a class="sg-row wh-link" href="${RELEASES}" target="_blank" rel="noopener"><span class="sg-txt"><b>Siste versjon på GitHub</b><span>Kalender-…-unsigned.ipa (iPhone) og Kalender-….apk (Android)</span></span><span class="sg-btn2">Åpne ↗</span></a>`], 'Samme konto og samme server som Homelab. Ingen data lagres bare på telefonen – appen har en kopi for visning uten nett og i widgetene.'),
+    h.group('Last ned', [`<a class="sg-row wh-link" href="${RELEASES}" target="_blank" rel="noopener"><span class="sg-txt"><b>Siste versjon på GitHub</b><span>Kalender-…-unsigned.ipa (iPhone) og Kalender-….apk (Android)</span></span><span class="sg-btn2">Åpne ↗</span></a>`], 'Samme konto og samme server som Skjoldlab. Ingen data lagres bare på telefonen – appen har en kopi for visning uten nett og i widgetene.'),
   ] };
 }
 
@@ -39,7 +39,7 @@ export function appIdentityGroups(h) {
   const name = S.draft ?? appName(), can = admin();
   return [
     h.group('Navn på appen', [
-      `<div class="sg-row ai-name"><input data-app-name value="${esc(name)}" maxlength="40" placeholder="Homelab" aria-label="Navn på appen" ${can ? '' : 'disabled'}>
+      `<div class="sg-row ai-name"><input data-app-name value="${esc(name)}" maxlength="40" placeholder="Skjoldlab" aria-label="Navn på appen" ${can ? '' : 'disabled'}>
         <button type="button" class="ai-save" data-app-act="save" ${can && !S.busy && name.trim() && name.trim() !== appName() ? '' : 'disabled'}>${S.busy ? 'Lagrer …' : 'Lagre'}</button></div>`,
       `<div class="sg-row ai-sugg">${SUGGEST.map((n) => `<button type="button" class="sg-pill${appName() === n ? ' on' : ''}" data-app-sugg="${esc(n)}" ${can ? '' : 'disabled'}>${esc(n)}</button>`).join('')}</div>`,
     ], S.err ? `<span class="red">${esc(S.err)}</span>` : S.msg ? `<span class="green">${esc(S.msg)}</span>` : can ? 'Vises på Oversikt, i innloggingen, i varsler og i fanen i nettleseren. Gjelder alle brukerne på serveren.' : 'Settes opp av administrator. Gjelder alle brukerne på serveren.'),

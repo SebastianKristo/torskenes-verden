@@ -493,7 +493,7 @@ async function keySave(id) {
     await hlApi(`/ai/keys/${encodeURIComponent(id)}`, { method: 'PUT', json: { key, ...(id === 'azure' && GS.keys.region ? { region: GS.keys.region } : {}) } });
     GS.keys[id] = ''; GS.keyMsg = 'Nøkkelen er lagret på serveren ✓'; TT.noApi = false; haptic('ok');
     await cfgLoad(true);
-  } catch (e) { GS.keyMsg = e.status === 404 ? 'Serveren støtter ikke stemmenøkler ennå. Oppdater Homelab.' : e.status === 403 ? 'Bare administrator kan endre nøkler.' : e.message; haptic('err'); }
+  } catch (e) { GS.keyMsg = e.status === 404 ? 'Serveren støtter ikke stemmenøkler ennå. Oppdater Skjoldlab.' : e.status === 403 ? 'Bare administrator kan endre nøkler.' : e.message; haptic('err'); }
   draw();
 }
 async function trialDone(id) {

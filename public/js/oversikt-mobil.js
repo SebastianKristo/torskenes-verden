@@ -19,7 +19,7 @@ import { flisHtml, loadFlis, onFlis, isAdminUser } from './tailnet-flis.js'; // 
 const T = { // id → [navn, bredde ('h' halv | 'f' full), høy]
   p_school: ['I dag på skolen', 'f'], d_cal: ['Skolekalender', 'f'],
   w52av: ['Avgang', 'h', 1], w52fin: ['Finans', 'h'], w52mat: ['Middag', 'h'], w52fam: ['Familie', 'h'], w52dom: ['Domener', 'h'],
-  w52news: ['Nyheter', 'f'], w52kal: ['Kalender', 'h'], w52bd: ['Bursdag', 'h'], w52bol: ['Bolig', 'h'], w52pr: ['Prøve', 'h'], w52hus: ['Gjøremål', 'h'], w52skj: ['Skjold Lab', 'h'], w52ts: ['Tailnet', 'h'], // prompt 76 (SKJWEB) · Tailnet (bare admin)
+  w52news: ['Nyheter', 'f'], w52kal: ['Kalender', 'h'], w52bd: ['Bursdag', 'h'], w52bol: ['Bolig', 'h'], w52pr: ['Prøve', 'h'], w52hus: ['Gjøremål', 'h'], w52skj: ['Verksted', 'h'], w52ts: ['Tailnet', 'h'], // prompt 76 (SKJWEB) · Tailnet (bare admin)
   d_media: ['Media', 'f'], p_play: ['Spilles nå', 'f'], p_wx: ['Vær', 'f'], p_energy: ['Energi', 'f'], p_pk: ['Pakker', 'f'],
   p_money: ['Penger', 'f'], p_links: ['Snarveier', 'f'], d_upcoming: ['Kommer ut', 'f'], d_media_hist: ['Mediehistorikk', 'f'],
 };
@@ -161,7 +161,7 @@ function huske() {
 }
 function skjold() { // prompt 76 (SKJWEB): Skjold Lab – antall deler og lavt lager
   const L = H.data.skj, n = L ? L.reduce((a, c) => a + (+c.counts?.parts || 0), 0) : null, low = H.data.skjLow;
-  return tile('w52skj', 't52-card', '#/skjold', `${lab('SKJOLD LAB')}<b class="t52-v">${n ?? '–'}</b><span class="t52-s${low ? '' : ' ok'}">${L ? (low ? `● ${low} lavt lager` : `● ${n === 1 ? '1 del' : `${n} deler`} · ${L.length} skap`) : (H.at ? 'Søk etter deler' : 'Henter …')}</span>`);
+  return tile('w52skj', 't52-card', '#/skjold', `${lab('VERKSTED')}<b class="t52-v">${n ?? '–'}</b><span class="t52-s${low ? '' : ' ok'}">${L ? (low ? `● ${low} lavt lager` : `● ${n === 1 ? '1 del' : `${n} deler`} · ${L.length} skap`) : (H.at ? 'Søk etter deler' : 'Henter …')}</span>`);
 }
 const tailnet = () => tile('w52ts', 't52-card tnf-t52', '#/nettverk', flisHtml('t52-k'));
 onFlis(() => refreshTiles52());

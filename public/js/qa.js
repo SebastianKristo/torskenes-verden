@@ -127,7 +127,7 @@ export function showWhatsNew51(w, { manual = false } = {}) {
   const raw = Array.isArray(w.points) && w.points.length ? w.points : (w.items ?? []);
   const items = raw.map(wnItem52).filter((x) => x.title || x.text);
   const date = w.date_label || wnDate52(w.date);
-  el.innerHTML = `<header class="wn52-head"><div class="wn52-lbl">${esc(w.label || 'Nytt i Homelab')}</div><h2 id="qa51-wn-t">${esc(w.heading || `Versjon ${w.version}`)}</h2>${date ? `<div class="wn52-date">${esc(date)}</div>` : ''}</header>
+  el.innerHTML = `<header class="wn52-head"><div class="wn52-lbl">${esc(w.label || 'Nytt i Skjoldlab')}</div><h2 id="qa51-wn-t">${esc(w.heading || `Versjon ${w.version}`)}</h2>${date ? `<div class="wn52-date">${esc(date)}</div>` : ''}</header>
     <div class="wn52-body"><ul class="wn52-list" tabindex="0" aria-label="Endringer">${items.map((x, i) => `<li>${x.title ? `<h3>${esc(x.title)}</h3>` : ''}${x.text ? `<p${x.text.length > 220 ? ` class="wn52-clamp"` : ''}>${esc(x.text)}</p>` : ''}${x.more ? `<p class="wn52-x" id="wn52-p${i}" hidden>${esc(x.more)}</p>` : ''}${x.more || x.text.length > 220 ? `<button type="button" class="wn52-more"${x.more ? ` aria-controls="wn52-p${i}"` : ''} aria-expanded="false">Les mer</button>` : ''}</li>`).join('')}</ul><div class="wn52-fade" aria-hidden="true"></div></div>
     <footer class="wn52-foot"><button type="button" class="wn52-ok" data-qa51-ok>Ok</button></footer>`;
   veil.appendChild(el);

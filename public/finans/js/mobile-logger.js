@@ -59,12 +59,12 @@ function liveSet(on) {
 const dot = (st) => `<i class="p44l-dot ${st}"></i>`;
 export function logView() {
   if (!L.t && L.busy !== 'load') logLoad().catch(() => {});
-  if (L.miss) return '<div class="p44l-empty"><b>Logger er ikke tilgjengelig ennå</b><span>Krever en nyere Homelab-server. Oppdater serveren under Innstillinger → Server → System.</span></div>';
+  if (L.miss) return '<div class="p44l-empty"><b>Logger er ikke tilgjengelig ennå</b><span>Krever en nyere Skjoldlab-server. Oppdater serveren under Innstillinger → Server → System.</span></div>';
   // Prompt 45 (claude-code-docker-logger-automatisk.md): Homelab setter opp Docker-tilgangen selv (proxyen er del av stacken).
   // Ingen tom side og ingen manuelle steg: «Sett opp nå» (POST /api/system/docker/setup) og «Vis detaljer» med feilen.
   if (L.off) {
     const St = { ...(L.off.setup ?? {}), ...(L.ds ?? {}) }, st = St.state ?? 'idle', run = st === 'requested' || st === 'running' || L.dsBusy;
-    const txt = run ? 'Homelab setter opp Docker-tilgangen … Dette tar vanligvis under ett minutt.' : st === 'failed' ? 'Oppsettet feilet. Se detaljer, eller prøv igjen.' : st === 'no-updater' ? 'Oppdateringstjenesten kjører ikke, så Homelab får ikke satt opp tilgangen selv ennå.' : (L.off.setup?.text ?? 'Homelab prøver å sette dette opp automatisk …');
+    const txt = run ? 'Skjoldlab setter opp Docker-tilgangen … Dette tar vanligvis under ett minutt.' : st === 'failed' ? 'Oppsettet feilet. Se detaljer, eller prøv igjen.' : st === 'no-updater' ? 'Oppdateringstjenesten kjører ikke, så Skjoldlab får ikke satt opp tilgangen selv ennå.' : (L.off.setup?.text ?? 'Skjoldlab prøver å sette dette opp automatisk …');
     const det = [St.details ?? St.error ?? L.off.error ?? '', St.host ? `Adresse: ${St.host}` : '', St.proxy?.name ? `Proxy: ${St.proxy.name}${St.proxy.reused ? ' (gjenbrukt)' : ''}` : ''].filter(Boolean).join('\n');
     return `<div class="p44l-empty p45-dk"><span class="p45-dki${run ? ' spin' : ''}" aria-hidden="true">${run ? '' : '!'}</span><b>${esc(L.off.setup?.title ?? 'Får ikke tilgang til Docker')}</b><span>${esc(txt)}</span>
       ${isAdmin() && St.canRun !== false && st !== 'no-updater' ? `<button type="button" class="p44l-btn ink" data-p44l="dksetup" ${run ? 'disabled' : ''}>${run ? 'Setter opp …' : esc(L.off.setup?.button ?? 'Sett opp nå')}</button>` : !isAdmin() ? '<span class="p45-dkm">Be en administrator åpne Logger, så settes det opp.</span>' : ''}
@@ -107,7 +107,7 @@ const around = (id) => { const A = L.lines ?? [], i = A.findIndex((y) => y.id ==
 async function explain(key, line, ct) {
   L.exp[key] = 'busy'; draw();
   try { const r = await hlApi('/system/logs/explain', { method: 'POST', json: { line, ct, context: key.startsWith('g') ? [] : around(key).map((y) => `${y.t} ${y.ct} ${y.msg}`) } }); L.exp[key] = { title: r?.title ?? null, text: r?.text ?? r?.explanation ?? r?.answer ?? 'Glimt fant ingen forklaring.', steps: r?.steps ?? [], source: r?.source ?? null, model: r?.model ?? null }; }
-  catch (e) { L.exp[key] = { text: e.status === 404 ? 'Krever en nyere Homelab-server.' : e.message }; }
+  catch (e) { L.exp[key] = { text: e.status === 404 ? 'Krever en nyere Skjoldlab-server.' : e.message }; }
   draw();
 }
 function confSheet() {
@@ -119,7 +119,7 @@ export const logLayer = () => (m.sub === 'logger' ? confSheet() : '');
 async function op(c, o) {
   L.busy = o; draw();
   try { await hlApi(`/system/containers/${encodeURIComponent(c.id)}/${o}`, { method: 'POST', json: { confirm: true } }); haptic('ok'); flash(o === 'restart' ? `${c.name} starter på nytt` : o === 'stop' ? `${c.name} er stoppet` : `${c.name} er startet`); }
-  catch (e) { flash(e.status === 403 ? 'Bare admin kan starte og stoppe containere' : e.status === 404 ? 'Krever en nyere Homelab-server' : e.message, 'err'); }
+  catch (e) { flash(e.status === 403 ? 'Bare admin kan starte og stoppe containere' : e.status === 404 ? 'Krever en nyere Skjoldlab-server' : e.message, 'err'); }
   L.busy = ''; await logLoad();
 }
 let lastSub = '';
@@ -137,8 +137,8 @@ export async function logBind(e, t) {
     case 'dkdet': L.dsOpen = !L.dsOpen; return false;
     case 'dksetup': {
       L.dsBusy = true; draw();
-      try { const r = await hlApi('/system/docker/setup', { method: 'POST', json: {} }); L.ds = { state: r?.state ?? 'requested' }; flash(r?.message ?? 'Homelab setter opp Docker-tilgangen …'); }
-      catch (err) { L.dsBusy = false; const noUpd = err.status === 409 && /updater|oppdateringstjenest|kjører ikke/i.test(err.message ?? ''); L.ds = { state: noUpd ? 'no-updater' : err.status === 409 ? 'running' : 'failed', error: err.status === 404 ? 'Krever en nyere Homelab-server' : err.message }; draw(); if (err.status !== 409 || noUpd) return true; }
+      try { const r = await hlApi('/system/docker/setup', { method: 'POST', json: {} }); L.ds = { state: r?.state ?? 'requested' }; flash(r?.message ?? 'Skjoldlab setter opp Docker-tilgangen …'); }
+      catch (err) { L.dsBusy = false; const noUpd = err.status === 409 && /updater|oppdateringstjenest|kjører ikke/i.test(err.message ?? ''); L.ds = { state: noUpd ? 'no-updater' : err.status === 409 ? 'running' : 'failed', error: err.status === 404 ? 'Krever en nyere Skjoldlab-server' : err.message }; draw(); if (err.status !== 409 || noUpd) return true; }
       L.dsBusy = false;
       clearInterval(L.dsPoll); let n = 0;
       L.dsPoll = setInterval(async () => {

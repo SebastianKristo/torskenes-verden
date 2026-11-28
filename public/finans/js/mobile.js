@@ -83,7 +83,7 @@ export const amtC = (v, th) => (v > 0 ? 'var(--pp-pos)' : c3('#F0DFD7'));
 // Faner kan skjules og flyttes i «Rediger forsiden» (LAY.hlTabs / LAY.finTabs).
 // ISO2: Domener er fortsatt bare for admin. Rollen fra /api/me, ellers canEditServer fra /bootstrap (= admin).
 export const domOk = () => (m.me?.role ? m.me.role === 'admin' : S.boot?.canEditServer !== false);
-export const HLTABS = { hl: ['hl', 'Homelab', 'hlhome'], home: ['hjem', 'Økonomi', 'fin'], trk: ['spor', 'Sporing', 'box'], dom: ['dom', 'Domener', 'globe'], mat: ['mat', 'Mat', 'mat'] };
+export const HLTABS = { hl: ['hl', 'Skjoldlab', 'hlhome'], home: ['hjem', 'Økonomi', 'fin'], trk: ['spor', 'Sporing', 'box'], dom: ['dom', 'Domener', 'globe'], mat: ['mat', 'Mat', 'mat'] };
 export const FINTABS = { home: ['hjem', 'Oversikt', 'home'], list: ['liste', 'Transaksjoner', 'list'], finn: ['finn', 'Finn', 'finn'], bud: ['budsjett', 'Budsjett', 'bud'], ai: ['sok', 'Søk', 'ai'], mer: ['mer', 'Mer', 'mer'] };
 export const FIXED_HL = ['hl', 'home'], FIXED_FIN = ['home', 'mer'];
 const FINMODS = ['sub', 'dir', 'finn'];
@@ -348,14 +348,14 @@ function detail(th) {
 
 function menuSheet(th) {
   if (!m.menu) return '';
-  const scr = m.screen, who = m.me?.username ? `@${esc(m.me.username)}${m.me.role ? ' · ' + esc(m.me.role) : ''}` : esc(m.me?.serverName ?? 'Homelab');
+  const scr = m.screen, who = m.me?.username ? `@${esc(m.me.username)}${m.me.role ? ' · ' + esc(m.me.role) : ''}` : esc(m.me?.serverName ?? 'Skjoldlab');
   const row = (href, ic, n, s, on, act = 'menu') => `<a class="opt-row${on ? ' on' : ''}" href="${href}" data-mact="${act}"><span class="set-ic">${icon(ic, 18)}</span><span class="m-grow"><b style="font-weight:500">${n}</b>${s ? `<br><span style="font-size:13px;opacity:.65">${s}</span>` : ''}</span>${on ? '<span style="color:var(--m-acc)">✓</span>' : '<span style="opacity:.6">›</span>'}</a>`;
   const others = MODS.filter(([k]) => k === 'mat' || (k === 'dom' && domOk()));
   return `<div class="sheet-bg" data-mact="menu"></div><div class="sheet${two() ? ' left' : ''}" role="dialog" aria-label="Meny">
     <div class="m-row" style="gap:12px"><span class="m-av${avatarUrl() ? ' img' : ''}">${avInner()}</span><div class="m-grow"><b>${esc(meName())}</b><div style="font-size:13px;opacity:.65">${who}</div></div><button class="mini" data-mact="menu" aria-label="Lukk">${icon('close', 18)}</button></div>
     ${(() => {
       // Startsiden står øverst; resten ligger under «Andre OS».
-      const hl = row('#/hl', 'hlhome', 'Homelab', 'Oversikt, søk og snarveier', scr === 'hl'), fin = row(`#/${startFin() ? startScr() : 'hjem'}`, 'wallet', 'Økonomi', 'Oversikt, transaksjoner, budsjett og mer', FIN.includes(scr));
+      const hl = row('#/hl', 'hlhome', 'Skjoldlab', 'Oversikt, søk og snarveier', scr === 'hl'), fin = row(`#/${startFin() ? startScr() : 'hjem'}`, 'wallet', 'Økonomi', 'Oversikt, transaksjoner, budsjett og mer', FIN.includes(scr));
       const rest = others.map(([k, n, s2, ic]) => row('#/' + k, ic, n, s2, scr === k)).join('');
       return `<div class="list">${startFin() ? fin : hl}</div><div class="sec">Andre OS</div><div class="list">${startFin() ? hl : fin}${rest}</div>`;
     })()}

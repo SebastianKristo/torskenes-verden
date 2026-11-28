@@ -191,14 +191,14 @@ const GSC_WHY43 = {
   unverified: ['Eiendommen er ikke bekreftet i Search Console', 'Google gir ingen tall før eiendommen er bekreftet. Bekreft den i Search Console (DNS TXT), og trykk Hent nå.'],
   noaccess: ['Kontoen mangler tilgang til eiendommen', 'Google-kontoen må være eier, full bruker eller begrenset bruker på eiendommen i Search Console.'],
   scope: ['Mangler lesetilgang', 'Tilkoblingen mangler webmasters.readonly. Koble til på nytt og godta «Se Search Console-data».'],
-  token: ['Innloggingen er utløpt', 'Homelab fikk ikke fornyet tilgangen hos Google. Koble til på nytt (da lagres en ny refresh-token).'],
+  token: ['Innloggingen er utløpt', 'Skjoldlab fikk ikke fornyet tilgangen hos Google. Koble til på nytt (da lagres en ny refresh-token).'],
   pending: ['Venter på første henting', 'Dataene hentes nå eller ved neste nattlige henting (06:00). Google har 2–3 dagers forsinkelse.'],
   nosource: ['Domenet er ikke koblet til Search Console', 'Kontoen er koblet, men dette domenet har ikke valgt eiendom ennå. Velg eiendom under Innstillinger → Moduler → Domener → Google Search Console.'],
   // Prompt 45 (claude-code-search-console-statistikk.md): flere konkrete årsaker fra serveren.
   api_disabled: ['Search Console API er ikke slått på', 'API-et må slås på i Google Cloud-prosjektet som eier OAuth-klienten eller servicekontoen. Slå det på, vent et par minutter og trykk Hent nå.'],
   token_testing: ['Google-appen står i «Testing»', 'Da utløper tilgangen etter 7 dager. Publiser OAuth-appen i Google Cloud (eller bruk en servicekonto), og koble til på nytt.'],
   sa_not_added: ['Servicekontoen er ikke lagt til i Search Console', 'Legg til e-posten til servicekontoen som bruker på eiendommen i Search Console (Innstillinger → Brukere og tillatelser), og trykk Hent nå.'],
-  quota: ['Google sier at kvoten er brukt opp', 'Search Console API har en grense per dag. Prøv igjen senere – Homelab henter automatisk i natt.'],
+  quota: ['Google sier at kvoten er brukt opp', 'Search Console API har en grense per dag. Prøv igjen senere – Skjoldlab henter automatisk i natt.'],
   noimpressions: ['Ingen søkevisninger', 'Google har ikke vist domenet i søk i perioden. Nye eller små domener kan ha 0 visninger en stund.'],
 };
 function gscEmpty43(d) {

@@ -65,7 +65,7 @@ export function shotErr(err) {
   if (c === 'no_vision') return { t: 'Ingen bildemodell installert.', b: ['install', ...(err.canGemini ? ['gemini'] : [])] };
   if (c === 'timeout') return { t: 'Bildemodellen brukte for lang tid.', b: ['retry', ...(err.canGemini ? ['gemini'] : [])] };
   if (c === 'not_found') return { t: 'Fant ikke et abonnement i bildet.', b: ['manual'] };
-  if (c === 'old_server') return { t: 'Serveren kan ikke lese skjermbilder ennå. Oppdater Homelab, eller skriv inn selv.', b: ['manual'] };
+  if (c === 'old_server') return { t: 'Serveren kan ikke lese skjermbilder ennå. Oppdater Skjoldlab, eller skriv inn selv.', b: ['manual'] };
   if (c === 'no_gemini') return { t: err.message || 'Gemini er ikke satt opp.', b: ['retry', 'manual'] };
   return { t: err?.message || 'Kunne ikke lese skjermbildet.', b: ['retry', 'manual'] };
 }

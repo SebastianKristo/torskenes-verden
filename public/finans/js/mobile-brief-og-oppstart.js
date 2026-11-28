@@ -266,7 +266,7 @@ export function sherlockHtml() {
    4. «Starter opp» med Glimt (mens serveren starter på nytt)
    ===================================================================== */
 const ST_STEPS = [['db', 'Starter databasen'], ['migrate', 'Kjører migrasjoner'], ['api', 'Starter web og API'], ['ai', 'Vekker Glimt og AI-modellene'], ['integrations', 'Kobler til integrasjoner']];
-const LINES = ['Serveren starter på nytt etter oppdateringen. Glimt sover litt …', 'Glimt våkner og sjekker at alt er på plass.', 'Nesten klar. Glimt varmer opp modellene.', 'Alt kjører! Laster inn Homelab …'];
+const LINES = ['Serveren starter på nytt etter oppdateringen. Glimt sover litt …', 'Glimt våkner og sjekker at alt er på plass.', 'Nesten klar. Glimt varmer opp modellene.', 'Alt kjører! Laster inn Skjoldlab …'];
 const BOOT = { el: null, t0: 0, poll: null, tick: null, steps: null, ready: false, ver: '', why: '', closing: false };
 /** Viser overlegget (idempotent). why: 'update' | 'lost'. */
 export function startingShow(why = 'update', ver = '') {

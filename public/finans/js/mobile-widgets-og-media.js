@@ -64,18 +64,18 @@ export function widgetGallery() {
   const card = (g, [sz, k, big, lines]) => { const S = SZ[sz], lock = sz === 'lk', ph = sz === 'l' ? 140 : S[3];
     return `<div class="p43-wc${sz === 's' || lock ? ' sm' : ''}"><div class="p43-wwall" style="background:${look.wall}"><div class="p43-wp${lock ? ' lk' : ''}" style="width:${S[2]}px;height:${ph}px;border-radius:${S[4]};${lock ? '' : `background:${look.bg};color:${look.fg}`}"><span class="p43-wk" style="color:${lock ? '#fff' : look.ac}">${esc(k)}</span><b class="${sz === 's' || lock ? 'sm' : ''}">${esc(big)}</b>${lines.filter(Boolean).map((l) => `<span>${esc(l)}</span>`).join('')}</div></div>
       <div class="p43-wn"><b>${esc(`${g.n} · ${S[0].toLowerCase()}`)}</b><span class="pp-mut">${esc(and && !lock ? S[1] : S[0])}</span></div><button type="button" class="p43-btn ink" data-p43="whow" data-g="${esc(g.n)}" data-sz="${sz}">${and ? 'Slik legger du til' : 'Slik legger du til'}</button></div>`; };
-  return `<div class="p43-wg"><span class="pp-mut p43-wi">${and ? 'Alle widgetene fra Homelab. I Homelab-appen for Android legger «Legg til på startskjermen» den rett inn. Her i nettappen viser vi hvordan du gjør det selv.' : 'Alle widgetene fra Homelab. Hold inne på Hjem-skjermen og trykk + for å legge til. Låseskjerm-widgets legges til fra låseskjermen.'}</span>
-    <span class="pp-mut p43-wi">Widgets finnes bare i Homelab-appen (App Store / APK), ikke i nettappen lagt på Hjem-skjermen.</span>
+  return `<div class="p43-wg"><span class="pp-mut p43-wi">${and ? 'Alle widgetene fra Skjoldlab. I Skjoldlab-appen for Android legger «Legg til på startskjermen» den rett inn. Her i nettappen viser vi hvordan du gjør det selv.' : 'Alle widgetene fra Skjoldlab. Hold inne på Hjem-skjermen og trykk + for å legge til. Låseskjerm-widgets legges til fra låseskjermen.'}</span>
+    <span class="pp-mut p43-wi">Widgets finnes bare i Skjoldlab-appen (App Store / APK), ikke i nettappen lagt på Hjem-skjermen.</span>
     <div class="p43-chips">${F.map(([k, n]) => `<button type="button" class="p43-chip${WG.f === k ? ' on' : ''}" data-p43="wf" data-k="${k}" aria-pressed="${WG.f === k}">${esc(n)}</button>`).join('')}</div>
     ${G.filter((g) => WG.f === 'all' || WG.f === g.id).map((g) => `<section class="p43-wgs"><div class="p43-wgh"><span class="pp-lab">${esc(g.t)}</span><span class="pp-mut">${g.L.length} størrelser</span></div><div class="p43-wrow">${g.L.map((x) => card(g, x)).join('')}</div></section>`).join('')}</div>`;
 }
 function howSheet() {
   const h = WG.how; if (!h) return '';
   const and = plat() !== 'ios', lock = h.sz === 'lk';
-  const steps = and ? ['Installer Homelab-appen (APK) og åpne den én gang.', 'Gå til Innstillinger → Enheter og widgets → Widgets i appen og trykk «Legg til på startskjermen», eller hold inne på et tomt sted på startskjermen → Widgets.', `Finn Homelab, velg «${h.n}» og dra den dit du vil ha den.`]
-    : lock ? ['Hold inne på låseskjermen og trykk Tilpass → Låseskjerm.', 'Trykk på feltet under klokka.', `Velg Homelab og «${h.n}».`] : ['Hold inne på et tomt sted på Hjem-skjermen til ikonene vugger.', 'Trykk + oppe til venstre og søk etter «Homelab».', `Velg «${h.n}», sveip til riktig størrelse og trykk «Legg til widget».`];
+  const steps = and ? ['Installer Skjoldlab-appen (APK) og åpne den én gang.', 'Gå til Innstillinger → Enheter og widgets → Widgets i appen og trykk «Legg til på startskjermen», eller hold inne på et tomt sted på startskjermen → Widgets.', `Finn Skjoldlab, velg «${h.n}» og dra den dit du vil ha den.`]
+    : lock ? ['Hold inne på låseskjermen og trykk Tilpass → Låseskjerm.', 'Trykk på feltet under klokka.', `Velg Skjoldlab og «${h.n}».`] : ['Hold inne på et tomt sted på Hjem-skjermen til ikonene vugger.', 'Trykk + oppe til venstre og søk etter «Skjoldlab».', `Velg «${h.n}», sveip til riktig størrelse og trykk «Legg til widget».`];
   return `<div class="p43-scrim" data-p43="whx"></div><div class="p43-sheet" role="dialog" aria-modal="true" aria-label="Legg til widget"><span class="p43-grab" aria-hidden="true"></span><b class="p43-serif24">Legg til «${esc(h.n)}»</b>
-    ${steps.map((t, i) => `<div class="p43-step"><span>${i + 1}</span><span>${esc(t)}</span></div>`).join('')}<span class="pp-mut p43-sm">${and ? 'Nettappen kan ikke legge til widgets selv. I Homelab-appen gjør Android det med ett trykk.' : `Apple lar ikke apper legge til widgets selv. Widgeten heter «${esc(h.n.split(' · ')[0])}» under Homelab i galleriet.`}</span><button type="button" class="p43-btn ink lg" data-p43="whx">Ferdig</button></div>`;
+    ${steps.map((t, i) => `<div class="p43-step"><span>${i + 1}</span><span>${esc(t)}</span></div>`).join('')}<span class="pp-mut p43-sm">${and ? 'Nettappen kan ikke legge til widgets selv. I Skjoldlab-appen gjør Android det med ett trykk.' : `Apple lar ikke apper legge til widgets selv. Widgeten heter «${esc(h.n.split(' · ')[0])}» under Skjoldlab i galleriet.`}</span><button type="button" class="p43-btn ink lg" data-p43="whx">Ferdig</button></div>`;
 }
 
 /* =====================================================================
@@ -125,14 +125,14 @@ function lpUp() {
    ===================================================================== */
 export const CI = { src: 'claude', srcs: null, api45: true, st: 'start', err: '', mem: '', q: '', d: null, sel: {}, msel: {}, oChats: true, oMem: true, oSkip: true, steps: [], file: '', p: 0, res: null, busy: false };
 const fmtD = (d) => { const x = new Date(d); return isNaN(x) ? '' : x.toLocaleDateString('nb-NO', { day: 'numeric', month: 'short', year: 'numeric' }); };
-const HOW = [['claude.ai → Innstillinger → Personvern → Eksporter data', 'På mobil: profil → Innstillinger → Personvern.'], ['Du får en e-post med lenke', 'Lenken er gyldig i 24 timer. Last ned ZIP-fila.'], ['Velg fila her', 'Homelab leser conversations.json, projects.json og minnet hvis det ligger med. Alt lagres på hjemmeserveren.'], ['Minnet', 'Claude → Innstillinger → Minne → Vis og rediger → kopier teksten og lim den inn under hvis den ikke er i ZIP-fila.']];
+const HOW = [['claude.ai → Innstillinger → Personvern → Eksporter data', 'På mobil: profil → Innstillinger → Personvern.'], ['Du får en e-post med lenke', 'Lenken er gyldig i 24 timer. Last ned ZIP-fila.'], ['Velg fila her', 'Skjoldlab leser conversations.json, projects.json og minnet hvis det ligger med. Alt lagres på hjemmeserveren.'], ['Minnet', 'Claude → Innstillinger → Minne → Vis og rediger → kopier teksten og lim den inn under hvis den ikke er i ZIP-fila.']];
 // Prompt 45 (claude-code-ai-import-claude-chatgpt-gemini.md): tre kilder – Claude (fikset), ChatGPT og Gemini (Google Takeout).
 // POST /api/ai/import (multipart, source) → forhåndsvisning; store filer bitvis via /api/ai/import/upload; commit og angre per import.
 // Eldre server (404): Claude via /api/chat/import/claude som før.
 const SRC45 = {
   claude: { n: 'Claude', c: '#d97757', logo: 'claude.ai', folder: 'Claude', files: 'ZIP-fila fra e-posten, eller conversations.json', how: HOW },
-  chatgpt: { n: 'ChatGPT', c: '#10a37f', logo: 'chatgpt.com', folder: 'ChatGPT', files: 'ZIP-fila fra e-posten, eller conversations.json', how: [['chatgpt.com → Innstillinger → Datakontroller → Eksporter data', 'Trykk «Eksporter». På mobil: profil → Datakontroller.'], ['Du får en e-post med lenke', 'Lenken er gyldig i 24 timer. Last ned ZIP-fila.'], ['Velg fila her', 'Homelab leser conversations.json (samtaletreet flates ut i rekkefølge) og minnet hvis det ligger med.']] },
-  gemini: { n: 'Gemini', c: '#4285f4', logo: 'gemini.google.com', folder: 'Gemini', files: 'ZIP fra Google Takeout (My Activity → Gemini Apps), HTML eller JSON', how: [['takeout.google.com', 'Fjern alle avkrysninger, velg bare «Min aktivitet» → «Gemini Apps».'], ['Velg format', 'HTML eller JSON går fint. Eksporter én gang.'], ['Last ned ZIP-fila', 'Google sender lenke på e-post når eksporten er klar.'], ['Velg fila her', 'Homelab leser spørsmål og svar med tidspunkt. Ingenting kjøres, HTML blir ren tekst.']] },
+  chatgpt: { n: 'ChatGPT', c: '#10a37f', logo: 'chatgpt.com', folder: 'ChatGPT', files: 'ZIP-fila fra e-posten, eller conversations.json', how: [['chatgpt.com → Innstillinger → Datakontroller → Eksporter data', 'Trykk «Eksporter». På mobil: profil → Datakontroller.'], ['Du får en e-post med lenke', 'Lenken er gyldig i 24 timer. Last ned ZIP-fila.'], ['Velg fila her', 'Skjoldlab leser conversations.json (samtaletreet flates ut i rekkefølge) og minnet hvis det ligger med.']] },
+  gemini: { n: 'Gemini', c: '#4285f4', logo: 'gemini.google.com', folder: 'Gemini', files: 'ZIP fra Google Takeout (My Activity → Gemini Apps), HTML eller JSON', how: [['takeout.google.com', 'Fjern alle avkrysninger, velg bare «Min aktivitet» → «Gemini Apps».'], ['Velg format', 'HTML eller JSON går fint. Eksporter én gang.'], ['Last ned ZIP-fila', 'Google sender lenke på e-post når eksporten er klar.'], ['Velg fila her', 'Skjoldlab leser spørsmål og svar med tidspunkt. Ingenting kjøres, HTML blir ren tekst.']] },
 };
 const srcOf = () => SRC45[CI.src] ?? SRC45.claude;
 const srcLogo = (k, sz = 26) => { const S0 = SRC45[k]; return `<span class="p43-cil p45-cil" style="--c:${S0.c}"><img src="/finans/api/logo/${S0.logo}" alt="" width="${sz}" height="${sz}" data-p45fb="${S0.n[0]}"></span>`; };
@@ -175,7 +175,7 @@ export function claudeImport() {
     <div class="p43-row wr"><button type="button" class="p43-btn ghost" data-p43="cimemonly" ${CI.mem.trim() ? '' : 'disabled'}>Importer bare minnet</button></div></div>`;
 }
 const REASON = { not_zip: 'Fila er ikke en gyldig ZIP.', no_conversations: 'Fant ingen samtaler i fila. Sjekk at du valgte riktig eksport.', too_big: 'Fila er for stor.', zip_bomb: 'ZIP-fila pakker ut til mer enn grensen (2 GB) og ble stoppet.', bad_json: 'JSON-fila kunne ikke leses (ødelagt eller ufullstendig).', unknown_format: 'Kjenner ikke igjen formatet.', expired: 'Forhåndsvisningen har gått ut. Velg fila på nytt.' };
-const ciErr = (d, status) => { const r = REASON[d?.reason]; return [r ?? d?.error ?? `Homelab svarte ${status}`, d?.detail].filter(Boolean).join(' · '); };
+const ciErr = (d, status) => { const r = REASON[d?.reason]; return [r ?? d?.error ?? `Skjoldlab svarte ${status}`, d?.detail].filter(Boolean).join(' · '); };
 /** Bitvis opplasting (16 MB per bit) for store filer – kreves bak Cloudflare over 100 MB. Returnerer uploadId. */
 async function ciChunks(file) {
   const CH = 8 * 1024 * 1024, total = Math.ceil(file.size / CH); let id = null;
@@ -203,7 +203,7 @@ async function ciUpload(file) {
         res = await fetch('/api/ai/import', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ uploadId, source: CI.src, memory: CI.mem.trim() || undefined }) });
       } else { const fd = new FormData(); fd.append('file', file, file.name); fd.append('source', CI.src); if (CI.mem.trim()) fd.append('memory', CI.mem.trim()); res = await fetch('/api/ai/import', { method: 'POST', body: fd }); }
       if (res.status === 404 && CI.src === 'claude') CI.api45 = false;
-      else if (res.status === 404) throw Object.assign(new Error(`Import fra ${srcOf().n} krever en nyere Homelab-server.`), { status: 404, own: true });
+      else if (res.status === 404) throw Object.assign(new Error(`Import fra ${srcOf().n} krever en nyere Skjoldlab-server.`), { status: 404, own: true });
     }
     if (!CI.api45) { const fd = new FormData(); fd.append('file', file, file.name); if (CI.mem.trim()) fd.append('memory', CI.mem.trim()); res = await fetch('/api/chat/import/claude', { method: 'POST', body: fd }); }
     d = res.headers.get('content-type')?.includes('json') ? await res.json() : null;
@@ -215,7 +215,7 @@ async function ciUpload(file) {
     CI.sel = Object.fromEntries(convOf(d).map((c) => [c.id, c.selected ?? !c.old])); CI.msel = Object.fromEntries(memOf(d).map((x) => [x.id, !x.old]));
     if ((d?.warnings ?? []).length) CI.err = d.warnings.join(' · ');
     haptic('ok');
-  } catch (e) { CI.st = 'start'; CI.p = 0; CI.err = e.own ? e.message : e.status === 404 ? 'Import krever en nyere Homelab-server.' : e.status === 413 ? 'Fila er for stor for serveren.' : e.message; haptic('err'); }
+  } catch (e) { CI.st = 'start'; CI.p = 0; CI.err = e.own ? e.message : e.status === 404 ? 'Import krever en nyere Skjoldlab-server.' : e.status === 413 ? 'Fila er for stor for serveren.' : e.message; haptic('err'); }
   draw();
 }
 async function ciCommit(memOnly) {
@@ -227,11 +227,11 @@ async function ciCommit(memOnly) {
   try {
     let id = CI.d?.importId;
     const base = CI.api45 ? '/ai/import' : '/chat/import/claude';
-    if (memOnly && !id) { const fd = new FormData(); fd.append('memory', CI.mem.trim()); if (CI.api45) fd.append('source', CI.src); let r0 = await fetch(`/api${base}`, { method: 'POST', body: fd }); if (r0.status === 404 && CI.api45 && CI.src === 'claude') { CI.api45 = false; r0 = await fetch('/api/chat/import/claude', { method: 'POST', body: fd }); } const d0 = await r0.json().catch(() => null); if (!r0.ok) throw Object.assign(new Error(d0?.error || `Homelab svarte ${r0.status}`), { status: r0.status }); id = d0?.importId; CI.d = d0; }
+    if (memOnly && !id) { const fd = new FormData(); fd.append('memory', CI.mem.trim()); if (CI.api45) fd.append('source', CI.src); let r0 = await fetch(`/api${base}`, { method: 'POST', body: fd }); if (r0.status === 404 && CI.api45 && CI.src === 'claude') { CI.api45 = false; r0 = await fetch('/api/chat/import/claude', { method: 'POST', body: fd }); } const d0 = await r0.json().catch(() => null); if (!r0.ok) throw Object.assign(new Error(d0?.error || `Skjoldlab svarte ${r0.status}`), { status: r0.status }); id = d0?.importId; CI.d = d0; }
     const r = await hlApi(`${CI.api45 ? '/ai/import' : '/chat/import/claude'}/${encodeURIComponent(id)}/commit`, { method: 'POST', json: { conversationIds, memory, skipExisting: CI.oSkip, importConversations: !memOnly && CI.oChats, importMemory: memOnly || CI.oMem } });
     CI.res = { conversations: r?.conversations ?? r?.imported ?? conversationIds.length, memory: r?.memory ?? r?.memoryAdded ?? memory.length, skipped: r?.skipped ?? C.filter((c) => CI.sel[c.id] && c.old).length, id, folder: r?.folder, indexed: r?.indexed, text: r?.text };
     CI.st = 'done'; haptic('ok'); vib(10);
-  } catch (e) { CI.st = memOnly ? 'start' : 'preview'; CI.err = e.status === 404 ? 'Import fra Claude krever en nyere Homelab-server.' : e.message; haptic('err'); }
+  } catch (e) { CI.st = memOnly ? 'start' : 'preview'; CI.err = e.status === 404 ? 'Import fra Claude krever en nyere Skjoldlab-server.' : e.message; haptic('err'); }
   CI.busy = false; draw();
 }
 
@@ -284,7 +284,7 @@ export async function bind43(e, t) {
     case 'ciundo': {
       e.preventDefault(); CI.busy = true; draw();
       try { await hlApi(`${CI.api45 ? '/ai/import' : '/chat/import/claude'}/${encodeURIComponent(CI.res?.id ?? CI.d?.importId)}/undo`, { method: 'POST', json: {} }); flash('Importen er angret'); Object.assign(CI, { st: 'start', d: null, res: null }); }
-      catch (err) { flash(err.status === 404 ? 'Angre krever en nyere Homelab-server' : err.message); }
+      catch (err) { flash(err.status === 404 ? 'Angre krever en nyere Skjoldlab-server' : err.message); }
       CI.busy = false; draw(); return true;
     }
     default: return false;

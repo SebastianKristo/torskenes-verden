@@ -210,7 +210,7 @@ export function trkView(th) {
   const list = (L[TR.seg] ?? L.act).sort((a, b) => (TR.seg === 'done' ? String(b.updatedAt ?? '').localeCompare(String(a.updatedAt ?? '')) : (RANK[a.status] ?? 6) - (RANK[b.status] ?? 6)));
   const carriers = TR.data?.carriers ?? [];
   return `<div class="m-row" style="justify-content:space-between;align-items:flex-start;padding:6px 4px 0;gap:10px"><div class="m-grow"><div class="title">Sporing</div>${sum ? `<div class="psub">${esc(sum)}</div>` : ''}</div>${avatar()}</div>
-    ${TR.missing ? '<div class="snote snotice">Serveren har ikke Sporing ennå (/api/tracking mangler). Oppdater Homelab for å spore pakker.</div>' : ''}
+    ${TR.missing ? '<div class="snote snotice">Serveren har ikke Sporing ennå (/api/tracking mangler). Oppdater Skjoldlab for å spore pakker.</div>' : ''}
     ${TR.err ? `<div class="m-empty">${esc(TR.err)}</div>` : ''}
     ${addCard()}
     ${sources()}
@@ -219,7 +219,7 @@ export function trkView(th) {
     <div class="sec">Varsler og haptikk</div><div class="list ${gl()}">${trkPrefRows().join('')}${tog('data-trkhap', 'Haptisk tilbakemelding', 'Vibrasjon ved nye pakker og statusendringer', hpref('hap') && hpref('hapPkg'))}</div>
     <div class="snote">Varslene vises mens appen er åpen eller i bakgrunnen. Push når appen er lukket krever de native appene.</div>
     ${carriers.length ? `<div class="sec">Transportører</div><div class="list ${gl()}">${carriers.map((c) => `<div class="opt-row">${badge(c.id, 32, c.logo)}<span class="m-grow">${esc(c.name ?? carOf(c.id).name)}</span><span class="sval" style="color:${c.configured ? '#8fe0b0' : '#f3b54a'};opacity:1">${c.configured ? 'Tilkoblet' : 'Mangler nøkkel'}</span></div>`).join('')}</div>
-      <div class="snote">Nøklene legges inn i Homelab → Innstillinger → Tilkoblinger → Reise og pakker.</div>` : ''}`;
+      <div class="snote">Nøklene legges inn i Skjoldlab → Innstillinger → Tilkoblinger → Reise og pakker.</div>` : ''}`;
 }
 
 /* ---------- Hendelser ---------- */

@@ -198,7 +198,7 @@ function wLinks(th) {
     const host = String(x.url ?? '').replace(/^https?:\/\//, '').split('/')[0];
     const local = x.local ?? /^(192\.168|10\.|localhost|172\.)/.test(host);
     return `<a href="${esc(x.url)}" target="_blank" rel="noopener"><span class="hlic">${local || !host ? `<b>${esc(ini(x.name))}</b>` : `<img src="https://www.google.com/s2/favicons?sz=64&domain=${encodeURIComponent(host)}" alt="" loading="lazy"><b class="fb">${esc(ini(x.name))}</b>`}</span><span class="m-ell">${esc(x.name)}</span></a>`;
-  }).join('')}</div>` : `<div class="m-empty" style="padding:12px">${H.data ? 'Ingen snarveier ennå. Legg dem til i Homelab på PC.' : 'Henter snarveier …'}</div>`}`;
+  }).join('')}</div>` : `<div class="m-empty" style="padding:12px">${H.data ? 'Ingen snarveier ennå. Legg dem til i Skjoldlab på PC.' : 'Henter snarveier …'}</div>`}`;
 }
 
 function wOs(th) {
@@ -233,7 +233,7 @@ function wRuter(th) {
   const r = H.data?.ruter ?? [];
   const rows = r.flatMap((x) => (x.departures ?? []).slice(0, 2).map((d) => ({ ...d, to: d.to ?? x.to }))).sort((a, b) => (a.min ?? 99) - (b.min ?? 99)).slice(0, 4);
   return card(th, `<a class="hlink-card" href="${esc(ruterUrl(r[0]?.from))}" target="_blank" rel="noopener" aria-label="Åpne i Ruter"><div class="hhead"><b>Ruter${r[0]?.from ? ` · ${esc(r[0].from)}` : ''}</b><span class="dim">Sanntid ›</span></div>
-    ${rows.length ? rows.map((d) => `<div class="hdep"><span class="hline" style="background:${esc(d.color ?? '#0B91EF')}">${esc(d.line)}</span><span class="m-ell m-grow">${esc(d.to)}</span><b>${d.min != null ? (d.min <= 0 ? 'nå' : `${d.min} min`) : esc(d.time ?? '')}</b></div>`).join('') : `<div class="dim" style="padding:6px 0">${H.data ? 'Ingen avganger. Sett opp strekninger i Homelab → Innstillinger.' : 'Henter avganger …'}</div>`}</a>`);
+    ${rows.length ? rows.map((d) => `<div class="hdep"><span class="hline" style="background:${esc(d.color ?? '#0B91EF')}">${esc(d.line)}</span><span class="m-ell m-grow">${esc(d.to)}</span><b>${d.min != null ? (d.min <= 0 ? 'nå' : `${d.min} min`) : esc(d.time ?? '')}</b></div>`).join('') : `<div class="dim" style="padding:6px 0">${H.data ? 'Ingen avganger. Sett opp strekninger i Skjoldlab → Innstillinger.' : 'Henter avganger …'}</div>`}</a>`);
 }
 const RENDER = { clock: wClock, search: wSearch, links: wLinks, os: wOs, srv: wSrv, ruter: wRuter };
 
@@ -249,7 +249,7 @@ function gallery(th) {
   }).join('');
   return `<div class="hgal"><div class="sec">Legg til widget</div>
     <div class="hgrid">${lay.sec.map((id) => { const vis = !lay.hide[id]; return `<div class="hgw"><span class="hgic">${icon(WD[id][2], 20)}</span><b>${WD[id][0]}</b><span class="dim m-grow">${WD[id][1]}</span><button class="${vis ? 'added' : 'add'}" data-hle="add" data-id="${id}" ${vis ? 'disabled' : ''}>${vis ? 'Lagt til' : 'Legg til'}</button></div>`; }).join('')}</div>
-    <div class="sec">Navigasjon · Homelab</div><div class="list">${rows('hlTabs', HLTABS, FIXED_HL)}</div>
+    <div class="sec">Navigasjon · Skjoldlab</div><div class="list">${rows('hlTabs', HLTABS, FIXED_HL)}</div>
     <div class="sec">Navigasjon · Finans</div><div class="list">${rows('finTabs', FINTABS, FIXED_FIN)}</div>
     <button class="linkb" data-hle="reset">Tilbakestill</button></div>`;
 }

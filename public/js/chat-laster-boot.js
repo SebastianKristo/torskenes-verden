@@ -48,10 +48,10 @@
   }
   var TXT = {
     laster: ['Laster Chat …', 'Henter samtalene dine og gjør klar Glimt.'],
-    treg: ['Tar litt lengre tid enn vanlig', 'Homelab svarer sakte. Samtalene vises så snart de er hentet.'],
-    feil: ['Fikk ikke kontakt med Homelab', 'Sjekk at serveren kjører, eller bruk en lokal modell i mellomtiden.']
+    treg: ['Tar litt lengre tid enn vanlig', 'Skjoldlab svarer sakte. Samtalene vises så snart de er hentet.'],
+    feil: ['Fikk ikke kontakt med Skjoldlab', 'Sjekk at serveren kjører, eller bruk en lokal modell i mellomtiden.']
   };
-  var NAMES = ['Kobler til Homelab', 'Henter samtaler', 'Laster modell'];
+  var NAMES = ['Kobler til Skjoldlab', 'Henter samtaler', 'Laster modell'];
   /** Stegene: [{s:'wait'|'run'|'ok'|'err', t:'tekst til høyre'}]. */
   function stepsHtml(steps) {
     return steps.map(function (x, i) {
