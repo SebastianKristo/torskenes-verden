@@ -2,6 +2,24 @@
 
 Alle merkbare endringer i Homelab OS, FinansHub og mobilappene. Nyeste øverst. Versjonene med APK og IPA ligger under [Releases](https://github.com/SebastianKristo/torskenes-verden/releases).
 
+## [5.2.0] – 28.11.2026 · Skjoldlab, Tailnet, Helse og TestFlight
+- **Nytt navn:** Homelab heter nå **Skjoldlab** overalt: appene, web, varsler, widgeter og klokka. Kalender-appen heter fortsatt Kalender. Du blir ikke logget ut, og gamle lenker og snarveier virker som før. Siri forstår også det gamle navnet.
+- **Verksted:** modulen som het Skjold Lab, heter nå Verksted. Gamle lenker og søk på «Skjold Lab» virker fortsatt.
+- **Tailnet (admin):** oversikt over Tailscale-nettet ditt øverst på Nettverk, med enheter, latens, oppetid, trafikk og vedlikehold. Du kan pinge en enhet eller kopiere IP og SSH-kommando. Varsel når en server er nede, en nøkkel snart går ut, en ny enhet dukker opp eller en enhet går via DERP. Glimt kan svare på «hvilke maskiner er nede?». Også under Mer i appene.
+- **Helse:** egen Helse-side med søvn, skritt, trening, distanse og vekt, med trender for uke og måned (iPhone og web). Data kommer fra Apple Helse. Glimt kan svare på «hvor mye sov jeg?», og Brief nevner søvn og skritt. Du ser bare dine egne tall. I Familie deler du søvn, trening og vekt bare hvis du slår det på. Helsetall sendes aldri til ekstern AI.
+- **iPhone:**
+  - Papir-fanelinjen har hvit tekst og står riktig over home-indikatoren. Valgt fane viser ikon og navn, den røde prikken på Økonomi er borte, og Skann-knappen står over linjene.
+  - Økonomi-fanelinjen er en glasspille som innholdet ruller under. Hold inne for å redigere fanene.
+  - Bakgrunnsvelgeren vokser ut fra «Vær nå ▾» med fire bilderuter: Vær nå, Planeter, Oslo og Gradient («Nåværende» heter nå Gradient).
+  - Dra for å oppdatere henger ikke lenger, og viser aldri to spinnere.
+  - Glimt-pillen for kvitteringer står øverst med Glimt-logoen.
+  - Live Activities for NRK-nedlasting viser fasen (i kø, laster, komprimerer, ferdig, feilet), uten «0 %» mens den komprimerer, og knappene får plass.
+- **Kalender:** «‹ Homelab» øverst er borte. «Skjoldlab» ligger øverst i ☰-menyen når Kalender er åpnet fra appen (iPhone og Android).
+- **Android:** Glimt-pillen øverst, dra for å oppdatere stopper alltid, og Live Updates viser fasen for nedlasting.
+- **Web:** hold inne en fane i toppmenyen for å flytte, skjule og legge til faner, som på iPhone («Rediger faner» i profilmenyen). Servervelgeren i Media går ikke lenger ut av skjermen. Kvitteringsstatusen i Økonomi på mobil står øverst.
+- **TestFlight:** appene (Skjoldlab med klokka, Kalender for iPhone og Mac) kan lastes opp til TestFlight fra GitHub. Se `docs/testflight.md`.
+- **Oppdatering:** en kort DNS-feil stopper ikke lenger oppdateringen; nedlastingen prøves tre ganger.
+
 ## [5.1.1] – 21.11.2026 · Glimt forstår innlimte meldinger, og ryddigere apper
 - **Glimt:** en innlimt melding om en time («teoriprøve», «førerprøve», «blodprøve») blir ikke lenger lagret som en prøveperiode. Modellen avgjør hva meldingen gjelder, og timen legges i kalenderen. Har du fått en feil prøveperiode (for eksempel «Hei»), sletter du den under Økonomi → Faste betalinger → Abonnementer.
 - **Når serveren mangler noe:** web og appene viser nå hva som er galt, i stedet for «Oppdater serveren» eller å regne ut svaret selv.
