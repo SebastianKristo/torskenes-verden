@@ -349,7 +349,7 @@ final class Bible37Model {
         c.requestAuthorization(options: [.alert, .sound]) { (_: Bool, _: Error?) in }
         let a = UNMutableNotificationContent()
         a.title = "Dagens vers er klart"
-        a.body = "Les dagens bibelvers i Homelab."
+        a.body = "Les dagens bibelvers i Skjoldlab."
         a.sound = .default
         var dc = DateComponents()
         dc.hour = 7

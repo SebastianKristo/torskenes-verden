@@ -100,7 +100,7 @@ final class KalQR38Model {
                 self.failed(e.status == 404 ? "Serveren støtter ikke QR-innlogging ennå. Logg inn med passord." : e.message)
             } catch {
                 guard g == self.gen else { return }
-                self.failed("Fikk ikke kontakt med Homelab (" + error.localizedDescription + ").")
+                self.failed("Fikk ikke kontakt med Skjoldlab (" + error.localizedDescription + ").")
             }
         }
     }

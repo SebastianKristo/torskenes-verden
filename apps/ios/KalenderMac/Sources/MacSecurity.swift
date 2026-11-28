@@ -15,10 +15,10 @@ struct MacApprove51Wait: View {
         VStack(spacing: 14) {
             ProgressView().controlSize(.regular)
             VStack(alignment: .leading, spacing: 8) {
-                Text("Godkjenn innloggingen fra en enhet som allerede er logget inn – Kalender (Innstillinger → Sikkerhet) eller Homelab-appen (Innstillinger → Konto og sikkerhet), eller Homelab på web.")
+                Text("Godkjenn innloggingen fra en enhet som allerede er logget inn – Kalender (Innstillinger → Sikkerhet) eller Skjoldlab-appen (Innstillinger → Konto og sikkerhet), eller Skjoldlab på web.")
                     .font(MacFont.ui(13)).foregroundColor(t.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("Er du hjemme? Logg inn på hjemmenettet, så trengs ingen godkjenning. Du kan også avbryte og bruke «Logg inn med Homelab-appen» eller QR-kode.")
+                Text("Er du hjemme? Logg inn på hjemmenettet, så trengs ingen godkjenning. Du kan også avbryte og bruke «Logg inn med Skjoldlab-appen» eller QR-kode.")
                     .font(MacFont.ui(12)).foregroundColor(t.mut)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -50,7 +50,7 @@ struct MacSec51Section: View {
         VStack(alignment: .leading, spacing: 10) {
             if m.pending.isEmpty {
                 Text("Ingen enheter venter på godkjenning.").font(MacFont.ui(13.5, .semibold)).foregroundColor(t.ink)
-                Text("Nye enheter som logger inn fra internett må godkjennes her, i Homelab-appen eller på web.")
+                Text("Nye enheter som logger inn fra internett må godkjennes her, i Skjoldlab-appen eller på web.")
                     .font(MacFont.ui(12)).foregroundColor(t.mut).fixedSize(horizontal: false, vertical: true)
             } else {
                 ForEach(m.pending) { (p: KalPendingDev51) in MacSec51Row(p: p) }

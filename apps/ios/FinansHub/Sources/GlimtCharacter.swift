@@ -90,7 +90,7 @@ struct Glimt52AdminDefaults: View {
             VStack(alignment: .leading, spacing: 8) {
                 Glimt35Label(text: "STANDARDFIGUR PER BRUKER").padding(.top, 4)
                 if m.unsupported {
-                    Text("Serveren støtter ikke dette ennå. Oppdater homelab.").font(PF.ui(12.5)).foregroundStyle(Brief34C.mut)
+                    Text("Serveren støtter ikke dette ennå. Oppdater Skjoldlab.").font(PF.ui(12.5)).foregroundStyle(Brief34C.mut)
                 } else if m.users.isEmpty {
                     Text(m.loaded ? "Ingen brukere" : "Henter …").font(PF.ui(12.5)).foregroundStyle(Brief34C.mut)
                 }

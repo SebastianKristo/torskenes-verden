@@ -54,7 +54,7 @@ struct Plat51NotLinked: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Image(systemName: "person.crop.circle.badge.exclamationmark").font(.system(size: 20)).foregroundStyle(Plat51W.accentLight)
-            Text("Åpne Homelab-appen").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.white)
+            Text("Åpne Skjoldlab-appen").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.white)
             Text("Logg inn én gang, så henter widgeten data.").font(.system(size: 11)).foregroundStyle(Color.white.opacity(0.6))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

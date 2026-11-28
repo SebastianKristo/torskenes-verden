@@ -152,7 +152,7 @@ final class Media45Clean {
             picked = Set(items.map(\.id))
             text = JS.str(o, "text") ?? ""
         } catch let e as APIError where e.status == 404 {
-            error = "Serveren kan ikke slette uovervåkede filer ennå (oppdater Homelab)."
+            error = "Serveren kan ikke slette uovervåkede filer ennå (oppdater Skjoldlab)."
         } catch {
             self.error = Media44.errorText(error)
         }

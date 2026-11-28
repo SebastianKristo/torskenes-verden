@@ -42,7 +42,7 @@ extension AppMeta {
 
     /// Tilbakestill: fjern eget navn og bruk navnet fra serveren (eller «Homelab»).
     func resetName24(_ store: Store) {
-        name = AppMeta.suggestions.first ?? "Homelab"
+        name = AppMeta.suggestions.first ?? "Skjoldlab"
         Haptics.shared.select()
         Task {
             var body: [String: Any] = [:]

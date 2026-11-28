@@ -305,7 +305,7 @@ final class AiCtl34 {
             if let l = any as? [Any] { return ["items": l] }
             return [:]
         } catch let e as APIError {
-            if e.status == 404 { notice = "Serveren har ikke AI-kontroll ennå. Oppdater Homelab-serveren." }
+            if e.status == 404 { notice = "Serveren har ikke AI-kontroll ennå. Oppdater Skjoldlab-serveren." }
             return nil
         } catch {
             return nil

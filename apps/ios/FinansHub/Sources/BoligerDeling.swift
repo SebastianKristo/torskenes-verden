@@ -95,7 +95,7 @@ struct Bol30ShareCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Del boligen").font(PF.serif(20, medium: true)).foregroundStyle(p.ink)
-            Bol30Kicker(text: "BRUKERE I HOMELAB")
+            Bol30Kicker(text: "BRUKERE I SKJOLDLAB")
             users
             Bol30Kicker(text: "ROLLE").padding(.top, 4)
             roles
@@ -141,7 +141,7 @@ struct Bol30ShareCard: View {
     }
 
     private var emailField: some View {
-        TextField("Eller e-post til noen utenfor Homelab", text: $email)
+        TextField("Eller e-post til noen utenfor Skjoldlab", text: $email)
             .font(PF.ui(15, .medium)).foregroundStyle(p.ink)
             .keyboardType(.emailAddress)
             .textContentType(.emailAddress)

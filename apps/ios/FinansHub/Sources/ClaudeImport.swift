@@ -107,7 +107,7 @@ final class Claude43 {
                 self.doConvs = !onlyMemory && !self.convs.isEmpty
                 self.step = 2
             } catch let e as APIError {
-                if e.status == 404 { self.error = "Serveren kan ikke importere fra Claude ennå (oppdater Homelab)." }
+                if e.status == 404 { self.error = "Serveren kan ikke importere fra Claude ennå (oppdater Skjoldlab)." }
                 else if e.status == 413 { self.error = "Fila er større enn 200 MB." }
                 else { self.error = e.message }
             } catch { self.error = error.localizedDescription }

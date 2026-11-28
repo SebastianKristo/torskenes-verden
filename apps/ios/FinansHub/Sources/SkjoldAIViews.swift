@@ -136,7 +136,7 @@ struct Skj77ImageFinder: View {
                 LazyVGrid(columns: grid, spacing: 8) {
                     ForEach(ai.candidates) { (c: Skj77Candidate) in cell(c) }
                 }
-                Text("Bildene hentes via Homelab-serveren. Velg ett for å se det før det lagres.").font(PF.ui(12)).foregroundStyle(p.mut)
+                Text("Bildene hentes via Skjoldlab-serveren. Velg ett for å se det før det lagres.").font(PF.ui(12)).foregroundStyle(p.mut)
             }
             .padding(16)
         }
@@ -413,7 +413,7 @@ struct Skj77Settings: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Skj76SheetTop(kicker: "Skjold Lab · Glimt", title: "Innstillinger")
+                Skj76SheetTop(kicker: "Verksted · Glimt", title: "Innstillinger")
                 PCard {
                     VStack(alignment: .leading, spacing: 12) {
                         toggle("Finn bilder på nett", "Søk etter bilde av delen (via SearXNG, ellers Wikimedia Commons).",
@@ -424,7 +424,7 @@ struct Skj77Settings: View {
                     }
                 }
                 if !ai.settingsError.isEmpty { Playback44Note(text: ai.settingsError, red: true) }
-                Text("Gjenkjenningen kjører på den lokale modellen (AI-kontroll → Oppgaver → «Skjold Lab · gjenkjenning»).")
+                Text("Gjenkjenningen kjører på den lokale modellen (AI-kontroll → Oppgaver → «Verksted · gjenkjenning»).")
                     .font(PF.ui(12.5)).foregroundStyle(p.mut).fixedSize(horizontal: false, vertical: true)
             }
             .padding(16)

@@ -358,7 +358,7 @@ struct Sub37ShareSection: View {
                 _ = try await store.api.call("PUT", "/subscriptions/\(id)/members", json: body)
                 try? await store.loadSubs()
             } catch let e as APIError {
-                if e.status == 404 || e.status == 405 { store.flash("Serveren støtter ikke delte abonnementer ennå. Oppdater homelab.") }
+                if e.status == 404 || e.status == 405 { store.flash("Serveren støtter ikke delte abonnementer ennå. Oppdater Skjoldlab.") }
                 else { store.flash("Kunne ikke dele: " + e.message) }
             } catch {}
         }

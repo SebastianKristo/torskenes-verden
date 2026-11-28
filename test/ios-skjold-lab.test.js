@@ -38,7 +38,7 @@ test('menyen, fullskjermen og dyplenkene', () => {
   assert.match(code('SkjoldPage.swift'), /func skjold76Host\(_ p: PaperPalette\) -> some View \{ modifier\(Skjold76Host\(p: p\)\) \}/);
   const mer = code('MoreRows.swift');
   // Fase 6: navnet kommer fra modullisten (ModulListe.swift), med «Skjold Lab» som reserve.
-  assert.match(mer, /More28Row\(id: "skjold", name: ml\.navn\("skjold", "Skjold Lab"\), sub: Skjold76\.shared\.merSub, icon: "cabinet"\) \{ Skjold76\.shared\.show\(\) \}/);
+  assert.match(mer, /More28Row\(id: "skjold", name: ml\.navn\("skjold", "Verksted"\), sub: Skjold76\.shared\.merSub, icon: "cabinet"\) \{ Skjold76\.shared\.show\(\) \}/);
   const s = code('GlobalSearch.swift');
   assert.match(s, /case "skjold", "skjoldlab", "deler":\s*Skjold76\.shared\.link\(url\)/, 'finanshub://skjold');
   assert.match(s, /case "part", "skjold", "deler": Skjold76\.shared\.show\(part: ref\.isEmpty \? nil : ref\)/, 'felles søk: typen «Deler» (part)');

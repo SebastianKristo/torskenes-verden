@@ -370,7 +370,7 @@ struct NewsIconPicker23: View {
             } catch let e as APIError {
                 if my != seq { return }
                 results = []
-                err = e.status == 404 ? "Ikonsøket finnes ikke på serveren ennå. Oppdater homelab." : "Fikk ikke kontakt med ikonbiblioteket"
+                err = e.status == 404 ? "Ikonsøket finnes ikke på serveren ennå. Oppdater Skjoldlab." : "Fikk ikke kontakt med ikonbiblioteket"
             } catch {
                 if my == seq { results = []; err = "Fikk ikke kontakt med ikonbiblioteket" }
             }

@@ -81,23 +81,23 @@ targets:
         # Prompt 40: «Økonomi · lommebok» (3c) som alternativt ikon.
         ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: "AppIcon-Hus AppIcon-Rom AppIcon-Monogram AppIcon-Okonomi"
         ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: YES
-        # Prompt 52: visningsnavnet på hjemskjermen er «Homelab» (bundle-id no.kristo.finanshub er uendret).
-        INFOPLIST_KEY_CFBundleDisplayName: Homelab
+        # Visningsnavnet på hjemskjermen er «Skjoldlab» (navnebyttet 2026-11-28; bundle-id no.kristo.finanshub er uendret).
+        INFOPLIST_KEY_CFBundleDisplayName: Skjoldlab
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         # Fase 4 (Q16): ingen tvunget mørk systemstil. Systemflater (tastatur, ark, varsler) følger appens modus via
         # .preferredColorScheme i roten (AppShell), så lyst Papir ikke får mørke systemflater.
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
-        INFOPLIST_KEY_NSCameraUsageDescription: "Kameraet brukes til å ta bilde av kvitteringer, deler og sorteringsskap i Skjold Lab, og til å skanne QR-koder for å logge inn på en ny enhet."
+        INFOPLIST_KEY_NSCameraUsageDescription: "Kameraet brukes til å ta bilde av kvitteringer, deler og sorteringsskap i Verksted, og til å skanne QR-koder for å logge inn på en ny enhet."
         INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "Velg bilder av kvitteringer, deler og sorteringsskap fra biblioteket."
         # Prompt 85: «Arkiver bilde» i delingsarket (bilder fra Chat, filer på en rett). Uten teksten avslutter iOS appen.
-        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "Homelab lagrer bilder i Bilder når du velger «Arkiver bilde» i delingsarket."
-        INFOPLIST_KEY_NSFaceIDUsageDescription: "Face ID brukes til å låse opp Homelab."
-        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "Homelab kobler til homelab-serveren din på lokalt nett."
+        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "Skjoldlab lagrer bilder i Bilder når du velger «Arkiver bilde» i delingsarket."
+        INFOPLIST_KEY_NSFaceIDUsageDescription: "Face ID brukes til å låse opp Skjoldlab."
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "Skjoldlab kobler til Skjoldlab-serveren din på lokalt nett."
         INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "Posisjonen din deles med familien i Familie og kart når du har slått på deling."
         INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription: "Med «Alltid» oppdateres posisjonen din for familien også når appen er lukket, og du får varsler når noen kommer til eller forlater en sone."
         # Prompt 27: mikrofonen i Chat (tale til tekst på norsk). Prompt 56: tale til tekst via serveren (VoiceInput.swift).
-        INFOPLIST_KEY_NSMicrophoneUsageDescription: "Homelab bruker mikrofonen til tale til tekst. Lyden sendes bare til serveren i huset og lagres ikke."
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "Skjoldlab bruker mikrofonen til tale til tekst. Lyden sendes bare til serveren i huset og lagres ikke."
         INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "Talen din gjøres om til tekst på norsk i Chat."
         INFOPLIST_KEY_NSMotionUsageDescription: "Aktivitet (går, sykler, kjører) vises for familien sammen med posisjonen din."
         INFOPLIST_KEY_NSHealthShareUsageDescription: "Appen leser skritt, distanse, puls, søvn, treningsøkter og vekt for å vise dem på Helse-siden din. Familien ser bare det du velger å dele."
@@ -121,10 +121,13 @@ targets:
         NSHealthUpdateUsageDescription: "Appen skriver ikke til Apple Health. Den leser bare helsedataene til Helse-siden din og det du velger å dele i Familie."
         # Prompt 85: delingsarket tilbyr «Arkiver bilde» for bildefiler (Chat50Attach.shareImage, ShareSheet). Uten denne
         # teksten avslutter iOS appen i det brukeren trykker på valget.
-        NSPhotoLibraryAddUsageDescription: "Homelab lagrer bilder i Bilder når du velger «Arkiver bilde» i delingsarket."
+        NSPhotoLibraryAddUsageDescription: "Skjoldlab lagrer bilder i Bilder når du velger «Arkiver bilde» i delingsarket."
         # Prompt 56: mikrofonen (tale til tekst via serveren) og talegjenkjenningen på enheten (reserven).
-        NSMicrophoneUsageDescription: "Homelab bruker mikrofonen til tale til tekst. Lyden sendes bare til serveren i huset og lagres ikke."
+        NSMicrophoneUsageDescription: "Skjoldlab bruker mikrofonen til tale til tekst. Lyden sendes bare til serveren i huset og lagres ikke."
         NSSpeechRecognitionUsageDescription: "Talen din gjøres om til tekst på norsk i Chat."
+        # Navnebyttet 2026-11-28: Siri og Snarveier kjenner fortsatt igjen det gamle navnet, så «Legg til time i Homelab» virker.
+        INAlternativeAppNames:
+          - INAlternativeAppName: Homelab
         # «Last ned» lagrer kvitteringer i appens mappe, som vises i Filer → På min iPhone → FinansHub.
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
@@ -195,7 +198,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: no.kristo.finanshub.widgets
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: Homelab
+        INFOPLIST_KEY_CFBundleDisplayName: Skjoldlab
         SKIP_INSTALL: YES
         APPLICATION_EXTENSION_API_ONLY: YES
     info:
@@ -252,7 +255,7 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
-        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "Kalender kobler til Homelab-serveren din på lokalt nett."
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "Kalender kobler til Skjoldlab-serveren din på lokalt nett."
     info:
       path: Kalender/Info.plist
       properties:
@@ -445,8 +448,8 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         INFOPLIST_KEY_CFBundleDisplayName: Kalender
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
-        INFOPLIST_KEY_NSHumanReadableCopyright: "Torskenes verden · Homelab"
-        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "Kalender kobler til Homelab-serveren din på lokalt nett."
+        INFOPLIST_KEY_NSHumanReadableCopyright: "Torskenes verden · Skjoldlab"
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "Kalender kobler til Skjoldlab-serveren din på lokalt nett."
         # YES bare i TestFlight-bygget (testflight.yml): appens egen oppdaterer er av (MacUpdater43.appStore).
         KAL_APP_STORE: "NO"
       configs:
@@ -559,7 +562,7 @@ targets:
         TARGETED_DEVICE_FAMILY: "4"
         WATCHOS_DEPLOYMENT_TARGET: "10.0"
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: Homelab
+        INFOPLIST_KEY_CFBundleDisplayName: Skjoldlab
         INFOPLIST_KEY_WKApplication: YES
         INFOPLIST_KEY_WKCompanionAppBundleIdentifier: no.kristo.finanshub
         INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp: YES

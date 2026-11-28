@@ -111,7 +111,7 @@ final class RuterModel {
             error = nil
         } catch let e as APIError {
             // Prompt 52: behold gamle data; feilen vises bare når det ikke finnes noe å vise (RuterView24).
-            error = e.status == 404 ? "Avganger finnes ikke på serveren ennå. Oppdater homelab." : e.message
+            error = e.status == 404 ? "Avganger finnes ikke på serveren ennå. Oppdater Skjoldlab." : e.message
         } catch {
             self.error = error.localizedDescription
         }

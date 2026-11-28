@@ -107,7 +107,7 @@ struct KalSettings35View: View {
     }
 
     private var footer: String {
-        var out: String = "Kalender 1.0 · synket med Homelab "
+        var out: String = "Kalender 1.0 · synket med Skjoldlab "
         if let u = s.updated, Date().timeIntervalSince(u) > 90 { out += "kl. " + KalD.hm(KalD.minutes(u)) } else { out += "nå" }
         return out
     }
@@ -205,7 +205,7 @@ struct KalSettings35View: View {
             KalLinkRow35(title: "Server", sub: KalServer41.summary()) {
                 KalSrv47Model.shared.sheetOpen = true
             }
-            KalLinkRow35(title: "Logg ut", sub: "Logg inn igjen med Homelab-appen") {
+            KalLinkRow35(title: "Logg ut", sub: "Logg inn igjen med Skjoldlab-appen") {
                 s.settingsOpen = false
                 s.drawerOpen = false
                 s.logout()
@@ -232,8 +232,8 @@ struct KalSettings35View: View {
     }
 
     private var accountText: String {
-        let who: String = s.userName.isEmpty ? "Homelab" : s.userName
-        let via: String = KalGroup.via == "homelab" ? " via Homelab-appen" : ""
+        let who: String = s.userName.isEmpty ? "Skjoldlab" : s.userName
+        let via: String = KalGroup.via == "homelab" ? " via Skjoldlab-appen" : ""
         var out: String = "Logget inn som " + who + via + "."
         if let u = s.updated {
             out += " Oppdatert " + KalD.hm(KalD.minutes(u)) + "."

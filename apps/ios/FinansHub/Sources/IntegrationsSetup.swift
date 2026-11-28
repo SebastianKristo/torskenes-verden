@@ -216,7 +216,7 @@ struct PaperIntegrations24: View {
         ScrollViewReader { proxy in
             VStack(alignment: .leading, spacing: 4) {
                 if m.state == 403 {
-                    note("Serveren gir ikke denne kontoen egne integrasjoner ennå. Oppdater homelab.")
+                    note("Serveren gir ikke denne kontoen egne integrasjoner ennå. Oppdater Skjoldlab.")
                 } else if m.state == -1 {
                     note(m.failText.isEmpty ? "Fikk ikke kontakt med serveren." : m.failText)
                 } else if !m.loaded {

@@ -61,7 +61,7 @@ enum KalAuth {
                     data = try await KalNet.send("POST", "/finans/api/auth/token", json: body, timeout: 20, bases: [base], token: nil)
                 } catch let e2 as KalNetError {
                     if let ap = e2.approval51 { throw Failure(message: e2.message, needsCode: false, approval51: ap) }
-                    throw Failure(message: e2.status == 404 ? "Fant ikke Homelab på " + base + " (404)." : e2.message, needsCode: false)
+                    throw Failure(message: e2.status == 404 ? "Fant ikke Skjoldlab på " + base + " (404)." : e2.message, needsCode: false)
                 }
             } else {
                 let needs: Bool = e.needsTotp || e.message.lowercased().contains("kode")
@@ -138,10 +138,10 @@ final class KalLogin41Model {
 
     /// «Fortsett som …»: enhets-token (delt Nøkkelring / App Group) eller det eldre companion-tokenet fra Homelab.
     var quickName: String? {
-        if let d = KalShared41.device() { return d.display.isEmpty ? "Homelab-kontoen" : d.display }
+        if let d = KalShared41.device() { return d.display.isEmpty ? "Skjoldlab-kontoen" : d.display }
         if KalGroup.homelabToken != nil, !KalGroup.homelabBases.isEmpty {
             let u: String = KalGroup.homelabUser
-            return u.isEmpty ? "Homelab-kontoen" : u
+            return u.isEmpty ? "Skjoldlab-kontoen" : u
         }
         return nil
     }
@@ -173,7 +173,7 @@ final class KalLogin41Model {
                 done(name: KalGroup.homelabUser)
                 return
             }
-            fail("Fant ingen innlogging fra Homelab på denne enheten. Logg inn med Homelab-appen.", server: false)
+            fail("Fant ingen innlogging fra Skjoldlab på denne enheten. Logg inn med Skjoldlab-appen.", server: false)
         }
     }
 
@@ -202,7 +202,7 @@ final class KalLogin41Model {
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: UInt64(KalAuth41.timeout * 1_000_000_000))
             if self.phase == "wait" && self.waitId == id && self.step < 2 {
-                self.fail("Homelab svarte ikke. Sjekk at Homelab er innlogget, og prøv igjen.", server: false)
+                self.fail("Skjoldlab svarte ikke. Sjekk at Skjoldlab er innlogget, og prøv igjen.", server: false)
             }
         }
     }
@@ -225,7 +225,7 @@ final class KalLogin41Model {
                             self.step = 1
                         } else {
                             self.webOffer = true
-                            self.fail("Fant ikke Homelab-appen. Logg inn med brukernavn og passord, eller installer Homelab.", server: false)
+                            self.fail("Fant ikke Skjoldlab-appen. Logg inn med brukernavn og passord, eller installer Skjoldlab.", server: false)
                         }
                     }
                 }
@@ -264,7 +264,7 @@ final class KalLogin41Model {
         if let err = q("error") {
             KalAuth41.clearPending()
             let denied: Bool = err.contains("denied") || err.contains("avvist") || err.contains("cancel")
-            fail(denied ? "Innloggingen ble avvist i Homelab." : "Homelab: " + err, server: false)
+            fail(denied ? "Innloggingen ble avvist i Skjoldlab." : "Skjoldlab: " + err, server: false)
             return
         }
         guard let code = q("code"), let state = q("state") else { return }
@@ -316,7 +316,7 @@ final class KalLogin41Model {
         Task { @MainActor in
             guard let base = await KalAuth41.firstReachable(KalAuth41.candidates()) else {
                 busy = false
-                error = "Får ikke kontakt med Homelab."
+                error = "Får ikke kontakt med Skjoldlab."
                 offerServer = true
                 return
             }
@@ -428,7 +428,7 @@ final class KalLogin41Model {
         phase = "start"
         step = 0
         error = ""
-        let n: String = name.isEmpty ? "Homelab-kontoen" : name
+        let n: String = name.isEmpty ? "Skjoldlab-kontoen" : name
         KalStore.shared.showToast("✓ Logget inn som " + n, undo: "")
     }
 
@@ -449,7 +449,7 @@ final class KalLogin41Model {
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 20_000_000_000)
             if self.returnId44 == id && self.waitId == w && self.phase == "wait" && self.step < 2 {
-                self.fail("Fikk ikke svar fra Homelab. Prøv igjen, eller logg inn med passord.", server: false)
+                self.fail("Fikk ikke svar fra Skjoldlab. Prøv igjen, eller logg inn med passord.", server: false)
             }
         }
     }
@@ -506,7 +506,7 @@ struct KalLogin41View: View {
     }
 
     private var title: String {
-        if m.phase == "wait" { return "Godkjenn i Homelab" }
+        if m.phase == "wait" { return "Godkjenn i Skjoldlab" }
         if m.phase == "err" { return "Fikk ikke logget inn" }
         if m.phase == "qr" { return "Logg inn med QR-kode" }
         if m.phase == "approve51" { return "Venter på godkjenning" }
@@ -514,10 +514,10 @@ struct KalLogin41View: View {
     }
 
     private var subtitle: String {
-        if m.phase == "wait" { return "Homelab åpnes og spør om Kalender får logge inn. Du kommer tilbake hit av deg selv." }
+        if m.phase == "wait" { return "Skjoldlab åpnes og spør om Kalender får logge inn. Du kommer tilbake hit av deg selv." }
         if m.phase == "err" || m.phase == "qr" { return "" }
         if m.phase == "approve51" { return "Denne enheten er ny for kontoen din." }
-        return "Bruk samme konto som i Homelab. Kalendere, bursdager og frister synkes med en gang."
+        return "Bruk samme konto som i Skjoldlab. Kalendere, bursdager og frister synkes med en gang."
     }
 
     @ViewBuilder private var content: some View {
@@ -542,7 +542,7 @@ struct KalLogin41Start: View {
         VStack(spacing: 10) {
             if let n = m.quickName { quickButton(n) }
             Button(action: { m.viaApp() }) {
-                Text("Logg inn med Homelab-appen").font(KalFont.ui(14.5, .bold)).foregroundStyle(t.ink)
+                Text("Logg inn med Skjoldlab-appen").font(KalFont.ui(14.5, .bold)).foregroundStyle(t.ink)
                     .frame(maxWidth: .infinity).frame(height: 52)
                     .background(Capsule().fill(t.card))
                     .overlay(Capsule().strokeBorder(t.line, lineWidth: 1))
@@ -569,7 +569,7 @@ struct KalLogin41Start: View {
                     .background(Circle().fill(t.red))
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Fortsett som " + name).font(KalFont.ui(15.5, .bold)).lineLimit(1)
-                    Text("Innlogget i Homelab på denne enheten").font(KalFont.ui(12.5)).opacity(0.75).lineLimit(1)
+                    Text("Innlogget i Skjoldlab på denne enheten").font(KalFont.ui(12.5)).opacity(0.75).lineLimit(1)
                 }
                 Spacer(minLength: 4)
                 Image(systemName: "chevron.right").font(KalFont.ui(14, .semibold)).accessibilityHidden(true)
@@ -588,7 +588,7 @@ struct KalLogin41Start: View {
 struct KalLogin41Wait: View {
     @Environment(\.kal) private var t
     @MainActor private var m: KalLogin41Model { KalLogin41Model.shared }
-    private let steps: [String] = ["Åpner Homelab", "Godkjenn i Homelab (Face ID)", "Sender deg tilbake til Kalender", "Henter kalenderne dine"]
+    private let steps: [String] = ["Åpner Skjoldlab", "Godkjenn i Skjoldlab (Face ID)", "Sender deg tilbake til Kalender", "Henter kalenderne dine"]
 
     var body: some View {
         VStack(spacing: 14) {
@@ -607,7 +607,7 @@ struct KalLogin41Wait: View {
             .background(RoundedRectangle(cornerRadius: 16).fill(t.card))
             HStack(spacing: 8) {
                 Button(action: { m.viaApp() }) {
-                    Text("Åpne Homelab igjen").font(KalFont.ui(13.5, .bold)).foregroundStyle(t.ink)
+                    Text("Åpne Skjoldlab igjen").font(KalFont.ui(13.5, .bold)).foregroundStyle(t.ink)
                         .frame(maxWidth: .infinity).frame(height: 44)
                         .overlay(Capsule().strokeBorder(t.line, lineWidth: 1))
                         .contentShape(Capsule())
@@ -629,7 +629,7 @@ struct KalLogin41Err: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            Text(m.error.isEmpty ? "Homelab svarte ikke. Sjekk at Homelab-appen er installert og innlogget, og prøv igjen." : m.error)
+            Text(m.error.isEmpty ? "Skjoldlab svarte ikke. Sjekk at Skjoldlab-appen er installert og innlogget, og prøv igjen." : m.error)
                 .font(KalFont.ui(13.5)).foregroundStyle(t.ink)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
@@ -756,7 +756,7 @@ struct KalServer41Sheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Serveradresse").font(KalFont.serif(24)).foregroundStyle(t.ink)
-            Text("Vanligvis hentes adressen fra Homelab. Skriv inn adressen hvis Kalender ikke finner serveren.")
+            Text("Vanligvis hentes adressen fra Skjoldlab. Skriv inn adressen hvis Kalender ikke finner serveren.")
                 .font(KalFont.ui(13)).foregroundStyle(t.mut).fixedSize(horizontal: false, vertical: true)
             TextField(KalAuth41.defaultBase, text: Binding(get: { m.serverText }, set: { (v: String) in m.serverText = v }))
                 .keyboardType(.URL)
@@ -791,7 +791,7 @@ struct KalServer41Sheet: View {
             let t0: Date = Date()
             let ok: Bool = await KalAuth41.reachable(s, timeout: 6)
             let ms: Int = Int(Date().timeIntervalSince(t0) * 1000)
-            testText = ok ? "✓ Homelab svarer på " + s + " · " + String(ms) + " ms" : "Fikk ikke kontakt med " + s
+            testText = ok ? "✓ Skjoldlab svarer på " + s + " · " + String(ms) + " ms" : "Fikk ikke kontakt med " + s
         }
     }
 }
@@ -864,7 +864,7 @@ struct KalLogin89Sheet: View {
                     }
                     .buttonStyle(.plain)
                 }
-                Text("Adressene til Homelab-serveren. De samme verdiene finnes i Innstillinger → Server etter innlogging.")
+                Text("Adressene til Skjoldlab-serveren. De samme verdiene finnes i Innstillinger → Server etter innlogging.")
                     .font(KalFont.ui(13)).foregroundStyle(t.mut).fixedSize(horizontal: false, vertical: true)
                 field("Ekstern adresse", KalSrv47.standardExternal, $external, extText, extOk)
                 field("Lokal adresse", KalSrv47.localPlaceholder, $local, locText, locOk)

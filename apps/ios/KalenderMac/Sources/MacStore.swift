@@ -777,7 +777,7 @@ extension MacStore {
             await load(force: true)
             return ""
         } catch let e as KalNetError {
-            if e.status == 404 { return "Serveren støtter ikke iCal-abonnement ennå. Oppdater Homelab." }
+            if e.status == 404 { return "Serveren støtter ikke iCal-abonnement ennå. Oppdater Skjoldlab." }
             return e.message
         } catch {
             return error.localizedDescription

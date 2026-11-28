@@ -36,7 +36,7 @@ struct DomainsView: View {
                         .buttonStyle(.plain).glass(25, tint: .domPink)
                 }
                 if let a = store.analytics {
-                    if a.mock == true { Text("Eksempeldata – legg inn Cloudflare-token i Homelab for ekte tall.").font(.caption).foregroundStyle(Color.skinFg.opacity(0.55)).frame(maxWidth: .infinity, alignment: .leading) }
+                    if a.mock == true { Text("Eksempeldata – legg inn Cloudflare-token i Skjoldlab for ekte tall.").font(.caption).foregroundStyle(Color.skinFg.opacity(0.55)).frame(maxWidth: .infinity, alignment: .leading) }
                     switch store.domTab {
                     case .traffic: traffic(a)
                     case .visits: visits(a)
@@ -362,7 +362,7 @@ struct DomainManager: View {
                         Text("Legg til domene").fontWeight(.bold).foregroundStyle(Color.ink).frame(maxWidth: .infinity, minHeight: 50)
                     }
                     .buttonStyle(.plain).glass(25, tint: .domPink).disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
-                    Text(source == "plausible" || source == "umami" ? "Plausible og Umami trenger API-token. Legg det inn i Homelab på web etterpå." : "API-token (Cloudflare) legges inn i Homelab på web. Uten eget token brukes standard-tokenet.")
+                    Text(source == "plausible" || source == "umami" ? "Plausible og Umami trenger API-token. Legg det inn i Skjoldlab på web etterpå." : "API-token (Cloudflare) legges inn i Skjoldlab på web. Uten eget token brukes standard-tokenet.")
                         .font(.footnote).foregroundStyle(Color.skinFg.opacity(0.6))
                 }
             }

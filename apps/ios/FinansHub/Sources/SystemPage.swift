@@ -291,7 +291,7 @@ struct System31Hero: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(System31Hero.state(u)).font(PF.ui(16, .medium)).foregroundStyle(Color.white.opacity(0.88))
                 System31Wordmark()
-                Text("Homelab · " + System31Hero.host(store)).font(PF.ui(12.5, .semibold)).foregroundStyle(Color.white.opacity(0.75))
+                Text("Skjoldlab · " + System31Hero.host(store)).font(PF.ui(12.5, .semibold)).foregroundStyle(Color.white.opacity(0.75))
                     .lineLimit(1)
                 if u.phase == .run { System31HeroProgress().padding(.top, 10) }
             }

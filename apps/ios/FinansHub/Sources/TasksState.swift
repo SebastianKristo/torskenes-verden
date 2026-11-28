@@ -137,7 +137,7 @@ extension TasksModel {
                 let o: [String: Any] = JS.dict(JS.obj(d), "list") ?? JS.obj(d)
                 if let id = JS.str(o, "id") { TaskDock22.shared.cur = id }
             } catch let e as APIError {
-                store.flash(e.status == 404 ? "Serveren støtter ikke nye lister ennå. Oppdater homelab." : "Kunne ikke lage listen: " + e.message)
+                store.flash(e.status == 404 ? "Serveren støtter ikke nye lister ennå. Oppdater Skjoldlab." : "Kunne ikke lage listen: " + e.message)
             } catch {
                 store.flash("Kunne ikke lage listen: " + error.localizedDescription)
             }

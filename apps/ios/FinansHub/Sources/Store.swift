@@ -35,7 +35,7 @@ enum Tab: String, CaseIterable, Identifiable {
 
 /// Skjermer som fyller hele vinduet: Homelab, sidene under Mer, modulene og innstillinger.
 enum Module: String, CaseIterable, Identifiable {
-    case homelab = "Homelab", upload = "Kvitteringer", fast = "Faste utgifter", accounts = "Kontoer", stocks = "Aksjer", reports = "Rapporter", imports = "Import"
+    case homelab = "Skjoldlab", upload = "Kvitteringer", fast = "Faste utgifter", accounts = "Kontoer", stocks = "Aksjer", reports = "Rapporter", imports = "Import"
     case mat = "Mat", domains = "Domener", sub = "Abonnementer", folders = "Boliger", settings = "Innstillinger", tracking = "Sporing"
     var id: String { rawValue }
     var icon: String {
@@ -537,7 +537,7 @@ final class Store {
         let ctx = LAContext()
         var err: NSError?
         guard ctx.canEvaluatePolicy(.deviceOwnerAuthentication, error: &err) else { locked = false; return }
-        ctx.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Lås opp Homelab") { ok, _ in
+        ctx.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Lås opp Skjoldlab") { ok, _ in
             Task { @MainActor in if ok { self.locked = false } }
         }
     }
@@ -805,7 +805,7 @@ final class Store {
             case .tracking: try await loadTracking()
             }
         } catch let e as APIError where e.status == 401 || e.status == 403 || e.status == 404 {
-            moduleError = e.status == 404 ? "\(m.rawValue) finnes ikke på serveren ennå. Oppdater homelab." : "\(m.rawValue) er ikke tilgjengelig for denne kontoen (\(e.message))."
+            moduleError = e.status == 404 ? "\(m.rawValue) finnes ikke på serveren ennå. Oppdater Skjoldlab." : "\(m.rawValue) er ikke tilgjengelig for denne kontoen (\(e.message))."
         } catch is DecodingError {
             moduleError = "Uventet svar fra serveren for \(m.rawValue)."
         }
@@ -1000,8 +1000,8 @@ final class Store {
             applyPaperHome(raw)
             if UserDefaults.standard.string(forKey: layoutKey) == nil, let l = HomeLayout.from(json: ((try? JSONSerialization.jsonObject(with: d)) as? [String: Any])?["layout"]) { layout = l }
         } catch let e as APIError {
-            homeError = e.status == 404 ? "Homelab-forsiden finnes ikke på serveren ennå. Oppdater homelab." : (e.status == 401 || e.status == 403) ? "Homelab godtar ikke app-tokenet ennå. Oppdater homelab-serveren." : e.message
-        } catch { homeError = "Uventet svar fra Homelab." }
+            homeError = e.status == 404 ? "Skjoldlab-forsiden finnes ikke på serveren ennå. Oppdater Skjoldlab." : (e.status == 401 || e.status == 403) ? "Skjoldlab godtar ikke app-tokenet ennå. Oppdater Skjoldlab-serveren." : e.message
+        } catch { homeError = "Uventet svar fra Skjoldlab." }
         if summary == nil { summary = try? await api.get("/summary", as: Summary.self) }
         // Fase 6: modullisten (navn, ikon og rekkefølge) før oppsettet, så fanelinja kan flyttes til de nye navnene.
         await ModulListe.shared.hent(self)
@@ -1243,7 +1243,7 @@ final class Store {
     /// «Last ned»: lagres i appens mappe, som vises i Filer → På min iPhone → FinansHub.
     func saveToFiles(_ data: Data, name: String) {
         guard let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
-        do { try data.write(to: dir.appendingPathComponent(name)); flash("Lagret i Filer → Homelab") } catch { message = error.localizedDescription }
+        do { try data.write(to: dir.appendingPathComponent(name)); flash("Lagret i Filer → Skjoldlab") } catch { message = error.localizedDescription }
     }
 
     /* ---------- Mer ---------- */
@@ -1502,7 +1502,7 @@ final class Store {
         run {
             do { let list: [TokenInfo] = try await self.decodeList(self.api.call("GET", "/tokens")); self.tokens = list } catch let e as APIError {
                 self.tokens = []
-                self.tokenError = (e.status == 401 || e.status == 403) ? "Tokens kan bare administreres fra Homelab i nettleseren for denne kontoen." : e.message
+                self.tokenError = (e.status == 401 || e.status == 403) ? "Tokens kan bare administreres fra Skjoldlab i nettleseren for denne kontoen." : e.message
             }
         }
     }

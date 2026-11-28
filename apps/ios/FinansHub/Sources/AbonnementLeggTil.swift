@@ -158,7 +158,7 @@ struct SubAdd28Sheet: View {
             .background(c.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
             .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(c.border, lineWidth: 1))
-            Text("Bilder og kvitteringer leses lokalt av Ollama. Ingenting sendes ut av Homelab.")
+            Text("Bilder og kvitteringer leses lokalt av Ollama. Ingenting sendes ut av Skjoldlab.")
                 .font(PF.ui(12.5)).foregroundStyle(c.mut).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4)
         }
     }

@@ -304,7 +304,7 @@ struct ProfileMenu: View {
                             .font(.footnote).foregroundStyle(Color.skinFg.opacity(0.65)).lineLimit(1)
                     }
                 }
-                row("Homelab", "Oversikt, søk og snarveier", "square.grid.3x3.fill", store.module == .homelab) { store.open(.homelab) }.glass(24)
+                row("Skjoldlab", "Oversikt, søk og snarveier", "square.grid.3x3.fill", store.module == .homelab) { store.open(.homelab) }.glass(24)
                 SectionLabel(text: "Andre OS")
                 VStack(spacing: 0) {
                     row("Økonomi", "Oversikt, transaksjoner, budsjett og mer", "banknote", store.module == nil || store.module?.isFinance == true) { store.go(Tab.home) }
@@ -363,7 +363,7 @@ struct LockView: View {
     var body: some View {
         VStack(spacing: 18) {
             Image(systemName: "lock.fill").font(.system(size: 30)).foregroundStyle(Color.ink).frame(width: 72, height: 72).background(Color.accent, in: RoundedRectangle(cornerRadius: 24))
-            Text("Homelab er låst").font(.title.weight(.bold))
+            Text("Skjoldlab er låst").font(.title.weight(.bold))
             Text(store.displayName).foregroundStyle(Color.skinFg.opacity(0.7))
             Button { store.unlock() } label: { Label("Lås opp", systemImage: "faceid").fontWeight(.bold).foregroundStyle(Color.ink).frame(maxWidth: 320, minHeight: 54) }
                 .buttonStyle(.plain).glass(27, tint: .accent)

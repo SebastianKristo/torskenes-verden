@@ -251,7 +251,7 @@ extension Store {
             weatherFull = w
             if w.compare == nil { await loadWeatherCompare22(w.placeId) }
         } catch let e as APIError {
-            message = e.status == 404 ? "Værappen finnes ikke på serveren ennå. Oppdater homelab." : e.message
+            message = e.status == 404 ? "Værappen finnes ikke på serveren ennå. Oppdater Skjoldlab." : e.message
         } catch {
             message = error.localizedDescription
         }

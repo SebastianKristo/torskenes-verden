@@ -357,7 +357,7 @@ struct Receipt48Settings: View {
             if !avail.ok {
                 Text(avail.reason).font(PF.ui(12.5, .semibold)).foregroundStyle(Brief34C.red).fixedSize(horizontal: false, vertical: true)
             }
-            Text("Begge er av som standard. Bildet sendes bare til Homelab-serveren din, og Glimt kontrollerer alltid resultatet (Mac-en tar over når iPhonen ikke klarer det).")
+            Text("Begge er av som standard. Bildet sendes bare til Skjoldlab-serveren din, og Glimt kontrollerer alltid resultatet (Mac-en tar over når iPhonen ikke klarer det).")
                 .font(PF.ui(12)).foregroundStyle(Brief34C.mut).fixedSize(horizontal: false, vertical: true)
         }
         .onAppear { refresh() }

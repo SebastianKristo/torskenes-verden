@@ -72,7 +72,7 @@ final class MacWeb38Model: NSObject, WKNavigationDelegate, WKUIDelegate {
         let s: MacStore = MacStore.shared
         guard s.useWeb38, s.loggedIn, let token = MacSession.token else { return }
         phase = .connecting
-        message = "Kobler til Homelab …"
+        message = "Kobler til Skjoldlab …"
         connect(token: token)
     }
 
@@ -189,7 +189,7 @@ final class MacWeb38Model: NSObject, WKNavigationDelegate, WKUIDelegate {
     /// Økten ble ikke godtatt (401 / sendt til innlogging): prøv å bytte tokenet én gang til, ellers reserve.
     private func reauth() {
         if retried {
-            fail("Innloggingen ble ikke godtatt av serveren. Logg ut og inn igjen, eller oppdater Homelab.")
+            fail("Innloggingen ble ikke godtatt av serveren. Logg ut og inn igjen, eller oppdater Skjoldlab.")
             return
         }
         retried = true
@@ -297,7 +297,7 @@ final class MacWeb38Model: NSObject, WKNavigationDelegate, WKUIDelegate {
                 return .cancel
             }
             if code >= 400 {
-                fail("Fant ikke web-kalenderen på serveren (" + String(code) + "). Oppdater Homelab, eller bruk den innebygde kalenderen.")
+                fail("Fant ikke web-kalenderen på serveren (" + String(code) + "). Oppdater Skjoldlab, eller bruk den innebygde kalenderen.")
                 return .cancel
             }
         }
@@ -345,7 +345,7 @@ final class MacWeb38Model: NSObject, WKNavigationDelegate, WKUIDelegate {
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         if ignorable(error) || phase == .idle { return }
-        fail("Fikk ikke kontakt med Homelab: " + error.localizedDescription)
+        fail("Fikk ikke kontakt med Skjoldlab: " + error.localizedDescription)
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
@@ -498,7 +498,7 @@ enum MacWeb38Session {
                     return Outcome(base: trimmed, cookies: cookies, error: "")
                 }
                 if h.statusCode == 404 {
-                    lastError = "Homelab-serveren støtter ikke web-kalenderen i appen ennå (404). Viser den innebygde kalenderen."
+                    lastError = "Skjoldlab-serveren støtter ikke web-kalenderen i appen ennå (404). Viser den innebygde kalenderen."
                 } else if h.statusCode == 401 || h.statusCode == 403 {
                     lastError = "Innloggingen er utløpt eller trukket tilbake. Logg ut og inn igjen."
                 } else {
@@ -506,7 +506,7 @@ enum MacWeb38Session {
                     lastError = (obj["error"] as? String) ?? ("Feil " + String(h.statusCode) + " fra serveren.")
                 }
             } catch {
-                lastError = "Fikk ikke kontakt med Homelab (" + error.localizedDescription + ")."
+                lastError = "Fikk ikke kontakt med Skjoldlab (" + error.localizedDescription + ")."
             }
         }
         return Outcome(base: "", cookies: [], error: lastError)
@@ -561,7 +561,7 @@ struct MacWeb38Host: View {
             if model.phase != .ready {
                 VStack(spacing: 12) {
                     ProgressView().controlSize(.small)
-                    Text(model.message.isEmpty ? "Kobler til Homelab …" : model.message)
+                    Text(model.message.isEmpty ? "Kobler til Skjoldlab …" : model.message)
                         .font(MacFont.ui(13)).foregroundColor(t.mut)
                 }
             }

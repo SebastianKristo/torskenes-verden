@@ -74,7 +74,7 @@ struct Int26Meta {
         case "cloudflare": return Int26Meta(category: "Informasjon", badge: "CF", color: "#F38020", desc: "Domener, trafikk og oppetid")
         case "met": return Int26Meta(category: "Informasjon", badge: "Yr", color: "#1f8fd6", desc: "Værvarsel")
         case "map": return Int26Meta(category: "Informasjon", badge: "◎", color: "#3f7a6e", desc: "Kartverket og Apple Maps")
-        case "icons": return Int26Meta(category: "Annet", badge: "✦", color: "#5b6478", desc: "Iconify via Homelab-cache")
+        case "icons": return Int26Meta(category: "Annet", badge: "✦", color: "#5b6478", desc: "Iconify via Skjoldlab-cache")
         case "photos": return Int26Meta(category: "Annet", badge: "▣", color: "#5b6478", desc: "Bakgrunner fra Unsplash og Pexels")
         case "plex": return Int26Meta(category: "Annet", badge: "PX", color: "#c88a0a", desc: "Mediebibliotek")
         case "jellyfin": return Int26Meta(category: "Annet", badge: "JF", color: "#8e5bd8", desc: "Mediebibliotek")
@@ -619,7 +619,7 @@ struct PaperCalendars26: View {
             Text("Lim inn iCal-adressen fra skolens timeplan og eventuelt Canvas (Kalender → Kalenderstrøm). Begge gjelder bare deg.")
                 .font(PF.ui(12)).foregroundStyle(p.mut).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4).padding(.top, 6)
         } else if m.loaded {
-            Text("Skole-iCal og Canvas legges inn her når homelab er oppdatert.")
+            Text("Skole-iCal og Canvas legges inn her når Skjoldlab er oppdatert.")
                 .font(PF.ui(13)).foregroundStyle(p.mut).fixedSize(horizontal: false, vertical: true)
                 .padding(14).frame(maxWidth: .infinity, alignment: .leading)
                 .background(p.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))

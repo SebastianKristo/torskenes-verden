@@ -131,7 +131,7 @@ final class Smb30Model {
     }
     private func fail(_ e: Error) -> Smb30Error {
         if let a = e as? APIError {
-            if a.status == 404 { return Smb30Error(message: "Serveren har ikke veiviseren ennå. Oppdater Homelab.", kind: "") }
+            if a.status == 404 { return Smb30Error(message: "Serveren har ikke veiviseren ennå. Oppdater Skjoldlab.", kind: "") }
             if a.status == 403 { return Smb30Error(message: "Bare administrator kan sette opp nettverksdisk.", kind: "") }
             return Smb30Error(message: a.message, kind: Smb30Model.kindOf(a.message))
         }
@@ -362,7 +362,7 @@ final class Smb30Model {
         case "host":
             return ["Sjekk at IP-adressen eller navnet er riktig, og at NAS-en er på.",
                     "Slå på SMB på NAS-en – Synology: Kontrollpanel → Filtjenester → SMB. QNAP: Nettverks- og filtjenester → Win/Mac/NFS.",
-                    "NAS-en og Homelab-serveren må være på samme hjemmenett."]
+                    "NAS-en og Skjoldlab-serveren må være på samme hjemmenett."]
         case "auth":
             return ["Bruk en bruker som finnes på NAS-en.", "Prøv «Gjest» hvis den delte mappen er åpen for alle."]
         case "access":

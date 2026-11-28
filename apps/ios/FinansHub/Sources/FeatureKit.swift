@@ -54,7 +54,7 @@ enum F51 {
     /// Feilteksten fra serveren uten tekniske detaljer.
     nonisolated static func err(_ e: Error) -> String {
         if let a = e as? APIError {
-            if a.status == 404 { return "Serveren har ikke denne funksjonen ennå. Oppdater Homelab." }
+            if a.status == 404 { return "Serveren har ikke denne funksjonen ennå. Oppdater Skjoldlab." }
             if a.status == 403 && a.message.hasPrefix("Feil") { return "Du har ikke tilgang til dette." }
             return a.message
         }

@@ -40,7 +40,7 @@ final class Brief73Model {
         ("kveld", "Nytt i kveld", "Nye episoder og filmer fra Media", true),
         ("nyheter", "Nyheter", "Sammendrag fra Nyheter", true),
         ("pakker", "Pakker", "Sporing på vei", false),
-        ("homelab", "Homelab-status", "Varsler fra serveren", false),
+        ("homelab", "Skjoldlab-status", "Varsler fra serveren", false),
         ("domener", "Domener og SSL", "Utløper snart", false),
         ("klaer", "Klær i dag", "Hva du bør ha på deg, fra Vær", true),
         ("abo", "Prøveperioder", "Fra Abonnementer", true),

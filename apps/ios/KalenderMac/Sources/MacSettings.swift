@@ -33,7 +33,7 @@ struct MacSettingsView: View {
             .tag("gen")
             scroll {
                 section("KONTOER") { accounts43 }
-                section("HOMELAB") { account }
+                section("SKJOLDLAB") { account }
                 // Prompt 47: ekstern og lokal adresse (ekstern standard os.smarthjemeksperten.no; lokal fra serveren, C-S4).
                 if store.loggedIn { section("SERVER") { MacSrv47Section() } }
                 // Prompt 51: nye enheter som venter på godkjenning (Godkjenn med Touch ID/passord · Avvis).
@@ -109,7 +109,7 @@ struct MacSettingsView: View {
             ("Google", "#4285F4", google ? "Synket" : "Ikke koblet til"),
             ("iCloud", "#6b665c", icloud ? "Synket" : "Ikke koblet til"),
             ("Home Assistant", "#18bcf2", ha ? "Tilkoblet" : "Ikke koblet til"),
-            ("Homelab-server", "#b23a2a", !store.loggedIn ? "Ikke logget inn" : (store.offline43 ? "Ikke tilkoblet · " + store.host43 : store.host43)),
+            ("Skjoldlab-server", "#b23a2a", !store.loggedIn ? "Ikke logget inn" : (store.offline43 ? "Ikke tilkoblet · " + store.host43 : store.host43)),
         ]
         return VStack(spacing: 0) {
             ForEach(0..<rows.count, id: \.self) { (i: Int) in
@@ -142,7 +142,7 @@ struct MacSettingsView: View {
         VStack(alignment: .leading, spacing: 10) {
             // Prompt 39: den innebygde kalenderen er standard. Web-visningen fra prompt 38 er beholdt som valg (av).
             Toggle("Vis web-kalenderen i stedet (eksperimentelt)", isOn: $store.useWeb38)
-            Text("Av som standard: Mac-appen bruker sin egen kalender. På = visningene kommer fra Homelab på web.")
+            Text("Av som standard: Mac-appen bruker sin egen kalender. På = visningene kommer fra Skjoldlab på web.")
                 .font(MacFont.ui(11.5)).foregroundColor(t.mut2).fixedSize(horizontal: false, vertical: true)
             Toggle("Vis kalender i menylinjen", isOn: $store.menuBarOn)
             Picker("Menylinjen viser", selection: $store.menuBarMode) {
@@ -254,7 +254,7 @@ struct MacSettingsView: View {
                 // Prompt 41: Server (lesbar) – lokal og ekstern adresse hentes fra Homelab.
                 Text("Server: " + KalServer41.summary()).font(MacFont.ui(12)).foregroundColor(t.mut)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("Endres under SERVER nedenfor eller i Homelab → Innstillinger → Konto og sikkerhet → Server").font(MacFont.ui(11.5)).foregroundColor(t.mut2)
+                Text("Endres under SERVER nedenfor eller i Skjoldlab → Innstillinger → Konto og sikkerhet → Server").font(MacFont.ui(11.5)).foregroundColor(t.mut2)
                 Text(KalGroup.linked ? "Widgets: legg dem til fra skrivebordet (Rediger widgets → Kalender)." : "Widgets på skrivebordet krever at appen er signert med Team ID (App Group).")
                     .font(MacFont.ui(11.5)).foregroundColor(t.mut2).fixedSize(horizontal: false, vertical: true)
                 if let u = store.updated {

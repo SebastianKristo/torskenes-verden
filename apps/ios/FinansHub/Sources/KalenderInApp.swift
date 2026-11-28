@@ -316,7 +316,7 @@ struct Kal84Settings: View {
     }
 
     /// Q26: av = Kalender-appen når den er installert, ellers den innebygde (Homelab har ikke lenger en egen kalenderside).
-    static let sub: String = "Bruk hele Kalender-appen inni Homelab. Nyttig når du sideloader og bare har plass til én app. Av: Kalender-appen åpnes når den er installert."
+    static let sub: String = "Bruk hele Kalender-appen inni Skjoldlab. Nyttig når du sideloader og bare har plass til én app. Av: Kalender-appen åpnes når den er installert."
 }
 
 extension View {

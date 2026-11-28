@@ -118,7 +118,7 @@ struct PaperLoginView: View {
         Qr46LoginButton()
         // Prompt 51 (IOSFEAT51): ny i familien – skann invitasjons-QR-en (OnboardingInvite.swift).
         Onboard51Button()
-        Text("Nye brukere opprettes av admin i Homelab → Innstillinger → Konto og sikkerhet.").font(PF.ui(12.5)).foregroundStyle(p.mut)
+        Text("Nye brukere opprettes av admin i Skjoldlab → Innstillinger → Konto og sikkerhet.").font(PF.ui(12.5)).foregroundStyle(p.mut)
     }
 
     @ViewBuilder private func twoFactor(_ pd: PendingLogin, _ p: PaperPalette) -> some View {

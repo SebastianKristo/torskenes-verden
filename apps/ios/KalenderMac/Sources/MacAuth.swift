@@ -250,7 +250,7 @@ enum MacAuth {
                     data = try await KalNet.send("POST", "/finans/api/auth/token", json: body, timeout: 20, bases: [base], token: nil)
                 } catch let e2 as KalNetError {
                     if let ap = e2.approval51 { throw Failure(message: e2.message, needsCode: false, approval51: ap) }
-                    let msg: String = e2.status == 404 ? "Fant ikke Homelab på " + base + " (404)." : e2.message
+                    let msg: String = e2.status == 404 ? "Fant ikke Skjoldlab på " + base + " (404)." : e2.message
                     throw Failure(message: msg, needsCode: false)
                 }
             } else {

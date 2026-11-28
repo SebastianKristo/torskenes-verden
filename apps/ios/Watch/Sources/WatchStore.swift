@@ -263,7 +263,7 @@ final class W51Store {
         var list: [String] = []
         if let r = await W51Phone.shared.ask(["kind": "server51"]) {
             if (r["ok"] as? Bool) != true {
-                fail((r["error"] as? String) ?? "Logg inn i Homelab på iPhone først.")
+                fail((r["error"] as? String) ?? "Logg inn i Skjoldlab på iPhone først.")
                 return
             }
             for k in ["server", "external", "local"] {
@@ -271,24 +271,24 @@ final class W51Store {
             }
         }
         if list.isEmpty {
-            fail("Fant ikke iPhone. Åpne Homelab på iPhone (samme Apple-konto, Bluetooth på) og prøv igjen.")
+            fail("Fant ikke iPhone. Åpne Skjoldlab på iPhone (samme Apple-konto, Bluetooth på) og prøv igjen.")
             return
         }
         info = "Lager innloggingskode …"
         let c: Reply = await call("POST", "/api/auth/qr/session", ["app": "finans", "platform": "ios", "device": "Apple Watch"], bases: list, auth: false)
         let o: [String: Any] = c.obj
         guard c.status == 201 || c.ok, let sid = o["sessionId"] as? String, let code = o["code"] as? String, let key = o["clientKey"] as? String else {
-            fail(c.status == 404 ? "Serveren støtter ikke QR-innlogging. Oppdater Homelab." : W51Store.err(c))
+            fail(c.status == 404 ? "Serveren støtter ikke QR-innlogging. Oppdater Skjoldlab." : W51Store.err(c))
             return
         }
         // Samme server videre (økten finnes bare der).
         let base: String = c.base
         guard let r = await W51Phone.shared.ask(["kind": "pair51", "code": sid + "." + code]), (r["ok"] as? Bool) == true else {
-            fail("iPhone svarte ikke. Åpne Homelab på iPhone og prøv igjen.")
+            fail("iPhone svarte ikke. Åpne Skjoldlab på iPhone og prøv igjen.")
             return
         }
         phase = "waiting"
-        info = (r["state"] as? String) == "open-phone" ? "Åpne Homelab på iPhone og godkjenn med Face ID." : "Godkjenn på iPhone med Face ID."
+        info = (r["state"] as? String) == "open-phone" ? "Åpne Skjoldlab på iPhone og godkjenn med Face ID." : "Godkjenn på iPhone med Face ID."
         await poll(sid: sid, key: key, base: base, all: list)
     }
 

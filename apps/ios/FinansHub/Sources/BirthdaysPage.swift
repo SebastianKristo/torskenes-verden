@@ -25,7 +25,7 @@ struct BirthdaysPage24: View {
                     .transition(.opacity)
             }
             if let e = m.error { BdNote24(text: e, color: p.lab) }
-            if m.offline { BdNote24(text: "Bursdager finnes ikke på serveren ennå. De lagres bare på denne telefonen til homelab er oppdatert.", color: p.mut) }
+            if m.offline { BdNote24(text: "Bursdager finnes ikke på serveren ennå. De lagres bare på denne telefonen til Skjoldlab er oppdatert.", color: p.mut) }
             if filtered.isEmpty && m.loaded {
                 Text(q.isEmpty ? "Ingen bursdager ennå. Trykk «+ Legg til»." : "Ingen treff.").font(PF.ui(14)).foregroundStyle(p.mut)
                     .padding(16).frame(maxWidth: .infinity, alignment: .leading)
@@ -430,7 +430,7 @@ struct BirthdayFormCard24: View {
             let cal: String = m.gCalendars.first { $0.id == m.gCalendarId }?.name ?? "Bursdager"
             return "Lagres som årlig heldagshendelse i «\(cal)»" + (m.gEmail.isEmpty ? "." : " på \(m.gEmail).")
         case "ha": return "Lagres i \(m.haEntity) via Home Assistant."
-        default: return "Lagres bare i Homelab. Koble til en kalender for å synke."
+        default: return "Lagres bare i Skjoldlab. Koble til en kalender for å synke."
         }
     }
 

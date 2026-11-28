@@ -30,10 +30,10 @@ struct KalApprove51Wait: View {
 
     private var explain: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Godkjenn innloggingen fra en enhet som allerede er logget inn – Kalender (Innstillinger → Sikkerhet) eller Homelab-appen (Innstillinger → Konto og sikkerhet), eller Homelab på web.")
+            Text("Godkjenn innloggingen fra en enhet som allerede er logget inn – Kalender (Innstillinger → Sikkerhet) eller Skjoldlab-appen (Innstillinger → Konto og sikkerhet), eller Skjoldlab på web.")
                 .font(KalFont.ui(13.5)).foregroundStyle(t.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("Er du hjemme? Logg inn på hjemmenettet, så trengs ingen godkjenning. Du kan også avbryte og bruke «Logg inn med Homelab-appen» eller QR-kode.")
+            Text("Er du hjemme? Logg inn på hjemmenettet, så trengs ingen godkjenning. Du kan også avbryte og bruke «Logg inn med Skjoldlab-appen» eller QR-kode.")
                 .font(KalFont.ui(12.5)).foregroundStyle(t.mut)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -71,7 +71,7 @@ struct KalSec51Section: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.vertical, 8)
             }
-            KalLinkRow35(title: "Nytt i denne versjonen", sub: "Endringene i siste oppdatering av Homelab") {
+            KalLinkRow35(title: "Nytt i denne versjonen", sub: "Endringene i siste oppdatering av Skjoldlab") {
                 Task { await m.loadWhatsNew(force: true) }
             }
         }
@@ -82,7 +82,7 @@ struct KalSec51Section: View {
     private var emptyRow: some View {
         VStack(alignment: .leading, spacing: 1) {
             Text("Ingen enheter venter").font(KalFont.ui(14.5, .bold)).foregroundStyle(t.ink)
-            Text("Nye enheter som logger inn fra internett må godkjennes her, i Homelab-appen eller på web.")
+            Text("Nye enheter som logger inn fra internett må godkjennes her, i Skjoldlab-appen eller på web.")
                 .font(KalFont.ui(12)).foregroundStyle(t.mut).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

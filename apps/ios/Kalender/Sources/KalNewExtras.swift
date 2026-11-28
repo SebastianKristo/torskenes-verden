@@ -119,7 +119,7 @@ enum KalDescribe {
             r.error = KalParse.str(o, "error")
             r.filled = !r.title.isEmpty || KalD.valid(r.date)
         } catch let e as KalNetError {
-            r.error = e.status == 404 ? "Serveren kan ikke fylle ut ennå. Oppdater homelab-serveren." : e.message
+            r.error = e.status == 404 ? "Serveren kan ikke fylle ut ennå. Oppdater Skjoldlab-serveren." : e.message
         } catch {
             r.error = error.localizedDescription
         }

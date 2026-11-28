@@ -36,7 +36,7 @@ struct Skjold76Page: View {
             Skj76Top()
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    if m.missing { Playback44Note(text: "Serveren har ikke Skjold Lab ennå (oppdater Homelab).", red: false) }
+                    if m.missing { Playback44Note(text: "Serveren har ikke Verksted ennå (oppdater Skjoldlab).", red: false) }
                     if m.offline { Playback44Note(text: "Uten nett: søker i siste lagrede liste. Endringer krever nett.", red: true) }
                     Skj76Search()
                     Skj76Filters()
@@ -132,7 +132,7 @@ struct Skj76Top: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Top50Bar(kicker: "Skjold Lab · deler", title: "Skjold Lab", back: { m.open = false }) {
+            Top50Bar(kicker: "Verksted · deler", title: "Verksted", back: { m.open = false }) {
                 HStack(spacing: 8) {
                     gear
                     menu
@@ -167,7 +167,7 @@ struct Skj76Top: View {
         } label: {
             Image(systemName: "ellipsis").font(.dyn51(size: 16, weight: .bold)).foregroundStyle(p.ink).round50()
         }
-        .accessibilityLabel("Mer for Skjold Lab")
+        .accessibilityLabel("Mer for Verksted")
     }
 
     private var filtered: Bool { !m.query.isEmpty || !m.category.isEmpty || m.lowOnly }
@@ -178,7 +178,7 @@ struct Skj76Top: View {
             Image(systemName: "gearshape").font(.dyn51(size: 16, weight: .bold)).foregroundStyle(p.ink).round50()
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Glimt-innstillinger for Skjold Lab")
+        .accessibilityLabel("Glimt-innstillinger for Verksted")
     }
 }
 

@@ -15,7 +15,8 @@ import UniformTypeIdentifiers
 final class AppMeta {
     static let shared = AppMeta()
 
-    var name: String = UserDefaults.standard.string(forKey: "fh_app_name") ?? "Homelab" {
+    /// Navnebyttet 2026-11-28: den gamle standardverdien «Homelab» (lagret av «Tilbakestill») vises som Skjoldlab.
+    var name: String = UserDefaults.standard.string(forKey: "fh_app_name").flatMap { $0 == "Homelab" ? nil : $0 } ?? "Skjoldlab" {
         didSet { UserDefaults.standard.set(name, forKey: "fh_app_name") }
     }
     var icon: String = UserDefaults.standard.string(forKey: "fh_app_icon") ?? "monogram" {
@@ -31,7 +32,7 @@ final class AppMeta {
         // Prompt 40: Økonomi-ikonet 3c (hvit lommebok med budsjettring på mørk blå #1B2A40).
         ("okonomi", "Økonomi · lommebok", "IconPreviewOkonomi", "AppIcon-Okonomi"),
     ]
-    static let suggestions = ["Homelab", "Torskenes Verden"]
+    static let suggestions = ["Skjoldlab", "Torskenes Verden"]
 
     var iconName: String { AppMeta.icons.first { $0.0 == icon }?.1 ?? "Papir-monogram" }
 
@@ -1025,7 +1026,7 @@ struct PaperModulesSettings: View {
                 PaperLinkRow(name: "Sporing", sub: "Kilder, transportører og pakkevarsler", value: "Åpne ›", icon: "shippingbox") { store.paperGo("sporing") },
                 PaperLinkRow(name: "Domener", sub: "Cloudflare-statistikk", value: "Åpne ›", icon: "globe") { store.paperOpenDomains(from: "mer") },
                 // Prompt 77 (SKJAIIOS): «Finn bilder på nett» og «Foreslå automatisk når jeg tar bilde» (Skjold77*.swift).
-                PaperLinkRow(name: "Skjold Lab", sub: "Glimt: finn bilder på nett og foreslå automatisk", value: "Åpne ›", icon: "cabinet") { Skjold77.shared.openSettings() },
+                PaperLinkRow(name: "Verksted", sub: "Glimt: finn bilder på nett og foreslå automatisk", value: "Åpne ›", icon: "cabinet") { Skjold77.shared.openSettings() },
             ])
         }
     }
@@ -1215,7 +1216,7 @@ struct PaperAiSettings: View {
                     }
                 }
             }
-            Text(canEdit ? "Nøkler for Gemini, Groq og Roboflow legges inn i Homelab i nettleseren (Innstillinger → Glimt og AI → AI). De lagres kryptert på serveren." : "AI-motorer og nøkler settes opp av administrator.")
+            Text(canEdit ? "Nøkler for Gemini, Groq og Roboflow legges inn i Skjoldlab i nettleseren (Innstillinger → Glimt og AI → AI). De lagres kryptert på serveren." : "AI-motorer og nøkler settes opp av administrator.")
                 .font(PF.ui(12)).foregroundStyle(p.mut).padding(.horizontal, 6).padding(.top, 10).fixedSize(horizontal: false, vertical: true)
         }
         .task { await m.load(store) }

@@ -103,7 +103,7 @@ test('innstillingene: ⚙ i Skjold Lab og Innstillinger → Moduler → Skjold L
   const v = code('SkjoldAIViews.swift');
   assert.match(v, /toggle\("Finn bilder på nett"/);
   assert.match(v, /toggle\("Foreslå automatisk når jeg tar bilde"/);
-  assert.match(code('PaperAppSettings.swift'), /PaperLinkRow\(name: "Skjold Lab", [^\n]*\{ Skjold77\.shared\.openSettings\(\) \}/);
+  assert.match(code('PaperAppSettings.swift'), /PaperLinkRow\(name: "Verksted", [^\n]*\{ Skjold77\.shared\.openSettings\(\) \}/);
   assert.match(code('SkjoldAI.swift'), /m\.sheet = \.ai/);
 });
 

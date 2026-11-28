@@ -19,9 +19,9 @@ enum Health42 {
         return [
             PaperLinkRow(name: "Apple Health", sub: apple ? "Koblet til via appen · iPhone" : "Ikke koblet til · trykk for å koble",
                          value: apple ? "✓ Koblet" : "Koble til ›", valueColor: apple ? p.pos : p.lab, icon: "heart") { store.paperGo("innst-helse") },
-            PaperLinkRow(name: "Health Connect", sub: hc ? "Koblet til via appen · Android" : "Styres i Homelab-appen på Android",
+            PaperLinkRow(name: "Health Connect", sub: hc ? "Koblet til via appen · Android" : "Styres i Skjoldlab-appen på Android",
                          value: hc ? "✓ Koblet" : "", valueColor: p.pos, icon: "cross") {
-                store.flash("Health Connect: endre tilgang i Innstillinger → Health Connect → Apper → Homelab (på Android)")
+                store.flash("Health Connect: endre tilgang i Innstillinger → Health Connect → Apper → Skjoldlab (på Android)")
             },
             PaperLinkRow(name: "Home Assistant · Mobilapp", sub: ha.summary, value: "Velg ›", valueColor: p.lab, icon: "house.and.flag") { store.paperGo("innst-hahelse") },
             PaperLinkRow(name: "Hva deles med familien", sub: "Skritt, søvn, puls og aktivitet · velg per person", value: "Velg ›", valueColor: p.lab, icon: "person.2") { store.paperGo("innst-helse") },
@@ -124,7 +124,7 @@ final class HaHealth42 {
             Haptics.shared.success()
             store.flash("Lagret · første synk henter 30 dager")
         } catch let x as APIError where x.status == 404 {
-            store.flash("Serveren støtter ikke helse fra Home Assistant ennå. Oppdater Homelab.")
+            store.flash("Serveren støtter ikke helse fra Home Assistant ennå. Oppdater Skjoldlab.")
         } catch {
             store.flash("Kunne ikke lagre: \(error.localizedDescription)")
         }
@@ -140,12 +140,12 @@ struct HaHealthPage42: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Alle i familien har allerede Home Assistant-appen. Da kan Homelab lese helsesensorene derfra, uten at alle må installere Homelab-appen. Hver person godkjenner delingen første gang.")
+            Text("Alle i familien har allerede Home Assistant-appen. Da kan Skjoldlab lese helsesensorene derfra, uten at alle må installere Skjoldlab-appen. Hver person godkjenner delingen første gang.")
                 .font(PF.ui(12.5)).foregroundStyle(p.mut).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4)
             if !m.loaded {
                 Text("Henter enhetene fra Home Assistant …").font(PF.ui(13)).foregroundStyle(p.mut).padding(.horizontal, 4)
             } else if !m.supported {
-                note("Serveren støtter ikke helse fra Home Assistant ennå. Oppdater Homelab.")
+                note("Serveren støtter ikke helse fra Home Assistant ennå. Oppdater Skjoldlab.")
             } else if !m.connected {
                 note(m.error.isEmpty ? "Koble til Home Assistant på nytt under Innstillinger → Tilkoblinger." : m.error)
                 Button { store.paperGo("innst-integ") } label: {
@@ -193,7 +193,7 @@ struct HaDeviceCard42: View {
                 Text("Ingen helsesensorer").font(PF.ui(12.5)).foregroundStyle(p.mut)
             } else {
                 if dev.isIOS {
-                    Text("Begrenset på iPhone: bare skritt, etasjer og aktivitet fra HA. Puls og søvn krever Homelab-appen (Apple Health).")
+                    Text("Begrenset på iPhone: bare skritt, etasjer og aktivitet fra HA. Puls og søvn krever Skjoldlab-appen (Apple Health).")
                         .font(PF.ui(12)).foregroundStyle(p.mut).fixedSize(horizontal: false, vertical: true)
                 }
                 Menu {

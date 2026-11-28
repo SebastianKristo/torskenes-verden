@@ -350,7 +350,7 @@ test('Innstillinger → «Kalender i appen» (kal84_embed, standard på) med for
   assert.match(s, /static var on: Bool \{ \(UserDefaults\.standard\.object\(forKey: key\) as\? Bool\) \?\? true \}/);
   assert.match(s, /static let key: String = "kal84_embed"/);
   assert.match(s, /Text\("Kalender i appen"\)/);
-  assert.match(s, /"Bruk hele Kalender-appen inni Homelab\. Nyttig når du sideloader og bare har plass til én app\. Av: Kalender-appen åpnes når den er installert\."/);
+  assert.match(s, /"Bruk hele Kalender-appen inni Skjoldlab\. Nyttig når du sideloader og bare har plass til én app\. Av: Kalender-appen åpnes når den er installert\."/);
   assert.match(read('FinansHub/Sources/PaperAppSettings.swift'), /group\(g\.title, g\.offset, g\.rows\)\n\s+\}\n\s+\/\/ Prompt 84[^\n]*\n\s+Kal84Settings\(\)/);
   assert.match(read('FinansHub/Sources/SettingsWide.swift'), /if query\.isEmpty \{ Kal84Settings\(\) \}/);
   assert.match(read('FinansHub/Sources/SettingsSearch.swift'), /add\("kal84", "Kalender i appen"/);
@@ -377,7 +377,7 @@ test('lenkene går via bryteren: KalLink33 åpner den innebygde Kalenderen før 
   assert.deepEqual(direct, []);
 });
 
-test('fullskjerm uten «‹ Homelab»-linje; «Homelab» øverst i menyen og kant-sveip lukker og går tilbake', () => {
+test('fullskjerm uten «‹ Homelab»-linje; «Skjoldlab» øverst i menyen og kant-sveip lukker og går tilbake', () => {
   const s = emb();
   assert.match(s, /h\.modalPresentationStyle = \.fullScreen/);
   // Prompt 57 (claude-code-kalender-homelab-i-meny.md): ingen linje over Kalender, headeren starter under statuslinja.
@@ -392,8 +392,8 @@ test('fullskjerm uten «‹ Homelab»-linje; «Homelab» øverst i menyen og kan
   const drawer = read('Kalender/Sources/KalDrawer.swift');
   assert.match(drawer, /if let tilbake = KalEmbed84\.shared\.tilbake \{ homelabRow\(tilbake\) \}\n\s+HStack \{\n\s+Text\("Kalendere"\)/);
   assert.match(drawer, /Image\(systemName: "house"\)/);
-  assert.match(drawer, /Text\("Homelab"\)/);
-  assert.match(drawer, /\.accessibilityLabel\("Tilbake til Homelab"\)/);
+  assert.match(drawer, /Text\("Skjoldlab"\)/);
+  assert.match(drawer, /\.accessibilityLabel\("Tilbake til Skjoldlab"\)/);
   // Kant-sveipet åpner ikke menyen når det skal gå tilbake til Homelab.
   assert.match(read('Kalender/Sources/KalApp.swift'), /abs\(dx\) > abs\(dy\) && KalEmbed84\.shared\.tilbake == nil \{/);
   // Bare innebygd: Kal84Bar og «‹ Homelab» finnes ikke i Kalender-appens kode; tilbake settes bare av Homelab.

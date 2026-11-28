@@ -324,14 +324,14 @@ struct MacAddCal35Sheet: View {
             .frame(maxHeight: 300)
             accRow("iCloud", "App-spesifikt passord")
             accRow("Outlook / Microsoft 365", "Koble til")
-            Text("Kontoer kobles til i Homelab → Innstillinger → Tilkoblinger. Google-kalenderne du velger her vises i sidemenyen med merket «Google».")
+            Text("Kontoer kobles til i Skjoldlab → Innstillinger → Tilkoblinger. Google-kalenderne du velger her vises i sidemenyen med merket «Google».")
                 .font(MacFont.ui(11.5)).foregroundColor(t.mut).fixedSize(horizontal: false, vertical: true)
         }
     }
 
     private func accRow(_ n: String, _ sub: String) -> some View {
         Button(action: {
-            store.showToast(n + ": koble til i Homelab → Integrasjoner", undo: "")
+            store.showToast(n + ": koble til i Skjoldlab → Integrasjoner", undo: "")
             if let base = MacSession.bases.first, let u = URL(string: base) { _ = NSWorkspace.shared.open(u) }
         }) {
             HStack {

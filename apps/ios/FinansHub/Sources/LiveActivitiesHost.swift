@@ -228,8 +228,8 @@ struct Live89Settings: View {
     }
 
     private var note: String {
-        if m.missing { return "Serveren støtter ikke Live Activities ennå. Oppdater Homelab-serveren." }
-        if !m.systemEnabled { return "Live Activities er slått av for Homelab i iOS-innstillingene (Innstillinger → Homelab)." }
+        if m.missing { return "Serveren støtter ikke Live Activities ennå. Oppdater Skjoldlab-serveren." }
+        if !m.systemEnabled { return "Live Activities er slått av for Skjoldlab i iOS-innstillingene (Innstillinger → Skjoldlab)." }
         return "Vises på låseskjermen, i Dynamic Island og i StandBy. Knappene virker uten å åpne appen."
     }
 
