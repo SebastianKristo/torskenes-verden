@@ -31,6 +31,7 @@ test('bunnmenyen i app.html er bunnmeny + Mer fra lista', () => {
 
 test('gamle adresser videresendes, med resten av stien og ?-parametrene', () => {
   assert.equal(mod.aliasTil('#/dash'), '#/oversikt');
+  assert.equal(mod.aliasTil('#/skjoldlab'), '#/skjold', 'Verksted het Skjold Lab (prompt 57)');
   assert.equal(mod.aliasTil('#/huskeliste'), '#/gjoremal');
   assert.equal(mod.aliasTil('#/bursdager'), '#/kalender/bursdager');
   assert.equal(mod.aliasTil('#/familiekalender'), '#/kalender/familie');
@@ -48,7 +49,7 @@ test('adressen gir riktig visning, modul (markert fane) og tittel', () => {
     ['#/gjoremal', 'gjoremal', 'gjoremal', 'Gjøremål'], ['#/kalender/bursdager', 'bursdager', 'kalender', 'Bursdager'],
     ['#/kalender/familie', 'familiekalender', 'kalender', 'Familie'], ['#/kalender/dag/2026-11-15', 'kalender', 'kalender', 'Kalender'],
     ['#/reise', 'reise', 'reise', 'Reise'], ['#/reise/kart', 'kart', 'reise', 'Kart'], ['#/familie/kart', 'familie', 'familie', 'Kart'],
-    ['#/mediakveld', 'mediakveld', 'media', 'I kveld'], ['#/skjold', 'skjold', 'skjold', 'Skjold Lab'],
+    ['#/mediakveld', 'mediakveld', 'media', 'I kveld'], ['#/skjold', 'skjold', 'skjold', 'Verksted'],
   ];
   for (const [hash, view, id, title] of cases) {
     assert.equal(mod.viewOf(hash), view, hash);

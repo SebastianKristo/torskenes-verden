@@ -1,6 +1,6 @@
 {
   "name": "Sebastian",
-  "serverName": "Homelab",
+  "serverName": "Skjoldlab",
   "avatarUrl": null,
   "greeting": "God morgen",
   "weather": {
@@ -751,7 +751,7 @@
     "homeButton": "standard"
   },
   "app": {
-    "name": "Homelab",
+    "name": "Skjoldlab",
     "icon": "hus",
     "icons": [
       "hus",
@@ -760,7 +760,7 @@
       "hus-gammel"
     ],
     "suggestions": [
-      "Homelab",
+      "Skjoldlab",
       "Torskenes Verden"
     ]
   },

@@ -1,10 +1,10 @@
 {
-  "version": "4.73.1",
+  "version": "5.1.1",
   "minClient": "4.0.0",
   "contract": 1,
   "name": "Nordlys OS",
   "codename": "Nordlys",
-  "shortName": "Nordlys 4.73",
+  "shortName": "Nordlys 5.1",
   "api": 44,
   "dbSchema": 44,
   "features": [

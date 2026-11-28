@@ -30,5 +30,6 @@
   },
   "deepLink": "finanshub://brief",
   "generatedAt": "2026-11-16T08:00:00.000Z",
-  "refreshAt": "2026-11-16T17:00:00.000Z"
+  "refreshAt": "2026-11-16T17:00:00.000Z",
+  "hideAmounts": false
 }

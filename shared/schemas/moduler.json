@@ -176,10 +176,10 @@
       "undersider": []
     },
     {
-      "id": "skjold", "navn": "Skjold Lab", "gruppe": "verksted",
+      "id": "skjold", "navn": "Verksted", "gruppe": "verksted", "tidligereNavn": ["Skjold Lab", "skjoldlab"],
       "ikon": { "tegn": "⚒", "sf": "wrench.and.screwdriver", "material": "handyman" },
       "plattformer": ["web", "ios", "android"], "adminOnly": false,
-      "rute": "#/skjold", "aliaser": [],
+      "rute": "#/skjold", "aliaser": ["#/skjoldlab"],
       "undersider": []
     },
     {

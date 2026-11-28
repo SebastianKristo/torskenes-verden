@@ -76,7 +76,7 @@
         "tags": { "type": "array", "items": { "type": "string" } },
         "online": { "type": "boolean" },
         "lastSeen": { "anyOf": [{ "type": "null" }, { "$ref": "../common/types.schema.json#/$defs/timestamp" }], "description": "null når enheten er online" },
-        "self": { "type": "boolean", "description": "Maskinen Homelab kjører på (bare LocalAPI)" },
+        "self": { "type": "boolean", "description": "Maskinen Skjoldlab kjører på (bare LocalAPI)" },
         "exitNode": { "type": "boolean" },
         "tunnel": { "anyOf": [{ "type": "null" }, { "type": "string", "pattern": "^(direkte|derp:[a-z0-9-]+)$" }] },
         "latencyMs": { "type": ["number", "null"], "description": "null = ukjent (vis latencyLabel)" },

@@ -62,6 +62,7 @@
         "type": { "enum": ["side", "ark"], "description": "ark = åpnes som ark over siden (Brief, Nyheter). Standard: side" },
         "rute": { "anyOf": [{ "$ref": "#/$defs/rute" }, { "type": "null" }], "description": "Adressen på web (#/…, eller /finans/ for Økonomi). null = finnes ikke på web" },
         "aliaser": { "type": "array", "items": { "$ref": "#/$defs/rute" }, "description": "Gamle adresser som videresendes til rute" },
+        "tidligereNavn": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Gamle navn på modulen. Søk og Glimt finner modulen på dem (Skjold Lab → Verksted, prompt 57). Vises ikke" },
         "undersider": { "type": "array", "items": { "$ref": "#/$defs/underside" } }
       },
       "additionalProperties": false

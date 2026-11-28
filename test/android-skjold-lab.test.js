@@ -55,7 +55,7 @@ test('filene finnes, og Skjold Lab er koblet inn i Mer, sidene, tilbake, dyplenk
   assert.match(code('ui/Effekter.kt'), /no\.kristo\.finanshub\.Skjold76\.open,\s*\)\.count \{ it \}/);
   // Fase 6: navnet kommer fra modullisten (shared/schemas/moduler.json), der Skjold Lab har id «skjold».
   assert.match(code('ui/Mer.kt'), /"skjold" -> row\("skjold", m\.navn, "Deler, skuffer og skap"\) \{ vm\.openSkjold76\(\) \}/);
-  assert.equal(JSON.parse(readFileSync(join(ROOT, 'shared/schemas/moduler.json'), 'utf8')).moduler.find((m) => m.id === 'skjold')?.navn, 'Skjold Lab');
+  assert.equal(JSON.parse(readFileSync(join(ROOT, 'shared/schemas/moduler.json'), 'utf8')).moduler.find((m) => m.id === 'skjold')?.navn, 'Verksted');
   assert.match(code('ui/MerListe.kt'), /"skjold" to "M4 3h16v18H4z/, 'ikon: skuffeskap');
   assert.match(code('AppViewModel.kt'), /"skjold", "deler" -> skjoldLink76\(uri\)/);
   const nav = code('Glimt.kt');
