@@ -93,7 +93,7 @@ internal fun Musikk88(vm: AppViewModel, pad: PaddingValues) {
     }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = pad) {
         when {
-            m.gammel -> item("mu-gammel") { Kort87 { PSerif("Musikk", 26.sp); Mut87("Serveren har ikke Musikk ennå – oppdater Homelab.", 15f) } }
+            m.gammel -> item("mu-gammel") { Kort87 { PSerif("Musikk", 26.sp); Mut87("Serveren har ikke Musikk ennå – oppdater Skjoldlab.", 15f) } }
             m.configured == false -> item("mu-tom") { MuTom88(vm) }
             m.configured == null && m.err != null -> item("mu-feil") {
                 Kort87 {

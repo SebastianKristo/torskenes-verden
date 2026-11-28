@@ -178,7 +178,7 @@ fun SettingsPage35(vm: KalVm) {
             Column(Modifier.drawBehind { drawLine(k.line2, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) }) {
                 // Prompt 41: Server (lesbar, endres i Homelab) og Logg ut øverst.
                 LinkRow35("Server", no.kristo.kalender.Kal41.summary(vm.getApplication())) { Hap.tick(); srv47 = true }
-                LinkRow35("Logg ut", "Logg inn igjen med Homelab-appen") { Hap.tick(); vm.setOn = false; vm.logout() }
+                LinkRow35("Logg ut", "Logg inn igjen med Skjoldlab-appen") { Hap.tick(); vm.setOn = false; vm.logout() }
                 LinkRow35("Glimt", "Figur, stemme og briefer") { vm.openGlimtSettings() }
                 // Prompt 46: godkjenn QR-koden en annen enhet viser (fingeravtrykk/PIN først).
                 ScanRow46(vm)
@@ -192,13 +192,13 @@ fun SettingsPage35(vm: KalVm) {
             val s = vm.session
             if (s != null) Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Tx(s.name.ifBlank { s.username }, man(KType.callout, FontWeight.Bold, k.ink))
-                Tx(s.server.substringAfter("://") + if (s.via == "homelab") " · via Homelab-appen" else "", man(KType.footnote, FontWeight.Medium, k.mut), maxLines = 2)
+                Tx(s.server.substringAfter("://") + if (s.via == "homelab") " · via Skjoldlab-appen" else "", man(KType.footnote, FontWeight.Medium, k.mut), maxLines = 2)
                 vm.syncErr?.let { Tx(it, man(KType.footnote, FontWeight.Medium, k.acc), maxLines = 3) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 LinePill(if (vm.syncing) "Henter …" else "Oppdater", { Hap.tick(); vm.refresh() })
             }
-            Tx("Kalender 1.0 · synket med Homelab " + syncAgo35(vm.data.at), man(KType.footnote, FontWeight.Medium, k.mut2).copy(textAlign = TextAlign.Center), Modifier.fillMaxWidth().padding(top = 8.dp))
+            Tx("Kalender 1.0 · synket med Skjoldlab " + syncAgo35(vm.data.at), man(KType.footnote, FontWeight.Medium, k.mut2).copy(textAlign = TextAlign.Center), Modifier.fillMaxWidth().padding(top = 8.dp))
             Spacer(Modifier.height(30.dp).windowInsetsPadding(WindowInsets.navigationBars))
         }
     }

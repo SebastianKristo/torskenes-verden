@@ -1698,7 +1698,7 @@ fun AppViewModel.findLogo27(pk: LogoPick27) {
             pk.receiptId?.let { body.put("receiptId", it) }
             logoResult27(this, pk.name, api27b { request("POST", "/merchants/logo", body, read = 60_000) })
         } catch (e: ApiException) {
-            s.logoMsg = if (e.status == 404) "Logo-oppslag trenger en nyere Homelab-server." else e.message
+            s.logoMsg = if (e.status == 404) "Logo-oppslag trenger en nyere Skjoldlab-server." else e.message
         } finally { s.logoBusy = false }
     }
 }
@@ -1710,7 +1710,7 @@ fun AppViewModel.logoDomain27(pk: LogoPick27, domain: String) {
     s.logoBusy = true; s.logoMsg = null
     launch27b {
         try { logoResult27(this, pk.name, api27b { request("POST", "/merchants/logo/manual", JSONObject().put("name", pk.name).put("domain", d), read = 30_000) }) }
-        catch (e: ApiException) { s.logoMsg = if (e.status == 404) "Trenger en nyere Homelab-server." else e.message }
+        catch (e: ApiException) { s.logoMsg = if (e.status == 404) "Trenger en nyere Skjoldlab-server." else e.message }
         finally { s.logoBusy = false }
     }
 }
@@ -1725,7 +1725,7 @@ fun AppViewModel.logoUpload27(ctx: Context, pk: LogoPick27, uri: Uri) {
             val raw = api27b { upload("/merchants/logo/manual", listOf(Api.Part.text("name", pk.name), Api.Part("file", "logo." + mime.substringAfter('/'), mime, data))) }
             withContext(Dispatchers.Default) { BitmapFactory.decodeByteArray(data, 0, data.size) }?.let { s.logoDone = s.logoDone + (pk.name.lowercase() to it) }
             logoResult27(this, pk.name, raw)
-        } catch (e: ApiException) { s.logoMsg = if (e.status == 404) "Trenger en nyere Homelab-server." else e.message }
+        } catch (e: ApiException) { s.logoMsg = if (e.status == 404) "Trenger en nyere Skjoldlab-server." else e.message }
         finally { s.logoBusy = false }
     }
 }
@@ -1771,7 +1771,7 @@ fun AppViewModel.subFromShot27(ctx: Context, uri: Uri) {
             val have = r.existingId ?: subsX?.items?.firstOrNull { it.name.equals(r.service, ignoreCase = true) }?.id
             s.shot = r.copy(existingId = have)
         } catch (e: ApiException) {
-            s.shotError = when (e.status) { 404 -> "Fra skjermbilde trenger en nyere Homelab-server."; 501 -> "Ingen bildemodell i Ollama på serveren (f.eks. qwen2.5vl:7b)."; else -> e.message }
+            s.shotError = when (e.status) { 404 -> "Fra skjermbilde trenger en nyere Skjoldlab-server."; 501 -> "Ingen bildemodell i Ollama på serveren (f.eks. qwen2.5vl:7b)."; else -> e.message }
         } finally { s.shotBusy = false }
     }
 }
@@ -1887,7 +1887,7 @@ private suspend fun AppViewModel.readShot28(engine: String) {
     } catch (e: ApiException) {
         t.shotErr = when {
             e.code != null -> ShotErr28(e.code, e.message ?: "", e.canGemini)
-            e.status == 404 -> ShotErr28(null, "Fra skjermbilde trenger en nyere Homelab-server.", false)
+            e.status == 404 -> ShotErr28(null, "Fra skjermbilde trenger en nyere Skjoldlab-server.", false)
             e.status == 501 -> ShotErr28("no_vision", "Ingen bildemodell installert.", false)
             e.message == "Serveren svarte ikke i tide." -> ShotErr28("timeout", "Bildemodellen brukte for lang tid.", false)
             else -> ShotErr28(null, e.message ?: "Noe gikk galt", false)

@@ -789,7 +789,7 @@ fun AppViewModel.reloadKal27() {
 
 private fun kalErr27(e: ApiException): String = when (e.status) {
     409 -> "Google-tilkoblingen mangler skrivetilgang. Koble til Google på nytt i Innstillinger → Tilkoblinger → Kalender og gjøremål."
-    404 -> "Serveren kan ikke lagre hendelser ennå. Oppdater Homelab-serveren."
+    404 -> "Serveren kan ikke lagre hendelser ennå. Oppdater Skjoldlab-serveren."
     else -> e.message ?: "Fikk ikke lagret"
 }
 

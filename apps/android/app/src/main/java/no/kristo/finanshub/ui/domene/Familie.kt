@@ -169,7 +169,7 @@ internal fun VelFremmeTab42(vm: AppViewModel) {
                 Text("Si fra til de du vil når du er trygt fremme.", color = p.mut, fontSize = 13.sp, maxLines = 2)
             }
         }
-        if (s.hlMissing) Text("Vel fremme finnes ikke på serveren ennå. Oppdater Homelab.", color = p.lab, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 4.dp))
+        if (s.hlMissing) Text("Vel fremme finnes ikke på serveren ennå. Oppdater Skjoldlab.", color = p.lab, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 4.dp))
         if (mine != null) HjemlysCard40(vm)
         else {
             PLabel("Hva vil du si fra om?", modifier = Modifier.padding(start = 4.dp))

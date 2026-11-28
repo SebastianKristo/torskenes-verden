@@ -79,7 +79,7 @@ internal fun StudyScreen44(vm: AppViewModel) {
                 }
                 if (t.docSteps.isNotEmpty()) item { Steps44(t.docSteps, t.docBusy) }
                 t.docErr?.let { e -> item { Text(e, color = RED44u, fontSize = 13.sp) } }
-                if (t.docsMissing) item { Text("Studie-dokumenter finnes ikke på serveren ennå. Oppdater Homelab.", color = p.mut, fontSize = 13.sp) }
+                if (t.docsMissing) item { Text("Studie-dokumenter finnes ikke på serveren ennå. Oppdater Skjoldlab.", color = p.mut, fontSize = 13.sp) }
                 val ds = t.docs
                 if (ds == null) item { Box(Modifier.fillMaxWidth().padding(20.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = p.ink) } }
                 else {

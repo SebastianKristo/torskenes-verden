@@ -148,7 +148,7 @@ class Task37Receiver : BroadcastReceiver() {
                 if (!Alarms37.bibleOn(ctx)) return
                 val v = no.kristo.finanshub.widget.Bible37Store.current(ctx)
                 if (v != null || no.kristo.finanshub.widget.Bible37Store.enabled(ctx)) {
-                    Notify31.post(ctx, "Dagens vers er klart", v?.let { "«${it.text.take(90)}» ${it.ref}" } ?: "Les dagens vers i Homelab", "bible37-" + LocalDate.now(OSLO37), "finanshub://bibel", "reminder")
+                    Notify31.post(ctx, "Dagens vers er klart", v?.let { "«${it.text.take(90)}» ${it.ref}" } ?: "Les dagens vers i Skjoldlab", "bible37-" + LocalDate.now(OSLO37), "finanshub://bibel", "reminder")
                 }
                 Alarms37.bible(ctx, true)
             }

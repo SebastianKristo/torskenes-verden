@@ -113,8 +113,8 @@ fun AppViewModel.b24LoadIntegrations() {
         } catch (e: ApiException) {
             s.integLegacy = e.status == 404
             s.integError = when (e.status) {
-                404 -> "Serveren har ikke det nye integrasjonsoppsettet ennå. Oppdater homelab for å redigere her."
-                403 -> "Serveren godtar ikke kontoen for integrasjoner ennå. Oppdater homelab."
+                404 -> "Serveren har ikke det nye integrasjonsoppsettet ennå. Oppdater Skjoldlab for å redigere her."
+                403 -> "Serveren godtar ikke kontoen for integrasjoner ennå. Oppdater Skjoldlab."
                 else -> e.message
             }
             if (s.integ == null) s.integ = INTEG24_FALLBACK
@@ -207,7 +207,7 @@ val INTEG26_META: Map<String, IntegMeta26> = mapOf(
     "bank" to IntegMeta26("Økonomi", "BK", 0xFF2B5D8A, "Banker og filimport"),
     "imap" to IntegMeta26("Økonomi", "@", 0xFF6D4AFF, "IMAP eller Proton Mail Bridge", listOf(
         "Lag app-passord" to "Gmail: Google-konto → Sikkerhet → App-passord. Proton: bruk Bridge-passordet fra Proton Mail Bridge.",
-        "Videresend" to "Send kvitteringer til mottaksadressen, eller la Homelab lese en egen mappe.")),
+        "Videresend" to "Send kvitteringer til mottaksadressen, eller la Skjoldlab lese en egen mappe.")),
     "finn" to IntegMeta26("Økonomi", "F", 0xFF0063FB, "Varsler og handler", listOf(
         "Varsler" to "Lagre søk på Finn med varsel til e-postadressen din.")),
     "ai" to IntegMeta26("AI", "G", 0xFF4B6CF0, "AI-tolkning av kvitteringer og søk", listOf(
@@ -218,7 +218,7 @@ val INTEG26_META: Map<String, IntegMeta26> = mapOf(
     "met" to IntegMeta26("Informasjon", "Yr", 0xFF1F8FD6, "Værvarsel", listOf(
         "Identifiser deg" to "MET krever en User-Agent med kontaktinfo. Ingen nøkkel.")),
     "map" to IntegMeta26("Informasjon", "◎", 0xFF3F7A6E, "Kartverket og MapTiler"),
-    "icons" to IntegMeta26("Annet", "✦", 0xFF5B6478, "Iconify via Homelab-cache"),
+    "icons" to IntegMeta26("Annet", "✦", 0xFF5B6478, "Iconify via Skjoldlab-cache"),
     "photos" to IntegMeta26("Annet", "U", 0xFF3A4252, "Bakgrunner fra Unsplash og Pexels"),
     // Prompt 43 (claude-code-integrasjoner-media.md): MEDIA med steg-for-steg-oppsett (serverens steg brukes når de finnes).
     "sonarr" to IntegMeta26("Media", "SO", 0xFF2F9FD8, "Serier: legg til, overvåk og søk", listOf(
@@ -239,7 +239,7 @@ val INTEG26_META: Map<String, IntegMeta26> = mapOf(
     "qbittorrent" to IntegMeta26("Media", "qB", 0xFF2F6DB5, "Nedlastinger: pause, kø og filer", listOf(
         "Slå på Web UI" to "Verktøy → Innstillinger → Web UI, port 8080. Docker: midlertidig passord med\ndocker logs qbittorrent | grep -i password",
         "Eget brukernavn og passord" to "Bytt til et eget brukernavn og et sterkt passord.",
-        "Bare fra Homelab" to "Tillat bare Homelab-serverens IP. Ikke åpne Web UI mot internett.",
+        "Bare fra Skjoldlab" to "Tillat bare Skjoldlab-serverens IP. Ikke åpne Web UI mot internett.",
         "Kategorier" to "tv-sonarr → /data/downloads/tv\nradarr → /data/downloads/film",
         "Varsel når ferdig" to "«Kjør eksternt program når torrent er ferdig»:\ncurl -s -X POST https://home.kristo.no/api/media/hook/qbit -d \"hash=%I&name=%N\"",
         "Alt-hastighet" to "Fart → Alternative fartsgrenser (f.eks. 5 MB/s ned).")),
@@ -250,7 +250,7 @@ val INTEG26_META: Map<String, IntegMeta26> = mapOf(
         "FlareSolverr (valgfri)" to "docker run -d --name flaresolverr -p 8191:8191 ghcr.io/flaresolverr/flaresolverr\nGi indekserne taggen flaresolverr.",
         "Webhook" to "Settings → Connect → Webhook:\nhttps://home.kristo.no/api/media/hook/prowlarr")),
     "jellyfin" to IntegMeta26("Media", "JF", 0xFF7B4FD0, "Spill av filmer og serier", listOf(
-        "API-nøkkel" to "Dashbord → API-nøkler → + «Homelab».",
+        "API-nøkkel" to "Dashbord → API-nøkler → + «Skjoldlab».",
         "Bibliotek" to "Legg bibliotekene på /data/media/tv og /data/media/film.",
         "Oppdater etter import" to "Sonarr/Radarr → Connect → Emby/Jellyfin.",
         "Spill av med" to "Velg Jellyfin under Media → ⚙ → Spill av med.")),

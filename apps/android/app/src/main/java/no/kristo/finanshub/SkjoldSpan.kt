@@ -135,7 +135,7 @@ private fun AppViewModel.act81(block: suspend () -> Unit) = launch46 {
     Skjold81.busy = true
     try { block() } catch (e: CancellationException) { throw e } catch (e: ApiException) {
         if (e.status == 0 && e.code == null) { Skjold76.offline = true; flash("Kunne ikke lagre. $NEED_NET76") }
-        else flash(if (e.status == 404) "Serveren kan ikke dette ennå – oppdater Homelab." else "Kunne ikke lagre: ${e.message ?: "feil"}")
+        else flash(if (e.status == 404) "Serveren kan ikke dette ennå – oppdater Skjoldlab." else "Kunne ikke lagre: ${e.message ?: "feil"}")
     } finally { Skjold81.busy = false }
 }
 

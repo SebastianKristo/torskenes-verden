@@ -313,7 +313,7 @@ private fun Material(kind: WKind, d: WidgetData, f: Fmt) {
     val size = LocalSize.current
     val wide = size.width >= 220.dp
     val tall = size.height >= 220.dp
-    if (!d.loggedIn) { MEmpty(kind.route, "Homelab", "Logg inn i appen for å se data her."); return }
+    if (!d.loggedIn) { MEmpty(kind.route, "Skjoldlab", "Logg inn i appen for å se data her."); return }
     when (kind) {
         WKind.WEATHER -> {
             val w = d.weather ?: return MEmpty(kind.route, "Vær", d.error ?: "Henter været …")
@@ -520,7 +520,7 @@ private fun Material(kind: WKind, d: WidgetData, f: Fmt) {
                 }
             }
         }
-        else -> MEmpty(kind.route, "Homelab", "")
+        else -> MEmpty(kind.route, "Skjoldlab", "")
     }
 }
 
@@ -571,14 +571,14 @@ private fun OneUi(kind: WKind, d: WidgetData, style: WidgetStyle, f: Fmt) {
     val u = Ui(style)
     val ctx = LocalContext.current
     val size = LocalSize.current
-    if (!d.loggedIn && kind != WKind.UI_CLOCK && kind != WKind.UI_SEARCH) { UEmpty(kind.route, u, "Homelab", "Logg inn i appen for å se data her."); return }
+    if (!d.loggedIn && kind != WKind.UI_CLOCK && kind != WKind.UI_SEARCH) { UEmpty(kind.route, u, "Skjoldlab", "Logg inn i appen for å se data her."); return }
     when (kind) {
         WKind.UI_SEARCH -> {
             Row(GlanceModifier.fillMaxSize().appWidgetBackground().cornerRadius(40.dp).background(u.bg).padding(horizontal = 18.dp).clickable(link(ctx, "search")),
                 verticalAlignment = Alignment.CenterVertically) {
                 T("⌕", 17.sp, u.sub)
                 HSpace(12.dp)
-                T("Søk i Homelab og Økonomi", 15.sp, u.sub, modifier = GlanceModifier.defaultWeight())
+                T("Søk i Skjoldlab og Økonomi", 15.sp, u.sub, modifier = GlanceModifier.defaultWeight())
                 Box(GlanceModifier.size(40.dp).cornerRadius(20.dp).background(u.accent).clickable(link(ctx, "search?ai=1")), contentAlignment = Alignment.Center) {
                     T("✦", 14.sp, u.onAccent, FontWeight.Bold)
                 }
@@ -749,6 +749,6 @@ private fun OneUi(kind: WKind, d: WidgetData, style: WidgetStyle, f: Fmt) {
                 }
             }
         }
-        else -> UEmpty(kind.route, u, "Homelab", "")
+        else -> UEmpty(kind.route, u, "Skjoldlab", "")
     }
 }

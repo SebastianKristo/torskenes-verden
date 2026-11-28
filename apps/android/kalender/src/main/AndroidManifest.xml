@@ -22,7 +22,7 @@
          så rekkefølgen de installeres i ikke betyr noe. -->
     <permission
         android:name="no.kristo.finanshub.permission.KALENDER_LOGIN"
-        android:label="Innlogging fra Homelab"
+        android:label="Innlogging fra Skjoldlab"
         android:protectionLevel="signature" />
     <uses-permission android:name="no.kristo.finanshub.permission.KALENDER_LOGIN" />
 

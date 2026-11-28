@@ -256,7 +256,7 @@ internal fun QrLoginScreen46(vm: AppViewModel) {
                     else -> if (left > 0) "Gjelder i ${left / 60}:${(left % 60).toString().padStart(2, '0')} · fornyes automatisk" else "Lager en ny kode …"
                 }, color = p.mut, fontSize = 13.sp)
             }
-            Text("Skann med Homelab på mobilen: Innstillinger → Enheter og widgets → Logg inn på annen enhet.",
+            Text("Skann med Skjoldlab på mobilen: Innstillinger → Enheter og widgets → Logg inn på annen enhet.",
                 color = p.ink, fontSize = 14.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             Text("Koden inneholder aldri passord eller token. Den nye enheten får sin egen innlogging, som du kan logge ut under Innstillinger → Enheter og widgets.",
                 color = p.mut, fontSize = 12.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)

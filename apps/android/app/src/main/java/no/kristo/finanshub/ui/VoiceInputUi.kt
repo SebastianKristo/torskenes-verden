@@ -94,7 +94,7 @@ internal fun rememberMic56(onDenied: () -> Unit = {}, onGranted: () -> Unit): ()
         onDismissRequest = { ask = false },
         title = { Text("Bruke mikrofonen?") },
         text = {
-            Text("Homelab bruker mikrofonen til tale til tekst. Lyden sendes bare til serveren i huset og lagres ikke.\n\n" +
+            Text("Skjoldlab bruker mikrofonen til tale til tekst. Lyden sendes bare til serveren i huset og lagres ikke.\n\n" +
                 "Hold inne mikrofonen mens du snakker, eller trykk for å starte og trykk igjen for å stoppe. Android spør deg om lov etterpå.")
         },
         confirmButton = { TextButton({ ask = false; launcher.launch(Manifest.permission.RECORD_AUDIO) }) { Text("Tillat mikrofon") } },

@@ -102,7 +102,7 @@ fun smbKind30(msg: String): String {
 fun smbHints30(kind: String): List<String> = when (kind) {
     "host" -> listOf("Sjekk at IP-adressen eller navnet er riktig, og at NAS-en er på.",
         "Slå på SMB på NAS-en – Synology: Kontrollpanel → Filtjenester → SMB. QNAP: Nettverks- og filtjenester → Win/Mac/NFS.",
-        "NAS-en og Homelab-serveren må være på samme hjemmenett.")
+        "NAS-en og Skjoldlab-serveren må være på samme hjemmenett.")
     "auth" -> listOf("Bruk en bruker som finnes på NAS-en.", "Prøv «Gjest» hvis den delte mappen er åpen for alle.")
     "access" -> listOf("Gi brukeren lese- og skrivetilgang til den delte mappen på NAS-en.", "Eller logg inn med en annen bruker.")
     "proto" -> listOf("Slå på SMB3 (eller minst SMB2) på NAS-en. SMB1 støttes ikke.")
@@ -112,7 +112,7 @@ fun smbHints30(kind: String): List<String> = when (kind) {
 }
 
 private fun smbErr30(e: Exception): Smb30Err = when {
-    e is ApiException && e.status == 404 -> Smb30Err("Serveren har ikke veiviseren ennå. Oppdater Homelab.", "")
+    e is ApiException && e.status == 404 -> Smb30Err("Serveren har ikke veiviseren ennå. Oppdater Skjoldlab.", "")
     e is ApiException && e.status == 403 -> Smb30Err("Bare administrator kan sette opp nettverksdisk.", "")
     else -> (e.message ?: "Noe gikk galt").let { Smb30Err(uiErr73(e, "Noe gikk galt. Prøv igjen."), smbKind30(it)) } // prompt 73: rå tekst bare til smbKind30
 }

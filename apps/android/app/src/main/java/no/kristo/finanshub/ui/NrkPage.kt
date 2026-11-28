@@ -182,7 +182,7 @@ internal fun Nrk87(vm: AppViewModel, pad: PaddingValues) {
         val cols = ((inne + 12.dp) / (150.dp + 12.dp)).toInt().coerceIn(2, 8)
         LazyColumn(Modifier.fillMaxSize(), state = liste, contentPadding = pad) {
             when {
-                n.gammel -> item("gammel") { Kort87 { PSerif("NRK-nedlaster", 26.sp); Mut87("NRK-nedlasteren krever en nyere versjon av Homelab-serveren. Oppdater Homelab og prøv igjen.", 15f) } }
+                n.gammel -> item("gammel") { Kort87 { PSerif("NRK-nedlaster", 26.sp); Mut87("NRK-nedlasteren krever en nyere versjon av Skjoldlab-serveren. Oppdater Skjoldlab og prøv igjen.", 15f) } }
                 n.configured == false -> item("tom") { Tom87(vm) }
                 n.configured == null && n.jobber == null -> item("henter") { Kort87 { PSerif("NRK-nedlaster", 26.sp); Mut87("Henter …", 15f) } }
                 else -> {

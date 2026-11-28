@@ -199,7 +199,7 @@ fun AppViewModel.addNewsCat46(name: String, keywords: String) {
             n.newCatOpen = false
             Haptics.success()
             loadNews(newsCat)
-        } catch (e: ApiException) { n.catErr = if (e.status == 404) "Egne kategorier finnes ikke på serveren ennå. Oppdater Homelab." else e.message }
+        } catch (e: ApiException) { n.catErr = if (e.status == 404) "Egne kategorier finnes ikke på serveren ennå. Oppdater Skjoldlab." else e.message }
     }
 }
 
@@ -362,7 +362,7 @@ fun AppViewModel.openArticle27(x: NewsItem) {
             s.articleCache[x.url] = a
             if (s.articleFor?.url == x.url) s.article = a
         } catch (e: ApiException) {
-            if (s.articleFor?.url == x.url) s.articleError = if (e.status == 404) "Sammendrag trenger en nyere Homelab-server." else e.message
+            if (s.articleFor?.url == x.url) s.articleError = if (e.status == 404) "Sammendrag trenger en nyere Skjoldlab-server." else e.message
         } finally { if (s.articleFor?.url == x.url) s.articleBusy = false }
     }
 }

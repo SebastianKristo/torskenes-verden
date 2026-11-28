@@ -55,7 +55,7 @@ fun AppViewModel.bdPhoto41(b: Bd24, uri: Uri) {
             message = "Bilde lagt til for ${firstName37(b.name)}"
             loadBirthdays24(quiet = true)
         } catch (e: CancellationException) { throw e } catch (e: ApiException) {
-            message = if (e.status == 404 || e.status == 405) "Serveren har ikke bilder i Bursdager ennå. Oppdater Homelab-serveren." else (e.message ?: "Fikk ikke lastet opp bildet")
+            message = if (e.status == 404 || e.status == 405) "Serveren har ikke bilder i Bursdager ennå. Oppdater Skjoldlab-serveren." else (e.message ?: "Fikk ikke lastet opp bildet")
         } catch (e: Exception) { message = uiErr73(e, "Fikk ikke lastet opp bildet") }
     }
 }

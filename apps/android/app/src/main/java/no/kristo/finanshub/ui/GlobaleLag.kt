@@ -153,7 +153,7 @@ internal fun Global38(vm: AppViewModel) {
     if (s.outAsk) AlertDialog(
         onDismissRequest = { s.outAsk = false },
         title = { Text("Logge ut?") },
-        text = { Text("Logge ut av Homelab på denne enheten?") },
+        text = { Text("Logge ut av Skjoldlab på denne enheten?") },
         confirmButton = { TextButton(onClick = { s.outAsk = false; vm.logout() }) { Text("Logg ut", color = RED38, fontWeight = FontWeight.Bold) } },
         dismissButton = { TextButton(onClick = { s.outAsk = false }) { Text("Avbryt") } },
     )

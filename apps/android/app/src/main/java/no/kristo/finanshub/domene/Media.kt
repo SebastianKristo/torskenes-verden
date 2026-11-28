@@ -856,8 +856,8 @@ internal fun AppViewModel.mediaErr44(e: ApiException): String {
     return when {
         m.startsWith(Api.TOKEN_REFUSED) || e.status == 401 -> mediaAuth46(e)
         e.status == 403 -> "Du har ikke tilgang til Media. Be admin om modulen «media»."
-        e.status == 502 || e.status == 503 || e.status == 504 || m.contains("svarte ikke i tide") -> { p44.errKind = "down"; "Svarer ikke: tjenesten bak Homelab svarte ikke i tide (feil ${if (e.status > 0) e.status else "tidsavbrudd"}). Prøv igjen." }
-        m.contains("Fikk ikke kontakt") || m.contains("Fant ikke serveren") -> { p44.errKind = "down"; "Svarer ikke: fikk ikke kontakt med Homelab ($base). Prøv igjen." }
+        e.status == 502 || e.status == 503 || e.status == 504 || m.contains("svarte ikke i tide") -> { p44.errKind = "down"; "Svarer ikke: tjenesten bak Skjoldlab svarte ikke i tide (feil ${if (e.status > 0) e.status else "tidsavbrudd"}). Prøv igjen." }
+        m.contains("Fikk ikke kontakt") || m.contains("Fant ikke serveren") -> { p44.errKind = "down"; "Svarer ikke: fikk ikke kontakt med Skjoldlab ($base). Prøv igjen." }
         else -> m.ifBlank { "Fikk ikke kontakt med Media" }
     }
 }
@@ -1171,7 +1171,7 @@ fun AppViewModel.plexLogin44(open: (String) -> Unit) = launch44 {
         }
         p44.playErr = "Plex-koden utløp. Prøv igjen."
     } catch (e: CancellationException) { throw e } catch (e: ApiException) {
-        p44.playErr = if (e.status == 404) "Avspilling finnes ikke på serveren ennå. Oppdater Homelab." else mediaErr44(e)
+        p44.playErr = if (e.status == 404) "Avspilling finnes ikke på serveren ennå. Oppdater Skjoldlab." else mediaErr44(e)
     } catch (e: Exception) { p44.playErr = e.message } finally { p44.plexBusy = false; p44.plexPin = null }
 }
 
@@ -1216,17 +1216,17 @@ internal fun AppViewModel.mediaAuth46(e: ApiException): String {
             true -> {
                 p44.errKind = "route"; p46.mediaKind = "route"
                 val t = "Serveren avviste $path (401), men du er logget inn – resten av appen virker. Ruten finnes trolig ikke " +
-                    "i Homelab-versjonen på serveren. Oppdater Homelab, eller trykk «Vis detaljer»."
+                    "i Skjoldlab-versjonen på serveren. Oppdater Skjoldlab, eller trykk «Vis detaljer»."
                 if (p43.error != null) p43.error = t
                 if (p44.playErr != null) p44.playErr = t
             }
-            null -> { p44.errKind = "down"; p46.mediaKind = "down"; if (p43.error != null) p43.error = "Svarer ikke: fikk ikke kontakt med Homelab ($base) for å sjekke innloggingen. Prøv igjen." }
+            null -> { p44.errKind = "down"; p46.mediaKind = "down"; if (p43.error != null) p43.error = "Svarer ikke: fikk ikke kontakt med Skjoldlab ($base) for å sjekke innloggingen. Prøv igjen." }
         }
     }
     return "Media-kallet $path ble avvist (401). Sjekker innloggingen …"
 }
 
-private const val UTLOGGET46 = "Utlogget fra Homelab: serveren godtok ikke innloggingen (også /api/me avviser den). Logg inn på nytt under Kontoer og brukere."
+private const val UTLOGGET46 = "Utlogget fra Skjoldlab: serveren godtok ikke innloggingen (også /api/me avviser den). Logg inn på nytt under Kontoer og brukere."
 
 /** 502 fra en tjeneste bak Homelab (Sonarr/Radarr avviser nøkkelen) er aldri «Utlogget». */
 internal fun AppViewModel.mediaUpstream46(e: ApiException): String? {

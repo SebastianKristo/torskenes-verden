@@ -100,7 +100,7 @@ class Api(private val baseUrl: String, private val token: String?) {
             throw ApiException(msg, code, o?.optBoolean("needsTotp") == true, o?.optString("code")?.takeIf { it.isNotBlank() } ?: o?.optString("kode")?.takeIf { it.isNotBlank() }, o?.optBoolean("canGemini") == true, if (code == 403) o else null)
         }
         // En nettside (innloggingssiden, en proxy eller Cloudflare) i stedet for data: si det tydelig i stedet for en JSON-feil.
-        if (body.trimStart().startsWith("<")) throw ApiException("Uventet svar fra serveren: fikk en nettside i stedet for data fra ${conn.url.path}. Oppdater homelab eller logg inn på nytt.", 502)
+        if (body.trimStart().startsWith("<")) throw ApiException("Uventet svar fra serveren: fikk en nettside i stedet for data fra ${conn.url.path}. Oppdater Skjoldlab eller logg inn på nytt.", 502)
         return body
     }
 
@@ -204,7 +204,7 @@ class Api(private val baseUrl: String, private val token: String?) {
             val res = try { api.post("/login", body) } catch (e: ApiException) {
                 if (e.needsTotp || (e.status != 404 && !(e.status == 401 && e.message?.contains("Ikke innlogget") == true))) throw e
                 try { api.post("/auth/token", body) } catch (e2: ApiException) {
-                    if (e2.status == 404) throw ApiException("Fant ikke Homelab på $baseUrl (404). Sjekk adressen, eller oppdater homelab-serveren.", 404)
+                    if (e2.status == 404) throw ApiException("Fant ikke Skjoldlab på $baseUrl (404). Sjekk adressen, eller oppdater Skjoldlab-serveren.", 404)
                     throw e2
                 }
             }
@@ -213,7 +213,7 @@ class Api(private val baseUrl: String, private val token: String?) {
             val u = o.optJSONObject("user")
             val uname = u?.optString("username")?.takeIf { it.isNotBlank() } ?: username.ifBlank { o.optString("user") }
             val name = u?.optString("name")?.takeIf { it.isNotBlank() } ?: o.optString("user").ifBlank { uname }
-            return LoginResult(token, uname, name.ifBlank { "Homelab" }, u?.optString("role")?.takeIf { it.isNotBlank() } ?: "admin")
+            return LoginResult(token, uname, name.ifBlank { "Skjoldlab" }, u?.optString("role")?.takeIf { it.isNotBlank() } ?: "admin")
         }
 
         /**

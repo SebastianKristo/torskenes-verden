@@ -1073,7 +1073,7 @@ internal fun NordHist36(vm: AppViewModel, before: String) {
 
 private val LINES36 = listOf(
     "Serveren starter på nytt etter oppdateringen. Glimt sover litt …", "Glimt våkner og sjekker at alt er på plass.",
-    "Nesten klar. Glimt varmer opp modellene.", "Alt kjører! Laster inn Homelab …",
+    "Nesten klar. Glimt varmer opp modellene.", "Alt kjører! Laster inn Skjoldlab …",
 )
 
 /** Viser «Starter opp» mens oppdateringen starter tjenestene på nytt (eller kontakten er borte under oppdateringen). */

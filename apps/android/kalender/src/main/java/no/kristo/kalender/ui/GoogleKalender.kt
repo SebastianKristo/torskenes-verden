@@ -95,7 +95,7 @@ object KalGoogle36Repo {
         return try {
             parse(s.api.get("/api/kalender/calendars/google", timeout = 15_000))
         } catch (e: KalApiException) {
-            KGoogle36(error = if (e.status == 404) "Serveren støtter ikke Google-kalendere ennå. Oppdater Homelab." else (e.message ?: "Kunne ikke hente Google-kalendere"))
+            KGoogle36(error = if (e.status == 404) "Serveren støtter ikke Google-kalendere ennå. Oppdater Skjoldlab." else (e.message ?: "Kunne ikke hente Google-kalendere"))
         } catch (e: Exception) {
             KGoogle36(error = "Uventet svar fra serveren")
         }
@@ -167,13 +167,13 @@ fun KalVm.googleLogin() {
     g36.waiting = true
     val i = Intent(Intent.ACTION_VIEW, Uri.parse("finanshub://settings/kalendere")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     if (KalAuth.homelabInstalled(c) && runCatching { c.startActivity(i) }.isSuccess) {
-        showToast("Logg inn med Google i Homelab, og kom tilbake hit")
+        showToast("Logg inn med Google i Skjoldlab, og kom tilbake hit")
         return
     }
     viewModelScope.launch {
         val u = KalGoogle36Repo.loginUrl(this@googleLogin)
         val ok = u != null && runCatching { c.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
-        if (!ok) g36.err = "Fikk ikke åpnet innloggingen. Logg inn med Google i Homelab → Innstillinger → Tilkoblinger → Kalender og gjøremål."
+        if (!ok) g36.err = "Fikk ikke åpnet innloggingen. Logg inn med Google i Skjoldlab → Innstillinger → Tilkoblinger → Kalender og gjøremål."
     }
 }
 
@@ -212,8 +212,8 @@ private fun GoogleNotConnected36(vm: KalVm, g: KGoogle36) {
     val k = LocalK.current
     g.error?.let { Tx(it, man(KType.footnote, FontWeight.Medium, k.acc), maxLines = 4) }
     Tx(
-        if (g.configured || g.error != null) "Logg inn med Google i Homelab. Deretter velger du hovedkalenderen her."
-        else "Google Kalender er ikke satt opp på serveren ennå (Homelab → Innstillinger → Tilkoblinger).",
+        if (g.configured || g.error != null) "Logg inn med Google i Skjoldlab. Deretter velger du hovedkalenderen her."
+        else "Google Kalender er ikke satt opp på serveren ennå (Skjoldlab → Innstillinger → Tilkoblinger).",
         man(KType.footnote, FontWeight.Medium, k.mut, 16.sp), maxLines = 4,
     )
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

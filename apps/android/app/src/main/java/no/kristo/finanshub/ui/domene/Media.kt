@@ -33,7 +33,7 @@ internal fun MediaDetails46(vm: AppViewModel) {
     Column(Modifier.padding(16.dp, 8.dp, 16.dp, 0.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(p.card).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         val kind = when (vm.p46.mediaKind) {
             "token" -> "Utlogget (også /api/me avviste tokenet)"; "route" -> "Ruten finnes ikke på serveren (401 fra fellessjekken)"
-            "upstream" -> "Tjenesten bak Homelab avviser nøkkelen"; "down" -> "Svarer ikke"; "check" -> "Sjekker innloggingen …"; else -> "–"
+            "upstream" -> "Tjenesten bak Skjoldlab avviser nøkkelen"; "down" -> "Svarer ikke"; "check" -> "Sjekker innloggingen …"; else -> "–"
         }
         Text("Tolkning: $kind" + (vm.p46.mediaWhen?.let { " · kl. $it" } ?: ""), color = p.ink, fontWeight = FontWeight.SemiBold, fontSize = 12.5.sp)
         Text("Server: ${vm.base} · token: ${if (vm.token46 != null) "ja" else "nei"}", color = p.mut, fontSize = 12.sp)

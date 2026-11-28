@@ -106,7 +106,7 @@ fun AppViewModel.sendNotice41(kind: String, place: String?, leaveMin: Int?, to: 
             loadHjemlys40(force = true)
             if (kind == "leaving_now" && dest != null && dest != "none") { s.sfKind = null; s.sfSent = null; p40.hlSheet = true }
         } catch (e: CancellationException) { throw e } catch (e: ApiException) {
-            s.sfErr = if (e.status == 404 || e.status == 405) "Serveren har ikke «Si fra» ennå. Oppdater Homelab-serveren." else (e.message ?: "Fikk ikke sendt")
+            s.sfErr = if (e.status == 404 || e.status == 405) "Serveren har ikke «Si fra» ennå. Oppdater Skjoldlab-serveren." else (e.message ?: "Fikk ikke sendt")
             Haptics.error()
         } catch (e: Exception) { s.sfErr = uiErr73(e, "Fikk ikke sendt"); Haptics.error() } finally { s.sfBusy = false }
     }

@@ -38,7 +38,7 @@
     <!-- Prompt 33: «Logg inn med Homelab-appen» i Kalender-appen (no.kristo.kalender). Bare apper med samme signeringsnøkkel. -->
     <permission
         android:name="no.kristo.finanshub.permission.KALENDER_LOGIN"
-        android:label="Innlogging fra Homelab"
+        android:label="Innlogging fra Skjoldlab"
         android:protectionLevel="signature" />
 
     <queries>
@@ -207,7 +207,7 @@
             android:name=".IconHus_Homelab"
             android:enabled="false"
             android:exported="true"
-            android:label="Homelab"
+            android:label="Skjoldlab"
             android:icon="@mipmap/ic_launcher39"
             android:roundIcon="@mipmap/ic_launcher39_round"
             android:targetActivity=".MainActivity">
@@ -282,7 +282,7 @@
             android:name=".IconMonogram_Homelab"
             android:enabled="false"
             android:exported="true"
-            android:label="Homelab"
+            android:label="Skjoldlab"
             android:icon="@mipmap/ic_launcher_mono"
             android:roundIcon="@mipmap/ic_launcher_mono_round"
             android:targetActivity=".MainActivity">
@@ -357,7 +357,7 @@
             android:name=".IconRom_Homelab"
             android:enabled="false"
             android:exported="true"
-            android:label="Homelab"
+            android:label="Skjoldlab"
             android:icon="@mipmap/ic_launcher_rom"
             android:roundIcon="@mipmap/ic_launcher_rom_round"
             android:targetActivity=".MainActivity">

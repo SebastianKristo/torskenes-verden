@@ -121,7 +121,7 @@ internal fun KalenderScreen27(vm: AppViewModel) {
             // Q34 (E-B12): forslaget om å slå sammen kalenderne, med ja/nei.
             KalMigBanner(vm)
             s.error?.let { e -> Text(e, color = p.accent, fontSize = HomelabType.footnote.fontSize, modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp)) }
-            if (s.unavailable) Text("Serveren har ikke Kalender ennå. Oppdater Homelab-serveren for å se timeplanen.", color = p.textSecondary, fontSize = HomelabType.footnote.fontSize,
+            if (s.unavailable) Text("Serveren har ikke Kalender ennå. Oppdater Skjoldlab-serveren for å se timeplanen.", color = p.textSecondary, fontSize = HomelabType.footnote.fontSize,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp))
             Box(Modifier.weight(1f).fillMaxWidth().pointerInput(s.view) {
                 var dx = 0f

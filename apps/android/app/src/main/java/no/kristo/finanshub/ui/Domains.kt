@@ -75,7 +75,7 @@ internal fun DomainsScreen(vm: AppViewModel, twoPane: Boolean, section: String? 
         if (t.alle) { allDomains(vm); return@Page }
         if (a == null && vm.moduleError == null && t.domener?.isEmpty() != true) item { Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = farger.textPrimary) } }
         if (a != null) {
-            if (a.mock) item { Text("Eksempeldata – legg inn Cloudflare-token i Homelab for ekte tall.", color = farger.textSecondary, fontSize = HomelabType.footnote.fontSize, modifier = Modifier.padding(start = 8.dp)) }
+            if (a.mock) item { Text("Eksempeldata – legg inn Cloudflare-token i Skjoldlab for ekte tall.", color = farger.textSecondary, fontSize = HomelabType.footnote.fontSize, modifier = Modifier.padding(start = 8.dp)) }
             when (section) {
                 "oversikt" -> traffic(vm, a, withCard = false, ranges = false)
                 "publikum" -> visits(vm, a)
@@ -485,8 +485,8 @@ internal fun DomainManagerSheet(vm: AppViewModel) {
             }
             Button(onClick = { vm.addDomain(name, source); name = "" }, enabled = name.isNotBlank(), modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(26.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = farger.textPrimary, contentColor = Color(0xFF3F0D1F))) { Text("Legg til domene", fontWeight = FontWeight.Bold) }
-            Text(if (source in DOMAIN_NEEDS_TOKEN) "Plausible og Umami trenger API-token. Legg det inn i Homelab på web etterpå."
-                else "API-token (Cloudflare) legges inn i Homelab på web. Uten eget token brukes standard-tokenet.", color = farger.textSecondary, fontSize = HomelabType.footnote.fontSize)
+            Text(if (source in DOMAIN_NEEDS_TOKEN) "Plausible og Umami trenger API-token. Legg det inn i Skjoldlab på web etterpå."
+                else "API-token (Cloudflare) legges inn i Skjoldlab på web. Uten eget token brukes standard-tokenet.", color = farger.textSecondary, fontSize = HomelabType.footnote.fontSize)
         }
     }
 }

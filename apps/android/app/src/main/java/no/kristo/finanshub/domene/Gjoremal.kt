@@ -544,7 +544,7 @@ private suspend fun AppViewModel.localGlimt37(q: String, list: String?): TaskGli
     val today = LocalDate.now(OSLO37).toString()
     val items = t?.items ?: emptyList()
     val low = q.lowercase()
-    if (Regex("matplan").containsMatchIn(low)) return TaskGlimt37("question", "Matplan → handleliste trenger en nyere Homelab-server. Åpne Mat for å legge ingrediensene i Handel.", emptyList(), null, local = true)
+    if (Regex("matplan").containsMatchIn(low)) return TaskGlimt37("question", "Matplan → handleliste trenger en nyere Skjoldlab-server. Åpne Mat for å legge ingrediensene i Handel.", emptyList(), null, local = true)
     if (isQuestion37(q)) {
         val open = items.filter { !it.done }
         val sel: List<TaskItem>

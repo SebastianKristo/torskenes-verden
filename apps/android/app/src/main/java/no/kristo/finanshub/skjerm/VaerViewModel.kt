@@ -79,7 +79,7 @@ class VaerViewModel(
                 _tilstand.update { it.copy(full = svar.full) }
                 lastPent(sted, svar.pent)
             } catch (e: ApiException) {
-                val tekst: String? = if (e.status == 404) "Værappen trenger en nyere Homelab-server." else e.message
+                val tekst: String? = if (e.status == 404) "Værappen trenger en nyere Skjoldlab-server." else e.message
                 _tilstand.update { it.copy(feil = tekst) }
             }
         }
@@ -160,7 +160,7 @@ class VaerViewModel(
                 val c: WxCompare = repo.sammenligning(sted)
                 _tilstand.update { it.copy(sammenligning = c) }
             } catch (e: ApiException) {
-                val tekst: String? = if (e.status == 404) "Sammenligning trenger en nyere Homelab-server." else e.message
+                val tekst: String? = if (e.status == 404) "Sammenligning trenger en nyere Skjoldlab-server." else e.message
                 _tilstand.update { it.copy(sammenligningFeil = tekst) }
             } catch (e: CancellationException) {
                 throw e

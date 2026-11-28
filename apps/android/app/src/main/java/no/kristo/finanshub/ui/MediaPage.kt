@@ -123,7 +123,7 @@ internal fun MediaScreen43(vm: AppViewModel) {
                 MediaEntry51(vm) // prompt 51 (ANDFEAT51): I kveld · Fortsett · Undertekster · Lagring (ui/MediaExtraPages.kt)
             }
             if (s.glimtOpen) MediaGlimt43(vm)
-            if (s.missing) Note43("Media er ikke satt opp på serveren ennå. Oppdater Homelab og legg inn Sonarr, Radarr, qBittorrent og Prowlarr under Integrasjoner.")
+            if (s.missing) Note43("Media er ikke satt opp på serveren ennå. Oppdater Skjoldlab og legg inn Sonarr, Radarr, qBittorrent og Prowlarr under Integrasjoner.")
             s.error?.let { e -> Note43(e, red = true) { s.error = null; vm.p44.errKind = null } }
             ErrActions44(vm) // prompt 44: «Logg inn på nytt» / «Prøv igjen»
             Spacer(Modifier.height(10.dp))
@@ -497,7 +497,7 @@ private fun OptSheet43(vm: AppViewModel, o: String) {
         when (o) {
             "settings" -> {
                 PSerif("Media", 24.sp)
-                Text("Tjenestenøklene ligger bare på serveren. Appen snakker med Homelab, som er proxy til tjenestene.", color = p.textTertiary, fontSize = HomelabType.subheadline.fontSize)
+                Text("Tjenestenøklene ligger bare på serveren. Appen snakker med Skjoldlab, som er proxy til tjenestene.", color = p.textTertiary, fontSize = HomelabType.subheadline.fontSize)
                 if (s.services.isEmpty()) Text(if (s.missing) "Media er ikke på serveren ennå." else "Henter status …", color = p.textTertiary, fontSize = HomelabType.subheadline.fontSize)
                 s.services.forEach { x ->
                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(p.surfaceRaised).padding(14.dp, 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -1330,7 +1330,7 @@ internal fun Playback44(vm: AppViewModel, pad: PaddingValues) {
             }
         }
         t.playErr?.let { e -> item { Text(e, color = RED43, fontSize = HomelabType.subheadline.fontSize) } }
-        if (t.playMissing) item { Text("Avspilling finnes ikke på serveren ennå. Oppdater Homelab.", color = p.textTertiary, fontSize = HomelabType.subheadline.fontSize) }
+        if (t.playMissing) item { Text("Avspilling finnes ikke på serveren ennå. Oppdater Skjoldlab.", color = p.textTertiary, fontSize = HomelabType.subheadline.fontSize) }
         when (t.playTab) {
             "now" -> {
                 val l = t.sessions
@@ -1501,7 +1501,7 @@ fun AppViewModel.openUnmon45(service: String, seriesId: Int?) {
     launch45 {
         val q = "/media/unmonitored?service=$service" + (seriesId?.let { "&seriesId=$it" } ?: "")
         val raw = try { api45 { hlGet(mediaQ45(q), timeout = 20_000) } } catch (e: CancellationException) { throw e } catch (e: ApiException) {
-            u.error = if (e.status == 404) "Serveren kan ikke slette uovervåkede ennå. Oppdater Homelab." else (e.message ?: "Feil"); u.items = emptyList(); null
+            u.error = if (e.status == 404) "Serveren kan ikke slette uovervåkede ennå. Oppdater Skjoldlab." else (e.message ?: "Feil"); u.items = emptyList(); null
         } catch (e: Exception) { u.error = "Fikk ikke kontakt med serveren"; u.items = emptyList(); null } ?: return@launch45
         val o = runCatching { JSONObject(raw) }.getOrNull() ?: return@launch45
         val a = o.optJSONArray("items") ?: JSONArray()
@@ -1611,7 +1611,7 @@ internal fun MediaSettings45(vm: AppViewModel) {
     val s = vm.p43
     LaunchedEffect(Unit) { vm.loadStatus43() }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Tjenestenøklene ligger bare på serveren. Appen snakker med Homelab, som er proxy til tjenestene.", color = p.textTertiary, fontSize = HomelabType.subheadline.fontSize, modifier = Modifier.padding(horizontal = 4.dp))
+        Text("Tjenestenøklene ligger bare på serveren. Appen snakker med Skjoldlab, som er proxy til tjenestene.", color = p.textTertiary, fontSize = HomelabType.subheadline.fontSize, modifier = Modifier.padding(horizontal = 4.dp))
         PCard {
             if (s.services.isEmpty()) Text(if (s.missing) "Media er ikke på serveren ennå." else "Henter status …", color = p.textTertiary, fontSize = HomelabType.subheadline.fontSize, modifier = Modifier.padding(14.dp))
             s.services.forEachIndexed { i, x ->

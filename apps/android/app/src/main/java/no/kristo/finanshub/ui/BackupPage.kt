@@ -50,7 +50,7 @@ internal fun Backup29Page(vm: AppViewModel) {
         }
         if (s.missing) {
             PLabel("Backup", modifier = Modifier.padding(start = 4.dp, top = 6.dp))
-            PCard { PRow("Backup av hele systemet", "Serveren har ikke systembackup ennå. Oppdater Homelab-serveren.", "Ikke tilgjengelig", serif = false) }
+            PCard { PRow("Backup av hele systemet", "Serveren har ikke systembackup ennå. Oppdater Skjoldlab-serveren.", "Ikke tilgjengelig", serif = false) }
             return@Column
         }
         if (s.error.isNotBlank()) Text(s.error, color = p.accent, fontSize = HomelabType.footnote.fontSize, modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp))
@@ -104,7 +104,7 @@ internal fun Backup29Page(vm: AppViewModel) {
         // 4. HVOR
         PLabel("Hvor", modifier = Modifier.padding(start = 4.dp, top = 10.dp))
         PCard {
-            PRow("Lagres på", "Homelab-disk · ${st.path}", "Lokal", serif = false)
+            PRow("Lagres på", "Skjoldlab-disk · ${st.path}", "Lokal", serif = false)
             if (st.smbKnown) Smb30Rows(vm, st)
             val prov = if (st.provider == "gdrive") "Google Drive" else "Backblaze B2"
             if (st.cloudSupported) PToggle("Kopi til sky", listOf("$prov · kryptert før opplasting", st.cloudStatus).filter { it.isNotBlank() }.joinToString(" · "), st.cloud, top = true) { vm.setBkCloud29(it) }

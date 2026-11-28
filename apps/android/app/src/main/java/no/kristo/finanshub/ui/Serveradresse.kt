@@ -53,7 +53,7 @@ internal fun ServerSheet41(vm: AppViewModel, which: String) {
 internal fun LoginNoContact41(onRetry: () -> Unit, onEdit: () -> Unit) {
     val p = PaperPal.current
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(p.card).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Får ikke kontakt med Homelab", color = p.ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+        Text("Får ikke kontakt med Skjoldlab", color = p.ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
         Text("Sjekk nettet, eller bruk en annen adresse.", color = p.mut, fontSize = 13.sp)
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Text("Prøv igjen", color = p.lab, fontWeight = FontWeight.Bold, fontSize = 13.5.sp, modifier = Modifier.clickable(role = Role.Button, onClick = onRetry).padding(vertical = 4.dp))

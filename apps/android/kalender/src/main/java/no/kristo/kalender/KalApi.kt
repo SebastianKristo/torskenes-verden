@@ -159,19 +159,19 @@ object KalAuth {
      * Kjøres utenfor hovedtråden: Homelab lager tokenet på serveren før den svarer. null + feilmelding når det ikke gikk.
      */
     suspend fun fromHomelab(ctx: Context): Pair<KalSession?, String?> = withContext(Dispatchers.IO) {
-        if (!homelabInstalled(ctx)) return@withContext null to "Homelab-appen er ikke installert på telefonen."
-        if (!homelabSameKey86(ctx)) return@withContext null to "Homelab-appen er signert med en annen nøkkel. Logg inn med brukernavn og passord."
+        if (!homelabInstalled(ctx)) return@withContext null to "Skjoldlab-appen er ikke installert på telefonen."
+        if (!homelabSameKey86(ctx)) return@withContext null to "Skjoldlab-appen er signert med en annen nøkkel. Logg inn med brukernavn og passord."
         val b: Bundle? = try {
             ctx.contentResolver.call(Uri.parse("content://$HOMELAB_AUTH"), "companion", "Kalender (Android · ${KalApi.device})", Bundle().apply { putString("app", "kalender") })
         } catch (e: SecurityException) {
-            return@withContext null to "Homelab-appen er signert med en annen nøkkel. Logg inn med brukernavn og passord."
+            return@withContext null to "Skjoldlab-appen er signert med en annen nøkkel. Logg inn med brukernavn og passord."
         } catch (e: Exception) {
-            return@withContext null to "Fikk ikke svar fra Homelab-appen. Oppdater den, eller logg inn med brukernavn og passord."
+            return@withContext null to "Fikk ikke svar fra Skjoldlab-appen. Oppdater den, eller logg inn med brukernavn og passord."
         }
-        if (b == null) return@withContext null to "Homelab-appen er for gammel. Oppdater den, eller logg inn med brukernavn og passord."
+        if (b == null) return@withContext null to "Skjoldlab-appen er for gammel. Oppdater den, eller logg inn med brukernavn og passord."
         b.getString("error")?.let { return@withContext null to it }
-        val server = b.getString("server")?.takeIf { it.isNotBlank() } ?: return@withContext null to "Logg inn i Homelab-appen først."
-        val token = b.getString("token")?.takeIf { it.isNotBlank() } ?: return@withContext null to "Homelab-appen ga ikke noe token."
+        val server = b.getString("server")?.takeIf { it.isNotBlank() } ?: return@withContext null to "Logg inn i Skjoldlab-appen først."
+        val token = b.getString("token")?.takeIf { it.isNotBlank() } ?: return@withContext null to "Skjoldlab-appen ga ikke noe token."
         val u = b.getString("username").orEmpty()
         KalSession(server, token, u, b.getString("name")?.takeIf { it.isNotBlank() } ?: u, "homelab") to null
     }

@@ -53,7 +53,7 @@ fun AppViewModel.testServer41(url: String) {
         } catch (_: Exception) { false }
         val ms = System.currentTimeMillis() - t0
         s.srvTestOk = ok
-        s.srvTest = if (ok) "✓ Homelab svarer på ${u.substringAfter("://").trimEnd('/')} · $ms ms" else "Fikk ikke kontakt med ${u.substringAfter("://").trimEnd('/')}"
+        s.srvTest = if (ok) "✓ Skjoldlab svarer på ${u.substringAfter("://").trimEnd('/')} · $ms ms" else "Fikk ikke kontakt med ${u.substringAfter("://").trimEnd('/')}"
         s.srvBusy = false
     }
 }

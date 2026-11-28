@@ -125,7 +125,7 @@ object Ntfy51 {
         }
         mk(CH_FG, "ntfy · tilkobling", NotificationManager.IMPORTANCE_MIN, "Det varige varselet mens appen lytter etter ntfy-varsler") { setShowBadge(false) }
         mk(CH_LOW, "ntfy · lav prioritet", NotificationManager.IMPORTANCE_LOW, "Glimt og andre stille varsler via ntfy")
-        mk(CH_NORMAL, "ntfy · varsler", NotificationManager.IMPORTANCE_DEFAULT, "Varsler fra Homelab via ntfy på hjemmenettet")
+        mk(CH_NORMAL, "ntfy · varsler", NotificationManager.IMPORTANCE_DEFAULT, "Varsler fra Skjoldlab via ntfy på hjemmenettet")
         mk(CH_DRIFT, "ntfy · drift", NotificationManager.IMPORTANCE_HIGH, "Driftsvarsler (disk, containere, Ollama)")
         mk(CH_CRIT, "ntfy · kritisk", NotificationManager.IMPORTANCE_HIGH, "Kritiske varsler") { enableVibration(true) }
         mk(CH_PICKUP, "Sjekk inn · Hent meg (haster)", NotificationManager.IMPORTANCE_HIGH, "«Hent meg» fra familien – tidskritisk, med posisjon") {
@@ -161,7 +161,7 @@ object Ntfy51 {
 
     /** En ntfy-melding {id, event:'message', title, message, priority, tags, click} som vanlig varsel. */
     internal fun show(ctx: Context, m: JSONObject) {
-        val title = m.optString("title").ifBlank { "Homelab" }
+        val title = m.optString("title").ifBlank { "Skjoldlab" }
         val body = m.optString("message")
         if (body.isBlank() && m.optString("title").isBlank()) return
         val pr = m.optInt("priority", 3)
@@ -220,7 +220,7 @@ fun AppViewModel.loadNtfy51() = launch51 {
         }
     } catch (e: ApiException) {
         ntfy51.serverEnabled = if (e.status == 404) false else ntfy51.serverEnabled
-        if (e.status == 404) ntfy51.help = "Serveren har ikke ntfy ennå. Oppdater homelab."
+        if (e.status == 404) ntfy51.help = "Serveren har ikke ntfy ennå. Oppdater Skjoldlab."
     }
 }
 
@@ -255,7 +255,7 @@ fun AppViewModel.setNtfy51(on: Boolean) = launch51 {
             if (tid != null) runCatching { api51 { hlDelete("/me/ntfy51/topics/" + URLEncoder.encode(tid, "UTF-8")) } }
         }
     } catch (e: ApiException) {
-        ntfy51.error = if (e.status == 404) "Serveren har ikke ntfy ennå. Oppdater homelab." else e.message
+        ntfy51.error = if (e.status == 404) "Serveren har ikke ntfy ennå. Oppdater Skjoldlab." else e.message
     } finally { ntfy51.busy = false }
 }
 

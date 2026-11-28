@@ -94,7 +94,7 @@ internal fun SkjoldPage76(vm: AppViewModel) {
             when {
                 s.missing -> Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     PSerif("Skjold Lab finnes ikke på serveren ennå", 22.sp)
-                    Text("Oppdater Homelab for å få sorteringssystemet for deler.", color = p.textTertiary, fontSize = HomelabType.callout.fontSize)
+                    Text("Oppdater Skjoldlab for å få sorteringssystemet for deler.", color = p.textTertiary, fontSize = HomelabType.callout.fontSize)
                     PButton("‹ Tilbake", kind = "line", height = 44.dp) { vm.closeSkjold76() }
                 }
                 else -> when (s.screen) {

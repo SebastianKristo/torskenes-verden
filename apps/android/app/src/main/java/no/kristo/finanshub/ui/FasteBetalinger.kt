@@ -61,7 +61,7 @@ fun AppViewModel.loadFaste() {
             FasteSide.feil = if (d == null) "Fikk ikke lest Faste betalinger. Oppdater serveren." else null
             if (d != null) FasteSide.data = d
         } catch (e: ApiException) {
-            FasteSide.feil = if (e.status == 404) "Faste betalinger trenger en nyere Homelab-server." else (e.message ?: "Fikk ikke hentet Faste betalinger.")
+            FasteSide.feil = if (e.status == 404) "Faste betalinger trenger en nyere Skjoldlab-server." else (e.message ?: "Fikk ikke hentet Faste betalinger.")
         } finally {
             FasteSide.laster = false
         }

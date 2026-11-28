@@ -725,11 +725,11 @@ class AppViewModel(app: Application, private val lagret: SavedStateHandle) : And
             }
         } catch (e: ApiException) {
             if (e.status == 401 || e.status == 403) moduleError = "${s.label} er ikke tilgjengelig for denne kontoen (${e.message})."
-            else if (e.status == 404) moduleError = "${s.label} finnes ikke på serveren ennå. Oppdater homelab."
+            else if (e.status == 404) moduleError = "${s.label} finnes ikke på serveren ennå. Oppdater Skjoldlab."
             else if (e.status == 502) moduleError = "${s.label}: ${e.message}"
             else throw e
         } catch (e: org.json.JSONException) {
-            moduleError = "${s.label}: uventet svar fra serveren (${e.message?.take(80)}). Oppdater homelab."
+            moduleError = "${s.label}: uventet svar fra serveren (${e.message?.take(80)}). Oppdater Skjoldlab."
         }
     }
 
@@ -1028,8 +1028,8 @@ class AppViewModel(app: Application, private val lagret: SavedStateHandle) : And
             homeNews = runCatching { parseNewsItems(org.json.JSONObject(raw).optJSONArray("news")) }.getOrDefault(homeNews)
         } catch (e: ApiException) {
             homeError = when (e.status) {
-                404 -> "Homelab-forsiden finnes ikke på serveren ennå. Oppdater homelab."
-                401, 403 -> "Homelab godtar ikke app-tokenet ennå. Oppdater homelab-serveren."
+                404 -> "Skjoldlab-forsiden finnes ikke på serveren ennå. Oppdater Skjoldlab."
+                401, 403 -> "Skjoldlab godtar ikke app-tokenet ennå. Oppdater Skjoldlab-serveren."
                 else -> e.message
             }
         }
@@ -1325,7 +1325,7 @@ class AppViewModel(app: Application, private val lagret: SavedStateHandle) : And
                 if (finnDetail?.deal?.id != id) loadFinnDetail(id)
                 runCatching { finn = parseFinn(api.get("/finn")) }
             } catch (e: ApiException) {
-                message = if (e.status == 404) "Serveren støtter ikke opplasting til Finn-handler ennå. Oppdater homelab." else e.message
+                message = if (e.status == 404) "Serveren støtter ikke opplasting til Finn-handler ennå. Oppdater Skjoldlab." else e.message
             } finally { finnBusy = null }
         }
     }
@@ -1614,7 +1614,7 @@ class AppViewModel(app: Application, private val lagret: SavedStateHandle) : And
         tokenError = null
         try { tokens = parseTokens(api.get("/tokens")) } catch (e: ApiException) {
             tokens = emptyList()
-            tokenError = if (e.status == 401 || e.status == 403) "Tokens kan bare administreres fra Homelab i nettleseren for denne kontoen." else e.message
+            tokenError = if (e.status == 401 || e.status == 403) "Tokens kan bare administreres fra Skjoldlab i nettleseren for denne kontoen." else e.message
         }
     }
 
@@ -2048,7 +2048,7 @@ class AppViewModel(app: Application, private val lagret: SavedStateHandle) : And
         val n = parseMediaItems(now.getOrNull())
         val h = parseMediaItems(hist.getOrNull())
         val err = (hist.exceptionOrNull() ?: now.exceptionOrNull())?.let { e ->
-            if (e is ApiException && (e.status == 401 || e.status == 403)) "Media godtar ikke app-tokenet ennå. Oppdater homelab." else e.message
+            if (e is ApiException && (e.status == 401 || e.status == 403)) "Media godtar ikke app-tokenet ennå. Oppdater Skjoldlab." else e.message
         }
         media = MediaData(n.first || h.first, n.second, h.second, if (hist.isFailure && now.isFailure) err else null)
     }
@@ -2816,7 +2816,7 @@ class AppViewModel(app: Application, private val lagret: SavedStateHandle) : And
                 f()
                 Haptics.success()
             } catch (e: ApiException) {
-                message = if (e.status == 404) "Synk med Home Assistant trenger en nyere Homelab-server." else e.message
+                message = if (e.status == 404) "Synk med Home Assistant trenger en nyere Skjoldlab-server." else e.message
             } catch (e: kotlinx.coroutines.CancellationException) { throw e
             } catch (e: Exception) {
                 message = uiErr73(e, "Home Assistant svarte ikke")
@@ -2898,7 +2898,7 @@ class AppViewModel(app: Application, private val lagret: SavedStateHandle) : And
             refreshDeps()
         } catch (e: ApiException) {
             // Prompt 52: feil ved henting – behold det som vises; feilmelding bare når det ikke finnes noe å vise.
-            if (myStops.isEmpty()) stopsError = if (e.status == 404) "Avganger med egne stopp trenger en nyere Homelab-server." else e.message
+            if (myStops.isEmpty()) stopsError = if (e.status == 404) "Avganger med egne stopp trenger en nyere Skjoldlab-server." else e.message
         }
     }
     private suspend fun refreshDeps() {
@@ -3035,7 +3035,7 @@ class AppViewModel(app: Application, private val lagret: SavedStateHandle) : And
             if (famSel == null) famSel = f.members.firstOrNull { it.last != null }?.userId
             famSel?.let { loadTrack(it) }
         } catch (e: ApiException) {
-            familyError = if (e.status == 404) "Familie trenger en nyere Homelab-server." else e.message
+            familyError = if (e.status == 404) "Familie trenger en nyere Skjoldlab-server." else e.message
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -3226,7 +3226,7 @@ class AppViewModel(app: Application, private val lagret: SavedStateHandle) : And
             // Prompt 37: Viktig = alarm, tidlig påminnelse = varsel (planlegges på nytt hver gang listen hentes).
             runCatching { Alarms37.schedule(appCtx, t) }
         } catch (e: ApiException) {
-            tasksError = if (e.status == 404) "Gjøremål trenger en nyere Homelab-server." else e.message
+            tasksError = if (e.status == 404) "Gjøremål trenger en nyere Skjoldlab-server." else e.message
         }
     }
     private fun nextTasks(t: TasksData): List<TaskItem> =
@@ -3311,7 +3311,7 @@ class AppViewModel(app: Application, private val lagret: SavedStateHandle) : And
             flash(if (userIds.isEmpty()) "Listen er ikke delt lenger" else "Listen er delt")
         } catch (e: ApiException) {
             message = when (e.status) {
-                404 -> "Deling av lister trenger en nyere Homelab-server."
+                404 -> "Deling av lister trenger en nyere Skjoldlab-server."
                 403 -> "Bare eieren kan dele listen."
                 else -> e.message ?: "Kunne ikke dele listen"
             }
@@ -3363,13 +3363,13 @@ class AppViewModel(app: Application, private val lagret: SavedStateHandle) : And
 
     // Appnavn og -ikon (Innstillinger → Navn på appen / App-ikon). Prompt 24: navnet og ikonet følger brukeren (/api/me/layout
     // appName/appIcon, maks 20 tegn), med /api/app som reserve. Navnet under ikonet er et av de ferdige navnene (activity-alias).
-    var appInfo by mutableStateOf(AppInfo("Homelab", "hus"))
+    var appInfo by mutableStateOf(AppInfo("Skjoldlab", "hus"))
         private set
-    val appName: String get() = appInfo.name.ifBlank { "Homelab" }
+    val appName: String get() = appInfo.name.ifBlank { "Skjoldlab" }
     /** Etiketten under ikonet i appskuffen: et av APP_LABELS, eller null (standardnavnet). */
-    val launcherLabel: String? get() = prefs.str("app_label24", "").takeIf { it in APP_LABELS }
+    val launcherLabel: String? get() = prefs.str("app_label24", "").let(::nyttAppnavn).takeIf { it in APP_LABELS }
     fun loadAppInfo() = viewModelScope.launch {
-        val local = prefs.str("app_name24", "")
+        val local = nyttAppnavn(prefs.str("app_name24", ""))
         runCatching { parseAppInfo(api.hlGet("/app")) }.getOrNull()?.let { a ->
             appInfo = a.copy(name = local.ifBlank { a.name }, icon = prefs.str("app_icon", a.icon))
         } ?: run { if (local.isNotBlank()) appInfo = appInfo.copy(name = local, icon = prefs.str("app_icon", appInfo.icon)) }
@@ -3377,13 +3377,13 @@ class AppViewModel(app: Application, private val lagret: SavedStateHandle) : And
     /** layout.appName / layout.appIcon fra serveren (satt på en annen enhet eller på web). */
     fun applyLayout24a(raw: String) {
         val o = runCatching { JSONObject(raw) }.getOrNull() ?: return
-        o.optStr("appName")?.take(20)?.let { n -> prefs.set("app_name24", n); appInfo = appInfo.copy(name = n) }
+        o.optStr("appName")?.take(20)?.let(::nyttAppnavn)?.let { n -> prefs.set("app_name24", n); appInfo = appInfo.copy(name = n) }
         o.optStr("appIcon")?.takeIf { k -> APP_ICONS.any { it.first == k } }?.let { k ->
             if (k != appInfo.icon) { prefs.set("app_icon", k); appInfo = appInfo.copy(icon = k); runCatching { applyLauncher24(appCtx, launcherAlias24(k, launcherLabel)) } }
         }
     }
     fun saveAppName(name: String) = launch {
-        val v = name.trim().take(20).ifBlank { "Homelab" }
+        val v = name.trim().take(20).ifBlank { "Skjoldlab" }
         appInfo = appInfo.copy(name = v)
         prefs.set("app_name24", v)
         // Ferdig navn: etiketten under ikonet byttes også (nytt alias slås på før det gamle slås av).
@@ -3395,7 +3395,7 @@ class AppViewModel(app: Application, private val lagret: SavedStateHandle) : And
         runCatching { api.hlPut("/me/layout", JSONObject().put("appName", v)) }
         // Eldre server: navnet for hele homelab (bare administrator).
         runCatching { api.hlPut("/app", JSONObject().put("name", v)) }
-        flash(if (label != null || v == "Homelab") "Appen heter nå «$v». Det kan ta noen sekunder før hjemskjermen viser det."
+        flash(if (label != null || v == "Skjoldlab") "Appen heter nå «$v». Det kan ta noen sekunder før hjemskjermen viser det."
             else "Appen heter nå «$v» inne i appen. Navnet under ikonet på hjemskjermen kan bare være et av de ferdige navnene på Android.")
     }
     /** Bytter ikonet i appskuffen (activity-alias): det nye aliaset slås på før det gamle slås av, så appen aldri forsvinner. */
@@ -3555,9 +3555,9 @@ class AppViewModel(app: Application, private val lagret: SavedStateHandle) : And
         try {
             val r = JSONObject(api.hlPost("/family/ping/" + URLEncoder.encode(userId, "UTF-8")))
             if (r.optBoolean("delivered", true)) flash("Ber $name sin telefon spille av lyd")
-            else message = "Åpne Homelab-appen på $name sin telefon for å spille av lyd."
+            else message = "Åpne Skjoldlab-appen på $name sin telefon for å spille av lyd."
         } catch (e: ApiException) {
-            message = if (e.status == 404) "Åpne Homelab-appen på $name sin telefon for å spille av lyd." else e.message
+            message = if (e.status == 404) "Åpne Skjoldlab-appen på $name sin telefon for å spille av lyd." else e.message
         }
     }
 

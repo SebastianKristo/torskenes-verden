@@ -191,7 +191,7 @@ private fun MenuContent(vm: AppViewModel) {
                     color = C.text2, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-        MenuRow("Homelab", "Oversikt, søk og snarveier", Icons.Filled.Dashboard, vm.screen == Screen.Homelab, 0, 1) { vm.editHome = false; vm.go(Screen.Homelab) }
+        MenuRow("Skjoldlab", "Oversikt, søk og snarveier", Icons.Filled.Dashboard, vm.screen == Screen.Homelab, 0, 1) { vm.editHome = false; vm.go(Screen.Homelab) }
         MenuRow("Søk i alt", "Gjøremål, kvitteringer, familie, steder …", Icons.Filled.Search, false, 0, 1) { vm.open51("sok") } // prompt 51 (ANDFEAT51)
         SectionLabel("Andre OS")
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -244,7 +244,7 @@ internal fun ProfileSheet(vm: AppViewModel) {
 internal fun LockScreen(vm: AppViewModel, unlock: () -> Unit) {
     Column(Modifier.fillMaxSize().background(C.bg).padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically)) {
         Box(Modifier.size(72.dp).clip(RoundedCornerShape(24.dp)).background(C.accent), contentAlignment = Alignment.Center) { Icon(Icons.Filled.Lock, null, tint = tc(0xFF1A0C04), modifier = Modifier.size(32.dp)) }
-        Text("Homelab er låst", style = MaterialTheme.typography.headlineMedium)
+        Text("Skjoldlab er låst", style = MaterialTheme.typography.headlineMedium)
         Text(vm.displayName, color = C.text2)
         Button(onClick = unlock, modifier = Modifier.fillMaxWidth().widthIn(max = 360.dp).height(56.dp), shape = RoundedCornerShape(28.dp),
             colors = ButtonDefaults.buttonColors(containerColor = C.primary, contentColor = C.onPrimary)) {

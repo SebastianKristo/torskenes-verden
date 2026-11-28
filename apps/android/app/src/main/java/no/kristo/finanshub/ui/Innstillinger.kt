@@ -407,7 +407,7 @@ internal fun AccountsPage(vm: AppViewModel) = Pages {
     Button(onClick = { vm.addingAccount = true }, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(26.dp),
         colors = ButtonDefaults.buttonColors(containerColor = PaperPal.current.lab, contentColor = PaperPal.current.onLab)) { Icon(Icons.Filled.PersonAdd, null); Spacer(Modifier.width(8.dp)); Text("Legg til konto", fontWeight = FontWeight.Bold) }
     if (vm.accounts.size > 1) OutlinedButton(onClick = { vm.logoutOthers() }, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(26.dp)) { Text("Logg ut andre kontoer") }
-    Note("Nye brukere opprettes av admin i Homelab → Innstillinger → Konto og sikkerhet.")
+    Note("Nye brukere opprettes av admin i Skjoldlab → Innstillinger → Konto og sikkerhet.")
     // Prompt 44: FAMILIE · LOGG INN SOM og SERVER · EIER – prompt 68: flyttet til Husstand → Brukere og familie (ui/Brukere.kt).
     Users68Link(vm, if (vm.userIsAdmin) "Brukerne, Logg inn som og eier av serveren · Familie, helse og posisjon" else "Familie, helse og posisjon")
     // Prompt 38: ENHETER (Logg inn på ny enhet) og ØKT (Lås skjermen, Logg ut, Logg ut av alle enheter) nederst på Konto.
@@ -441,7 +441,7 @@ internal fun SecurityPage(vm: AppViewModel, onPrivacyChanged: () -> Unit) = Page
         Group {
             Info("Denne enheten", "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}")
             Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = "Åpne i nettleseren") { uri.openUri(homelab(vm)) }.padding(16.dp, 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Administrer i Homelab", Modifier.weight(1f), color = C.primary)
+                Text("Administrer i Skjoldlab", Modifier.weight(1f), color = C.primary)
                 Icon(Icons.Filled.OpenInBrowser, null, tint = C.text2)
             }
         }
@@ -583,12 +583,12 @@ internal fun AboutPage(vm: AppViewModel) = Pages {
     val ctx = LocalContext.current
     val version = remember { runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: "–" }
     Group {
-        Info("Appversjon", "Homelab $version")
+        Info("Appversjon", "Skjoldlab $version")
         Info("Serverversjon", vm.me?.version ?: "–")
         Info("Plattform", "Android ${android.os.Build.VERSION.RELEASE}")
     }
     Section("Personvern") {
-        Note("Appen snakker bare med din egen homelab-server. Tokenet lagres kryptert i Android Keystore, og passordet lagres ikke. Ingen data sendes til tredjeparter fra appen.")
+        Note("Appen snakker bare med din egen Skjoldlab-server. Tokenet lagres kryptert i Android Keystore, og passordet lagres ikke. Ingen data sendes til tredjeparter fra appen.")
     }
     Section("Lisenser") {
         Note("Jetpack Compose, Material 3, AndroidX Biometric og Security Crypto (Apache 2.0).")
@@ -739,7 +739,7 @@ internal fun IntegrationsPage23(vm: AppViewModel) {
         PLabel("Home Assistant", modifier = Modifier.padding(start = 4.dp, top = 4.dp))
         PCard {
             val conn = ha?.connText() ?: if (vm.userIsAdmin) "Henter …" else "Administrator"
-            SetRow(vm, 0, Icons.Filled.Home, "Tilkobling", ha?.error?.takeIf { ha.entities.isEmpty() } ?: "Adresse og token fra Homelab-serveren · ${ha?.entities?.size ?: 0} To-do-lister", conn) { vm.loadTasksHa() }
+            SetRow(vm, 0, Icons.Filled.Home, "Tilkobling", ha?.error?.takeIf { ha.entities.isEmpty() } ?: "Adresse og token fra Skjoldlab-serveren · ${ha?.entities?.size ?: 0} To-do-lister", conn) { vm.loadTasksHa() }
         }
         if (!vm.userIsAdmin) Text("Settes opp av administrator.", color = p.mut, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 4.dp))
         if (vm.userIsAdmin && ha != null) TasksHaSection(vm, lists, pad = 0.dp)
@@ -1344,7 +1344,7 @@ internal fun LazyListScope.tilpassHead39(vm: AppViewModel) {
     item {
         PCard {
             SetRow(vm, 0, Icons.Filled.Edit, "Navn på appen", vm.appName, "Endre ›") { vm.appNameEdit = true }
-            SetRow(vm, 1, Icons.Filled.Image, "App-ikon", APP_ICONS.firstOrNull { it.first == vm.appInfo.icon }?.second ?: "Homelab H· (standard)", "Endre ›", top = true) { vm.appIconEdit = true }
+            SetRow(vm, 1, Icons.Filled.Image, "App-ikon", APP_ICONS.firstOrNull { it.first == vm.appInfo.icon }?.second ?: "Skjoldlab H· (standard)", "Endre ›", top = true) { vm.appIconEdit = true }
         }
     }
     item { PLabel("Fanelinje", modifier = Modifier.padding(start = 4.dp, top = 10.dp)) }

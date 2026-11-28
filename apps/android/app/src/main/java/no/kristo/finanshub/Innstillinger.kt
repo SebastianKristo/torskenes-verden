@@ -71,14 +71,14 @@ data class AppInfo(val name: String, val icon: String)
 
 /** Ikonene i Innstillinger → App-ikon: nøkkel (serveren), navn og alias i manifestet. */
 val APP_ICONS = listOf(
-    Triple("hus", "Homelab H· (standard)", "IconHus"), // prompt 39: nytt standardikon fra app-icon-maskable-512.png
+    Triple("hus", "Skjoldlab H· (standard)", "IconHus"), // prompt 39: nytt standardikon fra app-icon-maskable-512.png
     Triple("monogram", "Papir-monogram", "IconMonogram"),
     Triple("rom", "Fire rom", "IconRom"),
 )
 
 fun parseAppInfo(s: String): AppInfo {
     val o = JSONObject(s).let { it.optJSONObject("app") ?: it }
-    return AppInfo(o.optStr("name")?.take(40) ?: "Homelab", o.optStr("icon")?.takeIf { k -> APP_ICONS.any { it.first == k } } ?: "hus")
+    return AppInfo(o.optStr("name")?.take(40)?.let(::nyttAppnavn) ?: "Skjoldlab", o.optStr("icon")?.takeIf { k -> APP_ICONS.any { it.first == k } } ?: "hus")
 }
 
 /* ---------- Søk i Innstillinger ---------- */
@@ -305,7 +305,7 @@ fun AppViewModel.loadAiAudit27() {
             }
         } catch (e: ApiException) {
             s.audit = emptyList()
-            s.auditError = if (e.status == 404) "AI-loggen trenger en nyere Homelab-server." else e.message
+            s.auditError = if (e.status == 404) "AI-loggen trenger en nyere Skjoldlab-server." else e.message
         }
     }
 }

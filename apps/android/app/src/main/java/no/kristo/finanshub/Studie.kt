@@ -52,7 +52,7 @@ fun AppViewModel.uploadDoc44(name: String, mime: String, data: ByteArray) = laun
         Haptics.success()
         loadDocs44()
     } catch (e: CancellationException) { throw e } catch (e: ApiException) {
-        p44.docErr = if (e.status == 404) "Studie-dokumenter finnes ikke på serveren ennå. Oppdater Homelab." else e.message
+        p44.docErr = if (e.status == 404) "Studie-dokumenter finnes ikke på serveren ennå. Oppdater Skjoldlab." else e.message
     } catch (e: Exception) { p44.docErr = e.message } finally { p44.docBusy = false }
 }
 

@@ -201,7 +201,7 @@ object Kal89 {
             c.connectTimeout = 5000; c.readTimeout = 5000
             try {
                 val code = c.responseCode
-                if (code in 200..299) (true to "Tilkoblet · $host") else (false to "Svarer ikke som Homelab (HTTP $code)")
+                if (code in 200..299) (true to "Tilkoblet · $host") else (false to "Svarer ikke som Skjoldlab (HTTP $code)")
             } finally { c.disconnect() }
         } catch (e: UsikretHttp) { false to LokaltNett.MSG } catch (_: Exception) { false to "Fikk ikke kontakt med $host" }
     }

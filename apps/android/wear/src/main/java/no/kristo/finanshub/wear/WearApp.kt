@@ -221,7 +221,7 @@ private fun Info(text: String) {
 
 private fun feilmelding(e: Exception): String = when {
     e is WearApiFeil && e.status == 401 -> "Innloggingen er utløpt. Logg inn på nytt."
-    e is WearApiFeil && e.status == 404 -> "Serveren mangler denne funksjonen. Oppdater Homelab."
+    e is WearApiFeil && e.status == 404 -> "Serveren mangler denne funksjonen. Oppdater Skjoldlab."
     else -> e.message ?: "Noe gikk galt"
 }
 
@@ -269,7 +269,7 @@ private fun HjemSide(st: WearState) {
         }
     }
     Ramme {
-        item { ListHeader { Text(st.acct?.name?.takeIf { it.isNotBlank() }?.let { "Hei, $it" } ?: "Homelab") } }
+        item { ListHeader { Text(st.acct?.name?.takeIf { it.isNotBlank() }?.let { "Hei, $it" } ?: "Skjoldlab") } }
         st.toast?.let { t -> item { Info(t) } }
         item {
             Knapp(if (busy) "Sender …" else "Sjekk inn: alt bra", "Til familien", primary = true) {
@@ -530,7 +530,7 @@ private fun InnloggingSide(st: WearState) {
         val api = WearApi(server, null)
         while (true) {
             val q = try { api.qrStart() } catch (e: CancellationException) { throw e } catch (e: Exception) { qr = null; status = feilmelding(e); return@LaunchedEffect }
-            qr = q; status = "Skann med Homelab-appen på telefonen: Mer → Logg inn på annen enhet"
+            qr = q; status = "Skann med Skjoldlab-appen på telefonen: Mer → Logg inn på annen enhet"
             var done = false
             while (!done && System.currentTimeMillis() < q.expires + 30_000) {
                 delay(2_000)
@@ -584,7 +584,7 @@ private fun InnloggingSide(st: WearState) {
 private fun QrBoks(payload: String) {
     val m = remember(payload) { runCatching { WearQr.matrix(payload) }.getOrNull() }
     if (m == null) { Info("Kunne ikke lage QR-kode"); return }
-    Box(Modifier.size(150.dp).background(Color.White).padding(6.dp).semantics { contentDescription = "QR-kode for innlogging. Skann med Homelab-appen på telefonen." }) {
+    Box(Modifier.size(150.dp).background(Color.White).padding(6.dp).semantics { contentDescription = "QR-kode for innlogging. Skann med Skjoldlab-appen på telefonen." }) {
         Canvas(Modifier.fillMaxSize()) {
             val n = m.size
             val cell = size.minDimension / n

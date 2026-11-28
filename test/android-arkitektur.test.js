@@ -109,7 +109,7 @@ test('Q19: den gamle Familie-siden for servere uten people50 er borte; soneikone
   for (const p of ktFiles(join(AND, 'app/src/main'))) assert.doesNotMatch(strip(raw(p)), /\bFamily22Screen\b/, p);
   const page = strip(raw(join(APP, 'ui/FamilyPage.kt')));
   assert.match(page, /if \(vm\.fam50\.missing\) FamilyServerTooOld\(vm\) else Family50Screen\(vm, startSharing\)/);
-  assert.match(page, /"Oppdater Homelab-serveren til 5\.0 eller nyere/);
+  assert.match(page, /"Oppdater Skjoldlab-serveren til 5\.0 eller nyere/);
   // Serveren har ruten som avgjør (people50) – ellers ville siden aldri vises.
   assert.match(raw(join(ROOT, 'server/familie/places.js')), /family50Api\.get\('\/people50'/);
 });
@@ -148,7 +148,7 @@ test('Struktur: Nyheter har egen ViewModel med StateFlow og repository; AppViewM
   assert.match(nvm, /lagret\[KATEGORI\] = kategori/, 'valgt kategori overlever prosessdød');
   assert.doesNotMatch(nvm, /JSONObject\(|JSONArray\(|hlGet\(|hlPost\(|parseNews\(/, 'ingen nett eller JSON i ViewModel-en');
   // 404 fra en eldre server gir en forklaring på siden (ingen lokal reserve).
-  assert.match(nvm, /if \(e\.status == 404\) "Nyheter finnes ikke på serveren ennå\. Oppdater Homelab\."/);
+  assert.match(nvm, /if \(e\.status == 404\) "Nyheter finnes ikke på serveren ennå\. Oppdater Skjoldlab\."/);
   const repo = strip(raw(join(APP, 'repository/NyheterRepository.kt')));
   assert.match(repo, /withContext\(Dispatchers\.Default\) \{ parseNews\(raw\) \}/, 'JSON tolkes utenfor Main');
   for (const sti of ['"/rss?cat="', '"/rss/feeds"', '"/rss/feeds/"', '"/rss/settings"', '"/rss/refresh"']) assert.ok(repo.includes(sti), sti);
@@ -221,7 +221,7 @@ test('Struktur: Vær har egen ViewModel med StateFlow og repository; AppViewMode
   assert.match(vvm, /val tilstand: StateFlow<VaerTilstand> = _tilstand\.asStateFlow\(\)/);
   assert.doesNotMatch(vvm, /JSONObject\(|JSONArray\(|hlGet\(|hlPost\(|parseWeatherFull\(/, 'ingen nett eller JSON i ViewModel-en');
   // Meldingene og reservene er de samme som før.
-  assert.match(vvm, /if \(e\.status == 404\) "Værappen trenger en nyere Homelab-server\." else e\.message/);
+  assert.match(vvm, /if \(e\.status == 404\) "Værappen trenger en nyere Skjoldlab-server\." else e\.message/);
   assert.match(vvm, /runCatching \{ repo\.steder\(\) \}\.getOrNull\(\) \?: standardSteder\(\)/);
   assert.match(vvm, /delay\(250\)/, 'stedssøket venter 250 ms');
   assert.match(vvm, /fun nullstill\(\) \{\s*sokJobb\?\.cancel\(\)/);

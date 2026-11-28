@@ -42,7 +42,7 @@ internal fun HealthFamily42(vm: AppViewModel, hcState: Int, myShare: Set<String>
         PLabel("Helse (Familie)", modifier = Modifier.padding(start = 4.dp, top = 6.dp))
         PCard {
             PRow("Apple Health", "Koblet til via appen · iPhone", if (appleOn) "✓ Koblet" else "Koble til", if (appleOn) p.pos else p.lab, serif = false) {
-                vm.flash("Apple Health godkjennes i Homelab-appen på iPhone (Innstillinger → Husstand → Helse)")
+                vm.flash("Apple Health godkjennes i Skjoldlab-appen på iPhone (Innstillinger → Husstand → Helse)")
             }
             PRow("Health Connect", "Koblet til via appen · Android", if (hcOn) "✓ Koblet" else "Koble til", if (hcOn) p.pos else p.lab, serif = false, top = true) { onAsk() }
             PRow("Hva deles med familien", HEALTH_KEYS.filter { it.first in myShare }.joinToString(", ") { it.second.lowercase() }.ifBlank { "Ingenting ennå" }.replaceFirstChar { it.uppercase() },
@@ -71,7 +71,7 @@ private fun HaHealth42(vm: AppViewModel) {
         }
     }
     when {
-        s.haMissing -> PCard { Text("Serveren har ikke helse fra Home Assistant ennå. Oppdater Homelab, og koble til Home Assistant under Innstillinger → Tilkoblinger.",
+        s.haMissing -> PCard { Text("Serveren har ikke helse fra Home Assistant ennå. Oppdater Skjoldlab, og koble til Home Assistant under Innstillinger → Tilkoblinger.",
             color = p.mut, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.padding(14.dp)) }
         s.haError != null -> PCard {
             Text(s.haError ?: "", color = p.lab, fontSize = 13.sp, modifier = Modifier.padding(14.dp, 12.dp, 14.dp, 4.dp))
@@ -91,7 +91,7 @@ private fun HaHealth42(vm: AppViewModel) {
         }
     }
     vm.p45.haHidden?.let { Text(it, color = p.mut, fontSize = 12.sp, lineHeight = 16.5.sp, modifier = Modifier.padding(horizontal = 6.dp)) }
-    Text("Alle i familien har allerede Home Assistant-appen. Da leser Homelab skritt, puls og søvn derfra. Hver person godkjenner deling første gang, og kan trekke den tilbake.",
+    Text("Alle i familien har allerede Home Assistant-appen. Da leser Skjoldlab skritt, puls og søvn derfra. Hver person godkjenner deling første gang, og kan trekke den tilbake.",
         color = p.mut, fontSize = 12.sp, lineHeight = 16.5.sp, modifier = Modifier.padding(horizontal = 6.dp))
 }
 
@@ -123,7 +123,7 @@ private fun HaDeviceRow42(vm: AppViewModel, d: HaDevice42, top: Boolean) {
             var pid by remember(d.id) { mutableStateOf(d.personId ?: haGuess42(d, people)?.id) }
             var sel by remember(d.id) { mutableStateOf(d.sensors.filter { it.on }.map { it.key }.toSet()) }
             Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (ios) Text("Begrenset på iPhone: bare skritt, etasjer og aktivitet fra HA. Puls og søvn krever Homelab-appen (Apple Health).",
+                if (ios) Text("Begrenset på iPhone: bare skritt, etasjer og aktivitet fra HA. Puls og søvn krever Skjoldlab-appen (Apple Health).",
                     color = p.mut, fontSize = 12.sp, lineHeight = 16.sp)
                 PLabel("Koble til person", p.mut)
                 androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

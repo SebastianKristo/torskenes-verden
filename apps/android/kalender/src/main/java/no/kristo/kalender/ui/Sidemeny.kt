@@ -231,7 +231,7 @@ private fun AddCalPanel35(vm: KalVm) {
                 when {
                     x.haBusy || l == null -> Tx("Henter kalendere fra Home Assistant …", man(KType.footnote, FontWeight.Medium, k.mut))
                     l.error != null -> Tx(l.error, man(KType.footnote, FontWeight.Medium, k.acc), maxLines = 4)
-                    !l.connected -> Tx("Home Assistant er ikke koblet til. Legg inn adresse og langtids-token i Homelab → Innstillinger → Tilkoblinger.", man(KType.footnote, FontWeight.Medium, k.mut, 16.sp), maxLines = 4)
+                    !l.connected -> Tx("Home Assistant er ikke koblet til. Legg inn adresse og langtids-token i Skjoldlab → Innstillinger → Tilkoblinger.", man(KType.footnote, FontWeight.Medium, k.mut, 16.sp), maxLines = 4)
                     else -> {
                         Tx("Home Assistant · ${l.entities.size} kalendere funnet", man(KType.footnote, FontWeight.Medium, k.mut))
                         l.entities.forEach { e ->
@@ -299,13 +299,13 @@ private fun Input35(v: String, on: (String) -> Unit, hint: String, url: Boolean)
 private fun HomelabRow(onClick: () -> Unit) {
     val k = LocalK.current
     Row(
-        Modifier.fillMaxWidth().tap("Tilbake til Homelab", onClick = onClick)
+        Modifier.fillMaxWidth().tap("Tilbake til Skjoldlab", onClick = onClick)
             .drawBehind { drawLine(k.line2, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx()) }.padding(top = 4.dp, bottom = 14.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(k.chip), contentAlignment = Alignment.Center) { Svg(Ic.HOME, 17.dp, k.ink, 2.1f) }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            Tx("Homelab", man(KType.callout, FontWeight.Bold, k.ink))
+            Tx("Skjoldlab", man(KType.callout, FontWeight.Bold, k.ink))
             Tx("Tilbake til appen", man(KType.footnote, FontWeight.Medium, k.mut))
         }
     }

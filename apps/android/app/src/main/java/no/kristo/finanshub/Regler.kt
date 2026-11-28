@@ -63,7 +63,7 @@ object Regel89 {
         "spiller" -> "Spilles nå"
         "avtale" -> "Neste avtale"
         "pakke" -> "Pakkesporing"
-        else -> "Homelab"
+        else -> "Skjoldlab"
     }
 
     /** Undertekst under bryteren i Innstillinger → Varsler → Live Updates. */

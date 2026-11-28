@@ -60,7 +60,7 @@ fun AppViewModel.openQr38() {
 }
 
 private fun qrError38(e: Exception): String = when {
-    e is ApiException && (e.status == 404 || e.status == 405) -> "Serveren har ikke QR-innlogging ennå. Oppdater Homelab-serveren."
+    e is ApiException && (e.status == 404 || e.status == 405) -> "Serveren har ikke QR-innlogging ennå. Oppdater Skjoldlab-serveren."
     e is ApiException && (e.status == 410 || e.status == 409) -> "Koden er utløpt eller brukt. Vis en ny kode på den nye enheten."
     e is ApiException && e.status == 429 -> "For mange forsøk. Vent litt og prøv igjen."
     e is ApiException && (e.status == 401 || e.status == 403) -> "Mobilen må være logget inn for å godkjenne."
@@ -156,7 +156,7 @@ fun AppViewModel.appAuthLink41(uri: Uri): Boolean {
     }
     val a = AppAuth41(client, redirect, state, cc, method, appName41(client))
     p41.appAuthErr = null
-    if (!loggedIn) { p41.appAuthPending = a; message = "Logg inn i Homelab først, så godkjenner du ${a.appName}"; return true }
+    if (!loggedIn) { p41.appAuthPending = a; message = "Logg inn i Skjoldlab først, så godkjenner du ${a.appName}"; return true }
     p41.appAuth = a
     return true
 }
@@ -196,9 +196,9 @@ fun AppViewModel.approveAppAuth41() {
             backToApp41(a.redirect, "code" to code, "state" to a.state)
         } catch (e: CancellationException) { throw e } catch (e: ApiException) {
             s.appAuthErr = when (e.status) {
-                404, 405 -> "Serveren har ikke app-innlogging ennå. Oppdater Homelab-serveren."
+                404, 405 -> "Serveren har ikke app-innlogging ennå. Oppdater Skjoldlab-serveren."
                 400 -> e.message ?: "Ugyldig forespørsel"
-                401, 403 -> "Homelab-appen må være logget inn for å godkjenne."
+                401, 403 -> "Skjoldlab-appen må være logget inn for å godkjenne."
                 else -> "Serverfeil ${e.status}. Prøv igjen."
             }
             Haptics.error()

@@ -95,12 +95,12 @@ fun LoginScreen41(vm: KalVm) {
     val k = LocalK.current
     val s = vm.k41
     LaunchedEffect(Unit) { s.loadWho() }
-    val title = when (s.phase) { "wait" -> "Godkjenn i Homelab"; "err" -> "Fikk ikke logget inn"; "qr" -> "Logg inn med QR-kode"; "approve51" -> "Venter på godkjenning"; else -> "Velkommen til Kalender" }
+    val title = when (s.phase) { "wait" -> "Godkjenn i Skjoldlab"; "err" -> "Fikk ikke logget inn"; "qr" -> "Logg inn med QR-kode"; "approve51" -> "Venter på godkjenning"; else -> "Velkommen til Kalender" }
     val sub = when (s.phase) {
-        "wait" -> "Homelab åpnes og spør om Kalender får logge inn. Du kommer tilbake hit av deg selv."
+        "wait" -> "Skjoldlab åpnes og spør om Kalender får logge inn. Du kommer tilbake hit av deg selv."
         "approve51" -> "Denne enheten er ny for kontoen din."
         "err", "qr" -> ""
-        else -> "Bruk samme konto som i Homelab. Kalendere, bursdager og frister synkes med en gang."
+        else -> "Bruk samme konto som i Skjoldlab. Kalendere, bursdager og frister synkes med en gang."
     }
     // Prompt 89: tannhjul øverst til høyre → Server-arket (samme lagring som Innstillinger → Server), valgt server under knappene.
     val ctx89 = androidx.compose.ui.platform.LocalContext.current
@@ -170,13 +170,13 @@ private fun Start41(vm: KalVm) {
             Box(Modifier.size(42.dp).clip(CircleShape).background(Red), contentAlignment = Alignment.Center) { Tx(n.take(1).uppercase(), man(KType.callout, FontWeight.ExtraBold, Color.White)) }
             Column(Modifier.weight(1f)) {
                 Tx("Fortsett som $n", man(KType.body, FontWeight.Bold, k.bg))
-                Tx("Innlogget i Homelab på denne enheten", man(KType.footnote, FontWeight.Medium, k.bg.copy(alpha = .75f)))
+                Tx("Innlogget i Skjoldlab på denne enheten", man(KType.footnote, FontWeight.Medium, k.bg.copy(alpha = .75f)))
             }
             Chevron(k.bg, 16.dp)
         }
     }
-    Box(Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(26.dp)).background(k.card).border(1.dp, k.line, RoundedCornerShape(26.dp)).tap("Logg inn med Homelab-appen") { s.viaApp() },
-        contentAlignment = Alignment.Center) { Tx("Logg inn med Homelab-appen", man(KType.callout, FontWeight.Bold, k.ink)) }
+    Box(Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(26.dp)).background(k.card).border(1.dp, k.line, RoundedCornerShape(26.dp)).tap("Logg inn med Skjoldlab-appen") { s.viaApp() },
+        contentAlignment = Alignment.Center) { Tx("Logg inn med Skjoldlab-appen", man(KType.callout, FontWeight.Bold, k.ink)) }
     QrButton46(vm)
     Box(Modifier.fillMaxWidth().height(44.dp).tap("Bruk brukernavn og passord") { s.password() }, contentAlignment = Alignment.Center) {
         Tx("Bruk brukernavn og passord", man(KType.subheadline, FontWeight.Bold, k.mut))
@@ -189,7 +189,7 @@ private fun Wait41(vm: KalVm) {
     val s = vm.k41
     Spark(34.dp, true)
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(k.card).padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        listOf("Åpner Homelab", "Godkjenn i Homelab (Face ID / fingeravtrykk)", "Sender deg tilbake til Kalender", "Henter kalenderne dine").forEachIndexed { i, n ->
+        listOf("Åpner Skjoldlab", "Godkjenn i Skjoldlab (Face ID / fingeravtrykk)", "Sender deg tilbake til Kalender", "Henter kalenderne dine").forEachIndexed { i, n ->
             val c = if (i <= s.step) k.ink else k.mut
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Tx(if (i < s.step) "✓" else if (i == s.step) "•" else "·", man(KType.subheadline, FontWeight.Bold, c), Modifier.width(16.dp))
@@ -198,8 +198,8 @@ private fun Wait41(vm: KalVm) {
         }
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Box(Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(22.dp)).border(1.dp, k.line, RoundedCornerShape(22.dp)).tap("Åpne Homelab igjen") { s.viaApp() }, contentAlignment = Alignment.Center) {
-            Tx("Åpne Homelab igjen", man(KType.subheadline, FontWeight.Bold, k.ink))
+        Box(Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(22.dp)).border(1.dp, k.line, RoundedCornerShape(22.dp)).tap("Åpne Skjoldlab igjen") { s.viaApp() }, contentAlignment = Alignment.Center) {
+            Tx("Åpne Skjoldlab igjen", man(KType.subheadline, FontWeight.Bold, k.ink))
         }
         Box(Modifier.weight(1f).height(44.dp).tap("Avbryt") { s.cancel() }, contentAlignment = Alignment.Center) { Tx("Avbryt", man(KType.subheadline, FontWeight.Bold, k.mut)) }
     }
@@ -210,7 +210,7 @@ private fun Err41(vm: KalVm) {
     val k = LocalK.current
     val s = vm.k41
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(k.card).border(1.5.dp, Red, RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = 12.dp)) {
-        Tx(s.err.ifBlank { "Homelab svarte ikke. Sjekk at Homelab-appen er installert og innlogget, og prøv igjen." }, man(KType.subheadline, FontWeight.Medium, k.ink, 19.sp), maxLines = 6)
+        Tx(s.err.ifBlank { "Skjoldlab svarte ikke. Sjekk at Skjoldlab-appen er installert og innlogget, og prøv igjen." }, man(KType.subheadline, FontWeight.Medium, k.ink, 19.sp), maxLines = 6)
     }
     Box(Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(26.dp)).background(k.ink).tap("Prøv igjen") { s.viaApp() }, contentAlignment = Alignment.Center) {
         Tx("Prøv igjen", man(KType.callout, FontWeight.Bold, k.bg))
@@ -298,7 +298,7 @@ fun QrLogin46(vm: KalVm) {
         val head = when (Kal46Qr.phase) { "scanned" -> "Skannet – godkjenn på mobilen"; "err" -> "Fikk ikke laget koden"; else -> "Logg inn med mobilen" }
         Tx(head, man(KType.body, FontWeight.Bold, k.ink).copy(textAlign = TextAlign.Center), maxLines = 2)
         val sub = if (Kal46Qr.phase == "scanned") "Sjekk at tallet ${Kal46Qr.match} også vises på mobilen."
-            else "Skann med Homelab på mobilen: Innstillinger → Enheter og widgets → Logg inn på annen enhet. En innlogget Kalender kan også godkjenne."
+            else "Skann med Skjoldlab på mobilen: Innstillinger → Enheter og widgets → Logg inn på annen enhet. En innlogget Kalender kan også godkjenne."
         Tx(sub, man(KType.subheadline, FontWeight.Medium, k.mut, 18.sp).copy(textAlign = TextAlign.Center), maxLines = 4)
         if (Kal46Qr.phase == "pending") Tx("Koden fornyes om ${Kal46Qr.secondsLeft} s", mono(KType.footnote, k.mut2))
         if (Kal46Qr.phase == "err") {

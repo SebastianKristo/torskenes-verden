@@ -164,7 +164,7 @@ internal fun ClaudeImport43(vm: AppViewModel) {
                     listOf(
                         "claude.ai → Innstillinger → Personvern → Eksporter data (mobil: profil → Innstillinger → Personvern).",
                         "Du får en e-post med lenke, gyldig i 24 timer. Last ned ZIP-fila.",
-                        "Velg den her. Homelab leser conversations.json, projects.json og minnet hvis det ligger med. Alt lagres på hjemmeserveren.",
+                        "Velg den her. Skjoldlab leser conversations.json, projects.json og minnet hvis det ligger med. Alt lagres på hjemmeserveren.",
                         "Minne: Claude → Innstillinger → Minne → Vis og rediger → kopier teksten og lim den inn under hvis den ikke er i ZIP-fila.",
                     ).forEachIndexed { i, t ->
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

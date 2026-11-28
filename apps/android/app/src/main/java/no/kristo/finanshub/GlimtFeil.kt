@@ -36,7 +36,7 @@ fun glimtErr50(status: Int, code: String?, msg: String?, where: String = "reread
             GlimtErr50("Glimt er ikke tilgjengelig akkurat nå. Prøv igjen om litt.", GlimtErrKind50.MODEL)
         missing -> GlimtErr50("Originalbildet finnes ikke lenger. Last opp kvitteringen på nytt.", GlimtErrKind50.MISSING)
         slow -> GlimtErr50("Glimt brukte for lang tid på bildet. Prøv igjen, eller les en mindre versjon.", GlimtErrKind50.SLOW)
-        status == 404 -> GlimtErr50("Serveren kan ikke lese kvitteringen på nytt ennå. Oppdater Homelab.", GlimtErrKind50.OLD_SERVER)
+        status == 404 -> GlimtErr50("Serveren kan ikke lese kvitteringen på nytt ennå. Oppdater Skjoldlab.", GlimtErrKind50.OLD_SERVER)
         status == 0 && m.isNotBlank() -> GlimtErr50(m, GlimtErrKind50.OTHER) // nettverksfeil fra Api.net (allerede forklart)
         else -> GlimtErr50("Noe gikk galt (kode ${c ?: status}).", GlimtErrKind50.OTHER)
     }

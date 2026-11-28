@@ -111,7 +111,7 @@ private fun Smb30Body(vm: AppViewModel) {
 private fun Smb30FindView(vm: AppViewModel) {
     val p = HomelabTheme.colors
     val s = vm.smb30
-    Text("Homelab leter etter NAS-er og PC-er med fildeling (SMB) på hjemmenettet.", color = p.textTertiary, fontSize = HomelabType.callout.fontSize)
+    Text("Skjoldlab leter etter NAS-er og PC-er med fildeling (SMB) på hjemmenettet.", color = p.textTertiary, fontSize = HomelabType.callout.fontSize)
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text("FUNNET PÅ NETTVERKET", color = p.textTertiary, fontFamily = PaperFonts.mono, fontSize = HomelabType.caption.fontSize, letterSpacing = 1.2.sp, modifier = Modifier.weight(1f))
         Smb30Mini(if (s.scanning) "Søker …" else "↻ Søk igjen", !s.scanning) { vm.smbScan30() }

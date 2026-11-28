@@ -167,7 +167,7 @@ internal fun AppViewModel.err87(e: ApiException): String { // prompt 88: brukes 
     val m = e.message.orEmpty().trim()
     return when {
         m.startsWith(Api.TOKEN_REFUSED) || e.status == 401 || e.status == 403 -> mediaErr44(e)
-        e.status == 404 -> "NRK-nedlasteren krever en nyere versjon av Homelab-serveren."
+        e.status == 404 -> "NRK-nedlasteren krever en nyere versjon av Skjoldlab-serveren."
         m.isEmpty() || m.startsWith("Feil ") -> "Fikk ikke kontakt med NRK-nedlasteren"
         else -> m
     }

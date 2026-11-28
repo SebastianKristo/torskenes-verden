@@ -9,7 +9,7 @@
     <string name="sc51_saldo_long">Hva er saldoen?</string>
     <string name="sc51_buss_short">Neste buss</string>
     <string name="sc51_buss_long">Når går bussen?</string>
-    <string name="sc51_disabled">Logg inn i Homelab først</string>
+    <string name="sc51_disabled">Logg inn i Skjoldlab først</string>
 
     <string-array name="sc51_feature_checkin">
         <item>sjekk inn</item>
@@ -36,5 +36,5 @@
 
     <string name="widget_plan51_desc">Planlegging: laveste saldo de neste 30 dagene og hva som trekkes</string>
     <string name="widget_checkin51_desc">Sjekk inn til familien med ett trykk, og «Hent meg»</string>
-    <string name="car51_name">Homelab</string>
+    <string name="car51_name">Skjoldlab</string>
 </resources>

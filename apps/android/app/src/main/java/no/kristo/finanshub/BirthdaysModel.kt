@@ -272,7 +272,7 @@ private const val BD_RETURN = "finanshub://bursdager"
  */
 fun AppViewModel.googleLogin24(ctx: Context) {
     val s = bd24
-    if (s.localOnly) { flash("Google Kalender trenger en nyere Homelab-server"); return }
+    if (s.localOnly) { flash("Google Kalender trenger en nyere Skjoldlab-server"); return }
     if (!s.google.configured) { flash("Google Kalender er ikke satt opp. Administrator legger det inn under Tilkoblinger → Google Kalender."); return }
     val tok = account?.token ?: return
     val root = base.trimEnd('/')
@@ -359,7 +359,7 @@ fun AppViewModel.haSettings24(entityId: String? = null, twoWay: Boolean? = null)
 
 fun AppViewModel.haImport24() {
     val s = bd24
-    if (s.localOnly) { flash("Import fra Home Assistant trenger en nyere Homelab-server"); return }
+    if (s.localOnly) { flash("Import fra Home Assistant trenger en nyere Skjoldlab-server"); return }
     if (s.busy.isNotEmpty()) return
     val ent = s.ha.entityId ?: s.haCals.firstOrNull()?.id
     if (ent == null) { flash("Fant ingen kalender i Home Assistant"); return }
