@@ -75,7 +75,7 @@ function xmlTekster(src) {
   return ut;
 }
 
-const GAMMELT = /Homelab|HOMELAB|[Oo]ppdater homelab\b|homelab-server/;
+const GAMMELT = /Homelab|HOMELAB|Skjold Lab|SKJOLD LAB|[Oo]ppdater homelab\b|homelab-server/;
 
 /**
  * Tillatt-lista: strenger som skal stå som de er, med begrunnelse. Nøkkelen er filen (relativt til apps/android),
@@ -159,4 +159,14 @@ test('Kalender: raden «Skjoldlab» i menyen og «Logg inn med Skjoldlab-appen»
   assert.match(meny, /Tx\("Skjoldlab", man\(KType\.callout, FontWeight\.Bold, k\.ink\)\)/);
   assert.match(meny, /tap\("Tilbake til Skjoldlab", onClick = onClick\)/);
   assert.match(read(join(k, 'ui/Innloggingsskjerm.kt')), /"Logg inn med Skjoldlab-appen"/);
+});
+
+test('Verksted: modulen heter Verksted i synlig tekst, og Glimt forstår fortsatt «Skjold Lab»', () => {
+  assert.match(read(join(APP, 'ui/InnstillingerMeny.kt')), /Moduler\.navn\("skjold", "Verksted"\)/);
+  assert.match(read(join(APP, 'ui/SkjoldPage.kt')), /"Søk i Verksted"/);
+  const glimt = read(join(APP, 'Glimt.kt'));
+  const m = glimt.match(/Triple\(Regex\("([^"]*)"\), "skjold", "Verksted"\)/);
+  assert.ok(m, 'Glimt-snarveien til Verksted');
+  const re = new RegExp(m[1]);
+  for (const q of ['åpne skjold lab', 'gå til verksted', 'vis skuffeskap']) assert.match(q, re, q);
 });

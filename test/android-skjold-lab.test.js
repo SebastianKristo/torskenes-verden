@@ -55,12 +55,13 @@ test('filene finnes, og Skjold Lab er koblet inn i Mer, sidene, tilbake, dyplenk
   assert.match(code('ui/Effekter.kt'), /no\.kristo\.finanshub\.Skjold76\.open,\s*\)\.count \{ it \}/);
   // Fase 6: navnet kommer fra modullisten (shared/schemas/moduler.json), der Skjold Lab har id «skjold».
   assert.match(code('ui/Mer.kt'), /"skjold" -> row\("skjold", m\.navn, "Deler, skuffer og skap"\) \{ vm\.openSkjold76\(\) \}/);
-  assert.equal(JSON.parse(readFileSync(join(ROOT, 'shared/schemas/moduler.json'), 'utf8')).moduler.find((m) => m.id === 'skjold')?.navn, 'Skjold Lab');
+  // Navnebyttet: modulen heter Verksted i synlig tekst. moduler.json (shared/) byttes i en egen gren; begge godtas til den er inne.
+  assert.ok(['Verksted', 'Skjold Lab'].includes(JSON.parse(readFileSync(join(ROOT, 'shared/schemas/moduler.json'), 'utf8')).moduler.find((m) => m.id === 'skjold')?.navn));
   assert.match(code('ui/MerListe.kt'), /"skjold" to "M4 3h16v18H4z/, 'ikon: skuffeskap');
   assert.match(code('AppViewModel.kt'), /"skjold", "deler" -> skjoldLink76\(uri\)/);
   const nav = code('Glimt.kt');
   assert.match(nav, /"skjold" -> openSkjold76\(\)/);
-  assert.ok(nav.indexOf('"skjold", "Skjold Lab"') < nav.indexOf('"kart", "Familie"'), 'Skjold-snarveien før Familie');
+  assert.ok(nav.indexOf('"skjold", "Verksted"') < nav.indexOf('"kart", "Familie"'), 'Skjold-snarveien før Familie');
   assert.match(nav, /navShortcut32b\(t\)\?\.takeIf \{ it\.second != "kart" \|\| !skjoldKnows76\(t\) \}/, '«hvor er M3-skruene?» går til Glimt');
   assert.match(nav, /glimtAnswered76\(t, r\.open, r\.card, r\.tool, r\.intent, r\.results\)/);
   assert.match(code('ui/Glimt.kt'), /glimtSkj76\?\.takeIf \{ it\.first == a\.q \}\?\.let \{ \(_, u\) -> GlimtSkjold76\(vm, u\) \}/);

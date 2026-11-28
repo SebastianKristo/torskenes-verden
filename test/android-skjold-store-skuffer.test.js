@@ -119,7 +119,7 @@ test('filene finnes og er koblet inn (tegning, kart, tilbake, oppsett)', () => {
 test('API-kallene følger CONTRACT81', () => {
   const k = code('SkjoldSpan.kt');
   assert.match(k, /PRESET_ID81 = "skjoldlab3d"/);
-  assert.match(k, /PRESET_NAME81 = "Skjold Lab-hylla \(3D-print\)"/);
+  assert.match(k, /PRESET_NAME81 = "Verksted-hylla \(3D-print\)"/);
   assert.match(k, /put81\("\/cabinets\/\$cabId\/drawers\/\$row\/\$col", JSONObject\(\)\.put\("spanR", spanR\.coerceIn\(1, 4\)\)\.put\("spanC", spanC\.coerceIn\(1, 4\)\)\)/);
   assert.match(k, /post81\("\/cabinets\/\$cabId\/preset", JSONObject\(\)\.put\("id", PRESET_ID81\)\.put\("etasjer", if \(etasjer >= 5\) 5 else 4\)\)/);
   assert.match(k, /post81\("\/cabinets", JSONObject\(\)\.put\("name"[\s\S]*?\.put\("preset", JSONObject\(\)\.put\("id", PRESET_ID81\)\.put\("etasjer"/);
@@ -127,12 +127,12 @@ test('API-kallene følger CONTRACT81', () => {
   assert.match(k, /optJSONArray\("etasjer"\)/, 'options.etasjer');
   assert.match(k, /Kunne ikke lagre: \$\{e\.message/, '409 viser serverens forklaring');
   const u = code('ui/SkjoldSpanViews.kt');
-  assert.match(u, /"Bruk \$PRESET_NAME81"/, 'knappen «Bruk Skjold Lab-hylla (3D-print)»');
+  assert.match(u, /"Bruk \$PRESET_NAME81"/, 'knappen «Bruk Verksted-hylla (3D-print)»');
   assert.match(u, /presetSummary81\(et\)/, 'bekreftelse');
   assert.match(u, /Text\("Bredde"/);
   assert.match(u, /Text\("Høyde"/);
   assert.match(u, /listOf\(1, 2\)\.forEach/, 'enkelt: 1 eller 2');
-  assert.match(u, /Skjold Lab-hylla \(3D\)/);
+  assert.match(u, /Verksted-hylla \(3D\)/);
   assert.match(u, /Egne rader × kolonner/);
 });
 

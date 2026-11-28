@@ -302,7 +302,7 @@ fun AppViewModel.findImages77(q: String) {
     val s = Skjold77
     val query = q.trim()
     s.imgOpen = true; s.imgQ = query; s.imgPick = null; s.imgErr = null
-    if (!s.webImages) { s.imgs = emptyList(); s.imgErr = "«Finn bilder på nett» er slått av. Slå det på under ⚙ i Skjold Lab."; return }
+    if (!s.webImages) { s.imgs = emptyList(); s.imgErr = "«Finn bilder på nett» er slått av. Slå det på under ⚙ i Verksted."; return }
     if (query.isEmpty()) { s.imgs = emptyList(); s.imgErr = "Skriv et navn først, så søker Glimt etter bilder av delen."; return }
     s.imgBusy = true; s.imgs = emptyList()
     launch46 {

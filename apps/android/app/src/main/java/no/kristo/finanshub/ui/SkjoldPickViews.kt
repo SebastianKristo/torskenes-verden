@@ -225,7 +225,7 @@ internal fun Diagnose79(vm: AppViewModel) {
             PLabel("Feilsøk LED")
             PSerif("Hvorfor lyser ikke stripa?", 22.sp)
             if (s.diagSteps.isEmpty() && !s.diagBusy) {
-                Text("Skjold Lab spør WLED om info og tilstand, lyser hele stripa rødt i 3 s med vanlig farge, så én LED blått i 3 s slik appen gjør det, og setter alt tilbake. " +
+                Text("Verksted spør WLED om info og tilstand, lyser hele stripa rødt i 3 s med vanlig farge, så én LED blått i 3 s slik appen gjør det, og setter alt tilbake. " +
                     "Se på stripa mens det skjer.", color = p.textSecondary, fontSize = HomelabType.callout.fontSize)
                 PButton("Start feilsøkingen", Modifier.fillMaxWidth()) { vm.runDiag79() }
             }

@@ -93,7 +93,7 @@ internal fun SkjoldPage76(vm: AppViewModel) {
             Header76(vm)
             when {
                 s.missing -> Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    PSerif("Skjold Lab finnes ikke på serveren ennå", 22.sp)
+                    PSerif("Verksted finnes ikke på serveren ennå", 22.sp)
                     Text("Oppdater Skjoldlab for å få sorteringssystemet for deler.", color = p.textTertiary, fontSize = HomelabType.callout.fontSize)
                     PButton("‹ Tilbake", kind = "line", height = 44.dp) { vm.closeSkjold76() }
                 }
@@ -129,14 +129,14 @@ private fun Header76(vm: AppViewModel) {
     val ctx = LocalContext.current
     Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Pill76(if (s.stack.size > 1) "‹ Tilbake" else "‹ Mer", on = true) { vm.closeSkjold76() }
-        PSerif(when (s.screen) { "part" -> "Del"; "edit" -> if (s.draft?.id == null) "Ny del" else "Endre del"; "cab" -> "Skap"; "setup" -> "Skap-oppsett"; "tidy" -> "Rydd opp"; "leds" -> "LED-oppsett"; "pick" -> "Plukkliste"; "projects" -> "Produkter"; "project" -> "Produkt"; else -> "Skjold Lab" },
+        PSerif(when (s.screen) { "part" -> "Del"; "edit" -> if (s.draft?.id == null) "Ny del" else "Endre del"; "cab" -> "Skap"; "setup" -> "Skap-oppsett"; "tidy" -> "Rydd opp"; "leds" -> "LED-oppsett"; "pick" -> "Plukkliste"; "projects" -> "Produkter"; "project" -> "Produkt"; else -> "Verksted" },
             22.sp, maxLines = 1, modifier = Modifier.weight(1f))
         if (s.screen == "list" || s.screen == "cab") {
             Pill76("Etiketter", on = false) { vm.printLabels76(ctx, if (s.screen == "cab") s.cabId else null) }
             Pill76("+ Ny del", on = false) { vm.newPart76() }
         }
         if (s.screen == "list") Pill76("⋯", on = false, Modifier.semantics { contentDescription = "Flere valg" }) { Skjold77.menuOpen = true }
-        if (s.screen == "edit") Pill76("⚙", on = false, Modifier.semantics { contentDescription = "Innstillinger for Glimt i Skjold Lab" }) { Skjold77.settingsOpen = true; vm.loadAiSettings77() }
+        if (s.screen == "edit") Pill76("⚙", on = false, Modifier.semantics { contentDescription = "Innstillinger for Glimt i Verksted" }) { Skjold77.settingsOpen = true; vm.loadAiSettings77() }
     }
     if (s.offline) Text("Uten nett · viser lagret liste" + (s.cachedAt?.let { " fra " + java.text.SimpleDateFormat("d.M. HH:mm", java.util.Locale("nb", "NO")).format(java.util.Date(it)) } ?: "") + ". Endringer krever nett.",
         color = p.ink, fontSize = HomelabType.footnote.fontSize, modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(p.tertiary).padding(10.dp, 6.dp))
@@ -215,7 +215,7 @@ private fun Search76(vm: AppViewModel) {
                 if (s.q.isEmpty()) Text("Søk etter deler, f.eks. M3, 10k, ESP32", color = p.textTertiary, fontSize = HomelabType.callout.fontSize, maxLines = 1)
                 BasicTextField(s.q, { vm.suggestSkjold76(it) }, singleLine = true, textStyle = TextStyle(color = p.textPrimary, fontSize = HomelabType.callout.fontSize), cursorBrush = SolidColor(p.accent),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { s.suggest = emptyList(); vm.searchSkjold76(now = true) }),
-                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Søk i Skjold Lab" })
+                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Søk i Verksted" })
             }
             if (s.busy) CircularProgressIndicator(color = p.textTertiary, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
             if (s.q.isNotEmpty()) Icon(Icons.Filled.Close, contentDescription = "Tøm søket", tint = p.textTertiary, modifier = Modifier.size(40.dp).clip(CircleShape)
@@ -876,6 +876,6 @@ private fun UndoBar76(vm: AppViewModel, modifier: Modifier) {
 internal fun GlimtSkjold76(vm: AppViewModel, uri: String) {
     Box(Modifier.height(32.dp).clip(CircleShape).background(Color.White.copy(alpha = .14f)).clickable(role = Role.Button) { vm.skjoldLink76(Uri.parse(uri)) }.padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center) {
-        Text("Åpne i Skjold Lab ›", color = Color.White, fontFamily = PaperFonts.sans, fontWeight = FontWeight.Bold, fontSize = HomelabType.footnote.fontSize, maxLines = 1)
+        Text("Åpne i Verksted ›", color = Color.White, fontFamily = PaperFonts.sans, fontWeight = FontWeight.Bold, fontSize = HomelabType.footnote.fontSize, maxLines = 1)
     }
 }

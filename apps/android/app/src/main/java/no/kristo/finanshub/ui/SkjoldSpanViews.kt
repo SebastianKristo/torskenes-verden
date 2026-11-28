@@ -79,7 +79,7 @@ internal fun NewPresetCard81() {
     PCard(Modifier.width(150.dp), onClick = { Haptics.tap(); Skjold81.newAsk = true }) {
         Column(Modifier.height(186.dp).fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
             Text("▦", color = p.accent, fontSize = HomelabType.title2.fontSize)
-            Text("Skjold Lab-hylla (3D)", color = p.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = HomelabType.callout.fontSize, textAlign = TextAlign.Center)
+            Text("Verksted-hylla (3D)", color = p.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = HomelabType.callout.fontSize, textAlign = TextAlign.Center)
             Text("ferdig oppsett med store skuffer", color = p.textTertiary, fontSize = HomelabType.footnote.fontSize, textAlign = TextAlign.Center)
         }
     }
@@ -90,11 +90,11 @@ internal fun NewPresetCard81() {
 internal fun NewPresetAsk81(vm: AppViewModel) {
     val p = HomelabTheme.colors
     val a = Skjold81
-    var name by remember { mutableStateOf("Skjold Lab-hylla") }
+    var name by remember { mutableStateOf("Verksted-hylla") }
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = .4f)).clickable(role = Role.Button, onClickLabel = "Lukk") { a.newAsk = false }, contentAlignment = Alignment.Center) {
         PCard(Modifier.padding(24.dp).widthIn(max = 420.dp), shadow = true) {
             Column(Modifier.clickable(enabled = false) {}.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                PSerif("Nytt skap: Skjold Lab-hylla (3D)", 20.sp)
+                PSerif("Nytt skap: Verksted-hylla (3D)", 20.sp)
                 PField("Navn", name, { name = it })
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("Etasjer", color = p.textTertiary, fontSize = HomelabType.subheadline.fontSize)

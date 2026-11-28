@@ -18,7 +18,7 @@ import org.json.JSONObject
  */
 
 internal const val PRESET_ID81 = "skjoldlab3d"
-internal const val PRESET_NAME81 = "Skjold Lab-hylla (3D-print)"
+internal const val PRESET_NAME81 = "Verksted-hylla (3D-print)"
 
 /** Ett felt i tegningen: anker (rad, kol) og spenn (rader, kolonner), klippet til skapet. */
 data class SkjCell81(val row: Int, val col: Int, val spanR: Int, val spanC: Int) {
@@ -185,11 +185,11 @@ fun AppViewModel.applyPreset81(cabId: String, etasjer: Int, done: () -> Unit = {
 
 /** Nytt skap med forhåndsoppsettet: POST /cabinets {name, preset:{id, etasjer}}. */
 fun AppViewModel.newPresetCab81(name: String, etasjer: Int) = act81 {
-    val raw = post81("/cabinets", JSONObject().put("name", name.trim().ifEmpty { "Skjold Lab-hylla" })
+    val raw = post81("/cabinets", JSONObject().put("name", name.trim().ifEmpty { "Verksted-hylla" })
         .put("preset", JSONObject().put("id", PRESET_ID81).put("etasjer", if (etasjer >= 5) 5 else 4)))
     val c = runCatching { JSONObject(raw).let { it.optJSONObject("cabinet") ?: it } }.getOrNull()?.let { parseCab76(it) }
     Haptics.success()
-    flash("Skjold Lab-hylla er lagt til")
+    flash("Verksted-hylla er lagt til")
     Skjold81.newAsk = false
     c?.id?.let { id ->
         Skjold76.cabId = id; Skjold76.drawer = null

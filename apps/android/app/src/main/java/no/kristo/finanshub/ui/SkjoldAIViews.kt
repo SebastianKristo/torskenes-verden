@@ -287,11 +287,11 @@ internal fun Settings77(vm: AppViewModel) {
         Column(Modifier.fillMaxWidth().widthIn(max = 560.dp).clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)).background(p.surface)
             .clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) {}.navigationBarsPadding().padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            PSerif("Skjold Lab · Glimt", 22.sp)
+            PSerif("Verksted · Glimt", 22.sp)
             Toggle77("Finn bilder på nett", "Søk etter bilder av delen via SearXNG (Wikimedia Commons som reserve). Bildene hentes av serveren.", s.webImages) { vm.putAiSettings77(webImages = it) }
             Toggle77("Foreslå automatisk når jeg tar bilde", "Glimt foreslår navn, kategori og specs når delen får et bilde. Du godtar selv hva som brukes.", s.autoSuggest) { vm.putAiSettings77(autoSuggest = it) }
             LedSettings78(vm) // prompt 78: lys opp skuffen
-            Text("Gjenkjenningen kjører med den lokale modellen (AI-kontroll → Oppgaver → «Skjold Lab · gjenkjenning»).", color = p.textTertiary, fontSize = HomelabType.footnote.fontSize)
+            Text("Gjenkjenningen kjører med den lokale modellen (AI-kontroll → Oppgaver → «Verksted · gjenkjenning»).", color = p.textTertiary, fontSize = HomelabType.footnote.fontSize)
             PButton("Ferdig", Modifier.fillMaxWidth()) { s.settingsOpen = false }
         }
     }
