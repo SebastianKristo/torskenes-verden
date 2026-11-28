@@ -49,7 +49,7 @@ curl -s https://os.dittdomene.no/finans/api/search/ai -H "Authorization: Bearer 
 # → {"answer":"…","hits":[{"type":"tx","txId":123,"description":"Fjordkraft","date":"2026-09-14","amount":-1284,"reason":"…"}]}
 ```
 
-## Homelab (`/api`, sesjon)
+## Skjoldlab (`/api`, sesjon)
 
 | Metode | Sti | Beskrivelse |
 |---|---|---|

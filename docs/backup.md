@@ -148,7 +148,7 @@ og de telles ikke med i «Behold».
 
 **Ny installasjon (ny server, eller alt er slettet):**
 
-1. Installer Homelab OS som vanlig (se [installasjon](installasjon.md)). Bruk gjerne samme `SESSION_SECRET` (eller fila
+1. Installer Skjoldlab OS som vanlig (se [installasjon](installasjon.md)). Bruk gjerne samme `SESSION_SECRET` (eller fila
    `data/session-secret`) som den gamle serveren, ellers kan lagrede integrasjonsnøkler og 2FA i backupen ikke leses.
 2. Åpne serveren i nettleseren og opprett admin i førstegangsoppsettet. På siste steg kan du trykke
    *Har du en backup? Gjenopprett fra fil etter oppsettet*, så går du rett til riktig side.

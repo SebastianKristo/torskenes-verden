@@ -13,7 +13,7 @@ Undertekstene legges inn i fila, og «Følg serien» laster ned nye episoder aut
 ## Slik henger det sammen
 
 ```
-Nettleser / app ──▶ Homelab OS  /api/media/nrk/*  (server/media/nrk.js, samme tilgang som Media)
+Nettleser / app ──▶ Skjoldlab OS  /api/media/nrk/*  (server/media/nrk.js, samme tilgang som Media)
                         │  Bearer-token (bare på serveren)
                         ▼
                     nrk-dl :8020 ──▶ gluetun-nrk ──WireGuard──▶ Proton VPN, Norge ──▶ NRK
@@ -45,11 +45,11 @@ Fasit er «Media NRK.dc.html» (pakke 58). På web ligger kortet «NRK» i full 
 
 Køen oppdateres hvert 2. sekund mens noe lastes ned, ellers hvert 10. sekund, og stopper når fanen ikke vises.
 
-### Bibliotek og episodevalg: Homelab oversetter til katalogen i nrk-dl
+### Bibliotek og episodevalg: Skjoldlab oversetter til katalogen i nrk-dl
 
-Appene og nettsiden snakker bare med Homelab (`/bibliotek`, `/serie?url=` og `episoder` i `POST /jobber`). Homelab oversetter dette til katalog-API-et i nrk-dl:
+Appene og nettsiden snakker bare med Skjoldlab (`/bibliotek`, `/serie?url=` og `episoder` i `POST /jobber`). Skjoldlab oversetter dette til katalog-API-et i nrk-dl:
 
-| Homelab | nrk-dl |
+| Skjoldlab | nrk-dl |
 |---|---|
 | `GET /api/media/nrk/bibliotek` | `GET /api/jobber`, så `GET /api/serie/{sid}` og `GET /api/serie/{sid}/sesong/{navn}` for hver serie |
 | `GET /api/media/nrk/serie?url=…` | `GET /api/serie/{sid}` og sesongene |
@@ -61,10 +61,10 @@ Appene og nettsiden snakker bare med Homelab (`/bibliotek`, `/serie?url=` og `ep
 - **Hvilke serier:** de du følger først, så seriene i jobbene (nyeste først), høyst 25. Serie-id-en leses fra `tv.nrk.no/serie/{sid}` i lenkene. Ferdige film- og radiojobber kommer i tillegg som egne elementer med én rad.
 - **Sesonger og episoder:** bare sesonger NRK har tilgjengelige, høyst de 15 nyeste per serie. `lastetNed` blir `lastet`, `iKo` blir `ko`, og episoder som kan lastes ned blir `mangler`. Episoder som verken er lastet ned, i kø eller tilgjengelige hos NRK, vises ikke.
 - **Mellomlagring:** serien i 10 minutter, sesongene i 60 sekunder (sesongene til en serie hentes på nytt når du har lagt episoder i køen). Høyst 6 kall mot nrk-dl samtidig.
-- **Episodelenker:** hver lenke må inneholde en PRF-id (som `https://tv.nrk.no/program/MSUI22000123`), og serielenken må være `tv.nrk.no/serie/…`. Ellers svarer Homelab 400.
+- **Episodelenker:** hver lenke må inneholde en PRF-id (som `https://tv.nrk.no/program/MSUI22000123`), og serielenken må være `tv.nrk.no/serie/…`. Ellers svarer Skjoldlab 400.
 - **VPN:** katalogen i nrk-dl svarer bare med norsk VPN. Er VPN-en nede, viser biblioteket ferdige filmer og radioprogrammer og har feltet `feil` med forklaringen; detaljen og søket svarer med feilen.
 
-Dette krever at nrk-dl kjører koden fra grenen `nrk-nedlaster` i skjold-proxmox-media (eller main etter at den er flettet inn). Homelab sjekker det med `GET /api/sok?q=`: svarer nrk-dl 404 uten `{feil}`, er den for gammel, og kortet viser «Biblioteket krever en nyere versjon av nrk-dl.». Resten av fanen virker som før, og episodevalg stoppes med 409 i stedet for å laste ned hele serien.
+Dette krever at nrk-dl kjører koden fra grenen `nrk-nedlaster` i skjold-proxmox-media (eller main etter at den er flettet inn). Skjoldlab sjekker det med `GET /api/sok?q=`: svarer nrk-dl 404 uten `{feil}`, er den for gammel, og kortet viser «Biblioteket krever en nyere versjon av nrk-dl.». Resten av fanen virker som før, og episodevalg stoppes med 409 i stedet for å laste ned hele serien.
 
 I appene fyller dyplenken `homelab://media/nrk?url=<nrk-lenke>` ut lenkefeltet i NRK-fanen. Ingenting lastes ned før du trykker «Last ned».
 
@@ -89,7 +89,7 @@ Alt krever innlogging og tilgang til Media. Feil kommer som `{error: "norsk teks
 
 ### Bilde på «Serier du følger»
 
-Homelab legger `bilde` på følg-objektene i `GET /jobber`. Bildet tas fra seriens svar i katalogen (`plakat`, ellers `bilde`) eller fra søketreffet da serien ble fulgt (radio og podkast har ikke `GET /api/serie`). Bilde-adressen huskes per følg-id på serveren (kv `nrk_folg_bilder` hos eieren), så den ikke hentes på nytt. Finnes det ikke noe ennå, hentes serien i bakgrunnen (høyst én gang per 10 minutter per serie), og bildet kommer ved neste oppdatering. Når du slutter å følge en serie, slettes bildet.
+Skjoldlab legger `bilde` på følg-objektene i `GET /jobber`. Bildet tas fra seriens svar i katalogen (`plakat`, ellers `bilde`) eller fra søketreffet da serien ble fulgt (radio og podkast har ikke `GET /api/serie`). Bilde-adressen huskes per følg-id på serveren (kv `nrk_folg_bilder` hos eieren), så den ikke hentes på nytt. Finnes det ikke noe ennå, hentes serien i bakgrunnen (høyst én gang per 10 minutter per serie), og bildet kommer ved neste oppdatering. Når du slutter å følge en serie, slettes bildet.
 
 Et element i biblioteket:
 

@@ -1,7 +1,7 @@
 # oMLX bak AI-gaten (prompt 58)
 
 [oMLX](https://github.com/jundot/omlx) (Apache-2.0) er en MLX-server for Apple silicon med OpenAI-kompatibelt API. Den har tiered
-KV-cache (RAM + SSD) med prefiks-deling, continuous batching, LRU-utkasting og minnevakt. I Homelab er den en **tredje backend i
+KV-cache (RAM + SSD) med prefiks-deling, continuous batching, LRU-utkasting og minnevakt. I Skjoldlab er den en **tredje backend i
 AI-gaten** (`server/ai/gate.js`), ved siden av Ollama og Open WebUI. Den er ikke en egen klient. Køen, tidsgrensene, nye forsøk,
 telemetrien og jobbloggen er de samme.
 
@@ -53,7 +53,7 @@ launchctl bootout gui/$(id -u)/com.local.omlx58             # stopp oMLX helt (t
 - Varig oppsett når oMLX er valgt for Glimt: sett `keep_alive 0` for qwen3:8b i AI-kontroll › Valg (per modell). Da laster Ollama den
   ut så snart køen er tom. Ollama har da bare Chat, embeddings og reserven.
 
-## 3. Homelab-oppsett (admin)
+## 3. Skjoldlab-oppsett (admin)
 
 1. **AI-kontroll › Modeller › «oMLX på Mac mini-en»**: legg inn adresse `http://10.69.1.173:8040` og nøkkelen. Lagre, og trykk Test.
    Test sender «Svar bare med ordet: ok» gjennom gaten. Kortet viser modellene oMLX har. Lastede modeller vises bare hvis oMLX oppgir

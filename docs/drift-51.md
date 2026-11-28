@@ -27,7 +27,7 @@ Varsler (disk snart full, container nede, Ollama eller Mac-OCR svarer ikke) send
 
 ## Selvreparasjon
 
-**Hva det gjør:** hvert minutt sjekkes containerne. Er en container *unhealthy* (Docker-helsesjekken) i to runder på rad, eller *død*, startes den på nytt via Docker-proxyen. Det er den eneste handlingen – proxyen er ikke utvidet. Homelab selv startes aldri på nytt herfra. Maks 3 omstarter per time per container (kan endres til 1–10). Etter 90 sekunder får admin beskjed om den ble frisk.
+**Hva det gjør:** hvert minutt sjekkes containerne. Er en container *unhealthy* (Docker-helsesjekken) i to runder på rad, eller *død*, startes den på nytt via Docker-proxyen. Det er den eneste handlingen – proxyen er ikke utvidet. Skjoldlab selv startes aldri på nytt herfra. Maks 3 omstarter per time per container (kan endres til 1–10). Etter 90 sekunder får admin beskjed om den ble frisk.
 
 Feiler den gjentatte ganger (grensen er nådd, eller 3 omstarter på et døgn), lages et **issue-utkast** med hendelsene og de siste 60 logglinjene. Tokens, nøkler, passord og offentlige IP-er er maskert. Utkastet opprettes **aldri** automatisk.
 
@@ -41,7 +41,7 @@ Feiler den gjentatte ganger (grensen er nådd, eller 3 omstarter på et døgn), 
 
 ## ntfy (selvhostet push)
 
-**Hva det gjør:** varslene Homelab sender (pakker, Familie, Glimt, drift …) går også til ntfy-appen på telefonen, via din egen ntfy-server på hjemmenettet. Hver enhet får sitt eget hemmelige emne. «Hent meg» og kritiske driftsvarsler sendes med høyeste prioritet (også i stille timer for «Hent meg»).
+**Hva det gjør:** varslene Skjoldlab sender (pakker, Familie, Glimt, drift …) går også til ntfy-appen på telefonen, via din egen ntfy-server på hjemmenettet. Hver enhet får sitt eget hemmelige emne. «Hent meg» og kritiske driftsvarsler sendes med høyeste prioritet (også i stille timer for «Hent meg»).
 
 **Hva du gjør (admin, én gang):**
 

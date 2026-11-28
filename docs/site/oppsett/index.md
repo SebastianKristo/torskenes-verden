@@ -1,6 +1,6 @@
 # Oppsett
 
-Alt du trenger for å få Homelab OS opp og gå, holde det oppdatert og gi familien tilgang.
+Alt du trenger for å få Skjoldlab OS opp og gå, holde det oppdatert og gi familien tilgang.
 
 <div class="grid cards" markdown>
 

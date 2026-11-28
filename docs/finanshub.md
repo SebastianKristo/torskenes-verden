@@ -2,7 +2,7 @@
 
 [← Til README](../README.md)
 
-Økonomi er en modul i Homelab (internt «FinansHub»), og ligger på `/finans/`. Den bruker samme stil og lys/mørk-modus som resten av Homelab. På PC vises desktop-grensesnittet med sidemeny, og på telefon og nettbrett vises mobilvisningen, der fanelinja er Økonomis egen meny (Oversikt, Transaksjoner, Budsjett, Faste betalinger og Mer). «‹ Homelab» øverst går tilbake. De native appene snakker med det samme API-et, se [apps/README.md](../apps/README.md).
+Økonomi er en modul i Skjoldlab (internt «FinansHub»), og ligger på `/finans/`. Den bruker samme stil og lys/mørk-modus som resten av Skjoldlab. På PC vises desktop-grensesnittet med sidemeny, og på telefon og nettbrett vises mobilvisningen, der fanelinja er Økonomis egen meny (Oversikt, Transaksjoner, Budsjett, Faste betalinger og Mer). «‹ Skjoldlab» øverst går tilbake. De native appene snakker med det samme API-et, se [apps/README.md](../apps/README.md).
 
 <img src="images/finanshub-oversikt.webp" alt="Økonomi, Oversikt">
 
@@ -98,7 +98,7 @@ Trykk **✦ AI** i søkefeltet og still et spørsmål:
 
 FinansHub henter e-postene i en mappe (også de du har åpnet, så lenge «Lest»-mappen finnes; uten den bare uleste), lager kvitteringsjobber av vedleggene (PDF, JPG, PNG, HEIC) og sender e-poster uten vedlegg (typisk nettbutikker) til AI-en som ren tekst. Jobbene havner i opplastingskøen og gjennomgangskøen som vanlig, merket med avsender og emne. Ferdige e-poster flyttes til «Lest»-mappen.
 
-Proton Mail har ingen offentlig IMAP-server, så alt går gjennom **Proton Mail Bridge** (krever betalt plan: Mail Plus, Unlimited, Duo, Family eller Business). Oppsettet finnes i **Homelab → Innstillinger → Integrasjoner → Proton Mail** og i **FinansHub → Innstillinger → Bank og import**.
+Proton Mail har ingen offentlig IMAP-server, så alt går gjennom **Proton Mail Bridge** (krever betalt plan: Mail Plus, Unlimited, Duo, Family eller Business). Oppsettet finnes i **Skjoldlab → Innstillinger → Integrasjoner → Proton Mail** og i **FinansHub → Innstillinger → Bank og import**.
 
 **1. Start Bridge ved siden av FinansHub** (tjenesten ligger i `docker-compose.yml` som profilen `mail`, og portene publiseres ikke):
 ```bash
@@ -180,7 +180,7 @@ En mappe er hovedsakelig et **dashboard for en bolig**: enebolig, leilighet, hyt
 
 <img src="images/mobil-ios.webp" alt="Økonomi på iPhone">
 
-- **Fanelinje:** Oversikt, Transaksjoner, Budsjett og Faste betalinger, og **Mer** med Sparing og planer, Kontoer og aksjer, Kvitteringer, Boliger, Finn-handler, Rapporter, Glimt og Innstillinger. Homelab-modulene nås fra Homelab-skallet («‹ Homelab»).
+- **Fanelinje:** Oversikt, Transaksjoner, Budsjett og Faste betalinger, og **Mer** med Sparing og planer, Kontoer og aksjer, Kvitteringer, Boliger, Finn-handler, Rapporter, Glimt og Innstillinger. Skjoldlab-modulene nås fra Skjoldlab-skallet («‹ Skjoldlab»).
 - **Skann:** et trykk åpner kameraet, og et langt trykk viser valgene Ta bilde, Bilder og Filer.
 - **Opplasting:** kø med status per fil og en fremdriftspille på forsiden.
 - **Brettbar:** navigasjonsrail med profilbildet nederst til venstre, og liste og detaljer side om side.

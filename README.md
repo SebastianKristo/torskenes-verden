@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.svg" alt="Homelab – Oversikt, Økonomi og mobilapper" width="100%">
+  <img src="docs/assets/banner.svg" alt="Skjoldlab – Oversikt, Økonomi og mobilapper" width="100%">
 </p>
 
 <p align="center">
@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <b>Et selvhostet «operativsystem» for hjemmet.</b> Du får et dashboard for hverdagen, assistenten Glimt som kjører på lokale modeller, en komplett økonomiapp der kvitteringene leses i huset, Media, sorteringssystemet Skjold Lab, og native apper for iPhone, Android, klokke og brettbare telefoner. Alt kjører på din egen server, og nøklene forlater den aldri.
+  <b>Et selvhostet «operativsystem» for hjemmet.</b> Du får et dashboard for hverdagen, assistenten Glimt som kjører på lokale modeller, en komplett økonomiapp der kvitteringene leses i huset, Media, sorteringssystemet Verksted, og native apper for iPhone, Android, klokke og brettbare telefoner. Alt kjører på din egen server, og nøklene forlater den aldri.
 </p>
 
 <p align="center">
@@ -36,13 +36,13 @@
 
 ## 🏠 Hva er dette?
 
-Homelab er én Node-tjeneste (Hono og SQLite) som du kjører i Docker på en Proxmox-LXC, en NAS eller en hvilken som helst Linux-maskin. Den gir deg:
+Skjoldlab er én Node-tjeneste (Hono og SQLite) som du kjører i Docker på en Proxmox-LXC, en NAS eller en hvilken som helst Linux-maskin. Den gir deg:
 
 - **Oversikt** i nettleseren: avganger, vær, skoletimeplan, pakker, familie, gjøremål og mye mer, med modulene samlet i én meny.
 - **Glimt**, assistenten i søkefeltet og i Chat. Den svarer ut fra dine egne data og kjører på en lokal modell.
 - **Økonomi** på `/finans/`: regnskap, kvitteringer, budsjett, Faste betalinger, aksjer, Finn-handler og boliger.
-- **Media** og **Skjold Lab**: Sonarr, Radarr, Prowlarr og qBittorrent på én side, og en sorteringsdatabase for deler der en LED lyser over riktig skuff.
-- **Mobilapper** for iOS (SwiftUI) og Android (Jetpack Compose), med Apple Watch og Wear OS, og en PWA for alle andre. På hjemskjermen heter appen «Homelab».
+- **Media** og **Verksted**: Sonarr, Radarr, Prowlarr og qBittorrent på én side, og en sorteringsdatabase for deler der en LED lyser over riktig skuff.
+- **Mobilapper** for iOS (SwiftUI) og Android (Jetpack Compose), med Apple Watch og Wear OS, og en PWA for alle andre. På hjemskjermen heter appen «Skjoldlab».
 
 Hver bruker har sine egne data. Bare Boliger og Matplan er delt: Boliger med dem du inviterer, og matplanen er felles for husstanden. Alle tekster er på norsk.
 
@@ -59,7 +59,7 @@ Avganger fra Entur i sanntid, vær fra MET/Yr, nyheter fra NRK, VG og E24, strø
 <td width="50%" valign="top">
 
 ### <img src="docs/assets/icons/finans.svg" width="26" align="top"> Økonomi
-Kontoer, transaksjoner, budsjett, Faste betalinger (abonnementer, faste utgifter og planlagte trekk) og rapporter. Kvitteringer leses bare lokalt: teksten hentes med OCR på telefonen, Apple Vision på en Mac eller Tesseract på serveren, og tolkes av en lokal modell. Sky-tjenester brukes ikke til kvitteringer. Kvitteringen matches mot banken og venter på at du trykker **Bokfør**. Økonomi følger temaet du har valgt i Homelab.
+Kontoer, transaksjoner, budsjett, Faste betalinger (abonnementer, faste utgifter og planlagte trekk) og rapporter. Kvitteringer leses bare lokalt: teksten hentes med OCR på telefonen, Apple Vision på en Mac eller Tesseract på serveren, og tolkes av en lokal modell. Sky-tjenester brukes ikke til kvitteringer. Kvitteringen matches mot banken og venter på at du trykker **Bokfør**. Økonomi følger temaet du har valgt i Skjoldlab.
 
 </td>
 </tr>
@@ -80,7 +80,7 @@ Sonarr, Radarr, Prowlarr og qBittorrent på én side, med fanene Nå, Kommer, Bi
 <tr>
 <td valign="top">
 
-### 🗄️ Skjold Lab
+### 🗄️ Verksted
 En personlig sorteringsdatabase for deler. Sett opp skap med rader og skuffer, legg inn deler med bilder, antall, tags og varsel om lavt lager, og søk: «10k» finner «10 kΩ», og svaret viser skap, rad og skuff. **✦ Foreslå** kjenner igjen delen fra et bilde med en lokal modell. Med en LED-stripe og WLED på en ESP32 lyser LED-en over skuffen der delen ligger. I tillegg: plukkliste, produkter med stykkliste og utsjekking, QR-etiketter og CSV. 3D-printfilene til skapet ligger på releasen [«skjoldlab3d»](https://github.com/SebastianKristo/torskenes-verden/releases/tag/skjoldlab3d). Se [3D-modellen](tools/skjoldlab3d/README.md) og [LED-oppsettet](tools/skjoldlab-led/README.md).
 
 </td>
@@ -95,7 +95,7 @@ Mikrofonen i Glimt-søket og Chat sender opptaket til serveren, som gjør det om
 <td valign="top">
 
 ### <img src="docs/assets/icons/studie.svg" width="26" align="top"> Kalender
-Skoletimeplanen fra skolens iCal og Canvas, sammen med Bursdager og Google Kalender. Kortet «Nå» viser timen, rommet og læreren, og «Prøver og frister» har nedtelling. Visningene er År, Måned, Uke, 3 dager, Dag og Liste, med filtrene Familie, Bursdager og Skole, og det finnes widgets på iPhone, Android og Samsung. Kalender er også en egen app for iPhone, Android og Mac, og på iPhone er den bygget inn i Homelab-appen.
+Skoletimeplanen fra skolens iCal og Canvas, sammen med Bursdager og Google Kalender. Kortet «Nå» viser timen, rommet og læreren, og «Prøver og frister» har nedtelling. Visningene er År, Måned, Uke, 3 dager, Dag og Liste, med filtrene Familie, Bursdager og Skole, og det finnes widgets på iPhone, Android og Samsung. Kalender er også en egen app for iPhone, Android og Mac, og på iPhone er den bygget inn i Skjoldlab-appen.
 
 </td>
 <td valign="top">
@@ -157,7 +157,7 @@ Rollene er admin og bruker, og alle har **sine egne data**, også andre admins. 
 <td valign="top">
 
 ### <img src="docs/assets/icons/mobil.svg" width="26" align="top"> Mobilapper
-Papir-design, likt på iOS og Android. På hjemskjermen heter appen «Homelab». Appene har kamera som åpner med én gang, opplastingskø, flere kontoer, biometrisk lås, widgets (også Samsung One UI) og sidelinje på Fold og iPad. I tillegg kommer Apple Watch, Wear OS og Android Auto. På Android kan du bytte app-ikon og app-navn.
+Papir-design, likt på iOS og Android. På hjemskjermen heter appen «Skjoldlab». Appene har kamera som åpner med én gang, opplastingskø, flere kontoer, biometrisk lås, widgets (også Samsung One UI) og sidelinje på Fold og iPad. I tillegg kommer Apple Watch, Wear OS og Android Auto. På Android kan du bytte app-ikon og app-navn.
 
 </td>
 </tr>
@@ -179,7 +179,7 @@ Full backup som JSON, Excel eller CSV. Automatisk og kryptert backup (AES-256-GC
 
 ## 📸 Skjermbilder
 
-> Alle skjermbildene er tatt med `MOCK_DATA=1`, så alle tall, navn og pakker er eksempeldata. Bildene er fra oktober 2026, før de nye navnene i 5.0 (de viser for eksempel «Hjem» og «FinansHub» der det nå står Oversikt og Økonomi). Glimt, Media og Skjold Lab har ikke skjermbilder her ennå.
+> Alle skjermbildene er tatt med `MOCK_DATA=1`, så alle tall, navn og pakker er eksempeldata. Bildene er fra oktober 2026, før de nye navnene i 5.0 (de viser for eksempel «Hjem» og «FinansHub» der det nå står Oversikt og Økonomi). Glimt, Media og Verksted har ikke skjermbilder her ennå.
 
 <details open>
 <summary><b>Desktop (1440 × 900)</b></summary>
@@ -279,19 +279,19 @@ MOCK_DATA=1 npm run dev        # http://localhost:3000, eksempeldata
 
 | Plattform | Fil | Slik installerer du |
 |---|---|---|
-| <img src="docs/assets/icons/mobil.svg" width="20"> **Android** | `FinansHub-<versjon>.apk` | Last ned fra [Releases](https://github.com/SebastianKristo/torskenes-verden/releases), tillat «Installer ukjente apper» for nettleseren eller filbehandleren, og åpne filen. Nye versjoner installeres over den gamle. **Fra 4.x til 5.0:** avinstaller Homelab, Kalender og Wear-appen én gang først, fordi appene har ny signatur (se [android-signering](docs/android-signering.md)). |
+| <img src="docs/assets/icons/mobil.svg" width="20"> **Android** | `FinansHub-<versjon>.apk` | Last ned fra [Releases](https://github.com/SebastianKristo/torskenes-verden/releases), tillat «Installer ukjente apper» for nettleseren eller filbehandleren, og åpne filen. Nye versjoner installeres over den gamle. **Fra 4.x til 5.0:** avinstaller Skjoldlab, Kalender og Wear-appen én gang først, fordi appene har ny signatur (se [android-signering](docs/android-signering.md)). |
 | <img src="docs/assets/icons/mobil.svg" width="20"> **iPhone / iPad** | `FinansHub-<versjon>-unsigned.ipa` | Åpne filen i [AltStore](https://altstore.io), [SideStore](https://sidestore.io) eller [Sideloadly](https://sideloadly.io) med din Apple-ID. Med gratis Apple-ID må signaturen fornyes hver 7. dag. AltStore og SideStore gjør det automatisk. |
 | 📅 **Kalender-appen** | `Kalender-<versjon>.apk`, `Kalender-<versjon>-unsigned.ipa`, `Kalender-<versjon>.dmg` | Egen app for Android, iPhone og Mac. Installeres som appene over. På iPhone trenger du den ikke, se «Kalender i appen» under. |
 | ⌚ **Wear OS** | `HomelabWear-<versjon>.apk` | Egen APK for klokka: Sjekk inn, Hent meg, avganger, handleliste, Glimt med tale og mediekontroll. |
 | ⌚ **Apple Watch** | – | Klokkeappen ligger ikke i IPA-en. Den bygges og kjøres fra Xcode, se [apps/README.md](apps/README.md). |
-| 🌐 **PWA** | – | Åpne `https://<din adresse>/` (Homelab) eller `/finans/` (Økonomi) i Safari eller Chrome og velg «Legg til på Hjem-skjerm». |
+| 🌐 **PWA** | – | Åpne `https://<din adresse>/` (Skjoldlab) eller `/finans/` (Økonomi) i Safari eller Chrome og velg «Legg til på Hjem-skjerm». |
 
-Siste versjon ligger alltid under [Releases](https://github.com/SebastianKristo/torskenes-verden/releases). Filene heter fortsatt `FinansHub-…`, men på hjemskjermen heter appen **Homelab**.
+Siste versjon ligger alltid under [Releases](https://github.com/SebastianKristo/torskenes-verden/releases). Filene heter fortsatt `FinansHub-…`, men på hjemskjermen heter appen **Skjoldlab**.
 
-**TestFlight (iPhone og iPad):** med et betalt Apple Developer-medlemskap kan Homelab og Kalender lastes opp til TestFlight fra GitHub Actions, uten sideloading. Oppsettet står i [docs/testflight.md](docs/testflight.md).
+**TestFlight (iPhone og iPad):** med et betalt Apple Developer-medlemskap kan Skjoldlab og Kalender lastes opp til TestFlight fra GitHub Actions, uten sideloading. Oppsettet står i [docs/testflight.md](docs/testflight.md).
 
 > [!TIP]
-> **Kalender i appen (iPhone):** Homelab-appen har hele Kalender-appen inni seg. Det er nyttig når du sideloader med SideStore og gratis Apple-ID, som bare har plass til tre apper. Bryteren ligger under Innstillinger → «Kalender i appen» og er på fra start. Siri-snarveier og oppdatering i bakgrunnen finnes bare i den frittstående Kalender-appen.
+> **Kalender i appen (iPhone):** Skjoldlab-appen har hele Kalender-appen inni seg. Det er nyttig når du sideloader med SideStore og gratis Apple-ID, som bare har plass til tre apper. Bryteren ligger under Innstillinger → «Kalender i appen» og er på fra start. Siri-snarveier og oppdatering i bakgrunnen finnes bare i den frittstående Kalender-appen.
 
 > [!WARNING]
 > **Apple Health og sideloading:** sideloading-verktøy med gratis Apple-ID kan fjerne HealthKit fra signaturen. Feiler installasjonen, velg «Remove entitlements» i Sideloadly. Appen virker da som vanlig, men den får ikke spørre om tilgang til Apple Health. Under Innstillinger → Enheter og widgets ser du hvorfor. Android bruker Health Connect og har ikke denne begrensningen.
@@ -325,7 +325,7 @@ Gjenoppretting, SMB-backup og migreringer står i [Oppdatering og backup](https:
 | <img src="docs/assets/icons/backup.svg" width="22"> | [Oppdatering og backup](https://github.com/SebastianKristo/torskenes-verden/wiki/Oppdatering-og-backup) | `update.sh`, backup, gjenoppretting, migreringer |
 | <img src="docs/assets/icons/sikkerhet.svg" width="22"> | [Brukere og personvern](https://github.com/SebastianKristo/torskenes-verden/wiki/Brukere-og-personvern) | Roller, egne data per bruker, hva som deles |
 | <img src="docs/assets/icons/mobil.svg" width="22"> | [Mobilapper](https://github.com/SebastianKristo/torskenes-verden/wiki/Mobilapper) | APK/IPA, app-token, widgets, Fold, Kalender i appen, Apple Watch, Wear OS, Apple Health, Health Connect |
-| <img src="docs/assets/icons/api.svg" width="22"> | [Integrasjoner](https://github.com/SebastianKristo/torskenes-verden/wiki/Integrasjoner) | Steg for steg for hver tjeneste, også Media og WLED til Skjold Lab |
+| <img src="docs/assets/icons/api.svg" width="22"> | [Integrasjoner](https://github.com/SebastianKristo/torskenes-verden/wiki/Integrasjoner) | Steg for steg for hver tjeneste, også Media og WLED til Verksted |
 | <img src="docs/assets/icons/finans.svg" width="22"> | [Økonomi (FinansHub)](https://github.com/SebastianKristo/torskenes-verden/wiki/FinansHub) | Kontoer, import, kvitteringer, budsjett, Boliger, AI-søk |
 | <img src="docs/assets/icons/studie.svg" width="22"> | [Kalender og Bursdager](https://github.com/SebastianKristo/torskenes-verden/wiki/Kalender-og-Bursdager) | Skole-iCal, Canvas, Google, widgets |
 | <img src="docs/assets/icons/nettverk.svg" width="22"> | [Sporing](https://github.com/SebastianKristo/torskenes-verden/wiki/Sporing) · [Familie og kart](https://github.com/SebastianKristo/torskenes-verden/wiki/Familie-og-kart) | Pakker, soner, posisjon og helse |
@@ -335,19 +335,19 @@ Gjenoppretting, SMB-backup og migreringer står i [Oppdatering og backup](https:
 
 **Referanse i repoet:** [installasjon](docs/installasjon.md) · [konfigurasjon (alle miljøvariabler)](docs/konfigurasjon.md) · [homelab](docs/homelab.md) · [økonomi](docs/finanshub.md) · [sikkerhet](docs/sikkerhet.md) · [backup](docs/backup.md) · [designsystem](docs/designsystem.md) · [ordliste](docs/ordliste.md) · [api](docs/api.md) · [utvikling](docs/utvikling.md) · [apps](apps/README.md) · [beslutninger](DECISIONS.md) · [endringslogg](CHANGELOG.md)
 
-**Skjold Lab og lokale tjenester:** [3D-modellen](tools/skjoldlab3d/README.md) · [LED over skuffen](tools/skjoldlab-led/README.md) · [mediekontroll](docs/mediekontroll-51.md) · [tale til tekst](docs/nb-whisper-54.md) · [egne stemmer](docs/voxcpm-57.md) · [oMLX](docs/omlx-58.md) · [Mac-OCR](tools/vision-ocr/README.md)
+**Verksted og lokale tjenester:** [3D-modellen](tools/skjoldlab3d/README.md) · [LED over skuffen](tools/skjoldlab-led/README.md) · [mediekontroll](docs/mediekontroll-51.md) · [tale til tekst](docs/nb-whisper-54.md) · [egne stemmer](docs/voxcpm-57.md) · [oMLX](docs/omlx-58.md) · [Mac-OCR](tools/vision-ocr/README.md)
 
 ## 🧱 Teknologi
 
 ```mermaid
 flowchart LR
   subgraph Klienter
-    B[Nettleser<br/>Homelab + Økonomi]
+    B[Nettleser<br/>Skjoldlab + Økonomi]
     P[PWA /finans/]
     I[iOS-app og Apple Watch<br/>SwiftUI]
     A[Android-app og Wear OS<br/>Compose]
   end
-  subgraph Server["Homelab-server (Docker / LXC)"]
+  subgraph Server["Skjoldlab-server (Docker / LXC)"]
     H[Hono på Node 22]
     D[(SQLite<br/>better-sqlite3)]
     F[/data: kvitteringer,<br/>logoer, bakgrunner/]
@@ -356,7 +356,7 @@ flowchart LR
   subgraph Huset["I huset, valgfritt"]
     L[Ollama · oMLX · Mac-OCR<br/>NB-Whisper · VoxCPM]
     M[Sonarr · Radarr · Prowlarr<br/>qBittorrent · Plex · Jellyfin]
-    E[WLED på ESP32<br/>LED i Skjold Lab]
+    E[WLED på ESP32<br/>LED i Verksted]
     HA[Home Assistant]
   end
   subgraph Eksternt
@@ -384,12 +384,12 @@ flowchart LR
 ```
 server/            Hono-app med én mappe per domene (auth, kalender, media, glimt, ai, skjold, sporing, familie, system …)
 server/finans/     Økonomi: database, API, AI, import, søk, aksjer, Boliger, backup
-public/            Homelab-grensesnittet (app.html, js/, css/{tokens,base,layout,components,pages}) og CV
+public/            Skjoldlab-grensesnittet (app.html, js/, css/{tokens,base,layout,components,pages}) og CV
 public/finans/     Økonomi: desktop og mobil-PWA
 apps/android/      Native Android-app (Kotlin, Compose), Kalender-appen, Wear OS og de delte modulene felles og felles-android
 apps/ios/          Native iOS-app (SwiftUI, XcodeGen), Kalender for iPhone og Mac, Apple Watch, HomelabTests
 shared/            API-kontrakten og modullisten (schemas), designtokens (design) og felles testvektorer
-tools/             Tjenestene på Mac-en (OCR, NB-Whisper, VoxCPM, oMLX) og Skjold Lab (3D-modell, LED)
+tools/             Tjenestene på Mac-en (OCR, NB-Whisper, VoxCPM, oMLX) og Verksted (3D-modell, LED)
 deploy/            Proxmox-skript (install.sh, update.sh), Unraid-mal, Proton Mail Bridge
 docs/              Dokumentasjon, skjermbilder, ikoner og dokumentasjonssiden (docs/site)
 test/              node --test, ende-til-ende, tilgjengelighet og skjermbilder
@@ -401,7 +401,7 @@ test/              node --test, ende-til-ende, tilgjengelighet og skjermbilder
 - **Fra internett kreves alltid passord**, og 2FA når det er slått på. En pålitelig enhet slipper passordet bare på hjemmenettet.
 - **Alt er per bruker**, også for administratorer. Unntakene er Boliger, som deles med dem du inviterer, og Matplan, som er felles for husstanden. Ellers deles noe bare når du selv slår det på, for eksempel posisjon i Familie eller en gjøremålsliste.
 - **Nøklene blir på serveren.** Passord hashes med scrypt, TOTP-hemmeligheter og API-nøkler lagres kryptert, og nøkler sendes aldri tilbake til nettleseren eller appene.
-- **Ollama eksponeres aldri mot internett.** Det gjelder også de andre lokale AI-tjenestene og WLED-kontrolleren til Skjold Lab. Bare serveren snakker med dem, på hjemmenettet.
+- **Ollama eksponeres aldri mot internett.** Det gjelder også de andre lokale AI-tjenestene og WLED-kontrolleren til Verksted. Bare serveren snakker med dem, på hjemmenettet.
 - Kvitteringer leses bare lokalt, og med «Finansdata forlater aldri huset» sendes ingen finansdata ut av huset.
 - Bruk Cloudflare Tunnel i stedet for portviderekobling. Detaljene står i [docs/sikkerhet.md](docs/sikkerhet.md).
 

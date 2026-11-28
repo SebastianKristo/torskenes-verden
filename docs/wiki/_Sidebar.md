@@ -16,7 +16,7 @@
 - [Sporing](Sporing)
 - [Familie og kart](Familie-og-kart)
 - [Media](Integrasjoner#media-sonarr-radarr-prowlarr-og-qbittorrent)
-- [Skjold Lab og LED](Integrasjoner#wled-til-skjold-lab)
+- [Verksted og LED](Integrasjoner#wled-til-verksted)
 
 **Referanse**
 - [API](API)

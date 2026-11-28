@@ -6,7 +6,7 @@ Fem nye ting i Android-appen. De bruker server-API-ene fra prompt 51 (sikkerhet,
 
 **Hva det gjør:** appen sender en fast, tilfeldig enhetsnøkkel når du logger inn. Nøkkelen ligger kryptert på telefonen. Logger du inn fra internett på en telefon kontoen ikke har sett før, viser appen **«Venter på godkjenning»** i stedet for å logge inn. Skjermen fortsetter av seg selv når innloggingen er godkjent, og **Avbryt** går tilbake. Appen viser aldri tokenet eller pollnøkkelen.
 
-**Hva du gjør:** åpne Homelab på en enhet som allerede er logget inn, og godkjenn innloggingen der. Du kan trykke på varselet «Ny enhet vil logge inn», eller gå til **Innstillinger › Sikkerhet › Enheter som venter**. Du kan også logge inn hjemme på det lokale nettet, for der trengs ingen godkjenning.
+**Hva du gjør:** åpne Skjoldlab på en enhet som allerede er logget inn, og godkjenn innloggingen der. Du kan trykke på varselet «Ny enhet vil logge inn», eller gå til **Innstillinger › Sikkerhet › Enheter som venter**. Du kan også logge inn hjemme på det lokale nettet, for der trengs ingen godkjenning.
 
 - **Godkjenn** krever fingeravtrykk, ansikt eller PIN. Har telefonen ingen skjermlås, må du godkjenne fra web.
 - **Avvis** krever ingen bekreftelse. Kjenner du ikke igjen enheten, bør du også bytte passord.

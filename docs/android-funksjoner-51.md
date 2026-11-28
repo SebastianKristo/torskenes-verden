@@ -32,7 +32,7 @@ Varslene «Du kjører …» og «Hvem kjører?» åpner siden.
   - **Tøm papirkurven**, som bare sletter filer som er eldre enn 24 timer, og bare etter at du har bekreftet.
 
 ## Felles søk
-- Når du skriver i søkefeltet på **Hjem**, vises de tre beste treffene fra hele Homelab under feltet. **Søk i alt ›** åpner den store søkesiden.
+- Når du skriver i søkefeltet på **Hjem**, vises de tre beste treffene fra hele Skjoldlab under feltet. **Søk i alt ›** åpner den store søkesiden.
 - Søkesiden åpnes også fra profilmenyen (**Søk i alt**) og med `finanshub://sok`. Treffene er gruppert etter type, og ordene som traff er uthevet.
 - Hvert treff kan ha opptil tre handlinger, for eksempel **Fullfør**, **Kopier** eller **Åpne**. Handlinger som sletter noe, spør først.
 - Med tomt felt ser du hurtighandlinger og nylige søk. **Tøm** sletter de nylige søkene.

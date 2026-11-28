@@ -12,7 +12,7 @@ flowchart TB
     TV[testvektorer/]
   end
   subgraph public["public/ (ingen byggesteg)"]
-    APP[app.html + js/*.js<br/>Homelab-skallet, rutene ved behov]
+    APP[app.html + js/*.js<br/>Skjoldlab-skallet, rutene ved behov]
     CSS[css/ tokens · base · layout<br/>components · pages]
     FH[finans/<br/>Økonomi: desktop og mobil]
   end
@@ -75,8 +75,8 @@ server/
   finans/             Økonomi (se tabellen under)
   settings.js ui.js integrations.js mock.js   integrasjonsoppsett, innstillinger per bruker og eksempeldata
 public/
-  app.html js/        Homelab-skallet og én modul per side (rutene i app.js lastes med import())
-  js/lib/             felles hjelpere for Homelab og Økonomi (poll, chunks, dates, viewport)
+  app.html js/        Skjoldlab-skallet og én modul per side (rutene i app.js lastes med import())
+  js/lib/             felles hjelpere for Skjoldlab og Økonomi (poll, chunks, dates, viewport)
   css/                tokens.css (generert), base.css, layout.css, papir-mork.css, components/, pages/
   finans/             Økonomi: core.js (felles), desktop.js, js/ og css/, mobile*.js, sw.js
 shared/
@@ -196,7 +196,7 @@ Bildene i `docs/images/` er tatt med Playwright mot en server med `MOCK_DATA=1`,
 
 ## Web: lasting, henting og service workere
 
-Hjelperne ligger i `public/js/lib/` og brukes av både Homelab og Økonomi (`/assets/js/lib/…`). Ytelsen måles med `npm run test:perf`.
+Hjelperne ligger i `public/js/lib/` og brukes av både Skjoldlab og Økonomi (`/assets/js/lib/…`). Ytelsen måles med `npm run test:perf`.
 
 | Hva | Hvordan |
 |---|---|
@@ -206,15 +206,15 @@ Hjelperne ligger i `public/js/lib/` og brukes av både Homelab og Økonomi (`/as
 | **Lange lister** | `lib/chunks.js` `appendChunks(beholder, antall, (fra, n) => html)`: tegn de første radene, resten ved scroll eller når nettleseren er ledig. Transaksjonene har også `?limit&cursor` → `nextCursor` på serveren. |
 | **Datoer** | `lib/dates.js`: forhåndsvisningen av raske avtaler er serverens tolkning (`POST /api/kalender/quick/parse`); dager i spørsmål tolkes med `POST /api/dates/parse`, helligdager kommer fra `GET /api/dates/holidays`. Web regner ikke ut datoer selv. |
 
-**Service workere.** Det er to, fordi Homelab og Økonomi er to installerbare apper med hver sin scope og hvert sitt push-abonnement: `/sw.js` (scope `/`) og `/finans/sw.js` (scope `/finans/`). Å slå dem sammen ville flytte Økonomis registrering og push-abonnement, så de holdes adskilt, men strategien er den samme:
+**Service workere.** Det er to, fordi Skjoldlab og Økonomi er to installerbare apper med hver sin scope og hvert sitt push-abonnement: `/sw.js` (scope `/`) og `/finans/sw.js` (scope `/finans/`). Å slå dem sammen ville flytte Økonomis registrering og push-abonnement, så de holdes adskilt, men strategien er den samme:
 
 | Forespørsel | Strategi |
 |---|---|
-| Navigasjon (HTML) | Nettet først (`no-store`), siste kopi uten nett. Homelab faller tilbake til skallet `/` |
+| Navigasjon (HTML) | Nettet først (`no-store`), siste kopi uten nett. Skjoldlab faller tilbake til skallet `/` |
 | `/assets/…?v=<build>` | Cachen først (filene endres aldri). Uten nett og uten treff: samme fil uten `?v` fra cachen |
 | `/assets/…` uten `v` | Nettet først (`no-cache`), cachen uten nett |
-| API | Aldri via cachen, unntatt noen lese-API-er i Homelab (`api51-les`, nettet først) og bildene (plakater, bakgrunner: cachen først) |
-| Forhåndscache | Homelab: skallet `/` og de statiske modulene og stilarkene det laster (følger importene ved installasjon). Økonomi: `SHELL`-lista |
+| API | Aldri via cachen, unntatt noen lese-API-er i Skjoldlab (`api51-les`, nettet først) og bildene (plakater, bakgrunner: cachen først) |
+| Forhåndscache | Skjoldlab: skallet `/` og de statiske modulene og stilarkene det laster (følger importene ved installasjon). Økonomi: `SHELL`-lista |
 
 Øk cachenavnet (`os-vNN`, `finanshub-vNN`) når strategien eller forhåndscachen endres.
 

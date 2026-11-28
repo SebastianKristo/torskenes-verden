@@ -1,11 +1,11 @@
-<p align="center"><img src="https://raw.githubusercontent.com/SebastianKristo/torskenes-verden/main/docs/assets/banner.svg?sanitize=true" alt="Homelab OS" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/SebastianKristo/torskenes-verden/main/docs/assets/banner.svg?sanitize=true" alt="Skjoldlab OS" width="100%"></p>
 
-# Homelab OS – wiki
+# Skjoldlab OS – wiki
 
 > [!TIP]
 > Den samme dokumentasjonen finnes som nettside med søk, faner og mørkt tema: **[sebastiankristo.github.io/torskenes-verden](https://sebastiankristo.github.io/torskenes-verden/)**.
 
-Homelab OS er et selvhostet «operativsystem» for hjemmet. Du får **Homelab-dashboardet** i nettleseren, assistenten **Glimt**, økonomiappen **FinansHub** på `/finans/`, **Media**, sorteringssystemet **Skjold Lab**, en **PWA**, og native apper for **iOS** og **Android** med Apple Watch og Wear OS. På hjemskjermen heter appen «Homelab». Alt kjører på én Node-server med SQLite, i Docker på din egen maskin.
+Skjoldlab OS er et selvhostet «operativsystem» for hjemmet. Du får **Skjoldlab-dashboardet** i nettleseren, assistenten **Glimt**, økonomiappen **FinansHub** på `/finans/`, **Media**, sorteringssystemet **Verksted**, en **PWA**, og native apper for **iOS** og **Android** med Apple Watch og Wear OS. På hjemskjermen heter appen «Skjoldlab». Alt kjører på én Node-server med SQLite, i Docker på din egen maskin.
 
 <img src="https://raw.githubusercontent.com/SebastianKristo/torskenes-verden/main/docs/images/hero.webp" alt="Dashboardet og tre telefoner" width="100%">
 
@@ -20,8 +20,8 @@ Homelab OS er et selvhostet «operativsystem» for hjemmet. Du får **Homelab-da
 | koble til Home Assistant, Google, Plex, Mybring og andre | [Integrasjoner](Integrasjoner) |
 | sette opp lokale modeller for Glimt, kvitteringer og tale | [AI og tidsgrenser](AI-og-tidsgrenser) |
 | styre Sonarr, Radarr og nedlastinger fra Media | [Integrasjoner → Media](Integrasjoner#media-sonarr-radarr-prowlarr-og-qbittorrent) |
-| få LED-en over skuffen til å lyse i Skjold Lab | [Integrasjoner → WLED](Integrasjoner#wled-til-skjold-lab) |
-| ha Kalender inni Homelab-appen på iPhone | [Mobilapper → Kalender i appen](Mobilapper#kalender-i-appen-iphone) |
+| få LED-en over skuffen til å lyse i Verksted | [Integrasjoner → WLED](Integrasjoner#wled-til-verksted) |
+| ha Kalender inni Skjoldlab-appen på iPhone | [Mobilapper → Kalender i appen](Mobilapper#kalender-i-appen-iphone) |
 | bruke FinansHub: import, kvitteringer, budsjett og Boliger | [FinansHub](FinansHub) |
 | få skoletimeplanen og bursdager inn | [Kalender og Bursdager](Kalender-og-Bursdager) |
 | spore pakker | [Sporing](Sporing) |
@@ -44,7 +44,7 @@ Homelab OS er et selvhostet «operativsystem» for hjemmet. Du får **Homelab-da
 | **Gjøremål** (tidligere Huskeliste) | Mer → Gjøremål | Private og delte lister med sanntid og Home Assistant To-do |
 | **Mat** | Fanen Mat | Ukeplan, oppskrifter, handleliste. Felles for husstanden. |
 | **Media** | Media-siden på web og i appene | Sonarr, Radarr, Prowlarr og qBittorrent: bibliotek, interaktivt søk, nedlastinger, og styring av avspillinger i Plex og Jellyfin |
-| **Skjold Lab** | Mer → Skjold Lab, og på Hjem | Sorteringsdatabase for deler: skap og skuffer, bilder, søk, forslag fra bilde, LED over skuffen, plukkliste og produkter |
+| **Verksted** | Mer → Verksted, og på Hjem | Sorteringsdatabase for deler: skap og skuffer, bilder, søk, forslag fra bilde, LED over skuffen, plukkliste og produkter |
 | **Domener** | Fanen Domener | Cloudflare-statistikk, oppetid og DNS |
 
 ## Versjon

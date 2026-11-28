@@ -18,7 +18,7 @@ Alle integrasjoner settes opp under **Innstillinger → Integrasjoner**, på web
 - Adresser som `http://192.168.1.20:8123` må kunne nås **fra serveren** (containeren), ikke fra telefonen din.
 
 **Innhold:**
-[Home Assistant](#home-assistant) · [Google Kalender](#google-kalender) · [Skole-iCal og Canvas](#skole-ical-og-canvas) · [Plex og Jellyfin](#plex-og-jellyfin) · [Sonarr og Radarr](#sonarr-og-radarr) · [Media](#media-sonarr-radarr-prowlarr-og-qbittorrent) · [WLED til Skjold Lab](#wled-til-skjold-lab) · [Trading 212](#trading-212) · [IMAP og Proton Mail Bridge](#imap-og-proton-mail-bridge) · [Mybring](#mybring-posten-og-bring) · [PostNord](#postnord) · [ParcelsApp](#parcelsapp) · [Andre transportører](#dhl-ups-og-17track) · [Cloudflare](#cloudflare) · [Entur](#entur-ruter) · [MET/Yr](#metyr) · [AI](#ai-ollama-gemini-groq-og-roboflow) · [Unsplash og Pexels](#unsplash-og-pexels) · [MapTiler og Stadia](#maptiler-og-stadia)
+[Home Assistant](#home-assistant) · [Google Kalender](#google-kalender) · [Skole-iCal og Canvas](#skole-ical-og-canvas) · [Plex og Jellyfin](#plex-og-jellyfin) · [Sonarr og Radarr](#sonarr-og-radarr) · [Media](#media-sonarr-radarr-prowlarr-og-qbittorrent) · [WLED til Verksted](#wled-til-verksted) · [Trading 212](#trading-212) · [IMAP og Proton Mail Bridge](#imap-og-proton-mail-bridge) · [Mybring](#mybring-posten-og-bring) · [PostNord](#postnord) · [ParcelsApp](#parcelsapp) · [Andre transportører](#dhl-ups-og-17track) · [Cloudflare](#cloudflare) · [Entur](#entur-ruter) · [MET/Yr](#metyr) · [AI](#ai-ollama-gemini-groq-og-roboflow) · [Unsplash og Pexels](#unsplash-og-pexels) · [MapTiler og Stadia](#maptiler-og-stadia)
 
 ---
 
@@ -26,8 +26,8 @@ Alle integrasjoner settes opp under **Innstillinger → Integrasjoner**, på web
 
 Brukes til strøm på dashboardet, Huskeliste-synk med To-do-lister, og import og synk av bursdager fra en kalender.
 
-1. I Home Assistant: klikk på **profilen din** nederst til venstre → fanen **Sikkerhet** → **Long-lived access tokens** → **Opprett token**. Kall det «Homelab» og kopier tokenet. Det vises bare én gang.
-2. I Homelab: **Integrasjoner → Home Assistant**.
+1. I Home Assistant: klikk på **profilen din** nederst til venstre → fanen **Sikkerhet** → **Long-lived access tokens** → **Opprett token**. Kall det «Skjoldlab» og kopier tokenet. Det vises bare én gang.
+2. I Skjoldlab: **Integrasjoner → Home Assistant**.
    - **Adresse:** `http://192.168.1.20:8123`
    - **Long-lived token:** tokenet fra steg 1
 3. Trykk **Test**.
@@ -58,13 +58,13 @@ Brukes av **Bursdager** (egen kalender og bursdager fra kontakter) og av **Kalen
 
 ### 1. Lag prosjektet og slå på API-et
 
-1. Gå til [console.cloud.google.com](https://console.cloud.google.com) og lag et nytt prosjekt, for eksempel «Homelab».
+1. Gå til [console.cloud.google.com](https://console.cloud.google.com) og lag et nytt prosjekt, for eksempel «Skjoldlab».
 2. **APIs & Services → Library**, søk etter **Google Calendar API** og trykk **Enable**.
 
 ### 2. Samtykkeskjermen (OAuth consent screen)
 
 1. **APIs & Services → OAuth consent screen** (heter nå også *Google Auth Platform → Branding / Audience*).
-2. **User type:** External. Fyll inn appnavn («Homelab») og e-post for støtte og utvikler.
+2. **User type:** External. Fyll inn appnavn («Skjoldlab») og e-post for støtte og utvikler.
 3. **Scopes / Data access:** legg til
    - `.../auth/calendar.events`
    - `.../auth/calendar.readonly`
@@ -80,7 +80,7 @@ Brukes av **Bursdager** (egen kalender og bursdager fra kontakter) og av **Kalen
    ```
 4. Trykk **Create** og kopier **Client ID** og **Client secret**.
 
-### 4. Legg inn i Homelab (admin)
+### 4. Legg inn i Skjoldlab (admin)
 
 **Integrasjoner → Google Kalender:**
 
@@ -146,11 +146,11 @@ Gir kortet **Media** med «Spilles nå» og «Nylig lagt til», og styring av av
 
 **Jellyfin:**
 1. **Adresse:** `http://192.168.1.20:8096`
-2. **API-nøkkel:** **Kontrollpanel → Avansert → API-nøkler → +**. Kall den «Homelab».
+2. **API-nøkkel:** **Kontrollpanel → Avansert → API-nøkler → +**. Kall den «Skjoldlab».
 3. **Brukernavn:** brukeren «Nylig lagt til» hentes for. Tomt felt bruker den første brukeren.
 4. Trykk **Test**.
 
-**Hvem kan styre avspillinger:** du styrer bare dine egne. Admin kobler hver Homelab-bruker til brukernavnet i Plex og Jellyfin under **Media → Avspilling → «Hvem kan styre avspillinger»**, og kan selv styre alle. Uten kobling kan en vanlig bruker bare se. Kommandoene går fra serveren, så tokenet og nøkkelen blir der. Plex-avspilleren må tillate fjernkontroll. **Stopp** virker likevel, fordi serveren avslutter strømmen.
+**Hvem kan styre avspillinger:** du styrer bare dine egne. Admin kobler hver Skjoldlab-bruker til brukernavnet i Plex og Jellyfin under **Media → Avspilling → «Hvem kan styre avspillinger»**, og kan selv styre alle. Uten kobling kan en vanlig bruker bare se. Kommandoene går fra serveren, så tokenet og nøkkelen blir der. Plex-avspilleren må tillate fjernkontroll. **Stopp** virker likevel, fordi serveren avslutter strømmen.
 
 ---
 
@@ -195,23 +195,23 @@ Trykk **Test** på hver. qBittorrent og Prowlarr er serveroppsett som bare admin
 
 ---
 
-## WLED til Skjold Lab
+## WLED til Verksted
 
-**Skjold Lab** er sorteringsdatabasen for deler: skap med rader og skuffer, deler med bilder, antall og tags, søk som svarer «Hovedskap · Rad 4 · Skuff 2», plukkliste og produkter med stykkliste. Selve Skjold Lab trenger ingen integrasjon. Den er per bruker, og du finner den under Mer og på Hjem.
+**Verksted** er sorteringsdatabasen for deler: skap med rader og skuffer, deler med bilder, antall og tags, søk som svarer «Hovedskap · Rad 4 · Skuff 2», plukkliste og produkter med stykkliste. Selve Verksted trenger ingen integrasjon. Den er per bruker, og du finner den under Mer og på Hjem.
 
-Med en adresserbar LED-stripe over hver skuffrad kan Skjold Lab tenne LED-en over skuffen der delen ligger (**💡 Vis i skapet**). Det styres av en ESP32 med [WLED](https://kno.wled.ge/). Du trenger ikke skrive egen kode.
+Med en adresserbar LED-stripe over hver skuffrad kan Verksted tenne LED-en over skuffen der delen ligger (**💡 Vis i skapet**). Det styres av en ESP32 med [WLED](https://kno.wled.ge/). Du trenger ikke skrive egen kode.
 
 1. **Bygg og koble:** innkjøpsliste, koblingsskjema og strømberegning står i [tools/skjoldlab-led/README.md](https://github.com/SebastianKristo/torskenes-verden/blob/main/tools/skjoldlab-led/README.md).
 2. **Installer WLED** på ESP32 fra install.wled.me, koble den til hjemmenettet og gi den en fast adresse, for eksempel `192.168.1.50`.
 3. **Slå på strømgrensen i WLED** (2000 mA). Den skal alltid være på.
-4. I Skjold Lab: **Skap → velg skapet → 💡 Sett opp lys over skuffene**. Skriv inn WLED-verten og trykk **Sjekk**.
+4. I Verksted: **Skap → velg skapet → 💡 Sett opp lys over skuffene**. Skriv inn WLED-verten og trykk **Sjekk**.
 5. Fyll ut radene, trykk **Test alle**, og bruk **Kalibrer …** hvis en LED står over feil skuff. **Feilsøk LED** tenner hele stripa rødt og så én LED blått, og sier hvor feilen ligger.
 
 - Standard er 30 sekunder lys, og så går stripa tilbake til det den viste før. I plukklista kan opptil 20 skuffer lyse samtidig, hver del i sin farge.
 - **Serveren snakker bare med enheter i hjemmenettet:** en privat IP-adresse, et `.local`- eller `.lan`-navn, eller et lokalt navn uten punktum. Offentlige adresser blir avvist med vilje.
 - **Ikke åpne WLED mot internett.** WLED har ingen innlogging som standard.
 - **3D-print:** skapet, LED-kanalene og elektronikkboksen ligger som ferdige STL- og 3MF-filer på releasen [«skjoldlab3d»](https://github.com/SebastianKristo/torskenes-verden/releases/tag/skjoldlab3d). Modellen og målene er forklart i [tools/skjoldlab3d/README.md](https://github.com/SebastianKristo/torskenes-verden/blob/main/tools/skjoldlab3d/README.md). Mål hylla di før du printer noe stort.
-- **✦ Foreslå** og **Finn bilde** slås av og på under Innstillinger → Moduler → Skjold Lab. Gjenkjenningen kjører på den lokale modellen. Bildesøket sender bare navnet på delen.
+- **✦ Foreslå** og **Finn bilde** slås av og på under Innstillinger → Moduler → Verksted. Gjenkjenningen kjører på den lokale modellen. Bildesøket sender bare navnet på delen.
 
 ---
 
@@ -396,7 +396,7 @@ Groq er en valgfri sky-motor for tekstsvar. Den brukes ikke til kvitteringer.
 **På en Mac mini M4 med 16 GB:**
 
 > [!WARNING]
-> **Ollama skal aldri eksponeres mot internett.** Ollama har ingen innlogging. La den bare lytte på hjemmenettet, og lag aldri portviderekobling, tunnel eller Cloudflare-rute til port 11434. Bare Homelab-serveren skal snakke med den.
+> **Ollama skal aldri eksponeres mot internett.** Ollama har ingen innlogging. La den bare lytte på hjemmenettet, og lag aldri portviderekobling, tunnel eller Cloudflare-rute til port 11434. Bare Skjoldlab-serveren skal snakke med den.
 
 1. Installer Ollama fra [ollama.com](https://ollama.com/download).
 2. La Ollama lytte på hjemmenettet, og start den på nytt:

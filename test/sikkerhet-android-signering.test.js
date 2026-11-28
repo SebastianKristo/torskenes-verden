@@ -100,7 +100,7 @@ test('docs/android-signering.md: nøkkelen er fjernet, hva du må gjøre, avinst
   assert.match(d, /\*\*Den nøkkelen er fjernet\.\*\*/);
   assert.match(d, /scripts\/android-nokkel\.sh/);
   assert.match(d, /Settings → Secrets and variables → Actions/);
-  assert.match(d, /Avinstaller \*\*Homelab\*\*, \*\*Kalender\*\* og \*\*Wear-appen\*\*/);
+  assert.match(d, /Avinstaller \*\*Skjoldlab\*\*, \*\*Kalender\*\* og \*\*Wear-appen\*\*/);
   assert.match(d, /\*\*Ingen release\.\*\*/);
   assert.doesNotMatch(d, /-storepass|-keypass|finanshub-sideload/);
 });

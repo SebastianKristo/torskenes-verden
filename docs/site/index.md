@@ -1,6 +1,6 @@
 ---
 title: Hjem
-description: Homelab OS er et selvhostet «operativsystem» for hjemmet, med dashboard, økonomiappen FinansHub og native apper for iPhone og Android.
+description: Skjoldlab OS er et selvhostet «operativsystem» for hjemmet, med dashboard, økonomiappen FinansHub og native apper for iPhone og Android.
 hide:
   - navigation
   - toc
@@ -11,7 +11,7 @@ hide:
 
 <h1 class="tv-hero__title">Et <em>operativsystem</em> for hjemmet</h1>
 
-<p class="tv-hero__lead">Homelab OS gir deg et dashboard for hverdagen, økonomiappen FinansHub med AI-lesing av kvitteringer, og native apper for iPhone, Android og brettbare telefoner. Alt kjører på din egen server, og nøklene forlater den aldri.</p>
+<p class="tv-hero__lead">Skjoldlab OS gir deg et dashboard for hverdagen, økonomiappen FinansHub med AI-lesing av kvitteringer, og native apper for iPhone, Android og brettbare telefoner. Alt kjører på din egen server, og nøklene forlater den aldri.</p>
 
 <div class="tv-hero__actions" markdown>
 [Kom i gang :material-arrow-right:](oppsett/installasjon.md){ .md-button .md-button--primary }
@@ -161,6 +161,6 @@ Du trenger en Linux-maskin med Docker og Docker Compose. Hele veiledningen, med 
 | lage egne skript, snarveier eller Home Assistant-sensorer | [API](utvikling/api.md) |
 | løse et problem | [Feilsøking og FAQ](feilsoking.md) |
 
-![Homelab-dashboardet i Papir-design og tre telefoner](assets/hero.webp){ .tv-shot loading=lazy }
+![Skjoldlab-dashboardet i Papir-design og tre telefoner](assets/hero.webp){ .tv-shot loading=lazy }
 
 Dokumentasjonen gjelder **4.20.0** og nyere. Se [endringsloggen](https://github.com/SebastianKristo/torskenes-verden/blob/main/CHANGELOG.md) for hva som er nytt.

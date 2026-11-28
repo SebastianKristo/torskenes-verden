@@ -21,8 +21,8 @@ Alle integrasjoner settes opp under **Innstillinger → Integrasjoner**, på web
 
 Brukes til strøm på dashboardet, Huskeliste-synk med To-do-lister, og import og synk av bursdager fra en kalender.
 
-1. I Home Assistant: klikk på **profilen din** nederst til venstre → fanen **Sikkerhet** → **Long-lived access tokens** → **Opprett token**. Kall det «Homelab» og kopier tokenet. Det vises bare én gang.
-2. I Homelab: **Integrasjoner → Home Assistant**.
+1. I Home Assistant: klikk på **profilen din** nederst til venstre → fanen **Sikkerhet** → **Long-lived access tokens** → **Opprett token**. Kall det «Skjoldlab» og kopier tokenet. Det vises bare én gang.
+2. I Skjoldlab: **Integrasjoner → Home Assistant**.
     - **Adresse:** `http://192.168.1.20:8123`
     - **Long-lived token:** tokenet fra steg 1
 3. Trykk **Test**.
@@ -54,13 +54,13 @@ Brukes av **Bursdager** (egen kalender og bursdager fra kontakter) og av **Kalen
 
 ### 1. Lag prosjektet og slå på API-et
 
-1. Gå til [console.cloud.google.com](https://console.cloud.google.com) og lag et nytt prosjekt, for eksempel «Homelab».
+1. Gå til [console.cloud.google.com](https://console.cloud.google.com) og lag et nytt prosjekt, for eksempel «Skjoldlab».
 2. **APIs & Services → Library**, søk etter **Google Calendar API** og trykk **Enable**.
 
 ### 2. Samtykkeskjermen (OAuth consent screen)
 
 1. **APIs & Services → OAuth consent screen** (heter nå også *Google Auth Platform → Branding / Audience*).
-2. **User type:** External. Fyll inn appnavn («Homelab») og e-post for støtte og utvikler.
+2. **User type:** External. Fyll inn appnavn («Skjoldlab») og e-post for støtte og utvikler.
 3. **Scopes / Data access:** legg til
     - `.../auth/calendar.events`
     - `.../auth/calendar.readonly`
@@ -76,7 +76,7 @@ Brukes av **Bursdager** (egen kalender og bursdager fra kontakter) og av **Kalen
     ```
 4. Trykk **Create** og kopier **Client ID** og **Client secret**.
 
-### 4. Legg inn i Homelab (admin)
+### 4. Legg inn i Skjoldlab (admin)
 
 **Integrasjoner → Google Kalender:**
 
@@ -142,7 +142,7 @@ Gir kortet **Media** med «Spilles nå» og «Nylig lagt til». Per bruker.
 **Jellyfin:**
 
 1. **Adresse:** `http://192.168.1.20:8096`
-2. **API-nøkkel:** **Kontrollpanel → Avansert → API-nøkler → +**. Kall den «Homelab».
+2. **API-nøkkel:** **Kontrollpanel → Avansert → API-nøkler → +**. Kall den «Skjoldlab».
 3. **Brukernavn:** brukeren «Nylig lagt til» hentes for. Tomt felt bruker den første brukeren.
 4. Trykk **Test**.
 

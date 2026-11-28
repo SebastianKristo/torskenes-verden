@@ -4,7 +4,7 @@
 Hver modell står bak et feature flag som er **på** som standard. Til en modell er klar (eller hvis den mangler/feiler) brukes
 dagens oppførsel – ingen forespørsel venter på at en modell lastes.
 
-| Modell | Hva den gjør i Homelab | Flagg | Reserve |
+| Modell | Hva den gjør i Skjoldlab | Flagg | Reserve |
 | --- | --- | --- | --- |
 | Eye | Bilder i Glimt-chatten: kvittering/dokument/skjermbilde → OCR-kjeden, foto → visjonsmodellen. Rotasjon rettes før Tesseract. Kvitteringsopplasting får en advarsel hvis bildet er et vanlig foto. | `dal_eye53` | OCR-tetthetsheuristikken og EXIF-rotasjon |
 | Redact | Chat med sky-modell: navn, adresser, e-post, telefon, kontonummer, fødselsnummer o.l. byttes med plassholdere (`[GIVEN_NAME_1]`) før sending, og svaret får originalene tilbake lokalt (også mens det strømmer). Nettsøk: e-post, telefon, kort-/kontonummer og id-numre fjernes fra søkeordene (navn beholdes). | `dal_redact53` | Teksten sendes som før |

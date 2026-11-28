@@ -1,6 +1,6 @@
 # Utvikling
 
-For deg som vil forstå hvordan Homelab OS er bygget, lage egne integrasjoner og skript, eller bidra med kode.
+For deg som vil forstå hvordan Skjoldlab OS er bygget, lage egne integrasjoner og skript, eller bidra med kode.
 
 <div class="grid cards" markdown>
 

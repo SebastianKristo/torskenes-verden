@@ -45,7 +45,7 @@ Valget av standard: på 16 GB skal qwen3:8b kunne ligge lastet i Ollama. GGUF Q8
 `--idle-min` minutter uten bruk (standard 10). GGUF er tregere (RTF ~1,8 på M4 Pro ifølge OpenBMB, pluss lasting), men Glimt-serveren
 cacher lyden i 30 dager, så samme tekst lages bare én gang.
 
-## Koble til i Homelab
+## Koble til i Skjoldlab
 
 **AI-kontroll › VoxCPM (Mac mini)** (bare admin): adresse `http://10.69.1.173:8030` og nøkkelen fra `install.sh`. Adressen må være i
 huset (LAN), nøkkelen lagres kryptert og vises aldri igjen. «Test» lager en kort setning med Nora.
@@ -90,7 +90,7 @@ Mac-tjenestens API står i `tools/voxcpm/README.md`.
 - «VoxCPM er ikke klar»: `voxcpm2-cli` eller GGUF-filene mangler, eller voxcpm/torch er ikke installert – kjør `./install.sh` igjen.
 - Treg første setning: forventet med GGUF (modellen lastes per forespørsel). Bytt til `--engine torch` hvis du har minne nok.
 
-## Fart på Mac mini-en (målt 25.10.2026) og hvordan Homelab bruker den
+## Fart på Mac mini-en (målt 25.10.2026) og hvordan Skjoldlab bruker den
 - **GGUF (standard):** ca. 175 s for 13 s lyd, omtrent 13 ganger tregere enn sanntid. Modellen lastes bare mens den lager lyd (~3 GB).
 - **torch:** enda tregere på 16 GB. Modellen kjører i float32 på MPS (8–9 GB) og presser minnet sammen med qwen3:8b. Ikke anbefalt.
 - Derfor venter opplesning med en gang (nyhetsleseren, «Les høyt», Glimt-svar) **aldri** på VoxCPM. Finnes lyden i cachen, spilles

@@ -82,9 +82,9 @@ for (const file of FILES) {
   });
 }
 
-test('README nevner Skjold Lab og Media', () => {
+test('README nevner Verksted og Media', () => {
   const md = read(join(ROOT, 'README.md'));
-  assert.match(md, /Skjold Lab/);
+  assert.match(md, /Verksted/);
   assert.match(md, /^#{2,4} .*\bMedia\b/m, 'Media skal ha en egen overskrift under Funksjoner');
   for (const w of ['Sonarr', 'Radarr', 'Prowlarr', 'qBittorrent', 'WLED']) assert.ok(md.includes(w), `README mangler ${w}`);
 });

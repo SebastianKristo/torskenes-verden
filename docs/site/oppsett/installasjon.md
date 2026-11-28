@@ -1,6 +1,6 @@
 # Installasjon
 
-Homelab OS er én Node-tjeneste med en SQLite-database i `data/`. Den anbefalte måten å kjøre den på er **Docker Compose**, enten rett på en Linux-maskin eller i en Proxmox-LXC.
+Skjoldlab OS er én Node-tjeneste med en SQLite-database i `data/`. Den anbefalte måten å kjøre den på er **Docker Compose**, enten rett på en Linux-maskin eller i en Proxmox-LXC.
 
 ## Krav
 
@@ -197,7 +197,7 @@ Bruker du egen proxy i stedet for tunnel, husk tre ting:
 Når det ikke finnes noen brukere og `APP_PASSWORD_HASH` er tom, viser `/login` et oppsett i fire steg i stedet for innlogging:
 
 1. **Navnet ditt.** Du blir hovedadmin.
-2. **Navnet på serveren**, for eksempel «Homelab». Det vises i menyen og i appene.
+2. **Navnet på serveren**, for eksempel «Skjoldlab». Det vises i menyen og i appene.
 3. **Brukernavn og passord.** Brukernavnet har 2–32 tegn (a–z, 0–9, `.`, `-`, `_`), og passordet minst 8 tegn.
 4. **Bakgrunn:** Oslo, Vær, Planeter eller Ingen.
 

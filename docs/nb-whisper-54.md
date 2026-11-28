@@ -1,6 +1,6 @@
 # Tale til tekst på norsk og engelsk – NB-Whisper (prompt 54)
 
-Homelab gjør tale om til tekst lokalt i huset. Norsk (bokmål og nynorsk) går til **NB-Whisper** fra Nasjonalbiblioteket
+Skjoldlab gjør tale om til tekst lokalt i huset. Norsk (bokmål og nynorsk) går til **NB-Whisper** fra Nasjonalbiblioteket
 (`NbAiLab/nb-whisper-*`, Apache-2.0) på Mac mini-en. Engelsk går til **Voz** på serveren, så **Phonon** på Mac mini-en, og
 NB-Whisper er siste reserve. Lyden forlater aldri huset og lagres ikke.
 
@@ -9,7 +9,7 @@ NB-Whisper er siste reserve. Lyden forlater aldri huset og lagres ikke.
 - **Glimt-chatten** og **Glimt-søket** (søkefeltet på dashboardet) har en mikrofonknapp. Hold inne for å snakke og slipp for å sende,
   eller trykk én gang for å starte og én gang til for å stoppe (Esc avbryter, maks 60 s). Teksten havner i feltet, og en liten
   merkelapp viser motoren og språket, f.eks. «NB-Whisper (Mac mini) · norsk (bokmål)».
-- Første gang forklarer Homelab hva mikrofonen brukes til før nettleseren spør om lov.
+- Første gang forklarer Skjoldlab hva mikrofonen brukes til før nettleseren spør om lov.
 - Mikrofonen virker bare over **https** (eller localhost). Over http på hjemmenettet sier knappen det i stedet for å feile.
 - **Språket oppdages automatisk** (NB-Whisper ser på de første 30 sekundene). Språket i profilen er bare et hint som brukes når
   deteksjonen er usikker. Bokmål er standard; velg `nn` for nynorsk.
@@ -53,7 +53,7 @@ Vanlige valg:
 ./install.sh --engine cpp                       # whisper.cpp i stedet for MLX
 ./install.sh --cache-dir /Volumes/AI/nb-whisper # modellen på den eksterne disken
 ./install.sh --ip 10.69.1.173 --allow 10.69.1.39
-./install.sh --rotate-key                       # ny nøkkel (oppdater Homelab etterpå)
+./install.sh --rotate-key                       # ny nøkkel (oppdater Skjoldlab etterpå)
 ./install.sh --refresh-model                    # hent og klargjør modellen på nytt
 ./uninstall.sh            # fjern agenten (behold venv, nøkkel og modell)
 ./uninstall.sh --purge    # fjern alt
@@ -63,7 +63,7 @@ tail -f ~/Library/Logs/nb-whisper.log
 Valg av modell: large er mest nøyaktig, men på en Mac mini med 16 GB som også har qwen3:8b (~6 GB) lastet, gir medium best totalopplevelse.
 `small` finnes for svært trangt minne. Bytt når som helst med `./install.sh --model <størrelse>`. Nøkkelen og adressen beholdes.
 
-## Koble til Homelab (admin)
+## Koble til Skjoldlab (admin)
 
 AI-kontroll › Modeller › **Tale til tekst** → lim inn adressen (`http://10.69.1.173:8020`) og nøkkelen → **Lagre** → **Test**.
 Eller i miljøet på serveren (`.env`): `NBWHISPER_URL=http://10.69.1.173:8020` og `NBWHISPER_KEY=…`. Det som lagres i AI-kontroll, vinner.

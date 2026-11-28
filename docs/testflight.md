@@ -6,7 +6,7 @@ må fornyes hver 7. dag.
 
 | App | Target | Bundle-id | Widgets |
 |---|---|---|---|
-| **Homelab** | `FinansHub` | `no.kristo.finanshub` | `FinansHubWidgets` (`no.kristo.finanshub.widgets`), og klokka `HomelabWatch` (`no.kristo.finanshub.watchkitapp`) inni appen |
+| **Skjoldlab** | `FinansHub` | `no.kristo.finanshub` | `FinansHubWidgets` (`no.kristo.finanshub.widgets`), og klokka `HomelabWatch` (`no.kristo.finanshub.watchkitapp`) inni appen |
 | **Kalender** | `Kalender` | `no.kristo.kalender` | `KalenderWidgets` (`no.kristo.kalender.widgets`) |
 | **Kalender for Mac** | `KalenderMac` | `no.kristo.kalender` i TestFlight (universelt kjøp), `no.kristo.kalender.mac` i DMG-en | `KalenderMacWidgets` (`no.kristo.kalender.widgets` i TestFlight) |
 
@@ -40,19 +40,19 @@ Logg inn på [developer.apple.com/account](https://developer.apple.com/account).
 
 ### Push (Live Activities)
 
-TestFlight-bygget av Homelab har push (`aps-environment`). Det legges bare inn i TestFlight-jobben, så de usignerte byggene og sideloading er som før. For at serveren skal kunne starte og oppdatere Live Activities:
+TestFlight-bygget av Skjoldlab har push (`aps-environment`). Det legges bare inn i TestFlight-jobben, så de usignerte byggene og sideloading er som før. For at serveren skal kunne starte og oppdatere Live Activities:
 
 1. developer.apple.com → **Keys** → «+» → kryss av **Apple Push Notifications service (APNs)** → last ned nøkkelen (`.p8`, kan bare lastes ned én gang) og noter **Key ID**.
-2. Homelab → Innstillinger → Tilkoblinger → **APNs**: Team-ID, Nøkkel-ID, nøkkelen og **Miljø: produksjon** (`apns_env`). TestFlight og App Store bruker produksjon; bygg fra Xcode bruker sandbox.
+2. Skjoldlab → Innstillinger → Tilkoblinger → **APNs**: Team-ID, Nøkkel-ID, nøkkelen og **Miljø: produksjon** (`apns_env`). TestFlight og App Store bruker produksjon; bygg fra Xcode bruker sandbox.
 
 Nøkkelen ligger bare på serveren, ikke i GitHub og ikke i appen.
 
 ### Apple Watch
 
 Klokka (`HomelabWatch`) er et eget target i `project.yml`. App Store krever at en klokke-app med følgeapp ligger inne i
-iPhone-appen, så TestFlight-jobben bygger den inn i Homelab-appen (`Watch/FinansHubWatch.app`) før `xcodegen`, og sjekker
-at den er med i arkivet. Den kommer med i den samme TestFlight-builden som Homelab; det trengs ingen egen app i App Store
-Connect. Installer Homelab fra TestFlight på iPhone, så kan klokka installeres fra Watch-appen (eller automatisk). Klokka
+iPhone-appen, så TestFlight-jobben bygger den inn i Skjoldlab-appen (`Watch/FinansHubWatch.app`) før `xcodegen`, og sjekker
+at den er med i arkivet. Den kommer med i den samme TestFlight-builden som Skjoldlab; det trengs ingen egen app i App Store
+Connect. Installer Skjoldlab fra TestFlight på iPhone, så kan klokka installeres fra Watch-appen (eller automatisk). Klokka
 kan også kjøre uten iPhone (`WKRunsIndependentlyOfCompanionApp`). De usignerte byggene legger den ikke i appen, som før.
 
 ### Kalender for Mac
@@ -70,7 +70,7 @@ DMG-en i Releases er uendret og oppdaterer seg selv som før. Ha bare én av dem
 Logg inn på [appstoreconnect.apple.com](https://appstoreconnect.apple.com).
 
 1. **Appene:** Apper → **+** → Ny app, plattform iOS. Lag én for hver:
-   - Navn «Homelab» (eller et ledig navn), bundle-id `no.kristo.finanshub`, SKU f.eks. `homelab`.
+   - Navn «Skjoldlab» (eller et ledig navn), bundle-id `no.kristo.finanshub`, SKU f.eks. `homelab`.
    - Navn «Kalender» (eller et ledig navn), bundle-id `no.kristo.kalender`, SKU f.eks. `kalender`.
    - **Mac:** legg til plattformen **macOS** i den samme appen som Kalender for iPhone (universelt kjøp, f.eks. «Skjold Kalender» med iOS og macOS). TestFlight-jobben gir Mac-appen de samme bundle-id-ene som iPhone-appen (`no.kristo.kalender` og `no.kristo.kalender.widgets`), så builden havner under macOS i den appen. DMG-en i Releases beholder `no.kristo.kalender.mac`. Fra Xcode: sett Product Bundle Identifier på KalenderMac og KalenderMacWidgets til de samme før du arkiverer.
 
@@ -126,7 +126,7 @@ bruker vanlig HTTPS. Da trengs ingen eksportdokumentasjon.
 - **Eksterne testere** (opptil 10 000, hvem som helst med e-postadresse eller en offentlig lenke): appen → TestFlight →
   Ekstern testing → **+**. Den første builden i hver versjon må gjennom Apples beta-gjennomgang (vanligvis under ett døgn).
   Fyll ut «Testinformasjon» (beskrivelse, kontakt-e-post og en demokonto hvis gjennomgangen trenger innlogging). Husk at
-  appene trenger en Homelab-server for å vise noe.
+  appene trenger en Skjoldlab-server for å vise noe.
 - Testerne installerer **TestFlight** fra App Store og åpner invitasjonen. En TestFlight-build virker i 90 dager.
 
 ## Feilsøking

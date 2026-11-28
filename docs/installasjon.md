@@ -2,7 +2,7 @@
 
 [← Til README](../README.md)
 
-Homelab OS er én Node-tjeneste med en SQLite-database i `data/`. Du kan kjøre den rett med Node, i Docker, som en ferdig Proxmox-LXC eller på Unraid.
+Skjoldlab OS er én Node-tjeneste med en SQLite-database i `data/`. Du kan kjøre den rett med Node, i Docker, som en ferdig Proxmox-LXC eller på Unraid.
 
 - [Krav](#krav)
 - [Lokalt (utvikling)](#lokalt-utvikling)

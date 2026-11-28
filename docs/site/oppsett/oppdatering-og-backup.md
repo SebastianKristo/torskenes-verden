@@ -135,11 +135,11 @@ Den finnes tre steder (bare admin):
 
 Fem steg:
 
-1. **Finn server.** Homelab leter etter maskiner med SMB (port 445) på hjemmenettet i noen sekunder. Trykk ↻ for å lete igjen, eller skriv IP-adressen (`192.168.1.20`) eller navnet (`nas.local`).
+1. **Finn server.** Skjoldlab leter etter maskiner med SMB (port 445) på hjemmenettet i noen sekunder. Trykk ↻ for å lete igjen, eller skriv IP-adressen (`192.168.1.20`) eller navnet (`nas.local`).
 2. **Logg inn.** Brukernavn og passord på NAS-en. Domene trengs sjelden. **Gjest** prøver uten passord.
 3. **Velg delt mappe.** Listen viser sharene brukeren har tilgang til. Skjulte admin-shares (`IPC$`, `print$`, `C$` …) vises ikke.
 4. **Velg mappe.** Bla deg ned, gå **‹ Opp**, eller lag en **+ Ny mappe** (for eksempel `homelab`). Trykk **Velg denne mappen**.
-5. **Test og lagre.** Homelab skriver og sletter en liten testfil. Velg om **FinansHub-backup** og/eller **Systembackup** skal bruke disken, og trykk **Lagre**. Til slutt står det for eksempel *Koblet til //nas.local/backup/homelab ✓*.
+5. **Test og lagre.** Skjoldlab skriver og sletter en liten testfil. Velg om **FinansHub-backup** og/eller **Systembackup** skal bruke disken, og trykk **Lagre**. Til slutt står det for eksempel *Koblet til //nas.local/backup/homelab ✓*.
 
 Systembackupen kopierer hver ferdige backup til nettverksdisken etter at den er lagret lokalt. Gamle `bk-*`-filer der slettes etter samme **Behold**-regel som lokalt. Andre filer i mappen røres aldri. Status for siste kopi står under **Hvor**.
 
@@ -151,7 +151,7 @@ Kryptering er ikke påkrevd på eget hjemmenett, men det anbefales. Slå på **K
 
 | Melding | Hva du gjør |
 |---|---|
-| *Fant ikke serveren … er SMB slått på?* | Sjekk adressen og at NAS-en er på. Slå på SMB: Synology **Kontrollpanel → Filtjenester → SMB**, QNAP **Nettverks- og filtjenester → Win/Mac/NFS**, Windows **Innstillinger → Nettverk → Deling**. Homelab og NAS-en må være på samme nett. |
+| *Fant ikke serveren … er SMB slått på?* | Sjekk adressen og at NAS-en er på. Slå på SMB: Synology **Kontrollpanel → Filtjenester → SMB**, QNAP **Nettverks- og filtjenester → Win/Mac/NFS**, Windows **Innstillinger → Nettverk → Deling**. Skjoldlab og NAS-en må være på samme nett. |
 | *Feil brukernavn eller passord* | Bruk en bruker som finnes på NAS-en. Prøv **Gjest** hvis sharen er åpen. |
 | *Ingen tilgang* / *Kan ikke skrive* | Gi brukeren lese- og skrivetilgang til den delte mappen på NAS-en, eller velg en annen mappe. |
 | *Ble ikke enige om SMB-versjon* | Slå på SMB3 (eller minst SMB2) på NAS-en. Veiviseren prøver SMB3 først og SMB2 etterpå. SMB1 støttes ikke. |

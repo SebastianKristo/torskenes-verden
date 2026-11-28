@@ -19,9 +19,9 @@ EOF
 cd ~/models/saluki && ollama create saluki:27b -f Modelfile
 ollama run saluki:27b "Si hei på norsk." --think=false
 ```
-Navnet `saluki:27b` gjenkjennes av Homelab som tenkemodell (tenking slås av der Glimt trenger raske svar).
+Navnet `saluki:27b` gjenkjennes av Skjoldlab som tenkemodell (tenking slås av der Glimt trenger raske svar).
 
-## Bruk i Homelab
+## Bruk i Skjoldlab
 - Modellen dukker opp av seg selv i Chat → Velg modell og i AI-kontroll → Hvem gjør hva, når den er installert.
 - **Ikke gjør den til standard for Glimt før eval er kjørt.** Sammenlign mot qwen3:8b:
   ```sh

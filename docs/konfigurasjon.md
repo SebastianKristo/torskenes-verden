@@ -48,7 +48,7 @@ Tailnet på Nettverk (bare admin) leser tailnetet fra én av to kilder, valgt au
      - /var/run/tailscale:/var/run/tailscale:ro
    ```
 
-   Ingen nøkkel trengs. Homelab bruker bare `GET /localapi/v0/status` og `POST /localapi/v0/ping` (latens). `TAILSCALE_SOCKET` overstyrer stien.
+   Ingen nøkkel trengs. Skjoldlab bruker bare `GET /localapi/v0/status` og `POST /localapi/v0/ping` (latens). `TAILSCALE_SOCKET` overstyrer stien.
 2. **Tailscale-API-et (reserve).** Lag en OAuth-klient under Tailscale → Settings → OAuth clients med scope **`devices:core:read`** (bare lesing), eller en API-nøkkel. Lim inn under **Innstillinger → Tilkoblinger → Tailscale** (lagres kryptert på serveren og sendes aldri til nettleseren eller appene). Kallene går fra serveren til `api.tailscale.com`.
 
 | Innstilling | Miljøvariabel | Standard |
@@ -62,7 +62,7 @@ Tailnet på Nettverk (bare admin) leser tailnetet fra én av to kilder, valgt au
 
 Mangler både socket og nøkkel, svarer `/api/tailscale/*` 503 med «Fant ikke tailscaled.sock – mount /var/run/tailscale eller bruk API-nøkkel».
 
-## Integrasjoner (Homelab)
+## Integrasjoner (Skjoldlab)
 
 Alt her kan også settes i **Innstillinger → Integrasjoner**.
 
@@ -98,7 +98,7 @@ Kan også settes i **FinansHub → Innstillinger**.
 
 ## Innstillinger i grensesnittet
 
-### Homelab → Innstillinger
+### Skjoldlab → Innstillinger
 | Fane | Innhold |
 |---|---|
 | **Utseende** | Bakgrunn (Måne, Jorda, Saturn, Oslo, Vær, eget bilde, ingen), søkebar-stil, topplinje (avstand, fanebredde, «✥ Flytt elementer»), nyhetsbar (vis, hastighet 1–10, pause ved hover), verdenskart i Domener |

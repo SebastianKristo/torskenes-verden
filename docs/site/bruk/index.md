@@ -1,8 +1,8 @@
 # Bruk
 
-Slik bruker du modulene i Homelab OS. Hver bruker har sine egne data i alle modulene, se [Brukere og personvern](../oppsett/brukere-og-personvern.md).
+Slik bruker du modulene i Skjoldlab OS. Hver bruker har sine egne data i alle modulene, se [Brukere og personvern](../oppsett/brukere-og-personvern.md).
 
-![Homelab-dashboardet med avganger, vær, kalender og pakker](../assets/homelab-dashboard.webp){ .tv-shot loading=lazy }
+![Skjoldlab-dashboardet med avganger, vær, kalender og pakker](../assets/homelab-dashboard.webp){ .tv-shot loading=lazy }
 
 <div class="grid cards" markdown>
 

@@ -30,10 +30,10 @@ Kort om hva som er nytt på serveren, og hva du må gjøre. API-formene står i 
 
 ## Brief
 - `GET /api/brief52` gir kortene for den som er logget inn: Dagens fokus, Min reise, Huskeliste, Regninger, Klær, Nytt i kveld,
-  Homelab, Domener og Aksjer. Admin får alt. Homelab, Domener og Aksjer vises bare for admin og de admin gir tilgang.
+  Skjoldlab, Domener og Aksjer. Admin får alt. Skjoldlab, Domener og Aksjer vises bare for admin og de admin gir tilgang.
   Barn får ikke Regninger eller Media.
 - Admin velger barn og tilgang med `PUT /api/admin/brief52/access {"children":[…], "homelab":[…], "domains":[…], "stocks":[…]}` (bruker-id-er).
-- «Start» på Homelab-kortet (bare admin) starter en stoppet tjeneste eller starter en tjeneste med feil på nytt via Docker-proxyen.
+- «Start» på Skjoldlab-kortet (bare admin) starter en stoppet tjeneste eller starter en tjeneste med feil på nytt via Docker-proxyen.
 
 ## «Nytt i versjon»
 - Endringsloggen gis som punkter med overskrift og kort tekst. Interne merknader som «prompt 51» vises ikke.

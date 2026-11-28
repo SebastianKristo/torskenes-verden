@@ -11,7 +11,7 @@ docker compose ps                             # kjører containerne?
 Integrasjoner har **Test**-knapper i Innstillinger → Integrasjoner, som viser nøyaktig hva som er galt. AI-feil står under Innstillinger → AI → Jobber, og i AI-loggen i FinansHub.
 
 **Innhold:**
-[Google: private IP](#google-device_id-and-device_name-are-required-for-private-ip) · [Apple Health](#apple-health-dukker-ikke-opp) · [AI-søk stopper etter 30 s](#ai-søket-stopper-etter-30-s) · [Android krasjer](#android-appen-krasjer-ved-oppstart) · [Kart 403](#kartet-er-grått-eller-viser-403) · [Familie-deling av](#familie-viser-ingen-etter-oppdateringen) · [Ukjent integrasjon](#ukjent-integrasjon) · [Media](#media-ingenting-lastes-ned) · [Skjold Lab-LED](#skjold-lab-led-en-lyser-ikke) · [Tale til tekst](#mikrofonen-virker-ikke) · [PostNord](#postnord-uten-organisasjonsnummer) · [Andre feil](#andre-vanlige-feil)
+[Google: private IP](#google-device_id-and-device_name-are-required-for-private-ip) · [Apple Health](#apple-health-dukker-ikke-opp) · [AI-søk stopper etter 30 s](#ai-søket-stopper-etter-30-s) · [Android krasjer](#android-appen-krasjer-ved-oppstart) · [Kart 403](#kartet-er-grått-eller-viser-403) · [Familie-deling av](#familie-viser-ingen-etter-oppdateringen) · [Ukjent integrasjon](#ukjent-integrasjon) · [Media](#media-ingenting-lastes-ned) · [Verksted-LED](#verksted-led-en-lyser-ikke) · [Tale til tekst](#mikrofonen-virker-ikke) · [PostNord](#postnord-uten-organisasjonsnummer) · [Andre feil](#andre-vanlige-feil)
 
 ---
 
@@ -26,7 +26,7 @@ Integrasjoner har **Test**-knapper i Innstillinger → Integrasjoner, som viser 
 1. Gjør serveren tilgjengelig på et domene med https, for eksempel med Cloudflare Tunnel, se [Installasjon](Installasjon#cloudflare-tunnel-anbefalt).
 2. I Google Cloud Console → Credentials → OAuth-klienten: legg til
    `https://os.example.no/api/birthdays/google/callback` under **Authorized redirect URIs**.
-3. I Homelab → Integrasjoner → Google Kalender: sett **Omdirigerings-URI** til den samme adressen, eller la feltet stå tomt.
+3. I Skjoldlab → Integrasjoner → Google Kalender: sett **Omdirigerings-URI** til den samme adressen, eller la feltet stå tomt.
 4. Åpne **`https://os.example.no`** (ikke IP-adressen) og logg inn med Google derfra.
 
 Får du «redirect_uri_mismatch», er adressen i Google Cloud ikke nøyaktig lik den serveren sender. Sjekk `https`, domenet og at det ikke er `/` på slutten.
@@ -72,7 +72,7 @@ Nå kjøres lange søk som jobb med fremdrift og Avbryt. Se [AI og tidsgrenser](
 
 **Årsak:** oppstartskoden brukte deler av appen som ikke var klare ennå. Det er **rettet i 4.13.0**.
 
-**Løsning:** installer siste APK fra [Releases](https://github.com/SebastianKristo/torskenes-verden/releases) over den gamle. Har du en versjon signert med den gamle nøkkelen fra repoet (før nøkkelbyttet i Fase 0b), avinstaller Homelab, Kalender og Wear først (se `docs/android-signering.md`).
+**Løsning:** installer siste APK fra [Releases](https://github.com/SebastianKristo/torskenes-verden/releases) over den gamle. Har du en versjon signert med den gamle nøkkelen fra repoet (før nøkkelbyttet i Fase 0b), avinstaller Skjoldlab, Kalender og Wear først (se `docs/android-signering.md`).
 
 Krasjer den fortsatt? Hent loggen med en PC:
 
@@ -141,9 +141,9 @@ Detaljene står i [docs/media-nedlasting-50.md](https://github.com/SebastianKris
 
 ---
 
-## Skjold Lab: LED-en lyser ikke
+## Verksted: LED-en lyser ikke
 
-1. Åpne **Skjold Lab → Skap → velg skapet → 💡 Sett opp lys over skuffene**, og trykk **Sjekk** ved WLED-verten.
+1. Åpne **Verksted → Skap → velg skapet → 💡 Sett opp lys over skuffene**, og trykk **Sjekk** ved WLED-verten.
 2. Kjør **Feilsøk LED**. Veiviseren tenner hele stripa rødt og så én LED blått, og sier om feilen ligger i oppsettet eller i kalibreringen.
 
 | Symptom | Årsak og løsning |

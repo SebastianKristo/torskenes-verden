@@ -1,16 +1,16 @@
 # Arkitektur
 
-Homelab OS er **én Node-tjeneste** med en SQLite-database i `data/`. Nettsidene er vanlige ES-moduler uten byggesteg, og de native appene snakker med det samme JSON-API-et som nettsiden.
+Skjoldlab OS er **én Node-tjeneste** med en SQLite-database i `data/`. Nettsidene er vanlige ES-moduler uten byggesteg, og de native appene snakker med det samme JSON-API-et som nettsiden.
 
 ```mermaid
 flowchart LR
   subgraph Klienter
-    B[Nettleser<br/>Homelab + FinansHub]
+    B[Nettleser<br/>Skjoldlab + FinansHub]
     P[PWA /finans/]
     I[iOS-app<br/>SwiftUI]
     A[Android-app<br/>Compose]
   end
-  subgraph Server["Homelab-server (Docker eller LXC)"]
+  subgraph Server["Skjoldlab-server (Docker eller LXC)"]
     H[Hono på Node 22]
     D[(SQLite<br/>better-sqlite3)]
     U[updater<br/>Docker-socket]
@@ -50,7 +50,7 @@ server/
   system-update.js    Oppdatering fra appen (/api/system/update)
   finans/             FinansHub: routes.js, db.js, ai.js, search.js, backup.js …
 public/
-  app.html js/ css/   Homelab, én modul per fane
+  app.html js/ css/   Skjoldlab, én modul per fane
   finans/             FinansHub: desktop, mobil-PWA og service worker
 apps/android/ apps/ios/   native apper
 deploy/               proxmox/install.sh, proxmox/update.sh, unraid/, updater/

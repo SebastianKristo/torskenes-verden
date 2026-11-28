@@ -1,6 +1,6 @@
 # Mobilapper
 
-Det finnes tre måter å bruke Homelab OS på telefonen:
+Det finnes tre måter å bruke Skjoldlab OS på telefonen:
 
 | | Hva | Når |
 |---|---|---|
@@ -24,7 +24,7 @@ Alle tre har samme Papir-design og snakker med det samme API-et.
 2. Åpne filen. Android spør om du vil tillate **«Installer ukjente apper»** for nettleseren eller filbehandleren. Slå det på for den appen.
 3. Trykk **Installer**.
 
-**Oppdatering:** last ned den nye APK-en og installer over den gamle. Dataene beholdes. Er appene signert med den gamle nøkkelen fra repoet (før nøkkelbyttet), må du avinstallere Homelab, Kalender og Wear én gang først, fordi APK-ene nå signeres med en egen nøkkel som ikke ligger i repoet.
+**Oppdatering:** last ned den nye APK-en og installer over den gamle. Dataene beholdes. Er appene signert med den gamle nøkkelen fra repoet (før nøkkelbyttet), må du avinstallere Skjoldlab, Kalender og Wear én gang først, fordi APK-ene nå signeres med en egen nøkkel som ikke ligger i repoet.
 
 ## Installere på iPhone og iPad (IPA)
 
@@ -123,7 +123,7 @@ Dukker ikke Apple Health opp, er HealthKit fjernet ved sideloading. Se advarsele
 
 1. Android 14 og nyere har Health Connect innebygd (Innstillinger → Sikkerhet og personvern → Personvern → Health Connect). På Android 13 og eldre installerer du **Health Connect** fra Play Butikk.
 2. La appen som samler dataene dine (Samsung Health, Google Fit, Garmin og lignende) skrive til Health Connect.
-3. I Homelab-appen: **Innstillinger → App → Helse og posisjon → Be om tilgang**, og velg datatyper.
+3. I Skjoldlab-appen: **Innstillinger → App → Helse og posisjon → Be om tilgang**, og velg datatyper.
 
 Slår du av hovedbryteren, slettes helsedataene dine på serveren. Helse deles med familien bare når du har slått på deling, se [Familie og kart](../bruk/familie-og-kart.md).
 

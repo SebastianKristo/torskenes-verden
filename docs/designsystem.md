@@ -1,6 +1,6 @@
 # Designsystem – tokens
 
-Alle designverdier i Homelab (farger, skrift, avstander, radier, skygger, lag og bevegelse) har én kilde:
+Alle designverdier i Skjoldlab (farger, skrift, avstander, radier, skygger, lag og bevegelse) har én kilde:
 **`shared/design/tokens.json`**. Et skript genererer plattformkoden fra den, så web, iOS og Android får de samme verdiene.
 
 > **Regelen:** aldri hex, px-størrelser eller egne skalaer i komponentkode. Finnes ikke verdien som token, legg til et token.
@@ -24,7 +24,7 @@ Da kan verdien endres ett sted, og mørk modus, glass og økt kontrast får hver
 
 - **Stil** er et appvalg (Papir eller Glass). **Modus** følger systemet eller brukerens valg (lys/mørk/system).
 - Glass har bare mørk modus i dag (Q13). `glass.lys` er et alias (`"$alias": "papir.lys"`), så lys modus i glass gir lyst papir.
-- Økonomi følger Homelabs stil og modus (Q15): `mork` = Papir mørk, `glod` = Glass. Kalender på web følger også Homelab-modusen (Q14).
+- Økonomi følger Homelabs stil og modus (Q15): `mork` = Papir mørk, `glod` = Glass. Kalender på web følger også Skjoldlab-modusen (Q14).
 - Fargene `textSecondary`, `textTertiary` og `line` har egne verdier ved **økt kontrast** (`highContrast`).
 
 ## Fargetokens
@@ -115,7 +115,7 @@ Verdiene velges av attributtene som allerede settes på `<html>` (av `hl-boot.js
 
 `data-kal-theme` (Kalenders eget lys/mørk) er ikke med: etter Q14 skal Kalender følge felles stil og modus.
 
-**Økonomi på mobil-web** (`public/finans/css/mobile.css`) har egne farger for lys og mørk modus (`--pp-*` og `--m3-*`, satt av `applyPaper` i `mobile-theme.js`). `<html>` står alltid i `data-theme="lys"` der (`main.js`), så `--ds-*` er Papir lys-verdiene: de brukes for farger som er de samme i begge modusene (for eksempel aksentrødt på et lyst ark) og i regler som bare gjelder lys modus. Regler for mørk modus (`.m.papir.pd …`) bruker `--pp-*`. Når mobilvisningen en gang følger `data-theme` som resten av Homelab, må disse reglene gås gjennom.
+**Økonomi på mobil-web** (`public/finans/css/mobile.css`) har egne farger for lys og mørk modus (`--pp-*` og `--m3-*`, satt av `applyPaper` i `mobile-theme.js`). `<html>` står alltid i `data-theme="lys"` der (`main.js`), så `--ds-*` er Papir lys-verdiene: de brukes for farger som er de samme i begge modusene (for eksempel aksentrødt på et lyst ark) og i regler som bare gjelder lys modus. Regler for mørk modus (`.m.papir.pd …`) bruker `--pp-*`. Når mobilvisningen en gang følger `data-theme` som resten av Skjoldlab, må disse reglene gås gjennom.
 
 **iOS og Mac** (`apps/ios/Shared/DesignTokens.swift` + `DesignTokens.xcassets`, med i FinansHub, FinansHubWidgets, Kalender, KalenderWidgets, KalenderMac og KalenderMacWidgets):
 

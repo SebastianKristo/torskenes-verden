@@ -33,7 +33,7 @@ Modellen velges per samtale, og siste valg blir standard for nye samtaler. Under
 
     ---
 
-    Persona (Standard, Økonomi, Homelab, Norsklærer), egen systemprompt, temperatur, top P og kontekstlengde. Tema **Papir** eller **Nøytral**.
+    Persona (Standard, Økonomi, Skjoldlab, Norsklærer), egen systemprompt, temperatur, top P og kontekstlengde. Tema **Papir** eller **Nøytral**.
 
 -   :material-message-reply-text-outline:{ .lg } **Meldinger**
 
@@ -75,7 +75,7 @@ En administrator kan koble Chat til **Open WebUI** under **Innstillinger → AI 
 | | Uten Open WebUI | Med Open WebUI |
 |---|---|---|
 | Motorer | Ollama, Gemini og Groq direkte | Det Open WebUI har satt opp |
-| Historikk | Lagres hos Homelab OS | Lagres fortsatt hos Homelab OS, per bruker |
+| Historikk | Lagres hos Skjoldlab OS | Lagres fortsatt hos Skjoldlab OS, per bruker |
 | Kunnskapsbase | Filer du laster opp i Chat | Også dokumentene i Open WebUI |
 | Nettsøk | – | Via Open WebUI (for eksempel SearXNG) |
 | Tale til tekst | Nettleserens talegjenkjenning der den finnes | Whisper i Open WebUI |

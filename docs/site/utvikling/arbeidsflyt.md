@@ -1,6 +1,6 @@
 # Prompt og designhandoff
 
-Homelab OS bygges i runder. Ønskene skrives ned ordrett, blir til et design, og deretter til en pakke med oppgaver som Claude Code bygger etter. Alt ligger i [`design_handoff_homelab/`](https://github.com/SebastianKristo/torskenes-verden/tree/main/design_handoff_homelab).
+Skjoldlab OS bygges i runder. Ønskene skrives ned ordrett, blir til et design, og deretter til en pakke med oppgaver som Claude Code bygger etter. Alt ligger i [`design_handoff_homelab/`](https://github.com/SebastianKristo/torskenes-verden/tree/main/design_handoff_homelab).
 
 ```mermaid
 flowchart LR

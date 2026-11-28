@@ -3,9 +3,9 @@
 ## Hva det gjør
 - **Spilles nå** (Media › Avspilling på web/PWA, iPhone, Apple Watch, Wear OS og Android Auto) har knapper for
   pause/spill av, forrige, neste, spol 30 s tilbake/frem, stopp og volum (der avspilleren støtter det).
-- Kommandoene går fra Homelab-serveren til Plex og Jellyfin via deres egne API-er. Nøklene blir på serveren.
+- Kommandoene går fra Skjoldlab-serveren til Plex og Jellyfin via deres egne API-er. Nøklene blir på serveren.
 - **Hvem kan styre hva:** du styrer dine egne avspillinger; en administrator kan styre alle (og får spørsmål før han
-  stopper noe for en annen). Hva som er «dine» avgjøres bare av koblingen en administrator har satt (Homelab-bruker →
+  stopper noe for en annen). Hva som er «dine» avgjøres bare av koblingen en administrator har satt (Skjoldlab-bruker →
   Plex-/Jellyfin-/Audiobookshelf-brukernavn). Uten kobling kan en vanlig bruker bare se, ikke styre. Navnet du selv setter i
   «I kveld» brukes bare til forslag, aldri til tilgang.
 - **Lydbøker og podkaster:** åpne lytteøkter i Audiobookshelf vises med fremdrift («Lydbøker og podkaster nå»). Audiobookshelf

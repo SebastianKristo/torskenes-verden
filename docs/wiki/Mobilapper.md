@@ -1,6 +1,6 @@
 # Mobilapper
 
-Det finnes tre måter å bruke Homelab OS på telefonen:
+Det finnes tre måter å bruke Skjoldlab OS på telefonen:
 
 | | Hva | Når |
 |---|---|---|
@@ -8,13 +8,13 @@ Det finnes tre måter å bruke Homelab OS på telefonen:
 | **iOS-app** | Native (SwiftUI), IPA for sideloading | iPhone og iPad |
 | **PWA** | Nettsiden `/finans/` lagt på hjemskjermen | Alle telefoner, ingen installasjon |
 
-Alle tre har samme Papir-design og snakker med det samme API-et. På hjemskjermen heter appen **Homelab**. Filene under Releases heter fortsatt `FinansHub-…`.
+Alle tre har samme Papir-design og snakker med det samme API-et. På hjemskjermen heter appen **Skjoldlab**. Filene under Releases heter fortsatt `FinansHub-…`.
 
 I tillegg finnes:
 
 | | Fil | Hva |
 |---|---|---|
-| **Kalender-appen** | `Kalender-<versjon>.apk`, `Kalender-<versjon>-unsigned.ipa`, `Kalender-<versjon>.dmg` | Egen kalenderapp for Android, iPhone og Mac, med egne widgets. På iPhone er den også bygget inn i Homelab-appen, se [Kalender i appen](#kalender-i-appen-iphone). |
+| **Kalender-appen** | `Kalender-<versjon>.apk`, `Kalender-<versjon>-unsigned.ipa`, `Kalender-<versjon>.dmg` | Egen kalenderapp for Android, iPhone og Mac, med egne widgets. På iPhone er den også bygget inn i Skjoldlab-appen, se [Kalender i appen](#kalender-i-appen-iphone). |
 | **Wear OS** | `HomelabWear-<versjon>.apk` | Klokkeapp, se [Apple Watch, Wear OS og Android Auto](#apple-watch-wear-os-og-android-auto) |
 | **Apple Watch** | – | Bygges og kjøres fra Xcode |
 
@@ -34,7 +34,7 @@ Siste versjon av alle filene ligger under [Releases](https://github.com/Sebastia
 2. Åpne filen. Android spør om du vil tillate **«Installer ukjente apper»** for nettleseren eller filbehandleren. Slå det på for den appen.
 3. Trykk **Installer**.
 
-**Oppdatering:** når det finnes en ny versjon, viser appen et banner på Hjem og en rad under Innstillinger. Trykk «Last ned og installer». APK-en hentes via serveren din og sjekkes mot SHA-256 før den installeres. Du kan også laste ned den nye APK-en selv og installere over den gamle. Dataene beholdes. Er appene signert med den gamle nøkkelen fra repoet (før nøkkelbyttet), må du avinstallere Homelab, Kalender og Wear én gang først, fordi APK-ene nå signeres med en egen nøkkel som ikke ligger i repoet (se `docs/android-signering.md`).
+**Oppdatering:** når det finnes en ny versjon, viser appen et banner på Hjem og en rad under Innstillinger. Trykk «Last ned og installer». APK-en hentes via serveren din og sjekkes mot SHA-256 før den installeres. Du kan også laste ned den nye APK-en selv og installere over den gamle. Dataene beholdes. Er appene signert med den gamle nøkkelen fra repoet (før nøkkelbyttet), må du avinstallere Skjoldlab, Kalender og Wear én gang først, fordi APK-ene nå signeres med en egen nøkkel som ikke ligger i repoet (se `docs/android-signering.md`).
 
 ## Installere på iPhone og iPad (IPA)
 
@@ -63,13 +63,13 @@ Appen er ikke i App Store, så den må sideloades. Last ned `FinansHub-<versjon>
 
 ## Kalender i appen (iPhone)
 
-Homelab-appen på iPhone har hele Kalender-appen inni seg. Det er nyttig når du sideloader med SideStore og gratis Apple-ID, som bare har plass til tre apper.
+Skjoldlab-appen på iPhone har hele Kalender-appen inni seg. Det er nyttig når du sideloader med SideStore og gratis Apple-ID, som bare har plass til tre apper.
 
 - Bryteren ligger under **Innstillinger → «Kalender i appen»** og er på fra start.
-- Når den er på, åpner alle lenker til Kalender den innebygde kalenderen i full skjerm. Det gjelder Hjem-kortet, kalenderfanen, Mer → Kalender, Glimt og widgetene. **«‹ Homelab»** øverst tar deg tilbake.
-- Kalender bruker samme innlogging som Homelab.
+- Når den er på, åpner alle lenker til Kalender den innebygde kalenderen i full skjerm. Det gjelder Hjem-kortet, kalenderfanen, Mer → Kalender, Glimt og widgetene. **«‹ Skjoldlab»** øverst tar deg tilbake.
+- Kalender bruker samme innlogging som Skjoldlab.
 - Siri-snarveier og oppdatering i bakgrunnen finnes bare i den frittstående Kalender-appen. Den kan fortsatt installeres ved siden av.
-- Når bryteren er av, åpnes Kalender-appen hvis den er installert, og ellers kalendersiden i Homelab.
+- Når bryteren er av, åpnes Kalender-appen hvis den er installert, og ellers kalendersiden i Skjoldlab.
 
 ## Apple Watch, Wear OS og Android Auto
 
@@ -152,7 +152,7 @@ Dukker ikke Apple Health opp, er HealthKit fjernet ved sideloading. Se advarsele
 
 1. Android 14 og nyere har Health Connect innebygd (Innstillinger → Sikkerhet og personvern → Personvern → Health Connect). På Android 13 og eldre installerer du **Health Connect** fra Play Butikk.
 2. La appen som samler dataene dine (Samsung Health, Google Fit, Garmin og lignende) skrive til Health Connect.
-3. I Homelab-appen: **Innstillinger → App → Helse og posisjon → Be om tilgang**, og velg datatyper.
+3. I Skjoldlab-appen: **Innstillinger → App → Helse og posisjon → Be om tilgang**, og velg datatyper.
 
 Slår du av hovedbryteren, slettes helsedataene dine på serveren. Helse deles med familien bare når du har slått på deling, se [Familie og kart](Familie-og-kart).
 

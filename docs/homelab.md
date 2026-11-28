@@ -1,4 +1,4 @@
-# <img src="assets/icons/dashboard.svg" width="32" align="top"> Homelab
+# <img src="assets/icons/dashboard.svg" width="32" align="top"> Skjoldlab
 
 [← Til README](../README.md)
 
@@ -16,12 +16,12 @@ så web, iPhone og Android viser det samme. Brukeren ser bare modulene hen har t
 | Hjemme | **Smarthjem** (`#/hjem`): bolig, lån, faste boutgifter og inventar med garanti · **Mat** (`#/matplan`) · **Gjøremål** (`#/gjoremal`) · **Familie** (`#/familie`, med fanen Kart) |
 | Tid | **Kalender** (`#/kalender`): visningene År … Liste og filtrene Familie, Bursdager og Skole |
 | Ute | **Vær** (`#/vaer`) · **Reise** (`#/reise`: Avganger og Kart) · **Sporing** (`#/sporing`) |
-| Økonomi | **Økonomi** (`/finans/`), se [finanshub.md](finanshub.md). «‹ Homelab» tar deg tilbake |
+| Økonomi | **Økonomi** (`/finans/`), se [finanshub.md](finanshub.md). «‹ Skjoldlab» tar deg tilbake |
 | Fritid og læring | **Media** (`#/media`, egen tilgang) · **Nyheter** (ark) · **Studie** (`#/studie`): lenker, karakterer, prøver, studielån · **Rom** (`#/rom`): Starlink over Norge, NASA APOD og gallerier · **Bibel** (egen tilgang) |
-| Verksted | **Skjold Lab** (`#/skjold`) |
+| Verksted | **Verksted** (`#/skjold`) |
 | Drift | **Domener** (`#/domener`, admin): trafikk, verdenskart, ytelse, sikkerhet og oppetid · **Nettverk** (`#/nettverk`): helsesjekk av tjenestene og lenker |
 
-- **Toppmenyen (desktop):** de faste fanene Oversikt, Kalender, Økonomi, Media, Familie, Mat, Gjøremål og Skjold Lab, og
+- **Toppmenyen (desktop):** de faste fanene Oversikt, Kalender, Økonomi, Media, Familie, Mat, Gjøremål og Verksted, og
   «Alle sider ▾» med alle modulene gruppert. Faner som ikke får plass, ligger under «Mer ▾». Rekkefølgen, navnene og hvilke
   faner som vises, kan endres under Innstillinger → Utseende.
 - **Mobil:** bunnmenyen og **Mer**, der modulene står gruppert først og snarveiene nederst.
@@ -107,4 +107,4 @@ Nyhetslinja («NYHETER») fra NRK og VG, hentet på serveren og cachet i 5 minut
 - **Appene:** Mer → **Tailnet** (iOS og Android) med liste, detalj, Ping nå, Kopier IP og Kopier SSH.
 - **Varsler** (til administratorene): en server er offline i over 10 min, en nøkkel utløper om 7 dager, en ny enhet har dukket opp, eller en enhet har gått via DERP i over en time.
 
-Kilden velges automatisk: **LocalAPI** når `/var/run/tailscale` er montert lesende, ellers **Tailscale-API-et** med OAuth-klient eller API-nøkkel (se [konfigurasjon](konfigurasjon.md#tailscale)). Homelab endrer aldri noe i tailnetet. Statistikken (en prøve per enhet hvert 5. minutt) lagres i SQLite og slettes etter 90 dager. Visningen (filter, søk, gruppering, åpen/lukket) lagres per bruker på serveren. Siden oppdateres via sanntid (`tailscale.node`), uten polling.
+Kilden velges automatisk: **LocalAPI** når `/var/run/tailscale` er montert lesende, ellers **Tailscale-API-et** med OAuth-klient eller API-nøkkel (se [konfigurasjon](konfigurasjon.md#tailscale)). Skjoldlab endrer aldri noe i tailnetet. Statistikken (en prøve per enhet hvert 5. minutt) lagres i SQLite og slettes etter 90 dager. Visningen (filter, søk, gruppering, åpen/lukket) lagres per bruker på serveren. Siden oppdateres via sanntid (`tailscale.node`), uten polling.

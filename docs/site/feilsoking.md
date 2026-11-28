@@ -21,7 +21,7 @@ Integrasjoner har **Test**-knapper i Innstillinger → Integrasjoner, som viser 
 1. Gjør serveren tilgjengelig på et domene med https, for eksempel med Cloudflare Tunnel, se [Installasjon](oppsett/installasjon.md#cloudflare-tunnel-anbefalt).
 2. I Google Cloud Console → Credentials → OAuth-klienten: legg til
     `https://os.example.no/api/birthdays/google/callback` under **Authorized redirect URIs**.
-3. I Homelab → Integrasjoner → Google Kalender: sett **Omdirigerings-URI** til den samme adressen, eller la feltet stå tomt.
+3. I Skjoldlab → Integrasjoner → Google Kalender: sett **Omdirigerings-URI** til den samme adressen, eller la feltet stå tomt.
 4. Åpne **`https://os.example.no`** (ikke IP-adressen) og logg inn med Google derfra.
 
 Får du «redirect_uri_mismatch», er adressen i Google Cloud ikke nøyaktig lik den serveren sender. Sjekk `https`, domenet og at det ikke er `/` på slutten.
@@ -69,7 +69,7 @@ Nå kjøres lange søk som jobb med fremdrift og Avbryt. Se [AI og tidsgrenser](
 
 **Årsak:** oppstartskoden brukte deler av appen som ikke var klare ennå. Det er **rettet i 4.13.0**.
 
-**Løsning:** installer siste APK fra [Releases](https://github.com/SebastianKristo/torskenes-verden/releases) over den gamle. Har du en versjon signert med den gamle nøkkelen fra repoet (før nøkkelbyttet i Fase 0b), avinstaller Homelab, Kalender og Wear først (se `docs/android-signering.md`).
+**Løsning:** installer siste APK fra [Releases](https://github.com/SebastianKristo/torskenes-verden/releases) over den gamle. Har du en versjon signert med den gamle nøkkelen fra repoet (før nøkkelbyttet i Fase 0b), avinstaller Skjoldlab, Kalender og Wear først (se `docs/android-signering.md`).
 
 Krasjer den fortsatt? Hent loggen med en PC:
 
@@ -157,7 +157,7 @@ Finner du ikke svaret her? Opprett en [issue](https://github.com/SebastianKristo
 
 ## Ofte stilte spørsmål
 
-??? question "Må jeg ha AI for å bruke Homelab OS?"
+??? question "Må jeg ha AI for å bruke Skjoldlab OS?"
 
     Nei. Alt virker uten AI. Kvitteringer kan leses med lokal OCR (Tesseract), og søk faller tilbake på vanlig fulltekstsøk. AI gjør kvitteringslesing, bankimport av ukjente formater, ✦ AI-søk og Chat bedre. Se [AI og tidsgrenser](bruk/ai-og-tidsgrenser.md).
 

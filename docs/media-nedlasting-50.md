@@ -2,14 +2,14 @@
 
 Ønske 2026-10-24: «media ingen ting lastes ned når jeg laster ned fra feks sonarr i media, qbit starer ikke nedlating»
 
-Dette dokumentet følger kjeden for én nedlasting fra Media (knapp eller Glimt) ledd for ledd. Det sier hvor koden i Homelab
+Dette dokumentet følger kjeden for én nedlasting fra Media (knapp eller Glimt) ledd for ledd. Det sier hvor koden i Skjoldlab
 stoppet før, og hva som er rettet. Det lister også hva som sannsynligvis feiler i selve oppsettet (Sonarr/Radarr/qBittorrent).
 Oppsettet kan ikke leses herfra. Diagnostikken (Innstillinger → Media → Diagnostikk) sier derfor hvilket ledd som faktisk
 feiler hjemme.
 
 ## Kjeden
 
-| Ledd | Hva | Hvor i Homelab |
+| Ledd | Hva | Hvor i Skjoldlab |
 |---|---|---|
 | 1 | Appen → server: `POST /api/media/command {name:'EpisodeSearch', episodeIds}` (eller `MoviesSearch`) | `server/media/arr.js` → Sonarr/Radarr `POST /api/v3/command` (svarer 201 med `id`) |
 | 2 | Kommandoen i Sonarr/Radarr: `GET /api/v3/command/{id}` til `completed`/`failed`, `message` | `server/media/images.js` `evaluate()` |
@@ -28,7 +28,7 @@ media.track id=98e16ca9 svc=sonarr episodeIds=701 ledd=6 auto-start hash=aaaaaaa
 media.track id=98e16ca9 svc=sonarr episodeIds=701 ledd=6 state=downloading "Laster ned 12 % · 4,2 MB/s · 8 min"
 ```
 
-## Hvor koden stoppet før (rotårsak i Homelab)
+## Hvor koden stoppet før (rotårsak i Skjoldlab)
 
 1. **Appen fulgte aldri søket etter ledd 1.** `POST /api/media/command` svarte `{ok, id, message:'Automatisk søk startet'}`.
    Web viste en toast og knappen «Søker …». Mobilappene viste «Søker» til listen ble lastet på nytt. Ingen sjekket
@@ -50,7 +50,7 @@ Ledd 2–6 kunne altså ikke feilsøkes fra appen. Den ekte feilen hjemme er san
 |---|---|---|
 | 5 | **Feil host i Docker**: Sonarr/Radarr peker på `localhost:8080`, men qBittorrent kjører i en annen container (eller gjennom gluetun) | «Sonarr peker på localhost:8080 … bruk containernavnet (qbittorrent:8080, eller gluetun:8080) eller vertens IP» |
 | 5/6 | **Innlogging avvist**: feil passord, IP utestengt, Host header validation/CSRF | «Innlogging avvist» – legg Docker-nettet i «Bypass authentication for clients in whitelisted IP subnets» |
-| 6 | **qBittorrent 5.x**: torrenter legges til stoppet («Start torrent automatically» av), eller Initial State Stop i Sonarr/Radarr | «nye torrenter legges til stoppet» – Homelab starter dem selv (`/torrents/start`, reserve `/resume`); sett «Initial State: Start» |
+| 6 | **qBittorrent 5.x**: torrenter legges til stoppet («Start torrent automatically» av), eller Initial State Stop i Sonarr/Radarr | «nye torrenter legges til stoppet» – Skjoldlab starter dem selv (`/torrents/start`, reserve `/resume`); sett «Initial State: Start» |
 | 6 | **Kø og grenser**: «Torrent queueing» med maks aktive = 0, eller lite diskplass | «maks aktive nedlastinger er 0» / «lite diskplass (X igjen)» |
 | 6 | **Kategori/lagringssti**: `tv-sonarr`/`radarr` finnes ikke, eller stien er ikke skrivbar (PUID/PGID) | «kategorien … finnes ikke» / torrenter i `error`/`missingFiles` |
 | 6 | **VPN nede**: qBittorrent bundet til `tun0`, men VPN er nede | «ingen nettforbindelse (bundet til tun0 – VPN nede?)» |
@@ -79,7 +79,7 @@ Ledd 2–6 kunne altså ikke feilsøkes fra appen. Den ekte feilen hjemme er san
 
 `test/media-qbittorrent.test.js` (falske Sonarr/Radarr/qBittorrent bak `_setMediaFetch43`):
 
-- Ny episode av 9-1-1 → grab i køen → torrent stoppet i qBittorrent 5.x → Homelab starter den → «Laster ned 12 % · 4,2 MB/s · 8 min».
+- Ny episode av 9-1-1 → grab i køen → torrent stoppet i qBittorrent 5.x → Skjoldlab starter den → «Laster ned 12 % · 4,2 MB/s · 8 min».
 - qBittorrent stoppet (ECONNREFUSED) → «qBittorrent svarer ikke», ikke evig «Søker».
 - Alle utgivelser avvist → «Fant ingen utgivelser» · «alle 2 under kvalitetskrav» + «Velg manuelt». Diagnostikken kjøres automatisk.
 - qBittorrent 4.x: `/torrents/start` gir 404 → `/torrents/resume`.

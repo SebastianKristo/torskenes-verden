@@ -4,7 +4,7 @@
 
 Kalenderen viser **skoletimeplanen** sammen med prøver, frister, bursdager og Google Kalender. På web er det fanen **Kalender**, og i appene ligger den under **Mer → Kalender**.
 
-Kalender finnes også som **egen app** for iPhone, Android og Mac (`Kalender-<versjon>…` under [Releases](https://github.com/SebastianKristo/torskenes-verden/releases)). På iPhone er den bygget inn i Homelab-appen bak bryteren «Kalender i appen», se [Mobilapper](Mobilapper#kalender-i-appen-iphone).
+Kalender finnes også som **egen app** for iPhone, Android og Mac (`Kalender-<versjon>…` under [Releases](https://github.com/SebastianKristo/torskenes-verden/releases)). På iPhone er den bygget inn i Skjoldlab-appen bak bryteren «Kalender i appen», se [Mobilapper](Mobilapper#kalender-i-appen-iphone).
 
 <img src="https://raw.githubusercontent.com/SebastianKristo/torskenes-verden/main/docs/images/homelab-kalender.webp" alt="Kalender på web" width="100%">
 

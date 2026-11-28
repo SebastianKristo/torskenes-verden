@@ -1,6 +1,6 @@
 # Brukere og personvern
 
-Homelab OS er laget for en husstand. Alle får sin egen konto, og **hver bruker ser bare sine egne data**. Det gjelder også andre administratorer. Det eneste som deles, er **Boliger** du er invitert til, og det du selv velger å dele.
+Skjoldlab OS er laget for en husstand. Alle får sin egen konto, og **hver bruker ser bare sine egne data**. Det gjelder også andre administratorer. Det eneste som deles, er **Boliger** du er invitert til, og det du selv velger å dele.
 
 ## Roller
 

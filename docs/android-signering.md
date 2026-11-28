@@ -1,6 +1,6 @@
 # Android: signeringsnøkkel
 
-Android-appene (Homelab/FinansHub, Kalender og Wear) ble tidligere signert med en nøkkel som lå i repoet
+Android-appene (Skjoldlab/FinansHub, Kalender og Wear) ble tidligere signert med en nøkkel som lå i repoet
 (`apps/android/signing/sideload.jks`, med passordet i byggefilene). **Den nøkkelen er fjernet.** Alle som hadde repoet,
 kunne signere en APK som telefonen godtok som en oppdatering av appene.
 
@@ -77,14 +77,14 @@ Kjør **Actions → Mobilapper** (eller lag en ny utgivelse). I loggen for «Byg
 Signaturen endres, og Android nekter å installere en app over en annen som er signert med en annen nøkkel. Derfor,
 én gang etter byttet:
 
-1. Avinstaller **Homelab**, **Kalender** og **Wear-appen** (klokka).
+1. Avinstaller **Skjoldlab**, **Kalender** og **Wear-appen** (klokka).
 2. Installer de nye APK-ene og logg inn igjen.
 
 Dataene dine ligger på serveren og er der fortsatt. Det som forsvinner, er det som bare ligger på telefonen:
 innlogging, lokale innstillinger (tema, widgeter på hjemskjermen, varselvalg) og opplastinger som ventet i kø.
 
-**Bytt alle tre appene samtidig.** «Logg inn med Homelab-appen» i Kalender virker bare når Kalender og Homelab er
-signert med samme nøkkel – appene sammenligner signeringssertifikatene. En gammel Kalender sammen med en ny Homelab
+**Bytt alle tre appene samtidig.** «Logg inn med Skjoldlab-appen» i Kalender virker bare når Kalender og Skjoldlab er
+signert med samme nøkkel – appene sammenligner signeringssertifikatene. En gammel Kalender sammen med en ny Skjoldlab
 (eller omvendt) må logge inn med brukernavn og passord.
 
 Bruker du App Links (`ANDROID_CERT_SHA256` på serveren), må verdien oppdateres med det nye fingeravtrykket (skriptet
