@@ -12,7 +12,7 @@ Grunnregler for beslutningene:
 | # | Spørsmål | Beslutning | Begrunnelse |
 |---|---|---|---|
 | Q1 | Navn på startsiden | **«Oversikt».** Smarthjem-siden heter **«Smarthjem»**. «Hjem» brukes ikke som sidenavn | «Hjem» betyr tre ting i dag |
-| Q2 | Produktnavn i UI | **«Homelab»** overalt i UI (appnavn, titler, logo). «Nordlys OS» brukes bare om serverprogramvaren i dokumentasjon og teknisk tekst. Økonomimodulen heter **«Økonomi»** i UI, og «FinansHub» blir et internt navn | Appene heter allerede Homelab på hjemskjermen |
+| Q2 | Produktnavn i UI | **Erstattet av Q42 (27.11.2026): «Skjoldlab».** Opprinnelig: **«Homelab»** overalt i UI (appnavn, titler, logo). «Nordlys OS» brukes bare om serverprogramvaren i dokumentasjon og teknisk tekst. Økonomimodulen heter **«Økonomi»** i UI, og «FinansHub» blir et internt navn | Appene heter allerede Homelab på hjemskjermen |
 | Q3 | FinansHub egen app eller modul | **Modul i Homelab.** `/finans/` beholdes som adresse, og PWA-snarveien virker fortsatt. Mobil-web bruker samme skall og navigasjon som resten (ikke et eget Homelab-skall) | Fire navigasjonsmodeller blir én. Lenker og snarveier virker som før |
 | Q4 | Faste betalinger | **Én side, «Faste betalinger»**, med filtrene Abonnementer, Faste utgifter og Planlagte trekk. Navnet «Subscription OS» utgår, men alle funksjonene i den visningen beholdes | Samme data vises fire steder i dag |
 | Q5 | Familiekalender og Bursdager | **Filtre i Kalender** (Familie, Bursdager, Skole). Bursdagsadministrasjon (legg til, rediger, påminnelser) blir en egen visning under Kalender. Gamle ruter videresendes | Samme hendelser vises tre steder |
@@ -77,3 +77,10 @@ Grunnregler for beslutningene:
 | Q39 | Lokal adresse for serveradresse-valg | 10/8, 172.16/12, 192.168/16, 100.64/10 (Tailscale), 169.254/16, `localhost`, `.local`, `.lan`, `.home.arpa`, `.internal` og navn uten punktum. **«Pålitelig enhet» (passord hoppes over) bruker fortsatt den strengere regelen** fra tilkoblingen (`auth.js isLan`), uendret |
 | Q40 | Abonnementssykluser | Kvartalsvis, halvårlig, ukentlig og hver 2. uke legges til på serveren i Fase 2 (i tillegg til månedlig, årlig og annethvert år). Trekkdagen glir ikke (31.1 → 28.2 → 31.3) |
 | Q41 | Prompt-arkivet | `design_handoff_homelab/prompts/prompt-NN.md` er et dokumentarkiv og får beholde nummer i navnet. Navneregelen gjelder kode |
+
+## Tillegg fra prompt 57 (27.11.2026)
+
+| # | Spørsmål | Beslutning |
+|---|---|---|
+| Q42 | Produktnavn | **«Skjoldlab»** overalt i UI (appnavn, titler, varsler, widgeter, klokka). Kalender-appen heter fortsatt **«Kalender»** under ikonet. Tekniske id-er (repo, mapper, `homelab://`, bundle-id-er, nøkler, databasen, Docker-tjenestene) beholdes, så ingen logges ut og gamle lenker virker. Erstatter Q2 for produktnavnet |
+| Q43 | Modulen «Skjold Lab» | Heter **«Verksted»** i UI, fordi produktet nå heter Skjoldlab. Id-er og adresser (`skjold`, `/api/skjold`, `#/skjold`) beholdes, og «Skjold Lab» er alias |

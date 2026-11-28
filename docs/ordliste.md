@@ -12,9 +12,9 @@ Når du finner et begrep som mangler eller brukes ulikt, legg det til her i samm
 
 | Bruk | Ikke bruk | Merknad |
 |---|---|---|
-| **Homelab** (produktnavnet i UI: appnavn, titler, logo, klokka, widgetene og systemtekstene som Innstillinger → Homelab og Helse → Apper → Homelab) | OS, Nordlys OS, FinansHub | «Nordlys OS» bare om serverprogramvaren i dokumentasjon og teknisk tekst (Q2) |
+| **Skjoldlab** (produktnavnet i UI: appnavn, titler, logo, klokka, widgetene og systemtekstene som Innstillinger → Skjoldlab og Helse → Apper → Skjoldlab) | Homelab, SkjoldHub, OS, Nordlys OS, FinansHub | Q42. «Homelab» står igjen bare i tekniske id-er (`homelab://`, mapper, nøkler). «Nordlys OS» bare om serverprogramvaren i teknisk tekst |
 | **Økonomi** (modulen, og widgeten med saldo) | FinansHub, Finans | «FinansHub» er et internt navn. Adressen `/finans/` beholdes (Q2, Q3) |
-| **Oversikt** (startsiden, `#/oversikt`) | Dashboard, dashbordet, Hjem, Homelab (som sidenavn) | `#/dash` videresendes (Q1) |
+| **Oversikt** (startsiden, `#/oversikt`) | Dashboard, dashbordet, Hjem, Skjoldlab/Homelab (som sidenavn) | `#/dash` videresendes (Q1) |
 | **Smarthjem** (`#/hjem`) | Hjem | «Hjem» brukes ikke som sidenavn. `#/smarthjem` virker også (Q1) |
 | **Gjøremål** (`#/gjoremal`) | Huskeliste, huskelisten | `#/huskeliste` og `#/huske` videresendes (O6) |
 | **Brief** | Now Brief, Dagsbrief | Brief åpnes som ark (`#/brief`) (Q7) |
@@ -33,7 +33,7 @@ Når du finner et begrep som mangler eller brukes ulikt, legg det til her i samm
 | **Alle sider ▾** (menyen i toppmenyen på desktop) | Mer ▾ (som navn på den menyen), Flere sider | Viser alle modulene gruppert (Q6). Faner som ikke får plass i toppmenyen, ligger under «Mer ▾» |
 | **Alle sider** (tittelen i Mer på mobil) | Snarveier (som tittel), Alle sider først etter snarveiene | Modulene først, eksterne snarveier nederst (O12) |
 | **Snarveier** (eksterne lenker, nederst i Mer) | – | |
-| **‹ Oversikt** (tilbake til startsiden), **‹ Økonomi** (tilbake til Økonomis Oversikt), **‹ Homelab** (fra Økonomi til Homelab-skallet) | ‹ Hjem, ‹ Finans | Q1, Q2, Q3 |
+| **‹ Oversikt** (tilbake til startsiden), **‹ Økonomi** (tilbake til Økonomis Oversikt), **‹ Skjoldlab** (fra Økonomi til Skjoldlab-skallet) | ‹ Hjem, ‹ Finans | Q1, Q2, Q3 |
 | **Oversikt-knapp** (valgfri knapp i fanelinja på mobil-web, Tilpass → Fanelinje) | Hjem-knapp | O1 |
 | **Tilpass Oversikt** (profilmenyen: kortene på Oversikt) | Rediger widgets | O4 |
 | **Utseende og faner** (profilmenyen: åpner Utseende) | Tilpass forside og meny | |
@@ -100,7 +100,15 @@ Når du finner et begrep som mangler eller brukes ulikt, legg det til her i samm
 | **Vekt** | Kroppsvekt, Weight | |
 | **Aktiv energi** (kcal, på Helse-siden som i Apple Helse) | | Familie bruker «Aktive kalorier» som før (samme tall) |
 
-## Skjold Lab
+## Verksted
+
+Modulen het «Skjold Lab» til 27.11.2026 (Q43). Id-er og adresser er `skjold`.
+
+| Bruk | Ikke bruk | Merknad |
+|---|---|---|
+| **Verksted** (modulen med skuffene, delene, LED-skapet og plukklista) | Skjold Lab, Skjoldlab (om modulen) | «Skjold Lab» er alias i modullisten og forstås fortsatt av Glimt (Q43) |
+
+### Kategorier
 
 | Bruk | Ikke bruk | Merknad |
 |---|---|---|
@@ -146,7 +154,7 @@ Når du finner et begrep som mangler eller brukes ulikt, legg det til her i samm
 | **Levering** (Varsler: haptikk, lyd og volum) | Haptikk (som varselgruppe), Varsellyd (som egen gruppe) | O9. Varselgruppene heter som modulene: Sporing, Økonomi, Familie, Reise, Kalender, Media |
 | Tilkoblinger-gruppene **Smarthjem**, **Kalender og e-post**, **Media**, **Økonomi**, **Reise og pakker**, **AI**, **Varsler**, **Nettverk**, **Generelt** | Hjem, Informasjon, Transport og pakker, Skole, Finans, Rom, Annet (som integrasjonsgruppe) | Én gruppering for `/api/integrations`, `/api/config` og appene (O8) |
 | **Server → System** (oppdateringer) | Nordlys OS · oppdatering | «Nordlys OS» bare om serverprogramvaren i teknisk tekst (Q2) |
-| Skjold Lab-kategoriene **Motstander**, **Kondensatorer**, **Dioder og LED**, **Transistorer**, **IC-er**, **Mikrokontrollere**, **Sensorer**, **Moduler**, **Kontakter**, **Kabler**, **Skruer og bolter**, **Mutre og skiver**, **Avstandsstykker**, **Brytere**, **Sikringer**, **Verktøy**, **Diverse** | LED, Kabel, Kabelsko, Skruer (som standardkategori) | Standardlisten (`server/skjold/kategorier.js`). Brukerens egne kategorier endres ikke |
+| Verksted-kategoriene **Motstander**, **Kondensatorer**, **Dioder og LED**, **Transistorer**, **IC-er**, **Mikrokontrollere**, **Sensorer**, **Moduler**, **Kontakter**, **Kabler**, **Skruer og bolter**, **Mutre og skiver**, **Avstandsstykker**, **Brytere**, **Sikringer**, **Verktøy**, **Diverse** | LED, Kabel, Kabelsko, Skruer (som standardkategori) | Standardlisten (`server/skjold/kategorier.js`). Brukerens egne kategorier endres ikke |
 | **Helse (Husstand)** | Helse (Familie) | Innstillinger → Husstand → Helse |
 | **Brief** og **Bibel** i «Alle sider» og Mer (gruppene I dag og Fritid og læring) | – | Brief åpnes som ark (`#/brief`). Bibel åpner siden i Økonomi (`/finans/#/bibel`, `#/bibel` videresendes) |
 
@@ -158,7 +166,7 @@ Når du finner et begrep som mangler eller brukes ulikt, legg det til her i samm
 | **Glimt** (søket i Økonomi, i Mer) | Søk | |
 | **Hvem kjører?** (henting og bringing, under filteret Familie i Kalender) | Familiekalender | iOS: Mer og dyplenken `#/kalender/familie` (Q5) |
 | **‹ Økonomi** (tilbake til Økonomis Oversikt) og **‹ Oversikt** (tilbake til startsiden) | ‹ Finans, ‹ Hjem | Q1, Q2 |
-| **Homelab** på klokka, i widgetene og i systemtekstene (Innstillinger → Homelab, Helse → Apper → Homelab) | FinansHub | Q2. Widgeten med saldo heter **Økonomi** |
+| **Skjoldlab** på klokka, i widgetene og i systemtekstene (Innstillinger → Skjoldlab, Helse → Apper → Skjoldlab) | FinansHub, Homelab | Q2. Widgeten med saldo heter **Økonomi** |
 
 ## Avgjort i Fase 7 (stier i brukertekst)
 
@@ -176,6 +184,6 @@ Feilmeldinger, hint, hjelpetekster, Glimt-svar og varsler peker på sidene slik 
 | **Innstillinger → Moduler → Reise / Nyheter / Media / Domener / Studie** | Innstillinger → Ruter, → Nyheter, → Media … | |
 | **Avganger-kortet** (på Oversikt) | Ruter-kortet | Ruter er selskapet |
 | **Økonomi-backup** (SMB-veiviseren) | FinansHub-backup | |
-| **Homelab** (appen på telefonen, også i QR-innlogging) | Papir Finans | |
+| **Skjoldlab** (appen på telefonen, også i QR-innlogging) | Papir Finans, Homelab | |
 | **Økonomi → Faste betalinger** (der trekkene endres) | Finans → Abonnementer | Kalender og Kalender-appen |
 | **Tailnet** (seksjonen på Nettverk og Mer → Tailnet i appene) | Tailscale-nettverket, VPN | «Tailscale» om tjenesten og tilkoblingen (Innstillinger → Tilkoblinger → Tailscale) |
