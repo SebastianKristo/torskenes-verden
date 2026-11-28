@@ -15,7 +15,7 @@ struct Backup29Page: View {
                 Backup29Note(text: "Backup av hele systemet styres av en administrator.")
             } else if m.missing {
                 PaperLinkList(rows: [
-                    PaperLinkRow(name: "Systembackup", sub: "Serveren har ikke denne funksjonen ennå. Oppdater homelab-serveren.", value: "Ikke tilgjengelig", valueColor: p.mut, icon: "externaldrive") {},
+                    PaperLinkRow(name: "Systembackup", sub: "Serveren har ikke denne funksjonen ennå. Oppdater Skjoldlab-serveren.", value: "Ikke tilgjengelig", valueColor: p.mut, icon: "externaldrive") {},
                 ])
             } else if !m.loaded {
                 PaperLinkList(rows: [
@@ -185,7 +185,7 @@ struct Backup29Where: View {
             PLabel(text: "Hvor").padding(.top, 12).padding(.leading, 4)
             PCard(padding: 0) {
                 VStack(spacing: 0) {
-                    Backup29Cycle(title: "Lagres på", sub: "Homelab-disk · " + m.path, value: "Lokal", icon: "internaldrive") {}
+                    Backup29Cycle(title: "Lagres på", sub: "Skjoldlab-disk · " + m.path, value: "Lokal", icon: "internaldrive") {}
                     Backup29Sep()
                     if m.smbKnown { Backup29Smb() }
                     Backup29Toggle(title: "Kopi til sky", sub: cloudSub, on: m.cloudOn, icon: "icloud") { m.setCloud($0, store) }

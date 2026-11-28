@@ -522,7 +522,7 @@ struct Skj76Labels: View {
         guard let web = box.web else { return }
         let info: UIPrintInfo = UIPrintInfo(dictionary: nil)
         info.outputType = .general
-        info.jobName = "Skjold Lab – etiketter"
+        info.jobName = "Verksted – etiketter"
         let pc: UIPrintInteractionController = UIPrintInteractionController.shared
         pc.printInfo = info
         pc.printFormatter = web.viewPrintFormatter()

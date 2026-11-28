@@ -51,7 +51,7 @@ final class Bday41 {
                 store.flash(JS.str(JS.obj(d), "toast") ?? ("Bilde lagt til for " + String(b.name.split(separator: " ").first ?? "")))
                 await BirthdayModel24.shared.load(store)
             } catch let e as APIError {
-                store.flash(e.status == 404 ? "Serveren støtter ikke bilder ennå. Oppdater Homelab." : e.message)
+                store.flash(e.status == 404 ? "Serveren støtter ikke bilder ennå. Oppdater Skjoldlab." : e.message)
             } catch {
                 store.flash(error.localizedDescription)
             }

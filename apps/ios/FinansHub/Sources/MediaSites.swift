@@ -155,9 +155,9 @@ final class Media44 {
         if a.status == 401 && a.code != "HOMELAB_AUTH" { return "Serveren avviste kallet (401), men innloggingen din er gyldig. Trykk for detaljer." }
         if let up = Media44.upstreamAuth(a) { return up }
         switch a.status {
-        case 401: return "Utlogget fra Homelab. Logg inn igjen under Innstillinger → Konto og sikkerhet."
+        case 401: return "Utlogget fra Skjoldlab. Logg inn igjen under Innstillinger → Konto og sikkerhet."
         case 403: return "Du har ikke tilgang til Media. Be en administrator om modulen «media»."
-        case 404: return "Serveren har ikke Media ennå (oppdater Homelab)."
+        case 404: return "Serveren har ikke Media ennå (oppdater Skjoldlab)."
         case 0, 502, 503, 504: return "Svarer ikke akkurat nå. " + (a.status == 0 ? a.message : "Prøv igjen om litt.")
         default: break
         }

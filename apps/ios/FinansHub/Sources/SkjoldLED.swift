@@ -504,7 +504,7 @@ final class Skjold78 {
     nonisolated static func message(_ e: Error) -> String {
         guard let a = e as? APIError else { return e.localizedDescription }
         if a.status == 0 { return Skjold76.netMsg }
-        if a.status == 404 && (a.code ?? "").isEmpty { return "Serveren har ikke LED-støtte i Skjold Lab ennå (oppdater Homelab)." }
+        if a.status == 404 && (a.code ?? "").isEmpty { return "Serveren har ikke LED-støtte i Verksted ennå (oppdater Skjoldlab)." }
         if a.status == 429 { return "Vent litt – for mange LED-kall på kort tid." }
         if a.status == 504 || a.status == 408 { return "WLED svarte ikke i tide. Sjekk at kontrolleren er på og i hjemmenettet." }
         return a.message

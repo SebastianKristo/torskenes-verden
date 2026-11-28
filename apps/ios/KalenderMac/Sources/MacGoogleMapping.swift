@@ -81,7 +81,7 @@ struct MacGoogleMap39Sheet: View {
         if let map = m {
             if !map.connected {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text(map.error.isEmpty ? "Google er ikke koblet til ennå. Logg inn med Google i Homelab (åpnes i nettleseren)." : map.error)
+                    Text(map.error.isEmpty ? "Google er ikke koblet til ennå. Logg inn med Google i Skjoldlab (åpnes i nettleseren)." : map.error)
                         .font(MacFont.ui(13)).foregroundColor(t.mut).fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 8) {
                         Button("Koble til Google") { login() }
@@ -241,7 +241,7 @@ struct MacGoogleMap39Sheet: View {
             if let u = await KalGoogleAPI36.loginURL(returnTo: "/kalender") {
                 await MainActor.run { _ = NSWorkspace.shared.open(u) }
             } else {
-                error = "Fikk ikke åpnet innloggingen. Logg inn med Google i Homelab → Innstillinger → Tilkoblinger."
+                error = "Fikk ikke åpnet innloggingen. Logg inn med Google i Skjoldlab → Innstillinger → Tilkoblinger."
             }
         }
     }

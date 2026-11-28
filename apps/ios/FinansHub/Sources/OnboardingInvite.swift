@@ -173,7 +173,7 @@ final class Onboard51 {
         defer { busy = false }
         let share: [String: Any] = ["location": shareLocation, "health": shareHealth && shareLocation, "calendar": shareCalendar]
         var b: [String: Any] = ["id": l.id, "code": l.code, "username": u, "password": password, "share": share,
-                                "client": "app", "platform": "ios", "device": "Homelab · " + UIDevice.current.name]
+                                "client": "app", "platform": "ios", "device": "Skjoldlab · " + UIDevice.current.name]
         let n: String = name.trimmingCharacters(in: .whitespacesAndNewlines)
         if !n.isEmpty { b["name"] = n }
         do {
@@ -274,7 +274,7 @@ struct Onboard51Scan: View {
                 Spacer()
                 Text("Skann invitasjonen").font(PF.serif(26, medium: true)).foregroundStyle(Color.white)
                 Qr38Frame(busy: m.busy)
-                Text(m.denied ? "Kameraet er avslått. Slå det på i Innstillinger → Homelab, eller lim inn lenken." : "Hold mobilen over QR-koden fra den som inviterte deg")
+                Text(m.denied ? "Kameraet er avslått. Slå det på i Innstillinger → Skjoldlab, eller lim inn lenken." : "Hold mobilen over QR-koden fra den som inviterte deg")
                     .font(PF.ui(13.5, .semibold)).foregroundStyle(Color.white)
                     .multilineTextAlignment(.center).padding(.horizontal, 30)
                     .fixedSize(horizontal: false, vertical: true)
@@ -527,7 +527,7 @@ struct Invite51Sheet: View {
         }
         if !m.error.isEmpty { F51Note(text: m.error, red: true) }
         F51Btn(title: "Lag invitasjon", kind: .ink, icon: "qrcode", busy: m.busy) { Task { await m.create(store) } }
-        F51Note(text: "Den nye personen skanner QR-koden med Homelab («Har du fått en invitasjon?») eller åpner lenken. Koden kan brukes én gang og er aldri et token.")
+        F51Note(text: "Den nye personen skanner QR-koden med Skjoldlab («Har du fått en invitasjon?») eller åpner lenken. Koden kan brukes én gang og er aldri et token.")
     }
 
     @ViewBuilder private var result: some View {

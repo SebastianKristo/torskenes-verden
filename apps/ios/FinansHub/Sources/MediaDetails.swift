@@ -70,7 +70,7 @@ final class Media46 {
             let valid: Bool? = await sessionValid(store)
             if valid == true {
                 log(method, path, 401, auth, store, t0, "401 fra en sti serveren ikke har (innloggingen er gyldig, /api/me = 200) – behandlet som 404")
-                throw APIError(message: "Serveren har ikke denne Media-funksjonen ennå (oppdater Homelab).", status: 404, code: "route_missing")
+                throw APIError(message: "Serveren har ikke denne Media-funksjonen ennå (oppdater Skjoldlab).", status: 404, code: "route_missing")
             }
             if valid == false {
                 log(method, path, 401, auth, store, t0, "Utlogget: /api/me svarer også 401")

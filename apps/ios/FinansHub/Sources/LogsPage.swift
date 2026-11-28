@@ -99,7 +99,7 @@ final class Logs44 {
             summary = Logs44.summary(s, containers)
             error = ""
         } catch let e as APIError {
-            error = e.status == 404 ? "Serveren har ikke Logger ennå (oppdater Homelab)." : (e.status == 403 ? "Bare admin kan se loggene." : e.message)
+            error = e.status == 404 ? "Serveren har ikke Logger ennå (oppdater Skjoldlab)." : (e.status == 403 ? "Bare admin kan se loggene." : e.message)
         } catch { self.error = error.localizedDescription }
     }
 
@@ -355,7 +355,7 @@ struct Logs44Setup: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Docker er ikke koblet til").font(PF.serif(22, medium: true)).foregroundStyle(p.ink)
-            Text(text.isEmpty ? "Monter Docker-socketen (helst via tecnativa/docker-socket-proxy med CONTAINERS=1 og POST=1) i Homelab-containeren, så vises containere og logger her." : text)
+            Text(text.isEmpty ? "Monter Docker-socketen (helst via tecnativa/docker-socket-proxy med CONTAINERS=1 og POST=1) i Skjoldlab-containeren, så vises containere og logger her." : text)
                 .font(PF.ui(13.5)).foregroundStyle(p.mut).fixedSize(horizontal: false, vertical: true)
             Text("DOCKER_HOST=tcp://docker-socket-proxy:2375").font(PF.mono(11, bold: false)).foregroundStyle(p.ink)
                 .padding(10).frame(maxWidth: .infinity, alignment: .leading)

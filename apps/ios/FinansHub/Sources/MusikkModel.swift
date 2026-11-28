@@ -206,8 +206,8 @@ final class Musikk88 {
 
     nonisolated static func text(_ e: Error) -> String {
         guard let a = e as? APIError else { return e.localizedDescription }
-        if a.status == 404 && a.message.isEmpty { return "Serveren har ikke Musikk ennå (oppdater Homelab)." }
-        if a.status == 405 { return "Serveren har ikke Musikk ennå (oppdater Homelab)." }
+        if a.status == 404 && a.message.isEmpty { return "Serveren har ikke Musikk ennå (oppdater Skjoldlab)." }
+        if a.status == 405 { return "Serveren har ikke Musikk ennå (oppdater Skjoldlab)." }
         if a.status == 0 || a.status == 401 || a.status == 403 { return Media44.errorText(e) }
         if a.message.isEmpty || a.message.hasPrefix("Feil ") { return "yubal svarer ikke akkurat nå. Prøv igjen om litt." }
         return a.message

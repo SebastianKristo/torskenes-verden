@@ -260,7 +260,7 @@ final class KalStore {
         rebuild()
         KalW70.reload()
         KalLogin41Model.shared.phase = "start"
-        showToast("Du er logget ut i Homelab. Logg inn igjen.", undo: "")
+        showToast("Du er logget ut i Skjoldlab. Logg inn igjen.", undo: "")
     }
 
     /// Prompt 85 (innebygd i Homelab, Kal84Host): økten på enheten hører til en annen Homelab-konto enn den som er i bruk.
@@ -1007,7 +1007,7 @@ extension KalStore {
             await load(force: true)
             return ""
         } catch let e as KalNetError {
-            if e.status == 404 { return "Serveren støtter ikke iCal-abonnement ennå. Oppdater Homelab." }
+            if e.status == 404 { return "Serveren støtter ikke iCal-abonnement ennå. Oppdater Skjoldlab." }
             return e.message
         } catch {
             return error.localizedDescription
@@ -1072,7 +1072,7 @@ extension KalStore {
         if let u = URL(string: "finanshub://glimt"), UIApplication.shared.canOpenURL(u) {
             UIApplication.shared.open(u)
         } else {
-            showToast("Glimt stilles inn i Homelab → Innstillinger → Glimt og AI → Glimt", undo: "")
+            showToast("Glimt stilles inn i Skjoldlab → Innstillinger → Glimt og AI → Glimt", undo: "")
         }
     }
 

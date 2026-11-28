@@ -138,7 +138,7 @@ enum KalLinks {
             var en: Int? = minutes(end)
             if st != nil && en == nil { en = (st ?? 0) + 60 }
             var ev: KalEvent = KalEvent(id: "x-" + (id ?? title), title: title, cal: KalCals.guess(title), day: day, s: st, e: en)
-            ev.loc = "Fra Homelab"
+            ev.loc = "Fra Skjoldlab"
             ev.rem = st == nil ? nil : 15
             s.linkEvent = ev
             s.detId = ev.id

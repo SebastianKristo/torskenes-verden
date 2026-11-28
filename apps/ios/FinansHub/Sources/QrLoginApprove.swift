@@ -165,7 +165,7 @@ final class Qr38Model {
                 lastCode = raw
                 lastAt = Date()
                 Haptics.shared.error()
-                error = "Dette er ikke en innloggingskode fra Homelab."
+                error = "Dette er ikke en innloggingskode fra Skjoldlab."
             }
             return
         }
@@ -228,7 +228,7 @@ final class Qr38Model {
     static func message(_ e: APIError) -> String {
         switch e.status {
         case 404: return e.message.lowercased().contains("utløpt") || e.message.lowercased().contains("finnes ikke")
-            ? e.message : "Serveren støtter ikke QR-innlogging ennå. Oppdater Homelab."
+            ? e.message : "Serveren støtter ikke QR-innlogging ennå. Oppdater Skjoldlab."
         case 410: return "Koden er utløpt. Den nye enheten viser en ny kode – skann den."
         case 409: return "Koden er allerede brukt. Skann den nye koden på skjermen."
         case 429: return "For mange forsøk. Vent litt og prøv igjen."

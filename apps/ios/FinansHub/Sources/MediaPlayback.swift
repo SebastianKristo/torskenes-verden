@@ -274,7 +274,7 @@ struct Playback44View: View {
             Playback44Top()
             if !m.pinCode.isEmpty { Playback44Pin() }
             if !m.error.isEmpty { Playback44Note(text: m.error, red: true) }
-            if m.missing { Playback44Note(text: "Serveren har ikke Avspilling ennå (oppdater Homelab).", red: false) }
+            if m.missing { Playback44Note(text: "Serveren har ikke Avspilling ennå (oppdater Skjoldlab).", red: false) }
             Playback44Body()
         }
         .task(id: m.sub + m.server) { await m.load(store) }

@@ -228,7 +228,7 @@ struct Theme51Sheet: View {
                 }
                 .glass50Card(p, radius: 20)
                 if t.mode == "auto" { Theme51Auto() }
-                if !t.available { F51Note(text: "Serveren kan ikke lagre tema ennå (oppdater Homelab). Valget gjelder bare denne enheten.") }
+                if !t.available { F51Note(text: "Serveren kan ikke lagre tema ennå (oppdater Skjoldlab). Valget gjelder bare denne enheten.") }
             }
             .padding(22)
             .frame(maxWidth: 560, alignment: .leading)

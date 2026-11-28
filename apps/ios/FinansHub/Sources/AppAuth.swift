@@ -49,7 +49,7 @@ final class AppAuth41 {
             req = r
         } else {
             waiting = r
-            store.flash("Logg inn i Homelab først, så kan du godkjenne Kalender")
+            store.flash("Logg inn i Skjoldlab først, så kan du godkjenne Kalender")
         }
         return true
     }
@@ -119,7 +119,7 @@ final class AppAuth41 {
                 self.req = nil
                 self.back(r, ["code": code, "state": r.state, "server": server])
             } catch let e as APIError {
-                self.err = e.status == 404 ? "Serveren støtter ikke app-innlogging ennå (404). Oppdater Homelab." : "Feil fra serveren (HTTP \(e.status)): " + e.message
+                self.err = e.status == 404 ? "Serveren støtter ikke app-innlogging ennå (404). Oppdater Skjoldlab." : "Feil fra serveren (HTTP \(e.status)): " + e.message
             } catch {
                 self.err = error.localizedDescription
             }
@@ -151,7 +151,7 @@ final class AppAuth41 {
         var e: NSError? = nil
         guard ctx.canEvaluatePolicy(.deviceOwnerAuthentication, error: &e) else { return true }
         do {
-            return try await ctx.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Logg inn i Kalender med Homelab-kontoen din")
+            return try await ctx.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Logg inn i Kalender med Skjoldlab-kontoen din")
         } catch {
             return false
         }
@@ -205,7 +205,7 @@ struct AppAuth41Sheet: View {
             .accessibilityHidden(true)
             VStack(spacing: 6) {
                 Text("Logge inn i " + name + "?").font(PF.serif(26, medium: true)).foregroundStyle(p.ink).multilineTextAlignment(.center)
-                Text(name + " får tilgang til kalenderne dine og bruker samme konto som Homelab.")
+                Text(name + " får tilgang til kalenderne dine og bruker samme konto som Skjoldlab.")
                     .font(PF.ui(14)).foregroundStyle(p.mut).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: 12) {

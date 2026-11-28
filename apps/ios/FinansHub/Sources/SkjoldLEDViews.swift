@@ -165,7 +165,7 @@ struct Skj78Setup: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Skj76SheetTop(kicker: "LED over skuffene", title: cab?.name ?? "LED-oppsett")
-                if l.missing { Playback44Note(text: "Serveren har ikke LED-støtte i Skjold Lab ennå (oppdater Homelab).", red: false) }
+                if l.missing { Playback44Note(text: "Serveren har ikke LED-støtte i Verksted ennå (oppdater Skjoldlab).", red: false) }
                 chooser
                 if cab != nil {
                     controller
@@ -182,7 +182,7 @@ struct Skj78Setup: View {
                         .disabled(!c.usable)
                 }
                 Skj78AutoSettings()
-                Text("Homelab-serveren snakker bare med WLED i hjemmenettet (private adresser, .local/.lan). Se tools/skjoldlab-led for koblingsskjema.")
+                Text("Skjoldlab-serveren snakker bare med WLED i hjemmenettet (private adresser, .local/.lan). Se tools/skjoldlab-led for koblingsskjema.")
                     .font(PF.ui(12)).foregroundStyle(p.mut).fixedSize(horizontal: false, vertical: true)
             }
             .padding(16)

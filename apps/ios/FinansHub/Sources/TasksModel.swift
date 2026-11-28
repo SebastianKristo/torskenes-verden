@@ -118,7 +118,7 @@ final class TasksModel {
             // Prompt 21: eier og deling fra /api/tasks/lists (eldre servere: 404, da beholdes listene over).
             await loadListSharing(store)
         } catch let e as APIError {
-            error = e.status == 404 ? "Gjøremål finnes ikke på serveren ennå. Oppdater homelab." : e.message
+            error = e.status == 404 ? "Gjøremål finnes ikke på serveren ennå. Oppdater Skjoldlab." : e.message
         } catch {
             self.error = error.localizedDescription
         }

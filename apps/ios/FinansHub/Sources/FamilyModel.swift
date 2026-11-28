@@ -223,7 +223,7 @@ final class FamilyModel {
             apply(JS.obj(d))
             error = nil
         } catch let e as APIError {
-            error = e.status == 404 ? "Familie finnes ikke på serveren ennå. Oppdater homelab." : e.message
+            error = e.status == 404 ? "Familie finnes ikke på serveren ennå. Oppdater Skjoldlab." : e.message
         } catch {
             self.error = error.localizedDescription
         }

@@ -200,7 +200,7 @@ enum MacGlimtServer {
             onSteps(st.0, st.1)
             if state == "done" || state.isEmpty, let r = parse(o) { return r }
         }
-        reply.error = "Glimt brukte for lang tid (over ett minutt). Prøv igjen, eller sjekk AI-kontroll i Homelab."
+        reply.error = "Glimt brukte for lang tid (over ett minutt). Prøv igjen, eller sjekk AI-kontroll i Skjoldlab."
         return reply
     }
 

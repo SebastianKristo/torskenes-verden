@@ -247,7 +247,7 @@ struct KalBdButtons41: View {
         if let u = URL(string: path), UIApplication.shared.canOpenURL(u) {
             UIApplication.shared.open(u)
         } else {
-            s.showToast("Åpne Homelab → Bursdager for å se " + firstName, undo: "")
+            s.showToast("Åpne Skjoldlab → Bursdager for å se " + firstName, undo: "")
         }
     }
 }

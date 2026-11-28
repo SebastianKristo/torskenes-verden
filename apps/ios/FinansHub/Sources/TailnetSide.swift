@@ -106,7 +106,7 @@ final class Tailnet {
             loaded = true
             error = ""
         } catch let e as APIError {
-            error = e.status == 403 ? "Bare administratorer kan se tailnetet." : (e.status == 404 ? "Serveren har ikke Tailnet ennå (oppdater Homelab)." : e.message)
+            error = e.status == 403 ? "Bare administratorer kan se tailnetet." : (e.status == 404 ? "Serveren har ikke Tailnet ennå (oppdater Skjoldlab)." : e.message)
         } catch { self.error = error.localizedDescription }
         if let d = try? await store.api.callAt("/api", "GET", "/tailscale/stats", timeout: 20) {
             let o: [String: Any] = JS.obj(d)

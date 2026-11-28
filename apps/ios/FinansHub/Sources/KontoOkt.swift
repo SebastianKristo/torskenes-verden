@@ -41,7 +41,7 @@ final class Konto38Model {
         Task { @MainActor in
             let saved: String? = Keychain.get(System31Auth.key(store))
             if let pw = saved, !pw.isEmpty, !System31Auth.biometryName.isEmpty {
-                let ok: Bool = await System31Auth.evaluate("Logg ut av Homelab på alle enheter")
+                let ok: Bool = await System31Auth.evaluate("Logg ut av Skjoldlab på alle enheter")
                 if ok, let tok = await System31Auth.reauth(pw, store) {
                     self.send(store, body: ["reauthToken": tok])
                     return
@@ -78,7 +78,7 @@ final class Konto38Model {
                 } else if e.status == 403 && withPw {
                     store.flash("Feil passord. Prøv igjen.")
                 } else if e.status == 404 {
-                    store.flash("Feil: serveren støtter ikke «Logg ut av alle enheter» ennå. Oppdater Homelab.")
+                    store.flash("Feil: serveren støtter ikke «Logg ut av alle enheter» ennå. Oppdater Skjoldlab.")
                 } else {
                     store.flash("Kunne ikke logge ut av alle enheter: " + e.message)
                 }
@@ -113,11 +113,11 @@ struct Konto38Session: View {
             .background(p.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
         .task { await m.load(store) }
-        .confirmationDialog("Logge ut av Homelab på denne enheten?", isPresented: $confirmLogout, titleVisibility: .visible) {
+        .confirmationDialog("Logge ut av Skjoldlab på denne enheten?", isPresented: $confirmLogout, titleVisibility: .visible) {
             Button("Logg ut", role: .destructive) { store.logout() }
             Button("Avbryt", role: .cancel) {}
         }
-        .confirmationDialog("Logge ut av Homelab på alle enheter?", isPresented: $confirmAll, titleVisibility: .visible) {
+        .confirmationDialog("Logge ut av Skjoldlab på alle enheter?", isPresented: $confirmAll, titleVisibility: .visible) {
             Button("Logg ut av alle", role: .destructive) { m.logoutAll(store) }
             Button("Avbryt", role: .cancel) {}
         } message: {

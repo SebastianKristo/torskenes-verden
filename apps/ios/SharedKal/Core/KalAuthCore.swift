@@ -219,7 +219,7 @@ enum KalAuth41 {
 
     static func session(_ o: [String: Any], base: String) throws -> KalSession41 {
         guard let token = o["token"] as? String, !token.isEmpty else {
-            throw KalAuth41Error(message: "Uventet svar fra Homelab.", status: 502)
+            throw KalAuth41Error(message: "Uventet svar fra Skjoldlab.", status: 502)
         }
         var name: String = ""
         if let u = o["user"] as? [String: Any] {
@@ -233,7 +233,7 @@ enum KalAuth41 {
     /// kalender://auth?code=…&state=… → tokens. Sjekker state mot Nøkkelringen.
     static func exchange(code: String, state: String, server: String?) async throws -> KalSession41 {
         if pendingList().isEmpty { throw KalAuth41Error(message: "Innloggingen er utløpt. Prøv igjen.", status: -1) }
-        guard let p = pending(state: state) else { throw KalAuth41Error(message: "Svaret fra Homelab passet ikke (state). Prøv igjen.", status: -1) }
+        guard let p = pending(state: state) else { throw KalAuth41Error(message: "Svaret fra Skjoldlab passet ikke (state). Prøv igjen.", status: -1) }
         // Prompt 44: koden fra Homelab er selv gyldig i 60 s (serveren sjekker). Appens egen grense var 90 s fra man trykket
         // – brukte man lenger tid i Homelab (Face ID, innlogging der først), feilet svaret. Nå: 15 min.
         if Date().timeIntervalSince1970 - p.at > 900 {
@@ -246,7 +246,7 @@ enum KalAuth41 {
         for b in candidates() where !bases.contains(b) { bases.append(b) }
         // Prompt 44: eget enhetsnavn (ellers «iPhone» for alle, og innlogging på én enhet logget ut de andre).
         let body: [String: Any] = ["code": code, "code_verifier": p.verifier, "client": client, "redirect": redirect, "device": KalDev44.name]
-        var last: KalAuth41Error = KalAuth41Error(message: "Får ikke kontakt med Homelab", status: 0)
+        var last: KalAuth41Error = KalAuth41Error(message: "Får ikke kontakt med Skjoldlab", status: 0)
         for b in bases.prefix(4) {
             do {
                 let o: [String: Any] = try await post(b, "/api/auth/token", body)
@@ -266,7 +266,7 @@ enum KalAuth41 {
     static func deviceExchange(_ d: KalDevice41) async throws -> KalSession41 {
         var bases: [String] = d.bases.map { (s: String) -> String in trim(s) }
         for b in candidates() where !bases.contains(b) { bases.append(b) }
-        var last: KalAuth41Error = KalAuth41Error(message: "Får ikke kontakt med Homelab", status: 0)
+        var last: KalAuth41Error = KalAuth41Error(message: "Får ikke kontakt med Skjoldlab", status: 0)
         for b in bases.prefix(4) {
             do {
                 let o: [String: Any] = try await post(b, "/api/auth/device-exchange", ["device_token": d.token, "app": client, "device": KalDev44.name])
@@ -283,10 +283,10 @@ enum KalAuth41 {
 
     /// Feiltekstene fra spesifikasjonen.
     static func message(_ e: KalAuth41Error) -> String {
-        if e.status == 0 { return "Får ikke kontakt med Homelab." }
+        if e.status == 0 { return "Får ikke kontakt med Skjoldlab." }
         if e.status == -1 { return e.message }
-        if e.status == 401 || e.status == 403 { return "Innloggingen ble avvist i Homelab." }
-        if e.status == 404 { return "Homelab-serveren kjenner ikke denne innloggingen ennå (404). Oppdater serveren, eller bruk brukernavn og passord." }
+        if e.status == 401 || e.status == 403 { return "Innloggingen ble avvist i Skjoldlab." }
+        if e.status == 404 { return "Skjoldlab-serveren kjenner ikke denne innloggingen ennå (404). Oppdater serveren, eller bruk brukernavn og passord." }
         return e.message + " (HTTP " + String(e.status) + ")"
     }
 }
@@ -389,7 +389,7 @@ enum KalServer41 {
             if let f = b.first { parts.append(host(f)) }
         }
         if !now.isEmpty && auto { parts.append("nå: " + now) }
-        parts.append("hentes fra Homelab")
+        parts.append("hentes fra Skjoldlab")
         return parts.joined(separator: " · ")
     }
 }

@@ -172,7 +172,7 @@ struct HelseSide: View {
 
     @ViewBuilder private var content: some View {
         if m.missing {
-            HelseKort(title: "Helse") { Text("Serveren har ikke Helse ennå (oppdater Homelab).").font(PF.ui(14)).foregroundStyle(p.mut) }
+            HelseKort(title: "Helse") { Text("Serveren har ikke Helse ennå (oppdater Skjoldlab).").font(PF.ui(14)).foregroundStyle(p.mut) }
         } else if let e = m.error, m.current == nil {
             HelseKort(title: "Helse") { Text("Kunne ikke hente helsedata: \(e)").font(PF.ui(14)).foregroundStyle(p.mut) }
         } else if let d = m.current {

@@ -174,7 +174,7 @@ struct KalDrawer: View {
                     .background(RoundedRectangle(cornerRadius: 10).fill(t.chip))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("Homelab").font(KalFont.ui(14.5, .bold)).foregroundStyle(t.ink)
+                    Text("Skjoldlab").font(KalFont.ui(14.5, .bold)).foregroundStyle(t.ink)
                     Text("‹ Tilbake til appen").font(KalFont.ui(12)).foregroundStyle(t.mut)
                 }
                 Spacer()
@@ -184,7 +184,7 @@ struct KalDrawer: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Tilbake til Homelab")
+        .accessibilityLabel("Tilbake til Skjoldlab")
     }
 
     private var settingsRow: some View {
@@ -478,7 +478,7 @@ struct KalAddCal35: View {
             KalGoogle36Section()
             accRow("iCloud", "App-spesifikt passord")
             accRow("Outlook / Microsoft 365", "Koble til")
-            Text("Kontoer kobles til i Homelab → Innstillinger → Tilkoblinger. Google-kalenderne du velger her vises i menyen med merket «Google».")
+            Text("Kontoer kobles til i Skjoldlab → Innstillinger → Tilkoblinger. Google-kalenderne du velger her vises i menyen med merket «Google».")
                 .font(KalFont.ui(12)).foregroundStyle(t.mut).fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -486,7 +486,7 @@ struct KalAddCal35: View {
     private func accRow(_ n: String, _ sub: String) -> some View {
         Button(action: {
             KalHaptic.tap()
-            s.showToast(n + ": koble til i Homelab → Integrasjoner", undo: "")
+            s.showToast(n + ": koble til i Skjoldlab → Integrasjoner", undo: "")
             if let u = URL(string: "finanshub://integrasjoner"), UIApplication.shared.canOpenURL(u) { UIApplication.shared.open(u) }
         }) {
             HStack(spacing: 10) {

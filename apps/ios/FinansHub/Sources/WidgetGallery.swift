@@ -88,7 +88,7 @@ struct Widgets43Page: View {
                 VStack(alignment: .leading, spacing: 14) {
                     Text("INNSTILLINGER · APP").font(PF.mono(10.5)).tracking(1.3).foregroundStyle(p.lab)
                     Text("Widgets").font(PF.serif(34, medium: true)).foregroundStyle(p.ink)
-                    Text("Alle widgetene i appen. På iPhone legger du dem til fra Hjem-skjermen: hold inne, trykk + og søk etter «Homelab».")
+                    Text("Alle widgetene i appen. På iPhone legger du dem til fra Hjem-skjermen: hold inne, trykk + og søk etter «Skjoldlab».")
                         .font(PF.ui(13.5)).foregroundStyle(p.mut).fixedSize(horizontal: false, vertical: true)
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 6) {
@@ -222,12 +222,12 @@ struct Widgets43HowTo: View {
                     .buttonStyle(.plain)
                 }
                 step(1, "Hold inne på Hjem-skjermen", "Til appene vugger. Trykk «Rediger» eller + øverst i hjørnet.")
-                step(2, "Søk etter «Homelab»", "Velg «\(def.name)» i listen og bla til størrelsen du vil ha (\(def.sizes.filter { $0 != "Låseskjerm" }.joined(separator: ", "))).")
+                step(2, "Søk etter «Skjoldlab»", "Velg «\(def.name)» i listen og bla til størrelsen du vil ha (\(def.sizes.filter { $0 != "Låseskjerm" }.joined(separator: ", "))).")
                 step(3, "Trykk «Legg til widget»", "Dra den dit du vil ha den, og trykk Ferdig.")
                 if def.sizes.contains("Låseskjerm") {
                     Text("LÅSESKJERM").font(PF.mono(10)).tracking(1.2).foregroundStyle(p.lab).padding(.top, 4)
                     step(1, "Hold inne på låseskjermen", "Trykk «Tilpass» → «Låseskjerm».")
-                    step(2, "Trykk feltet under klokka", "Velg Homelab → «\(def.name)».")
+                    step(2, "Trykk feltet under klokka", "Velg Skjoldlab → «\(def.name)».")
                 }
             }
             .padding(20)

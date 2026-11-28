@@ -10,11 +10,11 @@ private let groups: [(String, [(String, String, String)])] = [
     // Prompt 67: Glimt-sidene som på web (GlimtSettingsPages.swift, GlimtLearning.swift).
     ("Glimt og AI", [("g67husker", "Glimt husker", "brain"), ("g67ent", "Entitetsregister", "person.text.rectangle"), ("g67laerer", "Glimt lærer", "graduationcap"),
                      ("g67faste", "Faste oppgaver", "clock.arrow.circlepath"), ("g67kvalitet", "Kvalitet", "checkmark.seal")]),
-    ("System", [("server", "Server og synk", "server.rack"), ("data", "Data og lagring", "internaldrive"), ("about", "Om Homelab", "info.circle")]),
+    ("System", [("server", "Server og synk", "server.rack"), ("data", "Data og lagring", "internaldrive"), ("about", "Om Skjoldlab", "info.circle")]),
 ]
 
 private let allScopes = [("receipts:write", "Last opp kvitteringer"), ("read:transactions", "Les transaksjoner"), ("read:summary", "Les sammendrag"),
-                         ("read:budget", "Les budsjett"), ("write:transactions", "Endre transaksjoner"), ("finance:read", "Les alt i Homelab")]
+                         ("read:budget", "Les budsjett"), ("write:transactions", "Endre transaksjoner"), ("finance:read", "Les alt i Skjoldlab")]
 
 /// Fase 4: bufret i stedet for en ny DateFormatter per rad.
 private let stampFormatter: DateFormatter = {
@@ -225,7 +225,7 @@ private struct AccountsPage: View {
                         AvatarImage(size: 72, tint: .accent)
                         VStack(alignment: .leading, spacing: 4) {
                             Text(store.displayName).font(.headline)
-                            Text("Vises i appen og i Homelab. Beskjæres til et kvadrat.").font(.caption).foregroundStyle(Color.skinFg.opacity(0.6))
+                            Text("Vises i appen og i Skjoldlab. Beskjæres til et kvadrat.").font(.caption).foregroundStyle(Color.skinFg.opacity(0.6))
                         }
                         Spacer(minLength: 0)
                     }
@@ -268,7 +268,7 @@ private struct AccountsPage: View {
             if store.accounts.count > 1 {
                 Button { store.logoutOthers() } label: { Text("Logg ut andre kontoer").frame(maxWidth: .infinity, minHeight: 48) }.buttonStyle(.plain).glass(24)
             }
-            Note(text: "Nye brukere opprettes av admin i Homelab → Innstillinger → Konto og sikkerhet.")
+            Note(text: "Nye brukere opprettes av admin i Skjoldlab → Innstillinger → Konto og sikkerhet.")
             // Prompt 38: «Logg inn på ny enhet» (QR) og ØKT – Lås skjermen, Logg ut, Logg ut av alle enheter (Konto38.swift).
             Konto38Session()
         }
@@ -319,7 +319,7 @@ private struct SecurityPage: View {
             Card {
                 Row(label: "Denne enheten", value: UIDevice.current.name, icon: "laptopcomputer.and.iphone")
                 Sep()
-                link("Administrer i Homelab") { if let u = URL(string: store.base + "/") { openURL(u) } }
+                link("Administrer i Skjoldlab") { if let u = URL(string: store.base + "/") { openURL(u) } }
             }
             Note(text: "Appen bruker et eget token. Fra internett kreves alltid passord, og 2FA hvis det er på.")
             // Prompt 51 (SEC51): innlogginger fra nye enheter godkjennes her med Face ID (DeviceApproval.swift).
@@ -419,12 +419,12 @@ private struct LookPage: View {
             Group {
                 SectionLabel(text: "Oppstart")
                 Card {
-                    ForEach(Array([("homelab", "Homelab"), ("home", "Økonomi · Oversikt"), ("list", "Økonomi · Transaksjoner"), ("budget", "Økonomi · Budsjett")].enumerated()), id: \.offset) { i, o in
+                    ForEach(Array([("homelab", "Skjoldlab"), ("home", "Økonomi · Oversikt"), ("list", "Økonomi · Transaksjoner"), ("budget", "Økonomi · Budsjett")].enumerated()), id: \.offset) { i, o in
                         if i > 0 { Sep() }
                         Choice(label: o.1, on: store.startPage == o.0) { store.startPage = o.0 }
                     }
                 }
-                Note(text: store.financeStart ? "Appen åpner i Økonomi. Oversikt-knappen går til Økonomi, og de andre modulene ligger bak profilbildet." : "Appen åpner på Homelab.")
+                Note(text: store.financeStart ? "Appen åpner i Økonomi. Oversikt-knappen går til Økonomi, og de andre modulene ligger bak profilbildet." : "Appen åpner på Skjoldlab.")
                 // Tilbake til startsiden går alltid med pila øverst til venstre («Knapp i linjen» er fjernet).
             }
             Card { Switch(label: "Skjul beløp til jeg trykker", sub: "Beløp vises som prikker til du trykker på saldoen eller øyet", on: $s.hideAmounts) }
@@ -626,14 +626,14 @@ private struct AboutPage: View {
         let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "–"
         VStack(spacing: 12) {
             Card {
-                Row(label: "Appversjon", value: "Homelab \(v)")
+                Row(label: "Appversjon", value: "Skjoldlab \(v)")
                 Sep()
                 Row(label: "Serverversjon", value: store.me?.version ?? "–")
                 Sep()
                 Row(label: "Plattform", value: "iOS \(UIDevice.current.systemVersion)")
             }
             SectionLabel(text: "Personvern")
-            Note(text: "Appen snakker bare med din egen homelab-server. Tokenet lagres i nøkkelringen, og passordet lagres ikke. Ingen data sendes til tredjeparter fra appen.")
+            Note(text: "Appen snakker bare med din egen Skjoldlab-server. Tokenet lagres i nøkkelringen, og passordet lagres ikke. Ingen data sendes til tredjeparter fra appen.")
             SectionLabel(text: "Lisenser")
             Note(text: "Bygget med SwiftUI og Apples rammeverk. Ingen tredjepartsbiblioteker.")
             // Prompt 56: modellene bak tale til tekst og Chat på serveren (docs/lisenser-tredjepart.md).

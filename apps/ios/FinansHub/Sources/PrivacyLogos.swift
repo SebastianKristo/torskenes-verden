@@ -123,7 +123,7 @@ struct Privacy27Section: View {
                 if !audit.loaded {
                     Text("Henter …").font(PF.ui(13)).foregroundStyle(p.mut).padding(14)
                 } else if audit.missing {
-                    Text("AI-loggen finnes ikke på serveren ennå. Oppdater homelab.").font(PF.ui(13)).foregroundStyle(p.mut).padding(14)
+                    Text("AI-loggen finnes ikke på serveren ennå. Oppdater Skjoldlab.").font(PF.ui(13)).foregroundStyle(p.mut).padding(14)
                 } else if rows.isEmpty {
                     Text("Ingenting er sendt til AI ennå.").font(PF.ui(13)).foregroundStyle(p.mut).padding(14)
                 }
@@ -281,7 +281,7 @@ struct MerchantLogo27Sheet: View {
                     finish("Logoen er lagret" + (JS.str(o, "domain").map { " (\($0))" } ?? ""))
                 }
             } catch let e as APIError {
-                note = e.status == 404 ? "Logo-oppslaget finnes ikke på serveren ennå. Oppdater homelab." : e.message
+                note = e.status == 404 ? "Logo-oppslaget finnes ikke på serveren ennå. Oppdater Skjoldlab." : e.message
             } catch {
                 note = error.localizedDescription
             }

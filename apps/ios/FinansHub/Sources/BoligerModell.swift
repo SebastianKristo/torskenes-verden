@@ -328,7 +328,7 @@ final class Bol24Model {
             await refreshHero(store)
             return true
         } catch let e as APIError where e.status == 404 {
-            store.flash("Serveren støtter ikke egne bilder ennå. Oppdater homelab.")
+            store.flash("Serveren støtter ikke egne bilder ennå. Oppdater Skjoldlab.")
             return false
         } catch {
             store.flash("Kunne ikke laste opp bildet: \(error.localizedDescription)")

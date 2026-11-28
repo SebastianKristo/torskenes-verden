@@ -37,7 +37,7 @@ struct BirthdayCalendars24: View {
     }
 
     private var gStatus: String {
-        if m.offline { return "Krever oppdatert homelab" }
+        if m.offline { return "Krever oppdatert Skjoldlab" }
         if !m.gConnected { return "Ikke koblet til" }
         let who: String = m.gEmail.isEmpty ? "Tilkoblet" : m.gEmail
         if let t = m.gSyncedAt { return who + " · synket " + JS.fmt(t, "HH:mm") }
@@ -105,7 +105,7 @@ struct BirthdayCalendars24: View {
     }
 
     private var haStatus: String {
-        if m.offline { return "Krever oppdatert homelab" }
+        if m.offline { return "Krever oppdatert Skjoldlab" }
         if m.haEntity.isEmpty { return "Velg kalender og importer" }
         if let t = m.haSyncedAt { return m.haEntity + " · importert " + JS.fmt(t, "HH:mm") }
         return m.haEntity

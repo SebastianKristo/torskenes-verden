@@ -82,7 +82,7 @@ extension MacStore {
                 await self.load(force: true)
             } catch let er as KalNetError {
                 if er.status == 409 {
-                    self.showToast("Koble til Google på nytt i Homelab → Innstillinger → Tilkoblinger", undo: "")
+                    self.showToast("Koble til Google på nytt i Skjoldlab → Innstillinger → Tilkoblinger", undo: "")
                 } else if er.status == 404 {
                     self.showToast("Serveren kan ikke kopiere denne hendelsen.", undo: "")
                 } else {

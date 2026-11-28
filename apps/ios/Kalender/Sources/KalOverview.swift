@@ -485,7 +485,7 @@ struct KalWidgetsCard: View {
         VStack(alignment: .leading, spacing: 8) {
             KalLabel(text: "WIDGETS")
             Text(KalEmbed84.on
-                 ? "Kalender-widgeten legges til fra Hjem-skjermen: hold inne, trykk + og velg Homelab. Den viser neste time og prøvene."
+                 ? "Kalender-widgeten legges til fra Hjem-skjermen: hold inne, trykk + og velg Skjoldlab. Den viser neste time og prøvene."
                  : "Kalender-widgetene legges til fra Hjem-skjermen: hold inne, trykk + og velg Kalender.")
                 .font(KalFont.ui(12.5)).foregroundStyle(t.mut).fixedSize(horizontal: false, vertical: true)
             // Q26: i Homelab vises forhåndsvisningene av widgetene (som på den gamle kalendersiden).

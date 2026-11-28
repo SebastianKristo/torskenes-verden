@@ -94,7 +94,7 @@ extension TasksModel {
                 await self.load(store)
             } catch let err as APIError {
                 if err.status == 404 || err.status == 405 {
-                    store.flash("Kunne ikke dele: serveren støtter ikke deling ennå. Oppdater homelab.")
+                    store.flash("Kunne ikke dele: serveren støtter ikke deling ennå. Oppdater Skjoldlab.")
                 } else if err.status == 403 {
                     store.flash("Kunne ikke dele: bare eieren kan dele listen")
                 } else {

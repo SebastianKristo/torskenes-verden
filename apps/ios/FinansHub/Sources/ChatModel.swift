@@ -175,7 +175,7 @@ final class ChatStore27 {
     static let shared = ChatStore27()
 
     /// Personaene i ⚙ (id, navn).
-    nonisolated static let personas: [(String, String)] = [("std", "Standard"), ("oko", "Økonomi"), ("kode", "Homelab"), ("norsk", "Norsklærer")]
+    nonisolated static let personas: [(String, String)] = [("std", "Standard"), ("oko", "Økonomi"), ("kode", "Skjoldlab"), ("norsk", "Norsklærer")]
     /// Forslag på tom samtale (tekst, undertekst, bruk Mine data).
     nonisolated static let suggestions: [(String, String, Bool)] = [
         ("Hva har jeg brukt på mat i oktober?", "Bruker Mine data", true),
@@ -379,7 +379,7 @@ final class ChatStore27 {
             }
             notice = ""
         } catch let e as APIError {
-            notice = e.status == 404 ? "Serveren har ikke chat ennå. Oppdater homelab-serveren." : e.message
+            notice = e.status == 404 ? "Serveren har ikke chat ennå. Oppdater Skjoldlab-serveren." : e.message
         } catch {
             notice = error.localizedDescription
         }

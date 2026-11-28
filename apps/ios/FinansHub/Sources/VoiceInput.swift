@@ -137,7 +137,7 @@ final class Voice56 {
             if g != gen || phase != "starting" { return }
             guard mic else {
                 phase = "idle"
-                c.error("Gi Homelab tilgang til mikrofonen i Innstillinger → Personvern → Mikrofon")
+                c.error("Gi Skjoldlab tilgang til mikrofonen i Innstillinger → Personvern → Mikrofon")
                 return
             }
             startRecorder(c)

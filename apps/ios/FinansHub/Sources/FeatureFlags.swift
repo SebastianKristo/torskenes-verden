@@ -49,7 +49,7 @@ final class Flags51 {
     }
 
     nonisolated static var headers: [String: String] {
-        ["X-Device-Id": Device51.installId, "X-Client-Platform": "ios", "X-Device-Name": "Homelab · " + Device51.machine]
+        ["X-Device-Id": Device51.installId, "X-Client-Platform": "ios", "X-Device-Name": "Skjoldlab · " + Device51.machine]
     }
 
     private static func cached(_ id: String) -> [String: Bool] {
@@ -69,7 +69,7 @@ struct WhatsNew51Card {
     let items: [String]
     /// Prompt 52: strukturerte punkter (overskrift + kort tekst + ev. «Les mer») og ferdige etiketter fra serveren.
     var points: [WhatsNew52Point] = []
-    var label: String = "NYTT I HOMELAB"
+    var label: String = "NYTT I SKJOLDLAB"
     var heading: String = ""
     var dateLabel: String = ""
 }
@@ -107,7 +107,7 @@ final class WhatsNew51 {
         guard !items.isEmpty || !points.isEmpty, store.account?.id == acc.id else { return }
         api = a
         card = WhatsNew51Card(version: v, title: WhatsNew51.clean(JS.str(o, "title") ?? ""), date: JS.str(o, "date") ?? "", items: Array(items.prefix(12)),
-                              points: Array(points.prefix(12)), label: JS.str(o, "label") ?? "NYTT I HOMELAB",
+                              points: Array(points.prefix(12)), label: JS.str(o, "label") ?? "NYTT I SKJOLDLAB",
                               heading: JS.str(o, "heading") ?? "", dateLabel: JS.str(o, "date_label") ?? "")
     }
 
@@ -185,7 +185,7 @@ struct WhatsNew51Sheet: View {
 
     private func head(_ c: WhatsNew51Card?) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(c?.label.isEmpty == false ? (c?.label ?? "") : "NYTT I HOMELAB").font(PF.mono(10.5)).tracking(1.26)
+            Text(c?.label.isEmpty == false ? (c?.label ?? "") : "NYTT I SKJOLDLAB").font(PF.mono(10.5)).tracking(1.26)
                 .foregroundStyle(p.dark ? p.lab : Color(hex: "#b23a2a"))
             Text(heading(c)).font(PF.serif(28, medium: true)).foregroundStyle(ink).fixedSize(horizontal: false, vertical: true)
             let d: String = dateText(c)

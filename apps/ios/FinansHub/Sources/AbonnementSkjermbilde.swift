@@ -276,7 +276,7 @@ struct SubShot28Error: View {
         case "no_vision": return "Ingen bildemodell installert."
         case "timeout": return "Bildemodellen brukte for lang tid."
         case "not_found": return "Fant ikke et abonnement i bildet."
-        case "old_server": return "Skjermbilde-lesing finnes ikke på serveren ennå. Oppdater Homelab."
+        case "old_server": return "Skjermbilde-lesing finnes ikke på serveren ennå. Oppdater Skjoldlab."
         default: return m.message.isEmpty ? "Noe gikk galt under lesingen." : m.message
         }
     }

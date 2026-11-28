@@ -190,7 +190,7 @@ struct Qr46ShowView: View {
                 }
                 Text("Logg inn med QR-kode").font(PF.serif(30, medium: true)).foregroundStyle(p.ink).multilineTextAlignment(.center)
                 content
-                Text("Åpne Homelab på en mobil som er logget inn → Innstillinger → Enheter og widgets → Logg inn på annen enhet, og skann koden.")
+                Text("Åpne Skjoldlab på en mobil som er logget inn → Innstillinger → Enheter og widgets → Logg inn på annen enhet, og skann koden.")
                     .font(PF.ui(13.5)).foregroundStyle(p.mut).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                 Button { m.close() } label: {
                     Text("Logg inn med brukernavn og passord").font(PF.ui(13.5, .semibold)).foregroundStyle(p.mut).underline()
@@ -207,7 +207,7 @@ struct Qr46ShowView: View {
     @ViewBuilder private var content: some View {
         switch m.phase {
         case "missing":
-            note("Serveren støtter ikke QR-innlogging ennå. Oppdater Homelab, eller logg inn med passord.")
+            note("Serveren støtter ikke QR-innlogging ennå. Oppdater Skjoldlab, eller logg inn med passord.")
         case "error":
             VStack(spacing: 10) {
                 note(m.error.isEmpty ? "Fikk ikke laget en kode." : m.error)

@@ -88,7 +88,7 @@ enum KalGoogleAPI36 {
             return parse(d)
         } catch let e as KalNetError {
             var out: KalGoogle36 = KalGoogle36()
-            out.error = e.status == 404 ? "Serveren støtter ikke Google-kalendere ennå. Oppdater Homelab." : e.message
+            out.error = e.status == 404 ? "Serveren støtter ikke Google-kalendere ennå. Oppdater Skjoldlab." : e.message
             return out
         } catch {
             var out: KalGoogle36 = KalGoogle36()

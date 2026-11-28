@@ -231,7 +231,7 @@ enum KalGlimtServer {
             onSteps(st.0, st.1)
             if state == "done" || state.isEmpty, let a = answer(o) { return a }
         }
-        lastError = "Glimt fikk ikke svar innen 90 sekunder. Modellen kan være for treg; sjekk AI-kontroll i Homelab."
+        lastError = "Glimt fikk ikke svar innen 90 sekunder. Modellen kan være for treg; sjekk AI-kontroll i Skjoldlab."
         return nil
     }
 

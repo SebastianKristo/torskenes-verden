@@ -147,7 +147,7 @@ final class Server41 {
         let ok: Bool = await API(base: u, token: nil).reachable(timeout: 5)
         let ms: Int = Int(Date().timeIntervalSince(t0) * 1000)
         let host: String = u.replacingOccurrences(of: "https://", with: "").replacingOccurrences(of: "http://", with: "")
-        return ok ? (true, "✓ Homelab svarer på \(host) · \(ms) ms") : (false, "Får ikke kontakt med \(host)")
+        return ok ? (true, "✓ Skjoldlab svarer på \(host) · \(ms) ms") : (false, "Får ikke kontakt med \(host)")
     }
 }
 
@@ -177,7 +177,7 @@ struct Server41LoginError: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Får ikke kontakt med Homelab").font(PF.ui(15, .bold)).foregroundStyle(p.ink)
+            Text("Får ikke kontakt med Skjoldlab").font(PF.ui(15, .bold)).foregroundStyle(p.ink)
             Text("Sjekk at telefonen er på nett. Er du hjemme, prøv igjen om litt.").font(PF.ui(13)).foregroundStyle(p.mut)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 14) {
@@ -269,7 +269,7 @@ struct Server41Sheet: View {
         switch kind {
         case "local": return "Brukes når du er hjemme på Wi-Fi."
         case "external": return "Brukes når du er borte, f.eks. " + Server47.defaultExternal + "."
-        default: return "Adressen til Homelab-serveren din. Den lagres og kan endres senere i Innstillinger → Konto og sikkerhet → Server."
+        default: return "Adressen til Skjoldlab-serveren din. Den lagres og kan endres senere i Innstillinger → Konto og sikkerhet → Server."
         }
     }
 

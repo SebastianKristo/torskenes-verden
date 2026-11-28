@@ -267,7 +267,7 @@ final class Hjemlys40Model {
                 Hjemlys40Location.shared.start(store, sessionId: s.id)
                 store.flash("Vel fremme er på · husstanden ser at du er på vei")
             } catch let e as APIError {
-                self.err = e.status == 404 ? "Serveren støtter ikke Vel fremme ennå. Oppdater Homelab." : e.message
+                self.err = e.status == 404 ? "Serveren støtter ikke Vel fremme ennå. Oppdater Skjoldlab." : e.message
             } catch {
                 self.err = error.localizedDescription
             }

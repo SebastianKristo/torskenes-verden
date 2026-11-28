@@ -959,7 +959,7 @@ enum KalCalAPI35 {
                 let name: String = KalParse.str(e, "name")
                 out.entities.append(KalHaEntity35(id: id, name: name.isEmpty ? id : name, added: KalParse.bool(e, "added") ?? false))
             }
-            if !out.connected && out.entities.isEmpty { out.error = "Home Assistant er ikke koblet til. Legg inn adresse og token i Homelab → Integrasjoner." }
+            if !out.connected && out.entities.isEmpty { out.error = "Home Assistant er ikke koblet til. Legg inn adresse og token i Skjoldlab → Integrasjoner." }
         } catch let e as KalNetError {
             out.error = e.status == 404 ? "Serveren støtter ikke Home Assistant-kalendere ennå." : e.message
         } catch {

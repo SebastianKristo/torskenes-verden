@@ -133,7 +133,7 @@ struct Skj79Sheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Skj76SheetTop(kicker: "Skjold Lab", title: "Plukkliste")
+                Skj76SheetTop(kicker: "Verksted", title: "Plukkliste")
                 if k.items.isEmpty {
                     PCard {
                         Text("Plukklista er tom. Trykk + på en del i lista eller på detaljsiden for å legge den til.")

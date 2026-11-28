@@ -314,7 +314,7 @@ final class BirthdayModel24 {
 
     /// Åpner serverens innlogging (OAuth med PKCE styres av serveren) i ASWebAuthenticationSession.
     func googleLogin(_ store: Store) {
-        guard !offline else { store.flash("Google Kalender krever at homelab er oppdatert"); return }
+        guard !offline else { store.flash("Google Kalender krever at Skjoldlab er oppdatert"); return }
         guard let token = store.account?.token, !token.isEmpty else { store.flash("Logg inn først"); return }
         let base: String = store.api.base.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         let t: String = token.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? token
@@ -405,7 +405,7 @@ final class BirthdayModel24 {
     }
 
     func haImport(_ store: Store) async {
-        guard !offline else { store.flash("Home Assistant krever at homelab er oppdatert"); return }
+        guard !offline else { store.flash("Home Assistant krever at Skjoldlab er oppdatert"); return }
         guard !haEntity.isEmpty else { store.flash("Velg en kalender først"); return }
         busy = "ha"
         defer { busy = "" }

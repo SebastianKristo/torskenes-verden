@@ -82,7 +82,7 @@ enum Live89 {
         case "spiller": return "Spilles nå"
         case "avtale": return "Neste avtale"
         case "pakke": return "Pakkesporing"
-        default: return "Homelab"
+        default: return "Skjoldlab"
         }
     }
 
@@ -217,7 +217,7 @@ enum Live89 {
 
 struct Live89ActionIntent: LiveActivityIntent {
     static var title: LocalizedStringResource = "Live Activity-handling"
-    static var description: IntentDescription = IntentDescription("Pause, fortsett, stopp eller utsett en Live Activity fra Homelab.")
+    static var description: IntentDescription = IntentDescription("Pause, fortsett, stopp eller utsett en Live Activity fra Skjoldlab.")
     static var isDiscoverable: Bool = false
 
     @Parameter(title: "Aktivitet")

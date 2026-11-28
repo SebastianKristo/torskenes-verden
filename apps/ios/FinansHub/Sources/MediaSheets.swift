@@ -1102,7 +1102,7 @@ struct Media43SettingsContent: View {
                         .overlay(Capsule().stroke(p.line, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
-                Text("API-nøklene ligger bare på serveren. Appen snakker med Homelab, som videresender til tjenestene.")
+                Text("API-nøklene ligger bare på serveren. Appen snakker med Skjoldlab, som videresender til tjenestene.")
                     .font(PF.ui(12)).foregroundStyle(p.mut)
                 Text("SPILL AV MED").font(PF.mono(10)).tracking(1.2).foregroundStyle(p.lab)
                 HStack(spacing: 6) {

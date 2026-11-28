@@ -66,8 +66,8 @@ struct KalGoogle36Section: View {
                 Text(g.error).font(KalFont.ui(12)).foregroundStyle(t.acc).fixedSize(horizontal: false, vertical: true)
             }
             Text(g.configured || !g.error.isEmpty
-                 ? "Logg inn med Google i Homelab. Deretter velger du hovedkalenderen her."
-                 : "Google Kalender er ikke satt opp på serveren ennå (Homelab → Innstillinger → Tilkoblinger).")
+                 ? "Logg inn med Google i Skjoldlab. Deretter velger du hovedkalenderen her."
+                 : "Google Kalender er ikke satt opp på serveren ennå (Skjoldlab → Innstillinger → Tilkoblinger).")
                 .font(KalFont.ui(12)).foregroundStyle(t.mut).fixedSize(horizontal: false, vertical: true)
             KalPill(title: "Koble til Google", height: 36) { login() }
         }
@@ -105,7 +105,7 @@ struct KalGoogle36Section: View {
     private func login() {
         waitingLogin = true
         if let u = URL(string: "finanshub://integrasjoner"), UIApplication.shared.canOpenURL(u) {
-            s.showToast("Logg inn med Google i Homelab → Integrasjoner", undo: "")
+            s.showToast("Logg inn med Google i Skjoldlab → Integrasjoner", undo: "")
             UIApplication.shared.open(u)
             return
         }
@@ -113,7 +113,7 @@ struct KalGoogle36Section: View {
             if let u = await KalGoogleAPI36.loginURL() {
                 await MainActor.run { UIApplication.shared.open(u) }
             } else {
-                error = "Fikk ikke åpnet innloggingen. Logg inn med Google i Homelab → Innstillinger → Tilkoblinger."
+                error = "Fikk ikke åpnet innloggingen. Logg inn med Google i Skjoldlab → Innstillinger → Tilkoblinger."
             }
         }
     }

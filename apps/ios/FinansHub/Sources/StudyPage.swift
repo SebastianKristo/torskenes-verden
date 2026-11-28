@@ -148,7 +148,7 @@ final class Study44 {
                 Haptics.shared.success()
                 await self.reloadKpi(store)
             } catch let e as APIError {
-                self.error = e.status == 404 ? "Serveren har ikke Studie-dokumenter ennå (oppdater Homelab)." : e.message
+                self.error = e.status == 404 ? "Serveren har ikke Studie-dokumenter ennå (oppdater Skjoldlab)." : e.message
                 self.steps = []
             } catch {
                 self.error = error.localizedDescription
@@ -274,7 +274,7 @@ struct Study44Page: View {
             Study44Top()
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    if m.missing { Playback44Note(text: "Serveren har ikke Studie-dokumenter ennå (oppdater Homelab).", red: false) }
+                    if m.missing { Playback44Note(text: "Serveren har ikke Studie-dokumenter ennå (oppdater Skjoldlab).", red: false) }
                     if !m.kpis.isEmpty { Playback44Kpis(items: m.kpis.map { Play44Stat(name: $0.0, value: $0.1) }) }
                     Study44Upload()
                     Study44DocList()

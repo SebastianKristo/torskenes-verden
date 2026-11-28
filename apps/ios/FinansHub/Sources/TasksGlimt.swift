@@ -139,7 +139,7 @@ final class Tasks37Glimt {
     private func local(_ text: String, _ hadImage: Bool, _ store: Store) async -> Task37GlimtResult {
         let m: TasksModel = TasksModel.shared
         if hadImage && text.isEmpty {
-            return Task37GlimtResult(kind: "question", text: "Bildelesing krever Glimt på serveren. Oppdater homelab, eller skriv varene.")
+            return Task37GlimtResult(kind: "question", text: "Bildelesing krever Glimt på serveren. Oppdater Skjoldlab, eller skriv varene.")
         }
         let low: String = text.lowercased()
         let isQ: Bool = text.hasSuffix("?") || ["hva ", "hvem ", "når ", "hvor ", "har jeg", "hvilke "].contains(where: { low.hasPrefix($0) })

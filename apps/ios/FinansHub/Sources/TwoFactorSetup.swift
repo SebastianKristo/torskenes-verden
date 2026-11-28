@@ -52,7 +52,7 @@ final class Tfa40Model {
 
     private let titles: [String] = ["Velg metode", "Koble til autentiseringsappen", "Skriv inn koden", "Lagre reservekodene", "Totrinnsbekreftelse er på"]
     private let subs: [String] = ["Du setter det opp her i appen. Det tar et minutt.",
-                                  "Trykk knappen, så legger autentiseringsappen på denne telefonen inn Homelab av seg selv.",
+                                  "Trykk knappen, så legger autentiseringsappen på denne telefonen inn Skjoldlab av seg selv.",
                                   "Skriv de 6 sifrene som vises i autentiseringsappen nå.",
                                   "Bruk en av disse hvis du mister telefonen. Hver kode virker én gang.",
                                   "Kontoen din er nå beskyttet med passord og kode."]
@@ -158,7 +158,7 @@ final class Tfa40Model {
             otpauth = JS.str(o, "otpauth") ?? JS.str(o, "otpauthUrl") ?? JS.str(o, "otpauth_uri") ?? JS.str(o, "uri") ?? ""
             if otpauth.isEmpty && !secret.isEmpty {
                 let acc: String = JS.str(o, "account") ?? store.account?.username ?? "bruker"
-                let iss: String = JS.str(o, "issuer") ?? "Homelab"
+                let iss: String = JS.str(o, "issuer") ?? "Skjoldlab"
                 otpauth = Tfa40Model.otpauthURL(secret: secret, account: acc, issuer: iss)
             }
             if secret.isEmpty && otpauth.isEmpty { err = "Serveren svarte ikke med en nøkkel. Prøv igjen."; return }
@@ -282,7 +282,7 @@ final class Tfa40Model {
                 self.copiedCodes = false
                 self.step = 3
             } catch let e as APIError {
-                self.err = e.status == 404 ? "Serveren kan ikke lage nye reservekoder ennå. Oppdater Homelab." : e.message
+                self.err = e.status == 404 ? "Serveren kan ikke lage nye reservekoder ennå. Oppdater Skjoldlab." : e.message
             } catch {
                 self.err = error.localizedDescription
             }
@@ -691,7 +691,7 @@ struct Tfa40Codes: View {
             .textSelection(.enabled)
             HStack(spacing: 8) {
                 Tfa40Secondary(title: m.copiedCodes ? "✓ Kopiert" : "Kopier alle") { m.copyCodes() }
-                ShareLink(item: "Homelab reservekoder\n" + m.codes.joined(separator: "\n")) {
+                ShareLink(item: "Skjoldlab reservekoder\n" + m.codes.joined(separator: "\n")) {
                     Text("Lagre i Passord / Del").font(PF.ui(14.5, .bold)).foregroundStyle(p.ink)
                         .frame(maxWidth: .infinity).frame(height: 46)
                         .background(p.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))

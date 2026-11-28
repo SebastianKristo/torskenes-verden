@@ -144,12 +144,12 @@ test('forhåndsoppsett: knapp, 4/5 etasjer, bekreftelse og riktige kall', () => 
   const confirm = (e) => `Skapet blir ${e >= 5 ? 13 : 11} × 11 med ${e >= 5 ? 10 : 8} store og 10 brede skuffer`;
   assert.equal(confirm(4), 'Skapet blir 11 × 11 med 8 store og 10 brede skuffer');
   assert.equal(confirm(5), 'Skapet blir 13 × 11 med 10 store og 10 brede skuffer');
-  assert.match(pre, /"Bruk Skjold Lab-hylla \(3D-print\)"/);
+  assert.match(pre, /"Bruk Verksted-hylla \(3D-print\)"/);
   assert.match(pre, /\.confirmationDialog\(/);
   assert.match(pre, /"POST", Skjold76\.root \+ "\/cabinets\/\\\(id\)\/preset", json: body/);
   assert.match(pre, /\["id": presetId, "etasjer": etasjer >= 5 \? 5 : 4\]/);
   assert.match(pre, /"GET", Skjold76\.root \+ "\/presets"/);
-  assert.match(pre, /Text\("Skjold Lab-hylla \(3D\)"\)\.tag\(true\)/);
+  assert.match(pre, /Text\("Verksted-hylla \(3D\)"\)\.tag\(true\)/);
   const s = code('SkjoldSetup.swift');
   assert.match(s, /Skj81PresetNew\(etasjer: \$preset81/);
   assert.match(s, /Skj81PresetApply\(cab: c\)/);

@@ -154,7 +154,7 @@ final class Starter36Model {
     }
 
     var line: String {
-        if ready { return "Alt kjører! Laster inn Homelab …" }
+        if ready { return "Alt kjører! Laster inn Skjoldlab …" }
         if steps.prefix(2).contains(where: { $0.status != "ok" }) { return "Serveren starter på nytt etter oppdateringen. Glimt sover litt …" }
         if steps.count > 3 && steps[3].status != "ok" {
             return steps[2].status == "ok" ? "Nesten klar. Glimt varmer opp modellene." : "Glimt våkner og sjekker at alt er på plass."

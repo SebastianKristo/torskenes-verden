@@ -65,7 +65,7 @@ struct PaperDomains: View {
             } else if dom.allMode {
                 PaperDomAllList()
             } else if let a = dom.analytics {
-                if a.mock == true { Text("Eksempeldata – legg inn Cloudflare-token i Homelab for ekte tall.").font(PF.ui(12)).foregroundStyle(p.mut).frame(maxWidth: .infinity, alignment: .leading) }
+                if a.mock == true { Text("Eksempeldata – legg inn Cloudflare-token i Skjoldlab for ekte tall.").font(PF.ui(12)).foregroundStyle(p.mut).frame(maxWidth: .infinity, alignment: .leading) }
                 section(a)
             } else if store.moduleError == nil {
                 ProgressView().padding(40)

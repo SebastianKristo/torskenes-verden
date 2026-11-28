@@ -47,7 +47,7 @@ enum Int43Media {
             return [
                 Int26Step(title: "Slå på Web UI (port 8080)", text: "Docker: finn det midlertidige passordet i loggen.", code: "docker logs qbittorrent | grep -i password"),
                 Int26Step(title: "Eget brukernavn og sterkt passord", text: "Tools → Options → Web UI → Authentication."),
-                Int26Step(title: "Bare Homelab-serveren", text: "Tillat bare serverens IP. Ikke åpne Web UI mot internett."),
+                Int26Step(title: "Bare Skjoldlab-serveren", text: "Tillat bare serverens IP. Ikke åpne Web UI mot internett."),
                 Int26Step(title: "Kategorier", text: "tv-sonarr → /data/downloads/tv, radarr → /data/downloads/film."),
                 Int26Step(title: "Varsel når ferdig", text: "«Kjør eksternt program når torrent er ferdig»:", code: "curl -s -X POST https://os.smarthjemeksperten.no/api/media/hook/qbit -d \"hash=%I&name=%N\""),
                 Int26Step(title: "Alt-hastighet", text: "Fart → Alternative fartsgrenser (f.eks. 5 MB/s ned)."),
@@ -62,7 +62,7 @@ enum Int43Media {
             ]
         case "jellyfin":
             return [
-                Int26Step(title: "API-nøkkel", text: "Dashbord → API-nøkler → + «Homelab»."),
+                Int26Step(title: "API-nøkkel", text: "Dashbord → API-nøkler → + «Skjoldlab»."),
                 Int26Step(title: "Bibliotek", text: "Legg til bibliotekene på de samme mappene.", code: "/data/media/tv\n/data/media/film"),
                 Int26Step(title: "Oppdater biblioteket automatisk", text: "Sonarr/Radarr → Connect → Emby/Jellyfin."),
                 Int26Step(title: "Spill av", text: "Velg Jellyfin under Media → ⚙ → Spill av med."),

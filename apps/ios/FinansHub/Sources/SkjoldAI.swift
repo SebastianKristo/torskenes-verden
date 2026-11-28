@@ -331,7 +331,7 @@ final class Skjold77 {
 
     /* ---------- Lesing ---------- */
 
-    nonisolated static let webOffText: String = "«Finn bilder på nett» er slått av. Slå det på under ⚙ i Skjold Lab."
+    nonisolated static let webOffText: String = "«Finn bilder på nett» er slått av. Slå det på under ⚙ i Verksted."
 
     nonisolated static func finished(_ s: String) -> Bool {
         ["done", "ferdig", "finished", "complete", "completed", "error", "failed", "feil", "cancelled", "avbrutt"].contains(s.lowercased())
@@ -340,7 +340,7 @@ final class Skjold77 {
     nonisolated static func message(_ e: Error) -> String {
         guard let a = e as? APIError else { return e.localizedDescription }
         if a.status == 0 { return Skjold76.netMsg }
-        if a.status == 404 { return "Serveren har ikke Glimt-forslag i Skjold Lab ennå (oppdater Homelab)." }
+        if a.status == 404 { return "Serveren har ikke Glimt-forslag i Verksted ennå (oppdater Skjoldlab)." }
         if a.status == 504 || a.status == 408 { return "Glimt brukte for lang tid. Prøv igjen om litt." }
         return a.message
     }

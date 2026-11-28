@@ -237,7 +237,7 @@ private struct KalLearnPick: View {
                 Text(l.error).font(KalFont.ui(13, .semibold)).foregroundStyle(t.acc)
             }
             KalPill(title: l.busy ? "Lagrer …" : (l.suggest ? "Husk" : "Lagre"), enabled: !l.type.isEmpty && !l.busy, height: 46) { m.save() }
-            Text("Glimt bruker dette neste gang en melding fra samme avsender legges inn. Listen ligger i Homelab: Innstillinger → Glimt og AI → Glimt → Glimt husker.")
+            Text("Glimt bruker dette neste gang en melding fra samme avsender legges inn. Listen ligger i Skjoldlab: Innstillinger → Glimt og AI → Glimt → Glimt husker.")
                 .font(KalFont.ui(12.5)).foregroundStyle(t.mut).fixedSize(horizontal: false, vertical: true)
         }
     }

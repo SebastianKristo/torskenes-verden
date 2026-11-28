@@ -308,7 +308,7 @@ struct Skj82ProjectsSheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Skj76SheetTop(kicker: "Skjold Lab", title: "Produkter")
+                Skj76SheetTop(kicker: "Verksted", title: "Produkter")
                 Text("Deler du sjekker ut trekkes fra lageret og huskes på produktet de gikk til.")
                     .font(PF.ui(13)).foregroundStyle(p.mut).fixedSize(horizontal: false, vertical: true)
                 newCard

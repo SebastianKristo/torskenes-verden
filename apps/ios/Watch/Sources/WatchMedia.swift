@@ -38,7 +38,7 @@ final class W51MediaStore {
         let r: W51Store.Reply = await W51Store.shared.call("GET", "/api/medctl51/now")
         loaded = true
         guard r.ok else {
-            flash = r.status == 404 ? "Serveren har ikke mediekontroll ennå. Oppdater Homelab." : W51Store.err(r)
+            flash = r.status == 404 ? "Serveren har ikke mediekontroll ennå. Oppdater Skjoldlab." : W51Store.err(r)
             return
         }
         items = ((r.obj["items"] as? [Any]) ?? []).compactMap { (x: Any) -> W51Play? in

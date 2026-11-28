@@ -110,7 +110,7 @@ struct Smb30Find: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Homelab leter etter NAS-er og PC-er med fildeling (SMB) på hjemmenettet.")
+            Text("Skjoldlab leter etter NAS-er og PC-er med fildeling (SMB) på hjemmenettet.")
                 .font(PF.ui(14.5)).foregroundStyle(p.mut).fixedSize(horizontal: false, vertical: true)
             HStack {
                 Smb30Label(text: "Funnet på nettverket")

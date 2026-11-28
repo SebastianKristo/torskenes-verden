@@ -493,6 +493,6 @@ struct KalCalSource39: View {
 
     @ViewBuilder private var own: some View {
         row("Type", c.p39?.badge == "HA" ? "Home Assistant" : "Egen kalender", first: true)
-        row("Lagres", (c.p39?.sourceLabel ?? "").isEmpty ? "I Homelab" : (c.p39?.sourceLabel ?? ""))
+        row("Lagres", (c.p39?.sourceLabel ?? "").isEmpty ? "I Skjoldlab" : (c.p39?.sourceLabel ?? ""))
     }
 }

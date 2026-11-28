@@ -263,7 +263,7 @@ struct ShellSplitView<Page: View>: View {
                     Button(action: scan) { Label("Skann", systemImage: "viewfinder") }
                 }
             }
-            .navigationTitle("Homelab")
+            .navigationTitle("Skjoldlab")
         } detail: {
             ShellStack(tabId: current, current: current, page: page)
         }

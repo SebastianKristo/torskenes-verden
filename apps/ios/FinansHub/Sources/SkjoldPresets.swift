@@ -11,7 +11,7 @@ import UIKit
 
 extension Skjold81 {
     static let presetId: String = "skjoldlab3d"
-    static let presetName: String = "Skjold Lab-hylla (3D-print)"
+    static let presetName: String = "Verksted-hylla (3D-print)"
     static let presetCols: Int = 11
 
     /// 11 rader for 4 etasjer, 13 for 5.
@@ -62,7 +62,7 @@ struct Skj81PresetNew: View {
         VStack(alignment: .leading, spacing: 8) {
             Picker("Oppsett", selection: Binding<Bool>(get: { etasjer != nil }, set: { toggle($0) })) {
                 Text("Egne rader × kolonner").tag(false)
-                Text("Skjold Lab-hylla (3D)").tag(true)
+                Text("Verksted-hylla (3D)").tag(true)
             }
             .pickerStyle(.segmented)
             if let e = etasjer {
@@ -75,7 +75,7 @@ struct Skj81PresetNew: View {
 
     private func toggle(_ on: Bool) {
         if on {
-            if name.trimmingCharacters(in: .whitespaces).isEmpty { name = "Skjold Lab-hylla" }
+            if name.trimmingCharacters(in: .whitespaces).isEmpty { name = "Verksted-hylla" }
             choose(4)
         } else {
             etasjer = nil
@@ -107,7 +107,7 @@ struct Skj81PresetApply: View {
             VStack(alignment: .leading, spacing: 10) {
                 PLabel(text: "Forhåndsoppsett")
                 Skj81Levels(etasjer: $etasjer)
-                Skj76Button(title: busy ? "Setter opp …" : "Bruk Skjold Lab-hylla (3D-print)", icon: "cube") { ask = true }
+                Skj76Button(title: busy ? "Setter opp …" : "Bruk Verksted-hylla (3D-print)", icon: "cube") { ask = true }
                     .disabled(busy)
                 Text(info.isEmpty ? "Rader, skuffer og LED-oppsett som på den 3D-printede hylla. Delene blir liggende der de er." : info)
                     .font(PF.ui(12.5)).foregroundStyle(p.mut).fixedSize(horizontal: false, vertical: true)
@@ -138,7 +138,7 @@ struct Skj81PresetApply: View {
             do {
                 _ = try await store.api.callAt(Skjold76.prefix, "POST", Skjold76.root + "/cabinets/\(id)/preset", json: body, timeout: 20)
                 Haptics.shared.success()
-                m.flash("Skapet er satt opp som Skjold Lab-hylla")
+                m.flash("Skapet er satt opp som Verksted-hylla")
                 await m.refresh(store)
                 await m.loadMap(id, store)
                 done(id)

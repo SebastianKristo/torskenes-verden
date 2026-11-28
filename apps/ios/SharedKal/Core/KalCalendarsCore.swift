@@ -728,7 +728,7 @@ enum KalGMapAPI39 {
 
     /// PUT {map:{googleId: 'p'|'b'|null}} → feilmelding (tom = ok, full synk i bakgrunnen).
     static func save(_ m: KalGMap39) async -> String {
-        if m.legacy { return "Homelab-serveren må oppdateres for å lagre koblingen." }
+        if m.legacy { return "Skjoldlab-serveren må oppdateres for å lagre koblingen." }
         var map: [String: Any] = [:]
         for c in m.calendars {
             if c.role == "x" { map[c.googleId] = NSNull() } else { map[c.googleId] = c.role }
@@ -737,7 +737,7 @@ enum KalGMapAPI39 {
             _ = try await KalNet.send("PUT", "/api/kalender/google/mapping", json: ["map": map], timeout: 30)
             return ""
         } catch let e as KalNetError {
-            return e.status == 404 ? "Homelab-serveren må oppdateres for å lagre koblingen." : e.message
+            return e.status == 404 ? "Skjoldlab-serveren må oppdateres for å lagre koblingen." : e.message
         } catch {
             return error.localizedDescription
         }

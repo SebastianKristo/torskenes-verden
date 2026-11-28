@@ -85,7 +85,7 @@ final class GPhoto46 {
                 Haptics.shared.success()
                 store.paperBgOpen = false
             } catch let e as APIError {
-                self.error = e.status == 404 ? "Serveren støtter ikke Google Photos-album ennå. Oppdater Homelab." : e.message
+                self.error = e.status == 404 ? "Serveren støtter ikke Google Photos-album ennå. Oppdater Skjoldlab." : e.message
                 Haptics.shared.error()
             } catch {
                 self.error = error.localizedDescription

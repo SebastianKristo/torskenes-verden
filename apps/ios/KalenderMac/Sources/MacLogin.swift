@@ -68,7 +68,7 @@ final class MacLogin41Model {
 
     var quickName: String? {
         guard let d = KalShared41.device() else { return nil }
-        return d.display.isEmpty ? "Homelab-kontoen" : d.display
+        return d.display.isEmpty ? "Skjoldlab-kontoen" : d.display
     }
 
     private func cands() -> [String] {
@@ -114,13 +114,13 @@ final class MacLogin41Model {
             if opened {
                 self.step = 1
             } else {
-                self.fail("Fant ikke Homelab. Logg inn med brukernavn og passord.", server: true)
+                self.fail("Fant ikke Skjoldlab. Logg inn med brukernavn og passord.", server: true)
             }
         }
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 180_000_000_000)
             if self.phase == "wait" && self.waitId == id && self.step < 2 {
-                self.fail("Homelab svarte ikke. Sjekk at Homelab er innlogget, og prøv igjen.", server: false)
+                self.fail("Skjoldlab svarte ikke. Sjekk at Skjoldlab er innlogget, og prøv igjen.", server: false)
             }
         }
     }
@@ -134,7 +134,7 @@ final class MacLogin41Model {
         waitId += 1
         if let err = q("error") {
             KalAuth41.clearPending()
-            fail(err.contains("denied") || err.contains("avvist") ? "Innloggingen ble avvist i Homelab." : "Homelab: " + err, server: false)
+            fail(err.contains("denied") || err.contains("avvist") ? "Innloggingen ble avvist i Skjoldlab." : "Skjoldlab: " + err, server: false)
             return
         }
         guard let code = q("code"), let state = q("state") else { return }
@@ -172,7 +172,7 @@ final class MacLogin41Model {
         Task { @MainActor in
             guard let base = await KalAuth41.firstReachable(list) else {
                 busy = false
-                error = "Får ikke kontakt med Homelab."
+                error = "Får ikke kontakt med Skjoldlab."
                 offerServer = true
                 return
             }
@@ -234,7 +234,7 @@ final class MacLogin41Model {
         phase = "start"
         step = 0
         error = ""
-        MacStore.shared.showToast("✓ Logget inn som " + (s.user.isEmpty ? "Homelab-kontoen" : s.user), undo: "")
+        MacStore.shared.showToast("✓ Logget inn som " + (s.user.isEmpty ? "Skjoldlab-kontoen" : s.user), undo: "")
         Task { await MacLogin41Model.syncServers() }
         // Prompt 51: flagg, ventende enheter og «Nytt i denne versjonen» for den nye innloggingen.
         KalSec51Model.shared.didLogin()
@@ -316,7 +316,7 @@ struct MacLogin41View: View {
     }
 
     private var title: String {
-        if m.phase == "wait" { return "Godkjenn i Homelab" }
+        if m.phase == "wait" { return "Godkjenn i Skjoldlab" }
         if m.phase == "err" { return "Fikk ikke logget inn" }
         if m.phase == "qr" { return "Logg inn med QR-kode" }
         if m.phase == "approve51" { return "Venter på godkjenning" }
@@ -324,10 +324,10 @@ struct MacLogin41View: View {
     }
 
     private var subtitle: String {
-        if m.phase == "wait" { return "Godkjenn innloggingen i Homelab eller i nettleseren. Du kommer tilbake hit av deg selv." }
+        if m.phase == "wait" { return "Godkjenn innloggingen i Skjoldlab eller i nettleseren. Du kommer tilbake hit av deg selv." }
         if m.phase == "err" || m.phase == "qr" { return "" }
         if m.phase == "approve51" { return "Denne Mac-en er ny for kontoen din." }
-        return "Bruk samme konto som i Homelab. Kalendere, bursdager og frister synkes med en gang."
+        return "Bruk samme konto som i Skjoldlab. Kalendere, bursdager og frister synkes med en gang."
     }
 
     @ViewBuilder private var content: some View {
@@ -370,7 +370,7 @@ struct MacLogin41View: View {
                             .frame(width: 38, height: 38).background(Circle().fill(MacTheme.brandRed))
                         VStack(alignment: .leading, spacing: 1) {
                             Text("Fortsett som " + n).font(MacFont.ui(14.5, .bold))
-                            Text("Innlogget i Homelab på denne Mac-en").font(MacFont.ui(12)).opacity(0.75)
+                            Text("Innlogget i Skjoldlab på denne Mac-en").font(MacFont.ui(12)).opacity(0.75)
                         }
                         Spacer()
                         Image(systemName: "chevron.right").font(MacFont.ui(13, .semibold)).accessibilityHidden(true)
@@ -382,7 +382,7 @@ struct MacLogin41View: View {
                 }
                 .buttonStyle(.plain)
             }
-            big("Logg inn med Homelab-appen", filled: false) { m.viaApp() }
+            big("Logg inn med Skjoldlab-appen", filled: false) { m.viaApp() }
             big("Logg inn med QR-kode", filled: false) { m.phase = "qr" }
             quiet("Bruk brukernavn og passord") { m.phase = "pw" }
             serverLine
@@ -393,8 +393,8 @@ struct MacLogin41View: View {
         VStack(spacing: 14) {
             ProgressView().controlSize(.regular)
             VStack(alignment: .leading, spacing: 6) {
-                stepRow(0, "Åpner Homelab")
-                stepRow(1, "Godkjenn i Homelab")
+                stepRow(0, "Åpner Skjoldlab")
+                stepRow(1, "Godkjenn i Skjoldlab")
                 stepRow(2, "Sender deg tilbake til Kalender")
                 stepRow(3, "Henter kalenderne dine")
             }
@@ -402,7 +402,7 @@ struct MacLogin41View: View {
             .padding(12)
             .background(RoundedRectangle(cornerRadius: 14).fill(t.card))
             HStack(spacing: 8) {
-                big("Åpne Homelab igjen", filled: false) { m.viaApp() }
+                big("Åpne Skjoldlab igjen", filled: false) { m.viaApp() }
                 quiet("Avbryt") { m.cancel() }
             }
         }
@@ -530,7 +530,7 @@ struct MacLogin89Sheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Server").font(MacFont.serif(28)).foregroundColor(t.ink)
-            Text("Adressene til Homelab-serveren. De samme verdiene finnes i Innstillinger → Kontoer → Server.")
+            Text("Adressene til Skjoldlab-serveren. De samme verdiene finnes i Innstillinger → Kontoer → Server.")
                 .font(MacFont.ui(12.5)).foregroundColor(t.mut).fixedSize(horizontal: false, vertical: true)
             field("Ekstern adresse", KalSrv47.standardExternal, $external, extText, extOk)
             field("Lokal adresse", KalSrv47.localPlaceholder, $local, locText, locOk)
