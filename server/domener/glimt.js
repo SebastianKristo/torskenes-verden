@@ -544,7 +544,7 @@ export const GSC_STEPS39 = [
   { n: 2, t: 'Legg til eiendom → «Domene»' },
   { n: 3, t: 'Bekreft med DNS: TXT-post i Cloudflare, eller «Legg inn for meg» hvis tokenet har DNS:Edit' },
   { n: 4, t: 'Trykk «Bekreft» (minutter til 24 t, TXT-posten må bli liggende)' },
-  { n: 5, t: 'Koble til Homelab (godta «Se Search Console-data»)' },
+  { n: 5, t: 'Koble til Skjoldlab (godta «Se Search Console-data»)' },
   { n: 6, t: 'Velg domenene (16 måneder hentes)' },
 ];
 const PERM = { siteOwner: 'eier', siteFullUser: 'full', siteRestrictedUser: 'begrenset' };

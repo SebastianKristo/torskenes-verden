@@ -178,7 +178,7 @@ async function defaultModel(u) {
 /* ---------------- Samtaler ---------------- */
 
 export const PERSONAS = {
-  standard: 'Du er en hjelpsom assistent i Homelab-appen. Svar kort og presist.',
+  standard: 'Du er en hjelpsom assistent i Skjoldlab-appen. Svar kort og presist.',
   okonomi: 'Du er en nøktern økonomirådgiver. Gi konkrete råd om budsjett, sparing og forbruk. Ikke finn på tall.',
   homelab: 'Du er en erfaren homelab- og Linux-tekniker (Docker, nettverk, Home Assistant, Proxmox). Gi kommandoer og konkrete steg.',
   norsklarer: 'Du er norsklærer. Rett språk og grammatikk på norsk bokmål, forklar kort hvorfor, og foreslå bedre formuleringer.',
@@ -415,7 +415,7 @@ function mockAnswer(text, data, facts = null) {
   const t = String(text ?? '').toLowerCase();
   if (facts?.length) return factsAnswer(facts); // prompt 41: svar på alle delene ut fra faktaene
   if (data && /mat|brukte|penger|kr|finans|økonomi/.test(t)) return `Ut fra Økonomi-dataene dine: ${data.finans.split('. ').slice(0, 2).join('. ')}. Vil du at jeg setter opp et forslag til matbudsjett for neste måned?`;
-  if (/hei|hallo/.test(t)) return 'Hei! Jeg er Homelab-assistenten. Jeg kan hjelpe med økonomi, kalender, gjøremål eller oppsett av serveren. Hva lurer du på?';
+  if (/hei|hallo/.test(t)) return 'Hei! Jeg er Skjoldlab-assistenten. Jeg kan hjelpe med økonomi, kalender, gjøremål eller oppsett av serveren. Hva lurer du på?';
   return 'Her er et kort svar: Docker Compose samler tjenestene dine i én fil, så du kan starte alt med `docker compose up -d`. '
     + 'Legg Ollama og Open WebUI på samme nettverk, og bruk et volum for modellene, så slipper du å laste dem ned på nytt. Si fra hvis du vil ha et eksempel.';
 }

@@ -30,10 +30,10 @@ export function widgetCatalog43(platform = 'ios', { samsung = false, media = tru
   });
   return {
     platform: ios ? 'ios' : 'android', style: ios ? 'ios' : samsung ? 'samsung' : 'material',
-    intro: ios ? 'Hold inne på Hjem-skjermen → + → søk «Homelab» → velg størrelse → Legg til widget. Låseskjerm: Tilpass → Låseskjerm → feltet under klokka.'
+    intro: ios ? 'Hold inne på Hjem-skjermen → + → søk «Skjoldlab» → velg størrelse → Legg til widget. Låseskjerm: Tilpass → Låseskjerm → feltet under klokka.'
       : 'Trykk «Legg til på startskjermen». Systemet spør om du vil legge den til.',
     addMode: ios ? 'steps' : 'pin',
-    steps: ios ? ['Hold inne på Hjem-skjermen til ikonene vibrerer', 'Trykk + øverst til venstre og søk «Homelab»', 'Velg størrelse og trykk Legg til widget'] : [],
+    steps: ios ? ['Hold inne på Hjem-skjermen til ikonene vibrerer', 'Trykk + øverst til venstre og søk «Skjoldlab»', 'Velg størrelse og trykk Legg til widget'] : [],
     filters: [{ id: 'all', label: 'Alle' }, ...groups.map((g) => ({ id: g.id, label: g.name }))],
     groups, count: groups.reduce((a, g) => a + g.widgets.length, 0),
   };

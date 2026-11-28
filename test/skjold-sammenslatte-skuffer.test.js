@@ -92,7 +92,7 @@ test('migrering: span_r/span_c finnes med standard 1, eldre rader virker', () =>
 test('GET /presets og POST /cabinets/:id/preset (409 med deler utenfor, ingenting endres)', async () => {
   const p = await A('/presets');
   assert.equal(p.status, 200);
-  assert.deepEqual(p.body.map((x) => [x.id, x.name, x.options.etasjer]), [['skjoldlab3d', 'Skjold Lab-hylla (3D-print)', [4, 5]]]);
+  assert.deepEqual(p.body.map((x) => [x.id, x.name, x.options.etasjer]), [['skjoldlab3d', 'Verksted-hylla (3D-print)', [4, 5]]]);
   assert.ok(p.body[0].description);
 
   const cab = (await A('/cabinets', 'POST', { name: 'Hylla', rows: 14, cols: 12, kind: 'kjøpt' })).body;

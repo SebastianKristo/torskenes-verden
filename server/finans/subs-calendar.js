@@ -136,7 +136,7 @@ abApi42.get('/events', (c) => { const u = c.get('user'), { from, to } = range(c)
 const icsEsc = (s) => String(s ?? '').replace(/([,;\\])/g, '\\$1').replace(/\n/g, '\\n');
 export function abIcs42(c) {
   const u = c.get('user'), { from, to } = range(c);
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Homelab//Abonnementer//NO', 'X-WR-CALNAME:Abonnementer', 'CALSCALE:GREGORIAN'];
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Skjoldlab//Abonnementer//NO', 'X-WR-CALNAME:Abonnementer', 'CALSCALE:GREGORIAN'];
   for (const e of abEvents42(u, from, to)) lines.push('BEGIN:VEVENT', `UID:${e.id}@homelab`, `DTSTART;VALUE=DATE:${e.date.replace(/-/g, '')}`, `DTEND;VALUE=DATE:${e.end.replace(/-/g, '')}`, `SUMMARY:${icsEsc(e.title)}`, `DESCRIPTION:${icsEsc(e.note)}`, 'END:VEVENT');
   lines.push('END:VCALENDAR');
   return c.body(lines.join('\r\n'), 200, { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'inline; filename="abonnementer.ics"' });

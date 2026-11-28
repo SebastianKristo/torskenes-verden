@@ -93,7 +93,7 @@ test('Huskeliste: lister, oppgaver, ferdig, neste tre og sletting av liste', asy
   // Med på mobilforsiden
   const home = await call('/api/mobile/home');
   assert.equal(home.body.tasks.length, 3);
-  assert.equal(home.body.app.name, 'Homelab');
+  assert.equal(home.body.app.name, 'Skjoldlab');
 });
 
 test('Sporing: velg flere → arkiver, Arkiv-filter, gjenopprett og slett', async () => {
@@ -178,7 +178,7 @@ test('Varsler: valg per bruker, validering, egen lyd og innebygde lyder', async 
 });
 
 test('Appnavn: offentlig lesing, admin kan endre, validering', async () => {
-  assert.equal((await app.request('/api/app').then((r) => r.json())).name, 'Homelab');
+  assert.equal((await app.request('/api/app').then((r) => r.json())).name, 'Skjoldlab');
   const p = await call('/api/app', 'PUT', { name: 'Torskenes Verden', icon: 'monogram' });
   assert.equal(p.status, 200);
   assert.deepEqual([p.body.name, p.body.icon], ['Torskenes Verden', 'monogram']);
@@ -187,6 +187,8 @@ test('Appnavn: offentlig lesing, admin kan endre, validering', async () => {
   assert.equal((await app.request('/api/app', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: '{"name":"x"}' })).status, 401);
   assert.equal((await call('/api/mobile/home')).body.app.name, 'Torskenes Verden');
   await call('/api/app', 'PUT', { name: 'Homelab', icon: 'hus' });
+  // Prompt 57: «Homelab» var standardnavnet før, og et lagret «Homelab» vises som det nye produktnavnet.
+  assert.equal((await app.request('/api/app').then((r) => r.json())).name, 'Skjoldlab');
 });
 
 test('Sammenlign Yr og Storm: 24 timer, 7 dager, avvik og enighet', async () => {

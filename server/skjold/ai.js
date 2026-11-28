@@ -135,7 +135,7 @@ export async function suggest77(user, input, { background = false, timeoutMs = n
       out = await aiRun('skj', {
         user, system: SYSTEM77, prompt: attempt === 1 ? prompt : `${prompt}\n\nForrige svar var ugyldig (${lastErr}). Svar KUN med gyldig JSON etter skjemaet.`,
         ...(image ? { images: [image] } : {}), schema: SCHEMA77, json: true, think: false, temperature: 0, numPredict: 500, noRetry: true,
-        background, signal: ctrl.signal, title: `Skjold Lab · ${image ? 'kjenner igjen del (bilde)' : 'foreslår navn'}${background ? ' · rydd opp' : ''}`,
+        background, signal: ctrl.signal, title: `Verksted · ${image ? 'kjenner igjen del (bilde)' : 'foreslår navn'}${background ? ' · rydd opp' : ''}`,
       });
     } catch (e) {
       if (signal?.aborted) throw new Suggest77Error('Avbrutt', 499, 'cancelled');
@@ -330,7 +330,7 @@ export function mountAi77(app, { fileOf, uploadLimit }) {
     if (!cur) return c.json({ error: 'Fant ikke delen' }, 404);
     const b = (await c.req.json().catch(() => null)) ?? {};
     if (typeof b.id !== 'string' || !b.id) return c.json({ error: 'Forventet {id} fra bildesøket' }, 400);
-    if (!settings77(u).webImages) return c.json({ error: '«Finn bilder på nett» er slått av. Slå det på under Innstillinger → Moduler → Skjold Lab.', code: 'off' }, 409);
+    if (!settings77(u).webImages) return c.json({ error: '«Finn bilder på nett» er slått av. Slå det på under Innstillinger → Moduler → Verksted.', code: 'off' }, 409);
     const photos = J(cur.photos, []);
     if (photos.length >= 12) return c.json({ error: 'Maks 12 bilder per del' }, 409);
     let dl;

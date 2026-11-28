@@ -63,7 +63,7 @@ const TOOL_LINES47 = {
   'schedule.list': '{} list the user\'s scheduled tasks ("faste oppgaver") and briefs.',
   'schedule.update': '{target, when, action:"move"|"pause"|"resume"} move or pause a scheduled task or a brief ("flytt morgenbriefen til 06:30"). when = raw words.',
   'schedule.delete': '{target} stop or delete a scheduled task or alert ("stopp strømprisvarselet").',
-  'skjold.find': '{query} where a physical part/component is stored in the user\'s sorting cabinet (Skjold Lab): cabinet, row, drawer and quantity ("hvor er M3-skruene?", "hvilken skuff har 10k-motstandene?"). query = the part in the user\'s words.',
+  'skjold.find': '{query} where a physical part/component is stored in the user\'s sorting cabinet (the Verksted module, also called "Skjold Lab"): cabinet, row, drawer and quantity ("hvor er M3-skruene?", "hvilken skuff har 10k-motstandene?"). query = the part in the user\'s words.',
   'nav.open': '{target} open a page in the app (only when asked to open/go to a page).',
   'app.answer': '{topic:"departures"|"packages"|"sun"|"family"|"trial"|"school"|"other"} public transport departures, package tracking, sunrise/daylight, where family members are, registering a free trial, school tests.',
   'chat.answer': '{} general knowledge, explanations or small talk that need no app data and no fresh facts.',

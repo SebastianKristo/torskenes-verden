@@ -152,7 +152,7 @@ test('normalisering: verdier, enheter, skruer og navnemalen', () => {
 
 test('AI-oppgaven «skj» finnes, er lokal som standard og vises i AI-kontroll → Oppgaver', async () => {
   const t = RUN.AI_TASKS.find((x) => x.id === 'skj');
-  assert.equal(t.name, 'Skjold Lab · gjenkjenning');
+  assert.equal(t.name, 'Verksted · gjenkjenning');
   assert.equal(t.kind, 'vision');
   assert.equal(RUN.taskId('skjold'), 'skj');
   const r = await A('/api/ai/routing');

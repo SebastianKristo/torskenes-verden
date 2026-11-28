@@ -26,7 +26,7 @@ export const CATALOG73 = [
   ['kveld', 'Nytt i kveld', 'Nye episoder og filmer fra Media', true, 'tonight', null],
   ['nyheter', 'Nyheter', 'Sammendrag fra Nyheter', true, null, 'news'],
   ['pakker', 'Pakker', 'Sporing på vei', false, null, 'packages'],
-  ['homelab', 'Homelab-status', 'Varsler fra serveren', false, 'homelab', null],
+  ['homelab', 'Skjoldlab-status', 'Varsler fra serveren', false, 'homelab', null],
   ['domener', 'Domener og SSL', 'Utløper snart', false, 'domains', null],
   // Kort fra tidligere runder (prompt 37/38/52). De lå i briefen før lista kom, så de er på som standard.
   ['klaer', 'Klær i dag', 'Hva du bør ha på deg, fra Vær', true, 'clothes', null],

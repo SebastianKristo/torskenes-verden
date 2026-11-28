@@ -44,8 +44,15 @@ export function slugUsername(name) {
 
 export const needsSetup = () => !db.prepare('SELECT 1 FROM users LIMIT 1').get();
 
+/** Produktnavnet (prompt 57: Homelab → Skjoldlab). */
+export const STANDARDNAVN = 'Skjoldlab';
+// Førstegangsoppsettet foreslo «Homelab» som servernavn og appnavn, så de fleste installasjoner har det lagret. Det leses
+// som standardnavnet, så navnebyttet når fram uten å røre dataene. Et navn brukeren har skrevet selv, vises som før.
+const GAMMELT_STANDARDNAVN = 'Homelab';
+export const medNyttNavn = (v) => (v === GAMMELT_STANDARDNAVN ? STANDARDNAVN : v);
+
 /** Servernavnet fra førstegangsoppsettet (vises i menyen og mobilappen). */
-export const serverName = () => kv.get(OWNER, 'server_name', 'Homelab');
+export const serverName = () => medNyttNavn(kv.get(OWNER, 'server_name', STANDARDNAVN));
 export function setServerName(name) {
   const n = typeof name === 'string' ? name.trim().slice(0, 40) : ''; // prompt 85: et objekt ble lagret som «[object Object]»
   if (!n) throw httpError('Skriv inn et navn på serveren', 400);
@@ -67,7 +74,7 @@ export function setupServer({ adminName, serverName: srv, username, password }) 
   const ok = db.transaction(() => {
     if (!needsSetup()) return false;
     db.prepare('INSERT INTO users(id,username,name,pw_hash,role,is_main_admin,created) VALUES(?,?,?,?,?,1,?)').run(OWNER, u, name, h, 'admin', Date.now());
-    kv.set(OWNER, 'server_name', String(srv ?? '').trim().slice(0, 40) || 'Homelab');
+    kv.set(OWNER, 'server_name', String(srv ?? '').trim().slice(0, 40) || STANDARDNAVN);
     return true;
   })();
   if (!ok) throw httpError('Serveren er allerede satt opp', 409);

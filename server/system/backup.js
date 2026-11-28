@@ -952,7 +952,7 @@ function tarScanner() {
           let name = [ustar ? cstr(345, 500) : '', cstr(0, 100)].filter(Boolean).join('/');
           const type = String.fromCharCode(h[156] || 0x30);
           if (type === '1' || type === '2') throw badUpload(`Backupen inneholder en lenke (${name.slice(0, 120)}). Lenker er ikke tillatt.`);
-          if (type !== '0' && type !== '5' && type !== '7') throw badUpload(`Ukjent oppføring i arkivet (type ${JSON.stringify(type)}). Bruk en backupfil lastet ned fra Homelab.`);
+          if (type !== '0' && type !== '5' && type !== '7') throw badUpload(`Ukjent oppføring i arkivet (type ${JSON.stringify(type)}). Bruk en backupfil lastet ned fra Skjoldlab.`);
           if (!name || name.startsWith('/') || /^[a-z]:/i.test(name) || name.includes('\\') || name.split('/').includes('..')) throw badUpload(`Ugyldig sti i backupen: ${name.slice(0, 120)}`);
           name = name.replace(/^(\.\/)+/, '').replace(/\/+$/, '');
           const size = h[124] & 0x80 ? Number(h.subarray(125, 136).readBigUInt64BE(3) ?? 0) : parseInt(cstr(124, 136).trim() || '0', 8) || 0;
@@ -988,7 +988,7 @@ async function scanArchive(readable, ext, decipher = null) {
   catch (e) {
     if (e?.status) throw e;
     if (decipher && /auth|unable to authenticate/i.test(String(e?.message))) throw badUpload('Feil gjenopprettingsnøkkel, eller fila er skadet', 400, { needKey: true });
-    throw badUpload(`Fila kunne ikke pakkes ut som ${ext === 'zst' ? '.tar.zst' : '.tar.gz'}. Er den skadet, eller ikke en backup fra Homelab?`);
+    throw badUpload(`Fila kunne ikke pakkes ut som ${ext === 'zst' ? '.tar.zst' : '.tar.gz'}. Er den skadet, eller ikke en backup fra Skjoldlab?`);
   }
   return sc.result();
 }
@@ -1000,7 +1000,7 @@ async function scanArchive(readable, ext, decipher = null) {
 function checkManifest({ manifest, files, dbHead }) {
   let m = manifest;
   if (typeof m === 'string') { try { m = JSON.parse(m); } catch { throw badUpload('manifest.json i backupen er ikke gyldig JSON'); } }
-  if (m == null) throw badUpload('Fant ikke manifest.json. Dette er ikke en systembackup fra Homelab.');
+  if (m == null) throw badUpload('Fant ikke manifest.json. Dette er ikke en systembackup fra Skjoldlab.');
   if (!m || typeof m !== 'object' || m.format !== 'homelab-system-backup') throw badUpload('Ukjent backupformat. Bruk en fil fra Innstillinger → Server → Backup → Last ned.');
   if (m.formatVersion != null && !(Number(m.formatVersion) >= 1 && Number(m.formatVersion) <= 1)) throw badUpload(`Backupformat ${m.formatVersion} er laget av en nyere versjon. Oppdater serveren først.`);
   const listed = Array.isArray(m.modules) ? m.modules.map(String) : [];
@@ -1030,7 +1030,7 @@ function encParts(path) {
   try {
     const head = Buffer.alloc(ENC_HEAD + 16), tag = Buffer.alloc(16);
     readSync(fd, head, 0, head.length, 0); readSync(fd, tag, 0, 16, size - 16);
-    if (!head.subarray(0, ENC_MAGIC.length).equals(ENC_MAGIC)) throw badUpload('Fila heter .enc, men er ikke kryptert i backupformatet til Homelab');
+    if (!head.subarray(0, ENC_MAGIC.length).equals(ENC_MAGIC)) throw badUpload('Fila heter .enc, men er ikke kryptert i backupformatet til Skjoldlab');
     const o = ENC_MAGIC.length;
     return { size, salt: head.subarray(o, o + 16), iv: head.subarray(o + 16, o + 28), first: head.subarray(ENC_HEAD), tag };
   } finally { closeSync(fd); }
@@ -1206,7 +1206,7 @@ api.post('/upload', async (c) => {
       try { name = decodeURIComponent(c.req.header('x-backup-filename') ?? ''); } catch { /* ugyldig */ }
       name = name.split(/[\\/]/).pop().replace(/[\0-\x1f]/g, '').slice(-200);
       const fm = name.match(UPLOAD_EXT);
-      if (!fm) return c.json({ error: 'Velg en backupfil fra Homelab (.tar.gz eller .tar.zst, eventuelt .enc)' }, 400);
+      if (!fm) return c.json({ error: 'Velg en backupfil fra Skjoldlab (.tar.gz eller .tar.zst, eventuelt .enc)' }, 400);
       const total = Number(c.req.header('x-upload-size') ?? c.req.header('content-length'));
       if (!Number.isSafeInteger(total) || total <= 0) return c.json({ error: 'Oppgi filstørrelsen (X-Upload-Size)' }, 411);
       const max = uploadMax();

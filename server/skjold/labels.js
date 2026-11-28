@@ -25,7 +25,7 @@ export function labelsHtml76(user, cabs, origin, { empty = true } = {}) {
     }
     return `<section><h1>${esc(cab.name)} <small>${cab.rows} × ${cab.cols} skuffer</small></h1><div class="grid">${cells.join('')}</div></section>`;
   });
-  return `<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Skjold Lab · etiketter</title>
+  return `<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Verksted · etiketter</title>
 <style>
 :root{color-scheme:light}body{font:12px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;margin:16px;color:#111;background:#fff}
 h1{font-size:16px;margin:0 0 8px}h1 small{font-weight:400;color:#666}.hint{color:#666;margin:0 0 12px}
@@ -34,5 +34,5 @@ section{break-after:page;margin-bottom:24px}.grid{display:grid;grid-template-col
 .no{font-weight:700;font-size:18px;letter-spacing:.02em}.nm{font-weight:600}.txt{min-width:0}ul{margin:2px 0 0;padding-left:14px}li{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:38mm}
 .tom{color:#999;list-style:none;margin-left:-14px}.qr svg{display:block}
 @media print{body{margin:6mm}.hint{display:none}}
-</style></head><body><p class="hint">Skriv ut med Ctrl/⌘ + P. Klipp langs de stiplede linjene. QR-koden åpner skuffen i Skjold Lab.</p>${sheets.join('') || '<p>Ingen skap.</p>'}</body></html>`;
+</style></head><body><p class="hint">Skriv ut med Ctrl/⌘ + P. Klipp langs de stiplede linjene. QR-koden åpner skuffen i Verksted.</p>${sheets.join('') || '<p>Ingen skap.</p>'}</body></html>`;
 }

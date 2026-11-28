@@ -333,7 +333,7 @@ export function smbNameError(seg) {
   if (bad) return { kind: 'name', char: bad[0], message: `Mappenavnet kan ikke inneholde ${bad[0]}`, rule: 'Mappenavnet kan ikke inneholde \\ / : * ? " < > |' };
   if (/[\u0000-\u001f\u007f]/.test(v)) return { kind: 'name', message: 'Mappenavnet kan ikke inneholde kontrolltegn' };
   if (/[ .]$/.test(v)) return { kind: 'name', char: v.slice(-1), message: 'Mappenavnet kan ikke slutte på mellomrom eller punktum' };
-  if (v.includes(';')) return { kind: 'name', char: ';', message: 'Homelab kan ikke bruke ; i mappenavn (smbclient). Gi mappen et annet navn på NAS-en.' };
+  if (v.includes(';')) return { kind: 'name', char: ';', message: 'Skjoldlab kan ikke bruke ; i mappenavn (smbclient). Gi mappen et annet navn på NAS-en.' };
   if (v.length > 255) return { kind: 'name', message: 'Mappenavnet er for langt (maks 255 tegn)' };
   return null;
 }
@@ -381,7 +381,7 @@ export function smbErrorText(out, { missing = false, killed = false } = {}) {
   if (/DISK_FULL|QUOTA_EXCEEDED/.test(s)) return E('full', 'Det er ikke plass på NAS-en (disken eller kvoten er full).');
   if (/ACCESS_DENIED|MEDIA_WRITE_PROTECTED|NETWORK_ACCESS_DENIED|CANNOT_DELETE/.test(s)) return E('access', 'Ingen tilgang. Gi brukeren lese- og skrivetilgang til den delte mappen på NAS-en, eller logg inn med en annen bruker.');
   if (/protocol negotiation failed|NOT_SUPPORTED|INVALID_NETWORK_RESPONSE|CONNECTION_RESET|CONNECTION_DISCONNECTED|NT_STATUS_REVISION_MISMATCH|INVALID_PARAMETER_MIX/.test(s))
-    return E('proto', 'Serveren og Homelab ble ikke enige om SMB-versjon. Slå på SMB2 eller SMB3 på NAS-en (det gamle SMB1 støttes ikke).');
+    return E('proto', 'Serveren og Skjoldlab ble ikke enige om SMB-versjon. Slå på SMB2 eller SMB3 på NAS-en (det gamle SMB1 støttes ikke).');
   if (/HOST_UNREACHABLE|IO_TIMEOUT|CONNECTION_REFUSED|NETWORK_UNREACHABLE|Connection to .* failed|resolve_name|NT_STATUS_UNSUCCESSFUL|BAD_NETWORK_PATH|NOT_FOUND\b/.test(s) || killed)
     return E('host', 'Fant ikke serveren. Sjekk IP-adressen eller navnet, at NAS-en er på, og at SMB (fildeling for Windows) er slått på.');
   const line = s.split('\n').find((l) => /NT_STATUS|ERR|error/i.test(l));

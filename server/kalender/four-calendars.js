@@ -189,13 +189,13 @@ function shape(u, c) {
   let source = SRC_KIND[kind] ?? 'own', sourceLabel = c.name, extra = {};
   if (c.builtin && FOUR.includes(c.id) && modeOf(u) === 'four') {
     const g = calendarLinks(u).google;
-    if (c.id === 'personlig' || c.id === 'bursdager') { source = 'google'; sourceLabel = g.connected ? g.email ?? 'Google' : c.id === 'bursdager' ? 'Bursdager i Homelab' : 'Ikke koblet'; extra.status = g.connected ? 'ok' : 'Ikke koblet'; }
+    if (c.id === 'personlig' || c.id === 'bursdager') { source = 'google'; sourceLabel = g.connected ? g.email ?? 'Google' : c.id === 'bursdager' ? 'Bursdager i Skjoldlab' : 'Ikke koblet'; extra.status = g.connected ? 'ok' : 'Ikke koblet'; }
     else if (c.id === 'skole') { const sc = schoolOf(u); source = 'url'; sourceLabel = sc.host ? `${sc.host} · ${INTERVAL_LABEL[sc.interval]}` : 'Ingen URL ennå'; extra = { url: sc.url, interval: sc.interval, lastFetched: sc.lastFetched ? new Date(sc.lastFetched).toISOString() : null, status: sc.status, ...(sc.error ? { error: sc.error } : {}) }; }
     else if (c.id === 'helligdager') { source = 'builtin'; const cc = COUNTRIES[o.country] ? o.country : 'NO'; sourceLabel = COUNTRIES[cc]; extra = { country: cc, fridagerOnly: true }; }
   } else if (kind === 'ical') sourceLabel = `${hostOf(c.url) ?? 'iCal'} · ${INTERVAL_LABEL['1h']}`;
   else if (kind === 'ha') sourceLabel = 'Home Assistant';
   else if (kind === 'google') sourceLabel = 'Google';
-  else if (c.builtin) source = 'builtin', sourceLabel = 'Homelab';
+  else if (c.builtin) source = 'builtin', sourceLabel = 'Skjoldlab';
   const badge = kind === 'ha' ? 'HA' : BADGE[source] ?? 'EGEN';
   const nDef = NOTIFY_DEFAULT[c.id] ?? true;
   return { ...c, kind, source, sourceLabel, badge, notify: typeof o.notify === 'boolean' ? o.notify : nDef, notifyLabel: (typeof o.notify === 'boolean' ? o.notify : nDef) ? NOTIFY_LABEL[c.id] ?? '15 min før' : 'Av',
@@ -380,9 +380,9 @@ async function mappingOut(u) {
   const names = (r) => calendars.filter((x) => x.role === r).map((x) => x.name);
   const own = (t) => Object.entries(s.merged ?? {}).filter(([, v]) => v === t).map(([id]) => [...extCalendarsOf(u), ...googleExtraOf(u)].find((x) => x.id === id)?.name).filter(Boolean);
   const sum = (p) => (p.length > 1 ? `${p.join(' + ')} · slått sammen` : p[0] ?? '');
-  const pP = [...new Set([...names('p'), ...own('personlig')])], pB = [...new Set([...names('b'), 'Bursdager i Homelab'])];
+  const pP = [...new Set([...names('p'), ...own('personlig')])], pB = [...new Set([...names('b'), 'Bursdager i Skjoldlab'])];
   const preview = [
-    { id: 'personlig', name: 'Personlig', color: colorOf('personlig'), parts: pP.length ? pP : ['Lokalt i Homelab'] },
+    { id: 'personlig', name: 'Personlig', color: colorOf('personlig'), parts: pP.length ? pP : ['Lokalt i Skjoldlab'] },
     { id: 'bursdager', name: 'Bursdager', color: colorOf('bursdager'), parts: pB },
     { id: 'skole', name: 'Skole', color: colorOf('skole'), parts: sc.host ? [`${sc.host} · ${INTERVAL_LABEL[sc.interval]}`] : ['Ingen URL ennå'] },
     { id: 'helligdager', name: 'Helligdager', color: colorOf('helligdager'), parts: [holidays.name] },

@@ -96,7 +96,7 @@ export async function glimtSearch41(u, q, now = Date.now()) {
 async function testNotify(u, { app = 'kalender', delaySec = 0 } = {}) {
   const t0 = Date.now();
   if (delaySec > 0) await new Promise((r) => setTimeout(r, Math.min(30, delaySec) * 1000));
-  const r = await notifyUser(u, { title: app === 'kalender' ? 'Kalender · test' : 'Homelab · test', body: app === 'kalender' ? 'Tannlege kl. 17:30 · om 15 min. Varsler virker.' : 'Varsler virker.',
+  const r = await notifyUser(u, { title: app === 'kalender' ? 'Kalender · test' : 'Skjoldlab · test', body: app === 'kalender' ? 'Tannlege kl. 17:30 · om 15 min. Varsler virker.' : 'Varsler virker.',
     category: 'system', tag: `push-test-${app}`, url: app === 'kalender' ? null : '/', data: { kind: 'push.test', app, deepLink: app === 'kalender' ? 'kalender://' : 'finanshub://', sentAt: new Date().toISOString() } });
   return { ok: !r.skipped || r.skipped === 'i forgrunnen' || r.skipped === 'ingen abonnement', at: new Date().toISOString(), pushed: r.pushed, queued: r.id, realtime: r.realtime, ...(r.skipped ? { skipped: r.skipped } : {}), ms: Date.now() - t0,
     text: r.pushed ? `Push sendt · kom fram på ${String(Math.round((Date.now() - t0) / 100) / 10).replace('.', ',')} s` : r.skipped === 'ingen abonnement' ? 'Varselet ligger i køen (appen henter det). Ingen push-abonnement på serveren.' : r.skipped ? `Ikke sendt: ${r.skipped}` : 'Varsel sendt' };

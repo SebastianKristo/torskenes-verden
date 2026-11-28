@@ -44,7 +44,7 @@ export function briefAccess52() {
 export const isChild52 = (u) => briefAccess52().children.includes(u);
 const mediaOk52 = async (u) => { try { const { mediaAllowed43 } = await import('../media/arr.js'); return mediaAllowed43(u); } catch { return isAdmin(u); } };
 const CARDS52 = [['focus', '1b', 'Dagens fokus'], ['trip', '3b', 'Min reise'], ['todo', '4a', 'Gjøremål'], ['bills', '2a', 'Regninger'], ['clothes', '9b', 'Klær'],
-  ['tonight', '5b', 'Nytt i kveld'], ['homelab', '6a', 'Homelab'], ['domains', '7a', 'Domener'], ['stocks', '8b', 'Aksjer']];
+  ['tonight', '5b', 'Nytt i kveld'], ['homelab', '6a', 'Skjoldlab'], ['domains', '7a', 'Domener'], ['stocks', '8b', 'Aksjer']];
 /** Hvilke kort brukeren får. → {allowed:Set, hidden:[{id, reason}]} */
 export async function briefCardsFor52(u) {
   const admin = isAdmin(u), acc = briefAccess52(), child = acc.children.includes(u) && !admin;
@@ -221,7 +221,7 @@ myBriefApi.post('/brief52/homelab/:id/start', A, adminOnly, async (c) => {
   if (!ct.available) return bad(c, ct.error ?? 'Docker-proxyen er ikke satt opp', 503);
   const x = ct.items.find((i) => i.id === id || i.name === id);
   if (!x) return bad(c, 'Fant ikke tjenesten', 404);
-  if (x.self) return bad(c, 'Homelab kan ikke starte seg selv herfra', 409);
+  if (x.self) return bad(c, 'Skjoldlab kan ikke starte seg selv herfra', 409);
   const action = x.state !== 'running' ? 'start' : x.health === 'unhealthy' ? 'restart' : null;
   if (!action) return bad(c, `${x.name} kjører allerede`, 409);
   try {

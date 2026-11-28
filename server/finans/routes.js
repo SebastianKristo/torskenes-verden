@@ -593,7 +593,7 @@ const navLabels = (uid) => cleanLabels(kv.get(uid, 'fh_nav_labels', {}));
 const prefsOut = (uid) => ({ nav: navOrder(uid), hidden: navHidden(uid), labels: navLabels(uid), navDefault: NAV_DEFAULT, navFixed: NAV_FIXED });
 const VERSION = (() => { try { return JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version; } catch { return null; } })();
 // Profilbilde og servernavn kommer fra homelab-brukerne (auth.js); valgfritt så eldre versjoner av den fila virker.
-const serverName = () => auth.serverName?.() ?? kv.get(OWNER, 'server_name', null) ?? 'Homelab';
+const serverName = () => auth.serverName?.() ?? kv.get(OWNER, 'server_name', null) ?? 'Skjoldlab';
 const avatarOf = (a) => a.info.avatarUrl ?? auth.avatarUrl?.(a.user) ?? null;
 const meOut = (a) => ({ id: a.user, username: a.info.username, role: a.info.role, name: a.info.name, admin: a.admin, totp: !!a.info.totp, version: VERSION,
   isMainAdmin: !!a.info.isMainAdmin, avatarUrl: avatarOf(a), serverName: serverName() });

@@ -64,11 +64,11 @@ async function draftFor(c, reason, now) {
   const ev = q('SELECT * FROM obs51_heal_events WHERE container=? AND ts>=? ORDER BY ts DESC LIMIT 20').all(name, now - DAY);
   const title = `[selvreparasjon] ${name} blir unhealthy gjentatte ganger`;
   const body = [
-    `## Hva skjedde`, `Containeren **${name}** (${scrub51(c.image ?? '')}) ble oppdaget som *${reason}* og startet på nytt av Homelab-selvreparasjonen.`, '',
+    `## Hva skjedde`, `Containeren **${name}** (${scrub51(c.image ?? '')}) ble oppdaget som *${reason}* og startet på nytt av Skjoldlab-selvreparasjonen.`, '',
     `- Status nå: \`${scrub51(c.status ?? c.state ?? '')}\``, `- Omstarter siste time: ${restartsSince(name, now - HOUR)}, siste døgn: ${restartsSince(name, now - DAY)}`, `- Oppdaget: ${new Date(now).toISOString()}`, '',
     `## Hendelser (siste døgn)`, ...(ev.length ? ev.map((e) => `- ${new Date(e.ts).toISOString()} · ${e.action} · ${e.reason}${e.ok ? '' : ' · feilet'}${e.message ? ` · ${scrub51(e.message)}` : ''}`) : ['- (ingen)']), '',
     `## Siste logglinjer (maskert)`, '```', ...(tail.length ? tail : ['(fikk ikke hentet loggene)']), '```', '',
-    `_Laget automatisk av Homelab (OBS51). Hemmeligheter er maskert, men les gjennom før du limer inn._`,
+    `_Laget automatisk av Skjoldlab (OBS51). Hemmeligheter er maskert, men les gjennom før du limer inn._`,
   ].join('\n').slice(0, 60_000);
   if (open) { q('UPDATE obs51_issue_drafts SET updated=?, body=?, count=count+1 WHERE id=?').run(now, body, open.id); return open.id; }
   const id = randomUUID();
@@ -96,7 +96,7 @@ export async function healOnce51(now = Date.now()) {
     seen.set(c.name, cur);
     const streak = cur.n;
     if (streak < 2 && bad === 'unhealthy') { out.skipped.push({ name: c.name, why: 'venter på neste runde' }); continue; }
-    if ((self && raw.Id.startsWith(self)) || c.name === 'homelab-os') { out.skipped.push({ name: c.name, why: 'Homelab selv' }); continue; }
+    if ((self && raw.Id.startsWith(self)) || c.name === 'homelab-os') { out.skipped.push({ name: c.name, why: 'Skjoldlab selv' }); continue; }
     if (s.exclude.includes(c.name)) { out.skipped.push({ name: c.name, why: 'unntatt' }); continue; }
     if (restartsSince(c.name, now - HOUR) >= s.maxPerHour) {
       out.skipped.push({ name: c.name, why: 'grensen per time' });

@@ -146,7 +146,7 @@ export function mountAppLogin(app) {
     const client = String(b.app ?? 'kalender').toLowerCase();
     if (!CLIENTS[client]) return bad(c, 'Ukjent app');
     const row = typeof b.device_token === 'string' ? cq("SELECT * FROM fh_app_codes WHERE code_hash=? AND kind='device'").get(hash(b.device_token)) : null;
-    if (!row || row.used || row.exp < Date.now() || row.client !== client) return bad(c, 'Enhets-tokenet er ugyldig eller utløpt. Åpne Homelab og prøv igjen.', 401);
+    if (!row || row.used || row.exp < Date.now() || row.client !== client) return bad(c, 'Enhets-tokenet er ugyldig eller utløpt. Åpne Skjoldlab og prøv igjen.', 401);
     cq('UPDATE fh_app_codes SET used=1 WHERE code_hash=?').run(row.code_hash);
     if (!userInfo(row.user_id)) return bad(c, 'Brukeren finnes ikke lenger', 401);
     try { return c.json(issueCompanion41(row.user_id, client, deviceName(b.device ?? 'iPhone'), row.scopes.split(' ').filter(Boolean), row.expires_tok, row.parent)); } catch (e) { return bad(c, e.message, e.status ?? 400); }
@@ -188,7 +188,7 @@ export function mountAppLogin(app) {
     return c.html(`<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Logge inn i Kalender?</title>
 <style>body{margin:0;font:17px/1.45 -apple-system,system-ui,sans-serif;background:#F4EFE6;color:#1B1A17;display:grid;place-items:center;min-height:100vh}main{max-width:380px;padding:28px 20px;text-align:center}
 h1{font-size:22px;margin:0 0 8px}p{color:#4a463e}button{display:block;width:100%;margin-top:12px;padding:14px;border-radius:12px;border:0;font:600 16px system-ui}.ok{background:#1B1A17;color:#fff}.no{background:#e7e0d3;color:#1B1A17}</style></head>
-<body><main>${v.error ? `<h1>Kan ikke logge inn</h1><p>${esc(v.error)}</p>` : `<h1>Logge inn i ${esc(CLIENTS[v.client])}?</h1><p>${esc(CLIENTS[v.client])} får tilgang til kontoen ${esc(who?.displayName ?? who?.username ?? '')} i Homelab.</p>
+<body><main>${v.error ? `<h1>Kan ikke logge inn</h1><p>${esc(v.error)}</p>` : `<h1>Logge inn i ${esc(CLIENTS[v.client])}?</h1><p>${esc(CLIENTS[v.client])} får tilgang til kontoen ${esc(who?.displayName ?? who?.username ?? '')} i Skjoldlab.</p>
 <form method="post" action="/app-auth">${hidden}<button class="ok" name="action" value="approve">Logg inn</button><button class="no" name="action" value="deny">Avbryt</button></form>`}</main></body></html>`, v.error ? 400 : 200, { 'Cache-Control': 'no-store' });
   });
   app.post('/app-auth', async (c) => {

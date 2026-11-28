@@ -74,7 +74,7 @@ export function guessName(url) {
 function mockIcs(url) {
   const d = new Date(), y = d.getUTCFullYear(), m = pad(d.getUTCMonth() + 1), day = pad(d.getUTCDate());
   const sat = new Date(d.getTime() + ((6 - d.getUTCDay() + 7) % 7 || 7) * 86400_000).toISOString().slice(0, 10).replace(/-/g, '');
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Homelab//mock//NO', `X-WR-CALNAME:${guessName(url)}`, 'X-WR-TIMEZONE:Europe/Oslo',
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Skjoldlab//mock//NO', `X-WR-CALNAME:${guessName(url)}`, 'X-WR-TIMEZONE:Europe/Oslo',
     'BEGIN:VEVENT', 'UID:mock-trening@homelab', `DTSTART;TZID=Europe/Oslo:${y}${m}${day}T180000`, `DTEND;TZID=Europe/Oslo:${y}${m}${day}T193000`, 'RRULE:FREQ=WEEKLY;BYDAY=TU,TH;COUNT=20', 'SUMMARY:Trening', 'LOCATION:Bislett', 'END:VEVENT',
     'BEGIN:VEVENT', 'UID:mock-turnering@homelab', `DTSTART;VALUE=DATE:${sat}`, 'SUMMARY:Turnering', 'END:VEVENT',
     'END:VCALENDAR', ''].join('\r\n');

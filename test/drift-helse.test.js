@@ -146,7 +146,7 @@ test('selvreparasjon: unhealthy to runder → omstart via proxyen (bare restart)
     t += 60_000;
     r = await HE.healOnce51(t);
     assert.deepEqual(r.restarted, ['sonarr']);
-    assert.ok(r.skipped.some((s) => s.name === 'homelab-os' && s.why === 'Homelab selv'));
+    assert.ok(r.skipped.some((s) => s.name === 'homelab-os' && s.why === 'Skjoldlab selv'));
     assert.ok(r.skipped.some((s) => s.name === 'jellyfin' && s.why === 'unntatt'));
     assert.deepEqual(st.restarts, ['aaaaaaaaaaaa']);
     // Varsel etterpå: fortsatt syk → verify-hendelse.

@@ -44,11 +44,11 @@ export function setup45(err = null) {
   const running = ['requested', 'running'].includes(s.state);
   return { ...SETUP44, auto: true, state: s.state, error: s.error, at: s.at, updater: s.updater, canRun: s.canRun, proxy: s.proxy, host: s.host,
     title: 'Får ikke tilgang til Docker',
-    text: running ? 'Homelab setter opp Docker-tilgangen nå …' : s.updater ? 'Homelab prøver å sette dette opp automatisk ved neste oppdatering. Trykk «Sett opp nå» for å gjøre det med en gang.'
-      : 'Homelab prøver å sette dette opp automatisk, men oppdateringstjenesten (updater) kjører ikke. Kjør update.sh én gang fra serveren.',
+    text: running ? 'Skjoldlab setter opp Docker-tilgangen nå …' : s.updater ? 'Skjoldlab prøver å sette dette opp automatisk ved neste oppdatering. Trykk «Sett opp nå» for å gjøre det med en gang.'
+      : 'Skjoldlab prøver å sette dette opp automatisk, men oppdateringstjenesten (updater) kjører ikke. Kjør update.sh én gang fra serveren.',
     button: 'Sett opp nå', action: { method: 'POST', path: '/api/system/docker/setup' },
     details: [err, s.error, s.host ? `Adresse: ${s.host}` : null, s.proxy ? `Proxy: ${s.proxy.name} (${s.proxy.image})${s.proxy.reused ? ', din egen' : ''}` : null].filter(Boolean).join('\n') || null,
-    steps: ['Homelab legger til docker-socket-proxy (homelab-docker) i stacken – bare lesetilgang + start/stopp/omstart.', 'Har du lagt inn en proxy selv, brukes den (ingen duplikat).', 'Logger viser containerne når proxyen svarer.'] };
+    steps: ['Skjoldlab legger til docker-socket-proxy (homelab-docker) i stacken – bare lesetilgang + start/stopp/omstart.', 'Har du lagt inn en proxy selv, brukes den (ingen duplikat).', 'Logger viser containerne når proxyen svarer.'] };
 }
 
 const guard = async (c, next) => {
@@ -81,7 +81,7 @@ docker45Api.post('/setup', async (c) => {
   renameSync(tmp, join(UPD(), 'request.json'));
   _resetDockerTarget45();
   console.warn(`docker.setup requested id=${req.id} by=${req.requestedBy}`);
-  return c.json({ ok: true, id: req.id, state: 'requested', message: 'Homelab setter opp Docker-tilgangen …' }, 202);
+  return c.json({ ok: true, id: req.id, state: 'requested', message: 'Skjoldlab setter opp Docker-tilgangen …' }, 202);
 });
 
 /** Mellomvare: available:false-svar fra Logger-rutene får setup45. */

@@ -58,7 +58,7 @@ export const AI_TASKS = [
   { id: 'bar', name: 'Strekkoder og pakkelapper', desc: 'Bildefelt fra kamera', kind: 'vision', fin: true, personal: false },
   { id: 'dom', name: 'Domener · oppsummering', desc: 'Daglig sammendrag', kind: 'text', fin: false, personal: false },
   { id: 'kb', name: 'Kunnskapsbase', desc: 'Embeddings for dokumenter', kind: 'embed', fin: false, personal: false },
-  { id: 'skj', name: 'Skjold Lab · gjenkjenning', desc: 'Kjenner igjen deler fra bilde og foreslår navn og kategori', kind: 'vision', fin: false, personal: false }, // prompt 77
+  { id: 'skj', name: 'Verksted · gjenkjenning', desc: 'Kjenner igjen deler fra bilde og foreslår navn og kategori', kind: 'vision', fin: false, personal: false }, // prompt 77
 ];
 import { registerJob } from '../jobs/index.js';
 const TASK = Object.fromEntries(AI_TASKS.map((t) => [t.id, t]));

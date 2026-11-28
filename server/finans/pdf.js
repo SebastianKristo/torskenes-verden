@@ -82,7 +82,7 @@ export class Pdf42 {
     }
     objs[catalog - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
     objs[pagesId - 1] = `<< /Type /Pages /Kids [${kids.map((k) => `${k} 0 R`).join(' ')}] /Count ${kids.length} >>`;
-    const info = add(`<< /Title <feff${Buffer.from(this.title, 'utf16le').swap16().toString('hex')}> /Author <feff${Buffer.from(this.author, 'utf16le').swap16().toString('hex')}> /Producer (Homelab Glimt) >>`);
+    const info = add(`<< /Title <feff${Buffer.from(this.title, 'utf16le').swap16().toString('hex')}> /Author <feff${Buffer.from(this.author, 'utf16le').swap16().toString('hex')}> /Producer (Skjoldlab Glimt) >>`);
     let out = '%PDF-1.4\n%\xe2\xe3\xcf\xd3\n';
     const offs = [];
     objs.forEach((o, i) => { offs.push(Buffer.byteLength(out, 'latin1')); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });

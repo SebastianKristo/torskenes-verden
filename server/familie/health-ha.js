@@ -75,7 +75,7 @@ export function devicesFromStates42(states) {
     const unavail = d.sensors.filter((x) => x.state === 'unavailable').map((x) => Date.parse(x.updated)).filter(Boolean);
     return { id: d.id, name, model: name.split(/\s+/).slice(1).join(' ') || name, platform: ipad ? 'ipad' : ios ? 'ios' : 'android', entities: d.entities, sensors: d.sensors,
       noHealth: !d.sensors.length, ...(!d.sensors.length ? { noHealthText: 'Ingen helsesensorer' } : {}), limited: ios && !ipad && !!d.sensors.length,
-      ...(ios && !ipad ? { limitedText: 'Begrenset på iPhone: bare skritt, etasjer og aktivitet fra HA. Puls og søvn krever Homelab-appen (Apple Health).' } : {}),
+      ...(ios && !ipad ? { limitedText: 'Begrenset på iPhone: bare skritt, etasjer og aktivitet fra HA. Puls og søvn krever Skjoldlab-appen (Apple Health).' } : {}),
       unavailableSince: unavail.length && unavail.length === d.sensors.length ? new Date(Math.min(...unavail)).toISOString() : null };
   });
 }
@@ -204,7 +204,7 @@ async function saveLinks(c, b) {
   kv.set(OWNER, 'health42_links', L);
   // Personer som ikke har godkjent ennå får et varsel (Homelab-appen); HA-varsel via notify.mobile_app_<enhet> er valgfritt.
   for (const pid of new Set(Object.values(L).map((x) => x.personId))) if (!consents()[pid]) {
-    import('../notify.js').then(({ notifyUser }) => notifyUser(pid, { title: 'Helse fra Home Assistant', body: 'Homelab vil vise skritt og søvn til familien. Tillat?', category: 'familie', tag: 'health42-consent', url: '/#/familie/helse' })).catch(() => {});
+    import('../notify.js').then(({ notifyUser }) => notifyUser(pid, { title: 'Helse fra Home Assistant', body: 'Skjoldlab vil vise skritt og søvn til familien. Tillat?', category: 'familie', tag: 'health42-consent', url: '/#/familie/helse' })).catch(() => {});
   }
   const sync = await syncHa42({ history: true }).catch(() => null);
   return c.json({ ...(await haHealthOut42(c.get('user'))), sync });

@@ -246,7 +246,7 @@ export async function scan(client, { hints = {}, budget = 8000, onEvent = () => 
   const out = { devices, nets: nets.map((n) => `${n}.0/24`), ms: Date.now() - t0, methods: counts, docker, suggestions: known, scanned: done, total: ips.length };
   if (!devices.length) {
     out.reason = done < ips.length ? `Rakk bare å skanne ${done} av ${ips.length} adresser i ${out.nets.join(', ')}.` : `Ingen svarte på SMB (port 445) i ${out.nets.join(', ')}.`;
-    out.hint = `Fant ingen. Sjekk at NAS-en er på samme nett${docker ? ' (Homelab kjører i Docker, så sett LAN_SUBNET=192.168.1.0/24 eller bruk network_mode: host for oppdagelse)' : ''}, eller legg til manuelt: smb://${known[0]?.ip ?? '192.168.1.20'}`;
+    out.hint = `Fant ingen. Sjekk at NAS-en er på samme nett${docker ? ' (Skjoldlab kjører i Docker, så sett LAN_SUBNET=192.168.1.0/24 eller bruk network_mode: host for oppdagelse)' : ''}, eller legg til manuelt: smb://${known[0]?.ip ?? '192.168.1.20'}`;
   }
   console.info(`[smb] skann nett=${out.nets.join(',')} metoder=mdns:${counts.mdns},netbios:${counts.netbios},kjente:${counts.known},445:${counts.tcp445} funn=${devices.length} ms=${out.ms}${docker ? ' docker' : ''}`);
   return out;
@@ -311,7 +311,7 @@ export function foldersDetail(out, { showHidden = false } = {}) {
     if (nfc !== r.name) f.display = nfc;
     if (hidden) f.hidden = true;
     if (r.link) f.link = true;
-    if (!SMB_SEG.test(r.name)) { f.unsupported = true; f.reason = smbNameError(r.name)?.message ?? 'Navnet har tegn Homelab ikke kan bruke i SMB-kommandoer. Gi mappen et nytt navn på NAS-en.'; }
+    if (!SMB_SEG.test(r.name)) { f.unsupported = true; f.reason = smbNameError(r.name)?.message ?? 'Navnet har tegn Skjoldlab ikke kan bruke i SMB-kommandoer. Gi mappen et nytt navn på NAS-en.'; }
     folders.push(f);
   }
   folders.sort((x, y) => (x.display ?? x.name).localeCompare(y.display ?? y.name, 'nb', { numeric: true }));

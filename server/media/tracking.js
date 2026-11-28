@@ -124,7 +124,7 @@ async function evaluate(t) {
     // qBittorrent 5.x med «start automatisk» av (eller Initial State: Stop): appen starter torrenten selv – én gang.
     if (out.state === 'stopped' && !t.autoStarted.has(tor.hash) && (tor.added_on ?? 0) * 1000 >= t.startedAt - 120_000) {
       t.autoStarted.add(tor.hash);
-      try { await M.qbVerb43('start', 'resume', tor.hash); M.clearMedia43('qbit:'); tlog(t, 6, `auto-start hash=${tor.hash.slice(0, 8)} state=${tor.state}`); Object.assign(out, { state: 'starting', text: 'Lagt til stoppet · starter den nå', detail: 'qBittorrent la torrenten til stoppet, så Homelab startet den (torrents/start, reserve resume).', actions: [] }); }
+      try { await M.qbVerb43('start', 'resume', tor.hash); M.clearMedia43('qbit:'); tlog(t, 6, `auto-start hash=${tor.hash.slice(0, 8)} state=${tor.state}`); Object.assign(out, { state: 'starting', text: 'Lagt til stoppet · starter den nå', detail: 'qBittorrent la torrenten til stoppet, så Skjoldlab startet den (torrents/start, reserve resume).', actions: [] }); }
       catch (e) { out.detail = `Fikk ikke startet torrenten: ${e.message}`; }
     }
     return out;
@@ -136,7 +136,7 @@ async function evaluate(t) {
     if (/import/i.test(tds)) return { ...out, state: 'importing', text: 'Lastet ned · venter på import', detail: short(msgs.join(' · ')) || null };
     if (st === 'failed' || rec.trackedDownloadStatus === 'error') return { ...out, state: 'error', text: `${name}: nedlastingen feilet`, detail: short(msgs.join(' · ')) || null, actions: [ACT.manual(t)] };
     if (qbErr) return { ...out, state: qbErrKind(qbErr) === 'auth' ? 'qbit_auth' : 'qbit_down', text: qbErrKind(qbErr) === 'auth' ? 'Innlogging avvist' : 'qBittorrent svarer ikke', detail: qbErr.message, actions: [ACT.settings()] };
-    if (tors && hash && now - (t.grabbedAt ?? now) > 30_000) return { ...out, state: 'missing_torrent', text: 'Sendt til qBittorrent, men torrenten finnes ikke der', detail: `${name} og Homelab ser kanskje på forskjellige qBittorrent (adresse/kategori).`, actions: [ACT.settings()] };
+    if (tors && hash && now - (t.grabbedAt ?? now) > 30_000) return { ...out, state: 'missing_torrent', text: 'Sendt til qBittorrent, men torrenten finnes ikke der', detail: `${name} og Skjoldlab ser kanskje på forskjellige qBittorrent (adresse/kategori).`, actions: [ACT.settings()] };
     return { ...out, state: 'sent', text: 'Sendt til qBittorrent', detail: short(rec.title, 120) };
   }
   if (grab) {
@@ -273,7 +273,7 @@ export async function diagnose50({ service = null, episodeId = null, movieId = n
   }
   // Ledd 6: qBittorrent (Homelabs egen tilkobling).
   const qc = M.svcConf43('qbit');
-  if (!qc.on) steps.push(step('qbit', 6, 'qBittorrent', 'skip', 'qBittorrent er ikke satt opp i Homelab, så køen kan ikke leses herfra.', { hint: 'Innstillinger → Tilkoblinger → Media → qBittorrent.' }));
+  if (!qc.on) steps.push(step('qbit', 6, 'qBittorrent', 'skip', 'qBittorrent er ikke satt opp i Skjoldlab, så køen kan ikke leses herfra.', { hint: 'Innstillinger → Tilkoblinger → Media → qBittorrent.' }));
   else {
     const t = await M.mediaTest43('qbit');
     if (!t.ok) {
@@ -287,7 +287,7 @@ export async function diagnose50({ service = null, episodeId = null, movieId = n
       const conn = info?.connection_status;
       if (conn === 'disconnected') { problems.push(`ingen nettforbindelse${prefs?.current_network_interface ? ` (bundet til ${prefs.current_network_interface} – VPN nede?)` : ''}`); hints.push('qBittorrent er bundet til VPN-grensesnittet, men VPN er nede. Start VPN-containeren på nytt.'); }
       const addStopped = prefs?.add_stopped_enabled ?? prefs?.start_paused_enabled;
-      if (addStopped === true) { warns.push('nye torrenter legges til stoppet («Start torrent automatically» er av)'); hints.push('qBittorrent → Innstillinger → Nedlastinger: slå på «Start torrent automatically». Homelab starter torrenter fra Media selv i mellomtiden.'); }
+      if (addStopped === true) { warns.push('nye torrenter legges til stoppet («Start torrent automatically» er av)'); hints.push('qBittorrent → Innstillinger → Nedlastinger: slå på «Start torrent automatically». Skjoldlab starter torrenter fra Media selv i mellomtiden.'); }
       if (prefs?.queueing_enabled && (prefs.max_active_downloads === 0 || prefs.max_active_torrents === 0)) { problems.push('maks aktive nedlastinger er 0'); hints.push('qBittorrent → Innstillinger → BitTorrent → Torrent-kø: sett «Maks aktive nedlastinger» til minst 3.'); }
       const free = main?.server_state?.free_space_on_disk;
       if (Number.isFinite(free) && free < 2 * 1024 ** 3) { problems.push(`lite diskplass (${gbText(free)} igjen)`); hints.push('qBittorrent stopper nedlastinger når disken er nesten full. Rydd plass.'); }

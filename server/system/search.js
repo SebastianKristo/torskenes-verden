@@ -334,7 +334,7 @@ const PAGES51 = [
   ['sjekk', 'Sjekk inn', 'innsjekk hent meg trygg fremme', '/#/familie/sjekk'], ['media', 'Media', 'film serier plex jellyfin', '/#/media'], ['mediakveld', 'Hva skal vi se i kveld?', 'film kveld anbefaling', '/#/mediakveld'],
   ['vaer', 'Vær', 'yr regn temperatur', '/#/vaer'], ['sporing', 'Sporing', 'pakker post bring', '/#/sporing'], ['chat', 'Chat', 'glimt ai samtale', '/#/chat'],
   ['studie', 'Studie', 'karakterer vitnemål', '/#/studie'], ['bursdager', 'Bursdager', 'fødselsdag gratulerer', '/#/bursdager'], ['matplan', 'Matplan', 'middag oppskrifter', '/#/matplan'],
-  ['kart', 'Kart', 'steder', '/#/kart'], ['skjold', 'Skjold Lab', 'deler sorteringsskap skuffer komponenter', '/#/skjold'], ['finans', 'Økonomi', 'penger budsjett økonomi finans', '/finans/'], ['kvitteringer', 'Kvitteringer', 'kvittering skann', '/finans/#/kv'],
+  ['kart', 'Kart', 'steder', '/#/kart'], ['skjold', 'Verksted', 'verksted deler sorteringsskap skuffer komponenter skjold lab skjoldlab', '/#/skjold'], ['finans', 'Økonomi', 'penger budsjett økonomi finans', '/finans/'], ['kvitteringer', 'Kvitteringer', 'kvittering skann', '/finans/#/kv'],
   ['planlegging', 'Planlegging', 'sparemål faste utgifter skatt abonnement', '/finans/plan51'], ['innstillinger', 'Innstillinger', 'konto oppsett', '/#/innstillinger/konto'],
   ['utseende', 'Utseende og tema', 'tema mørk lys modus farger', '/#/innstillinger/look'], ['sikkerhet', 'Sikkerhet', 'passkey enheter passord', '/#/innstillinger/sikkerhet'],
 ];

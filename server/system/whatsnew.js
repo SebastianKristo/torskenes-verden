@@ -76,6 +76,6 @@ export function points52(markdown) {
 /** Tilleggsfeltene for /api/whatsnew. */
 export function whatsNewExtra52(w) {
   if (!w) return {};
-  return { title: cleanTitle52(w.title), title_raw: w.title ?? null, date_label: dateLabel52(w.date), label: 'NYTT I HOMELAB', heading: `Versjon ${w.version}`,
+  return { title: cleanTitle52(w.title), title_raw: w.title ?? null, date_label: dateLabel52(w.date), label: 'NYTT I SKJOLDLAB', heading: `Versjon ${w.version}`,
     points: points52(w.markdown), items: (w.items ?? []).map(stripInternal52).filter(Boolean) };
 }

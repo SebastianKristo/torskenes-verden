@@ -249,7 +249,7 @@ export function startLogin46(u, src, brand = 'posten') {
 }
 const GUIDE46 = (name, redirect) => [
   `Åpne lenken og logg inn hos ${name} som vanlig.`,
-  `Til slutt prøver siden å åpne ${name}-appen (${redirect}?code=…). Den adressen kan ikke åpne Homelab – det er forventet.`,
+  `Til slutt prøver siden å åpne ${name}-appen (${redirect}?code=…). Den adressen kan ikke åpne Skjoldlab – det er forventet.`,
   'På datamaskin: åpne utviklerverktøyet (Network) med «Preserve log» før du åpner lenken, filtrer på «code=» og kopier adressen.',
   'Lim inn hele adressen her innen noen minutter. Koden virker bare én gang.',
   'I iPhone-/Android-appen fanges adressen automatisk i innloggingsvinduet.',

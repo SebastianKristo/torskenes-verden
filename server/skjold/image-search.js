@@ -122,7 +122,7 @@ const mockBuf = (url) => { const m = String(url).match(/^mock:(\d+):(full|thumb)
 export async function searchImages77(user, q, { enabled = true } = {}) {
   const query = String(q ?? '').replace(/\s+/g, ' ').trim().slice(0, 120);
   if (!query) return { error: 'Skriv hva du vil finne bilde av', code: 'empty_query', status: 400 };
-  if (!enabled) return { error: '«Finn bilder på nett» er slått av. Slå det på under Innstillinger → Moduler → Skjold Lab.', code: 'off', status: 409 };
+  if (!enabled) return { error: '«Finn bilder på nett» er slått av. Slå det på under Innstillinger → Moduler → Verksted.', code: 'off', status: 409 };
   let raw = null, provider = null;
   const errs = [];
   if (MOCK() && !injected) { raw = mockItems(query); provider = 'mock'; }

@@ -39,7 +39,7 @@ test('chat-laster: statisk skjelett i app.html før JS-bunten, egen css', () => 
   assert.match(APP, /\/assets\/css\/pages\/chat\.css/);
   const { view } = runBoot();
   assert.match(view.innerHTML, /id="chat" class="ch ch-fs papir"/);
-  for (const t of ['Laster Chat …', 'Henter samtalene dine og gjør klar Glimt.', 'Kobler til Homelab', 'Henter samtaler', 'Laster modell', 'Velger modell …', 'FESTET', 'SISTE 7 DAGER', 'Spør Glimt om hva som helst …']) assert.ok(view.innerHTML.includes(t), t);
+  for (const t of ['Laster Chat …', 'Henter samtalene dine og gjør klar Glimt.', 'Kobler til Skjoldlab', 'Henter samtaler', 'Laster modell', 'Velger modell …', 'FESTET', 'SISTE 7 DAGER', 'Spør Glimt om hva som helst …']) assert.ok(view.innerHTML.includes(t), t);
   assert.match(view.innerHTML, /ch70-shim/, 'skimmer i sidemenyen');
   assert.equal(view.attrs['aria-busy'], 'true');
   // Andre sider: ingen skjelett for Chat.
@@ -64,13 +64,13 @@ test('chat-laster: tilstandene laster · treg · feil (tekst, steg, knapper, orb
   const steps = [{ s: 'ok', t: 'home.kristo.no' }, { s: 'run', t: '9 s' }, { s: 'wait', t: '' }];
   const treg = H.html({ mode: 'treg', steps, t0: 0 });
   assert.ok(treg.includes('Tar litt lengre tid enn vanlig'));
-  assert.ok(treg.includes('Homelab svarer sakte. Samtalene vises så snart de er hentet.'));
+  assert.ok(treg.includes('Skjoldlab svarer sakte. Samtalene vises så snart de er hentet.'));
   assert.ok(treg.includes('Prøv igjen') && treg.includes('Bruk lokal modell'));
   assert.ok(!/data-l70-btns hidden/.test(treg), 'knappene vises i treg');
   assert.match(treg, /ch70-spin/);
   assert.ok(treg.includes('9 s'));
   const feil = H.html({ mode: 'feil', steps: [{ s: 'ok', t: 'x' }, { s: 'err', t: 'svarer ikke' }, { s: 'wait', t: '' }], t0: 0 });
-  assert.ok(feil.includes('Fikk ikke kontakt med Homelab'));
+  assert.ok(feil.includes('Fikk ikke kontakt med Skjoldlab'));
   assert.match(feil, /ch70-orb sad/, 'orben grå og trist');
   assert.match(feil, /ch70-err">!/);
   assert.ok(!feil.includes('ch70-shim'), 'ingen skimmer ved feil');

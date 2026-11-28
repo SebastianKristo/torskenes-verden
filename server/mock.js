@@ -119,7 +119,7 @@ const VTZ = ['BEGIN:VTIMEZONE', 'TZID:Europe/Oslo', 'BEGIN:DAYLIGHT', 'TZOFFSETF
 const vevent = (uid, lines) => ['BEGIN:VEVENT', `UID:${uid}`, 'DTSTAMP:20260801T000000Z', ...lines, 'END:VEVENT'];
 const timed = (d, s, e) => [`DTSTART;TZID=Europe/Oslo:${d}T${s}00`, `DTEND;TZID=Europe/Oslo:${d}T${e}00`];
 const allDay = (d1, d2) => [`DTSTART;VALUE=DATE:${d1}`, `DTEND;VALUE=DATE:${d2}`];
-const cal = (name, evs) => ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Homelab//Mock//NO', `X-WR-CALNAME:${name}`, ...VTZ, ...evs.flat(), 'END:VCALENDAR'].join('\r\n') + '\r\n';
+const cal = (name, evs) => ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Skjoldlab//Mock//NO', `X-WR-CALNAME:${name}`, ...VTZ, ...evs.flat(), 'END:VCALENDAR'].join('\r\n') + '\r\n';
 export function mockSchoolIcs() {
   const evs = [];
   for (const [day, list] of Object.entries(MOCK_TT)) list.forEach(([s, e, subj, room, teacher, note], i) => {

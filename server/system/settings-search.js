@@ -179,7 +179,7 @@ api.post('/ask', readAuth, async (c) => {
   // Bare spørsmålet og indeksen (uten ruter) går til modellen.
   const slim = items.map(({ id, title, path, keywords }) => ({ id, title, path, keywords: keywords.join(' ') }));
   const schema = { type: 'OBJECT', properties: { answer: { type: 'STRING' }, targetId: { type: 'STRING' } }, required: ['answer', 'targetId'] };
-  const prompt = 'Du hjelper brukeren å finne riktig innstilling i Homelab. Under er alle innstillingene som JSON (id, title, path, keywords).\n'
+  const prompt = 'Du hjelper brukeren å finne riktig innstilling i Skjoldlab. Under er alle innstillingene som JSON (id, title, path, keywords).\n'
     + 'Svar på norsk bokmål med JSON {"answer": én eller to korte setninger om hvor innstillingen ligger (bruk path), "targetId": id-en til det beste treffet}. '
     + 'Bruk bare id-er fra listen. Finnes ingen, gi targetId "".\n'
     + `Innstillinger: ${JSON.stringify(slim)}\nSpørsmål: «${q}»`;

@@ -37,7 +37,7 @@ const plexOn = () => { const c = plexConf(); return !!(c.url && c.token); };
 const jfOn = () => { const c = jfConf(); return !!(c.url && c.key); };
 const demo = () => MOCK() && !fx;
 const clientId = () => { let id = kv.get(OWNER, 'plex44_client', null); if (!id) { id = randomUUID(); kv.set(OWNER, 'plex44_client', id); } return id; };
-const PLEX_HDR = () => ({ Accept: 'application/json', 'X-Plex-Client-Identifier': clientId(), 'X-Plex-Product': 'Homelab', 'X-Plex-Version': '4.4', 'X-Plex-Platform': 'Web', 'X-Plex-Device-Name': 'Nordlys OS' });
+const PLEX_HDR = () => ({ Accept: 'application/json', 'X-Plex-Client-Identifier': clientId(), 'X-Plex-Product': 'Skjoldlab', 'X-Plex-Version': '4.4', 'X-Plex-Platform': 'Web', 'X-Plex-Device-Name': 'Nordlys OS' });
 let fx = null;
 /** Bare for tester: bytt ut fetch (plex.tv, Plex og Jellyfin). */
 export const _setPlaybackFetch44 = (fn) => { fx = fn; };
@@ -62,7 +62,7 @@ async function startPin() {
   if (!id || !code) throw Object.assign(new Error('Plex svarte ikke med en PIN'), { status: 502 });
   const p = { id: String(id), code, at: Date.now(), exp: Date.now() + 5 * 60_000, polls: 0 };
   pins.set(p.id, p);
-  const authUrl = `https://app.plex.tv/auth#?clientID=${encodeURIComponent(cid)}&code=${encodeURIComponent(code)}&context%5Bdevice%5D%5Bproduct%5D=Homelab`;
+  const authUrl = `https://app.plex.tv/auth#?clientID=${encodeURIComponent(cid)}&code=${encodeURIComponent(code)}&context%5Bdevice%5D%5Bproduct%5D=Skjoldlab`;
   return { id: p.id, code: demo() ? code : code.slice(0, 4).toUpperCase(), fullCode: code, authUrl, clientId: cid, expiresAt: new Date(p.exp).toISOString(), pollMs: 2000 };
 }
 const bestConn = (r) => { const cs = (r.connections ?? []).slice().sort((a, b) => (b.local - a.local) || (a.relay - b.relay)); return cs[0]?.uri ?? null; };

@@ -62,7 +62,7 @@ export function verifyTotp(secret, code, { time = Date.now(), lastStep = -1 } = 
 
 export const newSecret = () => randomBytes(20);
 
-export const otpauthUrl = (username, secretB32, issuer = 'Homelab') =>
+export const otpauthUrl = (username, secretB32, issuer = 'Skjoldlab') =>
   `otpauth://totp/${encodeURIComponent(issuer)}:${encodeURIComponent(username)}?secret=${secretB32}&issuer=${encodeURIComponent(issuer)}&algorithm=SHA1&digits=6&period=${STEP}`;
 
 /* ---------------- Kryptering av hemmeligheten (AES-256-GCM) ---------------- */

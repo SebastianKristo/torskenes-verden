@@ -432,9 +432,9 @@ async function mediaGet(url, headers, as = 'json') {
 }
 
 const plexCfg = () => ({ url: cfg('plex_url').replace(/\/+$/, ''), token: cfg('plex_token').trim() });
-const plexH = (token) => ({ 'X-Plex-Token': token, Accept: 'application/json', 'X-Plex-Product': 'Homelab OS', 'X-Plex-Client-Identifier': 'homelab-os' });
+const plexH = (token) => ({ 'X-Plex-Token': token, Accept: 'application/json', 'X-Plex-Product': 'Skjoldlab OS', 'X-Plex-Client-Identifier': 'homelab-os' });
 const jfCfg = () => ({ url: cfg('jf_url').replace(/\/+$/, ''), key: cfg('jf_key').trim(), user: cfg('jf_user').trim() });
-const jfH = (key) => ({ Authorization: `MediaBrowser Client="Homelab OS", Device="Server", DeviceId="homelab-os", Version="1.0", Token="${key}"`, 'X-Emby-Token': key, Accept: 'application/json' });
+const jfH = (key) => ({ Authorization: `MediaBrowser Client="Skjoldlab OS", Device="Server", DeviceId="homelab-os", Version="1.0", Token="${key}"`, 'X-Emby-Token': key, Accept: 'application/json' });
 
 const plexPoster = (thumb) => (thumb ? `/api/media/poster?src=plex&id=${encodeURIComponent(thumb)}` : null);
 const jfPoster = (id) => (id ? `/api/media/poster?src=jellyfin&id=${encodeURIComponent(id)}` : null);

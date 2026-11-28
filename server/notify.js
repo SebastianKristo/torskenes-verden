@@ -10,7 +10,7 @@ import { readFile, writeFile, unlink, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { config } from './config.js';
 import { db, kv, OWNER } from './db.js';
-import { sessionUser, userInfo, isAdmin } from './auth/session.js';
+import { sessionUser, userInfo, isAdmin, medNyttNavn, STANDARDNAVN } from './auth/session.js';
 import { bearerOk } from './finans/routes.js';
 import { broadcast } from './realtime.js';
 import { vapidPublicKey, sendPush, validEndpoint } from './webpush.js';
@@ -62,8 +62,8 @@ export function notifyOf(id) {
 const APP_ICONS = ['hus', 'monogram', 'rom', 'hus-gammel']; // prompt 39: hus-gammel = «Huset med stativ» (det gamle standardikonet)
 export function appMeta() {
   const a = kv.get(OWNER, 'app_meta', {}) ?? {};
-  return { name: typeof a.name === 'string' && a.name.trim() ? a.name : 'Homelab', icon: APP_ICONS.includes(a.icon) ? a.icon : 'hus', icons: APP_ICONS,
-    suggestions: ['Homelab', 'Torskenes Verden'] };
+  return { name: typeof a.name === 'string' && a.name.trim() ? medNyttNavn(a.name) : STANDARDNAVN, icon: APP_ICONS.includes(a.icon) ? a.icon : 'hus', icons: APP_ICONS,
+    suggestions: [STANDARDNAVN, 'Torskenes Verden'] };
 }
 
 /* ---------------- API ---------------- */

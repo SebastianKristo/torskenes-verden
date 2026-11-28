@@ -286,7 +286,7 @@ const META = {
   apns: ['Annet', 'A', '#1d1d1f', 'Push til Live Activities på iPhone', 'apns'],
   yubal: ['Annet', '♪', '#c4302b', 'Album og spillelister fra YouTube Music til musikkbiblioteket', 'yubal'],
   smtp: ['Annet', '@', '#2b5d8a', 'Invitasjoner fra din egen e-post', 'smtp'],
-  icons: ['Annet', '✦', '#5b6478', 'Iconify via Homelab-cache', null],
+  icons: ['Annet', '✦', '#5b6478', 'Iconify via Skjoldlab-cache', null],
   photos: ['Annet', 'U', '#3a3a3a', 'Bakgrunner fra Unsplash og Pexels', 'backgrounds'],
 };
 // Guider for integrasjoner som ikke har en SCHEMA-gruppe (samme tekster som i designet / web).
@@ -294,9 +294,9 @@ const OWN_GUIDE = {
   bank: [['Eksporter fra banken', 'Last ned kontoutskriften som CSV fra nettbanken.'], ['Velg profil', 'Kolonnene finnes automatisk. Er filen tvetydig, velg banken under CSV-profil.']],
   imap: [
     ['Sjekk abonnementet', 'Proton Mail har ingen vanlig IMAP-server. Tilgang går gjennom Proton Mail Bridge, som bare finnes på betalte planer. Gmail og andre: bruk et app-passord.'],
-    ['Start Bridge på homelaben', 'Legg Bridge i samme docker-compose som Homelab, på samme nettverk. Ikke åpne portene mot internett.', 'protonmail-bridge:\n  image: shenxn/protonmail-bridge\n  restart: unless-stopped\n  volumes:\n    - ./proton:/root'],
+    ['Start Bridge på homelaben', 'Legg Bridge i samme docker-compose som Skjoldlab, på samme nettverk. Ikke åpne portene mot internett.', 'protonmail-bridge:\n  image: shenxn/protonmail-bridge\n  restart: unless-stopped\n  volumes:\n    - ./proton:/root'],
     ['Hent brukernavn og passord', 'Kjør info i Bridge. Brukernavn er Proton-adressen, og passordet er Bridge-passordet (ikke Proton-passordet ditt).', '>>> info'],
-    ['Finn vert og port', 'Fra Homelab-containeren er verten protonmail-bridge og porten 143. Kjører Bridge-appen på samme maskin uten Docker, bruk 127.0.0.1 og 1143.'],
+    ['Finn vert og port', 'Fra Skjoldlab-containeren er verten protonmail-bridge og porten 143. Kjører Bridge-appen på samme maskin uten Docker, bruk 127.0.0.1 og 1143.'],
     ['Fyll ut feltene og test', 'Lim inn verdiene og trykk Test tilkobling.'],
   ],
   finn: [['Varsler', 'Lagre søk på Finn med varsel til e-posten, og la et filter flytte Finn-e-postene til en egen mappe.'], ['Mappen', 'Skriv navnet på mappen (samme e-postkonto som Kvitteringer).']],
@@ -306,7 +306,7 @@ const OWN_GUIDE = {
     ['LocalAPI (anbefalt)', 'Kjører tailscale på verten eller i LXC-en, monter socketen lesende i docker-compose.yml. Da trengs ingen nøkkel.', 'volumes:\n  - /var/run/tailscale:/var/run/tailscale:ro'],
     ['Eller: OAuth-klient', 'Tailscale → Settings → OAuth clients → Generate. Kryss bare av devices:core:read (lesing). Lim inn klient-ID og hemmelighet.'],
     ['Eller: API-nøkkel', 'Tailscale → Settings → Keys → Generate API key. Nøkkelen utløper, så OAuth-klienten er enklere over tid.'],
-    ['Test', 'Testen leser enhetslisten og viser hvor mange som er online. Homelab endrer aldri noe i tailnetet.'],
+    ['Test', 'Testen leser enhetslisten og viser hvor mange som er online. Skjoldlab endrer aldri noe i tailnetet.'],
   ],
   // Prompt 43: MEDIA-gruppen (claude-code-integrasjoner-media.md).
   sonarr: [
@@ -329,7 +329,7 @@ const OWN_GUIDE = {
   qbittorrent: [
     ['Slå på Web UI', 'Verktøy → Innstillinger → Web UI, port 8080. I Docker står et midlertidig passord i loggen.', 'docker logs qbittorrent | grep -i password'],
     ['Eget brukernavn og passord', 'Bytt til et eget brukernavn og et sterkt passord under Web UI → Autentisering.'],
-    ['Bare Homelab-serveren', 'Tillat bare Homelab-serverens IP, og ikke åpne Web UI mot internett.'],
+    ['Bare Skjoldlab-serveren', 'Tillat bare Skjoldlab-serverens IP, og ikke åpne Web UI mot internett.'],
     ['Kategorier', 'Lag kategoriene tv-sonarr og radarr med hver sin mappe.', 'tv-sonarr → /data/downloads/tv\nradarr → /data/downloads/film'],
     ['Varsel når ferdig', 'Innstillinger → Nedlastinger → «Kjør eksternt program når torrent er ferdig».', 'curl -s -X POST "https://home.kristo.no/api/media/hook/qbit" -d "hash=%I&name=%N"'],
     ['Alt-hastighet', 'Innstillinger → Fart → Alternative fartsgrenser, for eksempel 5 MB/s ned. Slås av og på fra Media.'],
@@ -347,7 +347,7 @@ const OWN_GUIDE = {
     ['Test', 'Testen sender til et ugyldig token. Svarer Apple «BadDeviceToken», er nøkkelen godtatt. Uten oppsett poller appene i stedet.'],
   ],
   yubal: [
-    ['Adresse', 'yubal kjører i arr-containeren bak VPN-en, på port 8010. yubal har ingen innlogging, så ikke åpne porten mot internett: Homelab-serveren er eneste vei inn.', 'http://10.69.1.244:8010'],
+    ['Adresse', 'yubal kjører i arr-containeren bak VPN-en, på port 8010. yubal har ingen innlogging, så ikke åpne porten mot internett: Skjoldlab-serveren er eneste vei inn.', 'http://10.69.1.244:8010'],
     ['Format og kvalitet', 'Gjelder alle nedlastinger og settes under yubal i /opt/arr/docker-compose.yml: YUBAL_AUDIO_FORMAT (m4a, mp3 eller opus) og YUBAL_AUDIO_QUALITY (0 = best … 10). m4a er YouTube sin AAC uten omkoding (anbefalt), mp3 omkodes (litt dårligere), opus gir minst filer.', 'YUBAL_AUDIO_FORMAT=m4a\nYUBAL_AUDIO_QUALITY=0'],
     ['Ta i bruk endringen', 'Start yubal på nytt i arr-containeren etter at du har endret compose-filen.', 'cd /opt/arr && docker compose up -d --force-recreate'],
     ['Test', 'Testen sjekker at yubal svarer, og viser når neste automatiske synk av spillelistene du følger kjører.'],
@@ -361,7 +361,7 @@ const OWN_GUIDE = {
   ],
   jellyfin: [
     ['Finn adressen', 'Jellyfin svarer på port 8096.', 'http://192.168.1.20:8096'],
-    ['Lag en API-nøkkel', 'Dashbord → API-nøkler → + → gi den navnet Homelab.'],
+    ['Lag en API-nøkkel', 'Dashbord → API-nøkler → + → gi den navnet Skjoldlab.'],
     ['Bibliotek', 'Lag bibliotek for serier på /data/media/tv og filmer på /data/media/film.'],
     ['Koble Sonarr og Radarr', 'Settings → Connect → + → Emby / Jellyfin, så biblioteket oppdateres når noe er lastet ned.'],
     ['Velg Jellyfin i Media', 'Media → ⚙ → Spill av med → Jellyfin.'],

@@ -799,6 +799,6 @@ export async function cloudflareTxt39(domain, content) {
   const existing = (await cfTry(`/zones/${z.id}/dns_records?type=TXT&name=${encodeURIComponent(domain)}&per_page=50`, token)).result ?? [];
   const hit = existing.find((r) => String(r.content).replace(/^"|"$/g, '') === content);
   if (hit) return { created: false, recordId: hit.id, zone: z.name };
-  const d = await cfTry(`/zones/${z.id}/dns_records`, token, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'TXT', name: domain, content, ttl: 1, comment: 'Google Search Console (Homelab)' }) });
+  const d = await cfTry(`/zones/${z.id}/dns_records`, token, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'TXT', name: domain, content, ttl: 1, comment: 'Google Search Console (Skjoldlab)' }) });
   return { created: true, recordId: d.result?.id ?? null, zone: z.name };
 }

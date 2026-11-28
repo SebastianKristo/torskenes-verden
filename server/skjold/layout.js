@@ -58,7 +58,7 @@ export function shelfLayout81({ U, K = 11, venstreKolonner = 4, store = 10, bred
 
 export const ETASJER81 = { 4: 11, 5: 13 };
 export const PRESETS81 = [{
-  id: 'skjoldlab3d', name: 'Skjold Lab-hylla (3D-print)', options: { etasjer: [4, 5] },
+  id: 'skjoldlab3d', name: 'Verksted-hylla (3D-print)', options: { etasjer: [4, 5] },
   description: 'Hylla fra 3D-modellen (skjoldlab_ledvegg.scad): 11 skuffer i bredden, store skuffer (2 × 2) og brede (2 × 1) til venstre og øverst til høyre, LED-stripe over hver rad. 4 etasjer = 11 rader, 5 etasjer = 13 rader.',
 }];
 /** Oppsettet for forhåndsvalget (id, etasjer) → {rows, cols, spans} | {error}. */

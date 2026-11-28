@@ -42,7 +42,7 @@ export const partCard76 = (p) => ({ kind: 'part', id: p.id, title: p.name, subti
 
 export const findTool76 = {
   name: 'skjold.find', module: 'home', parallel: true,
-  description: 'Finn hvor en del ligger i sorteringsskapet (Skjold Lab): skap, rad, skuff og antall. query = delen («M3-skruer», «10k motstand», «ESP32»).',
+  description: 'Finn hvor en del ligger i sorteringsskapet i Verksted (tidligere Skjold Lab): skap, rad, skuff og antall. query = delen («M3-skruer», «10k motstand», «ESP32»).',
   parameters: S({ query: { type: 'string', description: 'Hva brukeren leter etter («M3-skruer», «10k motstand», «ESP32»)' } }),
   async validate(args, ctx) {
     const fromArgs = queryOf76(args?.query ?? '');
@@ -61,7 +61,7 @@ export const findTool76 = {
 };
 SENTENCES46['skjold.find'] = (a, r) => {
   const { items, count, query } = r.result;
-  if (!items.length) return `Fant ingen deler som passer «${query}» i Skjold Lab.`;
+  if (!items.length) return `Fant ingen deler som passer «${query}» i Verksted.`;
   if (r.result.used) return usedSentence82(items); // prompt 82
   const [p, ...more] = items;
   const where = p.location.cabinetId ? `ligger i ${p.location.text}` : 'er registrert, men har ingen plass ennå';
@@ -77,7 +77,7 @@ export function usedSentence82(items) {
   const one = (p) => { const l = p.usedIn.slice(0, 4).map((x) => `«${x.name}» (${qtyTxt({ qty: x.qty, unit: p.unit }).replace('ca. ', '')})`); return `${p.name} er brukt i ${l.length === 1 ? l[0] : `${l.slice(0, -1).join(', ')} og ${l.at(-1)}`}`; };
   return `${withUse.slice(0, 2).map(one).join('. ')}.`;
 }
-FAIL_TEXT46['skjold.find'] = 'Fikk ikke søkt i Skjold Lab';
+FAIL_TEXT46['skjold.find'] = 'Fikk ikke søkt i Verksted';
 
 if (!TOOL45['skjold.find']) {
   const i = TOOLS45.findIndex((x) => x.name === 'app.answer');

@@ -505,7 +505,7 @@ function ics(s, dates) {
     return ['BEGIN:VEVENT', `UID:middag-${dt}@homelab-os`, `DTSTAMP:${stamp}`, `DTSTART;TZID=Europe/Oslo:${dt}T170000`, `DTEND;TZID=Europe/Oslo:${dt}T180000`,
       `SUMMARY:${icsText(dish.name)}`, `DESCRIPTION:${icsText(`Kokk: ${e.cook ?? '–'}${dish.ing.length ? `\nIngredienser: ${dish.ing.join(', ')}` : ''}`)}`, 'END:VEVENT'].join('\r\n');
   });
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//homelab-os//Mat//NO', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Middag', 'X-WR-TIMEZONE:Europe/Oslo', ...ev, 'END:VCALENDAR'].join('\r\n') + '\r\n';
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Skjoldlab//Matplan//NO', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Middag', 'X-WR-TIMEZONE:Europe/Oslo', ...ev, 'END:VCALENDAR'].join('\r\n') + '\r\n';
 }
 // Feeden: alt som er planlagt siste 30 dager og fremover, pluss faste retter de neste fire ukene.
 function feedDates(s) {

@@ -88,7 +88,7 @@ ntfy51Api.delete('/topics/:id', (c) => (removeTopic51(c.get('user'), c.req.param
 ntfy51Api.post('/test', async (c) => {
   const rows = topicsOf51(c.get('user'));
   if (!rows.length) return c.json({ error: 'Legg til en enhet først' }, 400);
-  const res = await Promise.all(rows.map((r) => publish51(r.topic, { title: 'Test fra Homelab', body: 'ntfy virker. 🎉', priority: 3 })));
+  const res = await Promise.all(rows.map((r) => publish51(r.topic, { title: 'Test fra Skjoldlab', body: 'ntfy virker. 🎉', priority: 3 })));
   const ok = res.filter((r) => r.ok).length;
   return c.json({ ok: ok > 0, sent: ok, total: rows.length, ...(ok ? {} : { error: res[0]?.error ?? 'Ikke sendt' }) }, ok ? 200 : 502);
 });

@@ -346,7 +346,7 @@ export async function explain44({ line, context, ct }, user) {
 async function action44(id, act) {
   const c = await findContainer(id);
   if (!c) throw new DockerError('Fant ikke containeren', 404);
-  if (act === 'stop' && SELF() && c.Id.startsWith(SELF())) throw new DockerError('Homelab kan ikke stoppe seg selv herfra. Bruk Start på nytt, eller docker compose på verten.', 409);
+  if (act === 'stop' && SELF() && c.Id.startsWith(SELF())) throw new DockerError('Skjoldlab kan ikke stoppe seg selv herfra. Bruk Start på nytt, eller docker compose på verten.', 409);
   if (c._restarts !== undefined) { const s = mockState.get(c.Id.slice(0, 12)); s.state = act === 'stop' ? 'exited' : 'running'; s.startedAt = Date.now(); }
   else await dockerJson('POST', `/containers/${c.Id}/${act}${act === 'stop' || act === 'restart' ? '?t=10' : ''}`, { timeout: 40_000 });
   const name = nameOf(c);
@@ -389,7 +389,7 @@ async function detailOut(id) {
 
 export const SETUP44 = {
   title: 'Docker er ikke koblet til',
-  text: 'Homelab trenger lesetilgang til Docker for å vise containere og logger. Kjør helst via docker-socket-proxy, så Homelab aldri får full tilgang til Docker.',
+  text: 'Skjoldlab trenger lesetilgang til Docker for å vise containere og logger. Kjør helst via docker-socket-proxy, så Skjoldlab aldri får full tilgang til Docker.',
   steps: ['docker-socket-proxy ligger i docker-compose.yml (profil «logs»).', 'Legg DOCKER_HOST=tcp://docker-socket-proxy:2375 i .env.', 'Kjør docker compose --profile logs up -d og åpne Logger igjen.'],
   compose: 'docker-socket-proxy:\n  profiles: [logs]\n  image: tecnativa/docker-socket-proxy:0.2.0\n  environment:\n    CONTAINERS: 1\n    INFO: 1\n    SYSTEM: 1\n    POST: 1\n    ALLOW_START: 1\n    ALLOW_STOP: 1\n    ALLOW_RESTARTS: 1\n  volumes:\n    - /var/run/docker.sock:/var/run/docker.sock:ro\n  restart: unless-stopped\n# og på os-tjenesten: environment: DOCKER_HOST: tcp://docker-socket-proxy:2375',
   alt: 'Uten proxy: monter - /var/run/docker.sock:/var/run/docker.sock:ro på os-tjenesten (gir mer tilgang enn nødvendig).',
