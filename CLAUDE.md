@@ -4,7 +4,7 @@ Gjelder alltid, for alle endringer i repoet. Erstatter `design_handoff_homelab/C
 
 ## Prosjektet
 
-Homelab er et personlig dashboard for husstanden: Oversikt, Kalender, Økonomi, Media, Familie, Mat, Gjøremål, Skjold Lab og mer. Én server, én SQLite-database og flere tynne klienter.
+Skjoldlab (tidligere Homelab; mappe- og id-navn er fortsatt `homelab`) er et personlig dashboard for husstanden: Oversikt, Kalender, Økonomi, Media, Familie, Mat, Gjøremål, Verksted, Helse, Tailnet og mer. Én server, én SQLite-database og flere tynne klienter.
 
 | Del | Hvor | Teknikk |
 |---|---|---|
@@ -74,7 +74,7 @@ Detaljer i [docs/sikkerhet.md](docs/sikkerhet.md). Disse brytes aldri:
 
 ## Navn og ordliste
 
-- Navnene i UI er bestemt i [BESLUTNINGER.md](docs/opprydding/BESLUTNINGER.md) Q1–Q12: **Homelab** (produktet), **Økonomi** (modulen, internt «FinansHub»), **Oversikt** (startsiden), **Smarthjem**, **Faste betalinger**, **Reise**, **Nyheter**, **Brief**, **Konto og sikkerhet**.
+- Navnene i UI er bestemt i [BESLUTNINGER.md](docs/opprydding/BESLUTNINGER.md) Q1–Q12, Q42 og Q43: **Skjoldlab** (produktet; tekniske id-er som `homelab://` beholdes), **Verksted** (modulen som het Skjold Lab), **Økonomi** (modulen, internt «FinansHub»), **Oversikt** (startsiden), **Smarthjem**, **Faste betalinger**, **Reise**, **Nyheter**, **Brief**, **Konto og sikkerhet**.
 - [docs/ordliste.md](docs/ordliste.md) har kolonnene «Bruk» og «Ikke bruk». Nye begreper føres inn der.
 - Tall `1 234,56`, minus `−`, dato `dd.mm.åååå`. Beløp lagres i øre (heltall).
 
