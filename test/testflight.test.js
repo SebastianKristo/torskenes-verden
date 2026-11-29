@@ -209,3 +209,8 @@ test('Apple Watch i TestFlight: klokka bygges inn i Homelab-appen bare i TestFli
   const doc = readFileSync(join(ROOT, 'docs/testflight.md'), 'utf8');
   assert.match(doc, /no\.kristo\.finanshub\.watchkitapp/);
 });
+
+test('HealthKit sjekkes i signaturen til TestFlight-bygget (automatisk signering krever HealthKit på App ID-en)', () => {
+  assert.match(WF, /grep -q com\.apple\.developer\.healthkit/);
+  assert.match(WF, /HealthKit for no\.kristo\.finanshub/);
+});

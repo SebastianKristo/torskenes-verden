@@ -232,6 +232,8 @@ jobs:
           codesign -d --entitlements - "$APP" 2>/dev/null | grep -q "group.no.kristo" || { echo "::error::Mangler App Group i signaturen"; exit 1; }
           if [ "$SCHEME" = FinansHub ]; then
             [ -d "$APP/Watch/FinansHubWatch.app" ] || { echo "::error::Fant ikke klokke-appen (Watch/FinansHubWatch.app) i Homelab-appen"; exit 1; }
+            # Apple Helse: automatisk signering tar bare med HealthKit når App ID-en har den (uten den viser iOS ingen dialog).
+            codesign -d --entitlements - "$APP" 2>/dev/null | grep -q com.apple.developer.healthkit || { echo "::error::Mangler HealthKit i signaturen. Slå på HealthKit for no.kristo.finanshub i Apple Developer (Identifiers)."; exit 1; }
             codesign -d --entitlements - "$APP" 2>/dev/null | grep -q aps-environment || { echo "::error::Mangler push (aps-environment) i signaturen. Slå på Push Notifications for no.kristo.finanshub i Apple Developer."; exit 1; }
           fi
 
