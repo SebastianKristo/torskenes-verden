@@ -7,7 +7,9 @@
 //   - org.nr.: 9 siffer med gyldig mod11, ellers null
 //   - mva: satsene 25/15/12 (0 godtas med beløp 0), beløpet omtrent riktig mot totalen
 //   - category_suggestion: fra brukerens kategoriliste (ingen fritekst)
-// → {ok, confidence:'high'|'medium'|'low', failed_fields[], errors[], warnings[], feedback, receipt}
+// → {ok, confidence:'high'|'medium'|'low', failed_fields[], errors[], feil[], warnings[], feedback, receipt}
+//   feil = det som feilet, som ferdige norske setninger til brukeren («Totalen 899,00 kr stemmer ikke med varelinjene 827,51 kr»).
+//   Klientene viser dem som de er (under steget i «Vei gjennom Glimt» og først i den gule boksen) og regner ikke selv.
 import { isIsoDate45, isHm45, parseDate45, todayOslo45, addDays45 } from '../../glimt/dates.js';
 import { findDate, mod11Ok } from '../../ocr-fallback.js';
 import { nameSim } from '../receipt-lines.js';
@@ -18,6 +20,12 @@ export const VAT_RATES48 = [25, 15, 12];
 export const MAX_TOTAL48 = 1_000_000;
 const FATAL = new Set(['merchant', 'date', 'total', 'schema']);
 const kr = (n) => (Math.round(n * 100) / 100).toFixed(2).replace('.', ',');
+/** Beløp til brukeren: «1 234,56 kr» (smalt mellomrom som tusenskille), minus «−» (ordlisten). */
+export const krText48 = (n) => {
+  const [int, dec] = Math.abs(Math.round(n * 100) / 100).toFixed(2).split('.');
+  return `${n < -0.004 ? '−' : ''}${int.replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f')},${dec} kr`;
+};
+const dmy = (iso) => (/^\d{4}-\d{2}-\d{2}$/.test(String(iso)) ? `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}` : String(iso));
 
 // Beløp på slutten av en linje med et totalord. «SUBTOTAL»/«DELSUM»/«SUM VARER» teller ikke som totalen.
 const TOTAL_WORD = /(?:^|[^a-zæøå])(total(?:t|belop|beløp)?|å\s*betale|a\s*betale|til\s*betaling|sum(?:\s*nok)?|betalt)(?![a-zæøå])/i;
@@ -50,16 +58,18 @@ export function pickCategory48(want, categories = []) {
 export function validateReceipt48(x, { ocrText = '', categories = [], today = todayOslo45() } = {}) {
   const errors = [], warnings = [], failed = new Set(), notes = [];
   const r = normalizeReceipt48(x);
-  if (!r) return { ok: false, confidence: 'low', failed_fields: ['schema'], errors: ['Svaret er ikke et JSON-objekt'], warnings, feedback: 'Svar med ett JSON-objekt etter skjemaet.', receipt: null };
-  const fail = (k, msg, fb = msg) => { failed.add(k); errors.push(msg); if (fb) notes.push(fb); };
+  if (!r) return { ok: false, confidence: 'low', failed_fields: ['schema'], errors: ['Svaret er ikke et JSON-objekt'], feil: ['Modellen svarte ikke med en kvittering'], warnings, feedback: 'Svar med ett JSON-objekt etter skjemaet.', receipt: null };
+  const feil = [];
+  // msg = teknisk (errors, logg), fb = beskjed til modellen ved nytt forsøk, user = forklaringen brukeren ser (feil).
+  const fail = (k, msg, fb = msg, user = msg) => { failed.add(k); errors.push(msg); if (fb) notes.push(fb); if (user && !feil.includes(user)) feil.push(user); };
 
   // Butikk
-  if (!r.merchant) fail('merchant', 'Mangler butikk', 'Butikknavnet mangler. Les det øverst på kvitteringen.');
+  if (!r.merchant) fail('merchant', 'Mangler butikk', 'Butikknavnet mangler. Les det øverst på kvitteringen.', 'Mangler butikk');
 
   // Total
-  if (r.total === null) fail('total', 'Mangler total', 'Totalen mangler. Les beløpet ved TOTAL / Å BETALE / SUM / BETALT.');
-  else if (r.total <= 0) fail('total', 'Totalen må være større enn 0', 'Totalen må være et positivt beløp.');
-  else if (r.total > MAX_TOTAL48) fail('total', `Totalen er urimelig stor (maks ${MAX_TOTAL48} kr)`, 'Totalen er urimelig stor. Les den på nytt.');
+  if (r.total === null) fail('total', 'Mangler total', 'Totalen mangler. Les beløpet ved TOTAL / Å BETALE / SUM / BETALT.', 'Mangler totalen');
+  else if (r.total <= 0) fail('total', 'Totalen må være større enn 0', 'Totalen må være et positivt beløp.', `Totalen ${krText48(r.total)} må være større enn 0 kr`);
+  else if (r.total > MAX_TOTAL48) fail('total', `Totalen er urimelig stor (maks ${MAX_TOTAL48} kr)`, 'Totalen er urimelig stor. Les den på nytt.', `Totalen ${krText48(r.total)} er urimelig stor (maks ${krText48(MAX_TOTAL48)})`);
 
   // Totalen mot OCR-teksten (bare når det finnes tekst og totalord).
   const cands = totalCandidates48(ocrText);
@@ -67,7 +77,8 @@ export function validateReceipt48(x, { ocrText = '', categories = [], today = to
   if (r.total !== null && r.total > 0 && cands.length) {
     totalVerified = cands.some((v) => Math.abs(v - r.total) < 0.005);
     if (!totalVerified) fail('total', `Totalen ${kr(r.total)} står ikke på linjene med TOTAL/Å BETALE/SUM/BETALT (der står ${cands.map(kr).join(', ')})`,
-      `Totalen ${kr(r.total)} står ikke ved TOTAL / Å BETALE / SUM / BETALT. Der står ${cands.map(kr).join(' eller ')}.`);
+      `Totalen ${kr(r.total)} står ikke ved TOTAL / Å BETALE / SUM / BETALT. Der står ${cands.map(kr).join(' eller ')}.`,
+      `Totalen ${krText48(r.total)} står ikke ved TOTAL eller SUM på kvitteringen (der står ${cands.map(krText48).join(' eller ')})`);
   }
 
   // Sumkontroll: varelinjer + rabatter (negative) = total ±1 kr.
@@ -75,14 +86,16 @@ export function validateReceipt48(x, { ocrText = '', categories = [], today = to
   const discSum = Math.round(r.discounts.reduce((a, d) => a + d.amount, 0) * 100) / 100;
   const sum = Math.round((itemsSum + discSum) * 100) / 100;
   let sumOk = false;
-  if (!r.items.length) fail('items', 'Ingen varelinjer', 'Varelinjene mangler. Ta med hver varelinje med beløp (pant og tips er egne linjer).');
+  if (!r.items.length) fail('items', 'Ingen varelinjer', 'Varelinjene mangler. Ta med hver varelinje med beløp (pant og tips er egne linjer).', 'Mangler varelinjer');
   else if (r.total !== null) {
     sumOk = Math.abs(sum - r.total) <= 1;
     if (!sumOk) fail('items', `Varelinjene (${kr(itemsSum)}) og rabattene (${kr(discSum)}) summerer ${kr(sum)}, men totalen er ${kr(r.total)}`,
-      `Varelinjene summerer ${kr(itemsSum)} og rabattene ${kr(discSum)}, til sammen ${kr(sum)}, men totalen er ${kr(r.total)}. Finn linjen som mangler eller beløpet som er feil. Rabatter skal være negative, pant og tips egne varelinjer.`);
+      `Varelinjene summerer ${kr(itemsSum)} og rabattene ${kr(discSum)}, til sammen ${kr(sum)}, men totalen er ${kr(r.total)}. Finn linjen som mangler eller beløpet som er feil. Rabatter skal være negative, pant og tips egne varelinjer.`,
+      r.discounts.length ? `Totalen ${krText48(r.total)} stemmer ikke med varelinjene og rabattene ${krText48(sum)} (varelinjer ${krText48(itemsSum)}, rabatter ${krText48(discSum)})`
+        : `Totalen ${krText48(r.total)} stemmer ikke med varelinjene ${krText48(itemsSum)}`);
   }
   const badItem = r.items.findIndex((i) => Math.abs(i.amount) > MAX_TOTAL48);
-  if (badItem >= 0) fail('items', `Varelinje ${badItem + 1} har et urimelig beløp`);
+  if (badItem >= 0) fail('items', `Varelinje ${badItem + 1} har et urimelig beløp`, undefined, `Varelinje ${badItem + 1} har et urimelig beløp (${krText48(r.items[badItem].amount)})`);
 
   // Dato: gyldig, ikke i fremtiden, ikke eldre enn 2 år. Klientens/modellens dato normaliseres; OCR-teksten er reserve.
   let date = r.date;
@@ -93,8 +106,8 @@ export function validateReceipt48(x, { ocrText = '', categories = [], today = to
   }
   const oldest = addDays45(today, -730);
   if (!isIsoDate45(date)) fail('date', r.date ? `Ugyldig dato «${r.date}»` : 'Mangler dato', 'Datoen mangler eller er ugyldig. Skriv den som ÅÅÅÅ-MM-DD.');
-  else if (date > today) fail('date', `Datoen ${date} er i fremtiden`, `Datoen ${date} er i fremtiden. Les datoen på nytt.`);
-  else if (date < oldest) fail('date', `Datoen ${date} er eldre enn 2 år`, `Datoen ${date} er eldre enn to år. Les datoen på nytt.`);
+  else if (date > today) fail('date', `Datoen ${date} er i fremtiden`, `Datoen ${date} er i fremtiden. Les datoen på nytt.`, `Datoen ${dmy(date)} er i fremtiden`);
+  else if (date < oldest) fail('date', `Datoen ${date} er eldre enn 2 år`, `Datoen ${date} er eldre enn to år. Les datoen på nytt.`, `Datoen ${dmy(date)} er eldre enn 2 år`);
   r.date = date;
 
   // Klokkeslett og valuta
@@ -108,11 +121,12 @@ export function validateReceipt48(x, { ocrText = '', categories = [], today = to
     const badRate = r.vat.find((v) => !VAT_RATES48.includes(v.rate) && !(v.rate === 0 && v.amount === 0));
     const vatSum = r.vat.reduce((a, v) => a + v.amount, 0);
     if (badRate) fail('vat', `Ukjent mva-sats ${badRate.rate} %`, `Mva-satsen ${badRate.rate} % finnes ikke. Bruk 25, 15 eller 12.`);
-    else if (r.vat.some((v) => v.amount < 0) || vatSum > (r.total * 25) / 125 + 1) fail('vat', `Mva ${kr(vatSum)} er for høy for totalen ${kr(r.total)}`, `Mva-beløpet ${kr(vatSum)} er for høyt for totalen.`);
+    else if (r.vat.some((v) => v.amount < 0) || vatSum > (r.total * 25) / 125 + 1) fail('vat', `Mva ${kr(vatSum)} er for høy for totalen ${kr(r.total)}`, `Mva-beløpet ${kr(vatSum)} er for høyt for totalen.`, `Mva ${krText48(vatSum)} er for høy for totalen ${krText48(r.total)}`);
     else if (r.vat.length === 1 && r.vat[0].rate > 0) {
       // Én sats: mva kan ikke være mer enn satsens andel av totalen (lavere er greit – andre varer kan ha 0 % eller annen sats).
       const expect = (r.total * r.vat[0].rate) / (100 + r.vat[0].rate);
-      if (r.vat[0].amount > expect + Math.max(1, expect * 0.05)) fail('vat', `Mva ${kr(r.vat[0].amount)} stemmer ikke med ${r.vat[0].rate} % av ${kr(r.total)} (maks ca. ${kr(expect)})`, `Mva-beløpet ${kr(r.vat[0].amount)} er for høyt for ${r.vat[0].rate} % av totalen.`);
+      if (r.vat[0].amount > expect + Math.max(1, expect * 0.05)) fail('vat', `Mva ${kr(r.vat[0].amount)} stemmer ikke med ${r.vat[0].rate} % av ${kr(r.total)} (maks ca. ${kr(expect)})`, `Mva-beløpet ${kr(r.vat[0].amount)} er for høyt for ${r.vat[0].rate} % av totalen.`,
+        `Mva ${krText48(r.vat[0].amount)} er for høy for ${r.vat[0].rate} % av ${krText48(r.total)} (maks ca. ${krText48(expect)})`);
     }
   }
 
@@ -124,12 +138,13 @@ export function validateReceipt48(x, { ocrText = '', categories = [], today = to
   // Schema (etter normalisering): typer og formater.
   const schemaErr = checkReceipt48({ ...r, date: r.date || undefined });
   for (const e of schemaErr) if (!/^(date|merchant|total):/.test(e)) { failed.add('schema'); errors.push(`Schema: ${e}`); }
+  if (failed.has('schema') && !feil.length) feil.push('Svaret fra modellen hadde feil format');
 
   const failed_fields = [...failed];
   const fatal = failed_fields.some((k) => FATAL.has(k));
   const confidence = fatal ? 'low' : failed_fields.length ? 'medium' : 'high';
   return {
-    ok: failed_fields.length === 0, confidence, failed_fields, errors, warnings, receipt: r,
+    ok: failed_fields.length === 0, confidence, failed_fields, errors, feil, warnings, receipt: r,
     checks: { sum, itemsSum, discountSum: discSum, sumOk, totalCandidates: cands, totalVerified },
     feedback: notes.length ? `Kontrollen fant feil:\n- ${notes.join('\n- ')}\nLes kvitteringen på nytt og rett feilene. Ikke regn ut noe som ikke står der.` : null,
   };

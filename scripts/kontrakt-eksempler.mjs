@@ -88,6 +88,28 @@ for (const e of INDEX.endpoints) {
 const parse = await req('/api/dates/parse', { method: 'POST', token, body: { text: 'frisør fredag 14.30', now: '2026-11-16T09:00:00+01:00' } });
 if (parse.status !== 200) throw new Error(`/api/dates/parse: ${parse.status}`);
 write('api/dates-parse.schema.json', parse.body);
+// POST /finans/api/receipts/scan (multipart, ikke i endpoints.json): en kvittering der totalen ikke stemmer med varelinjene, så
+// eksempelet viser «feil» per steg. Ingen OCR her (Mac-OCR uten nøkkel, Tesseract «mangler»), og visjonsmodellen er byttet med
+// et fast svar, så ingenting går til nett eller modell. Klokka står fast (ms = 0), og kvitterings-id-en byttes med en fast tekst.
+{
+  const fdb = await import('../server/finans/db.js');
+  const chain = await import('../server/finans/receipts/chain.js');
+  const tess = await import('../server/finans/receipts/engines/tesseract.js');
+  fdb.saveSettings({ receipts48: { macOcr: true, tesseract: true, deviceOcr: true, deviceParse: true, compareMac: true } }, 'owner');
+  tess._setTesseract48({ tools: async () => ({ tesseract: null }) });
+  chain._setReceiptVision55(async () => ({ model: 'visjonsmodell', data: { merchant: 'REMA 1000', org_number: null, date: '2026-11-14', time: '17:42', currency: 'NOK',
+    items: [{ description: 'KAFFE 500G', quantity: null, unit_price: null, amount: 89.9 }, { description: 'BLEIER', quantity: null, unit_price: null, amount: 737.61 }],
+    discounts: [], subtotal: null, vat: [], total: 899, payment_method: 'BankAxept', category_suggestion: 'Mat og dagligvarer' } }));
+  const fd = new FormData();
+  fd.append('image', new Blob([Buffer.from('ffd8ffe000104a46494600010100000100010000ffd9', 'hex')], { type: 'image/jpeg' }), 'kvittering.jpg');
+  const r = await app.request('/finans/api/receipts/scan', { method: 'POST', headers: { 'x-forwarded-for': '203.0.113.7', authorization: `Bearer ${token}` }, body: fd });
+  const body = JSON.parse(await r.text());
+  if (r.status !== 201) throw new Error(`/finans/api/receipts/scan: ${r.status} ${JSON.stringify(body).slice(0, 200)}`);
+  chain._setReceiptVision55(null); tess._setTesseract48(null);
+  const fixed = JSON.parse(JSON.stringify(body).replaceAll(body.receipt_id, 'eksempel-kvittering'));
+  writeFileSync(join(OUT, 'receipts-scan.json'), `${JSON.stringify(fixRandom(fixed), null, 2)}\n`);
+  console.log('receipts-scan.json');
+}
 // Feilformen (common/error.schema.json): utløpt/ugyldig token.
 const err = await req('/api/me', { token: 'fh_pat_ugyldigugyldigugyldigugyldig' });
 writeFileSync(join(OUT, 'error.json'), `${JSON.stringify(err.body, null, 2)}\n`);

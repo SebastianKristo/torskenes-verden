@@ -13,6 +13,7 @@ der sier hvilken appversjon serveren fortsatt svarer riktig for (Q19).
 | `moduler.json` / `moduler.schema.json` | Modullisten for alle plattformer (Fase 6). Serveren leverer den per bruker på `GET /api/moduler` (`api/moduler.schema.json`), se `docs/api.md` |
 | `tilkoblinger.json` / `tilkoblinger.schema.json` | Én gruppering av integrasjonene (gruppen i `/api/integrations` og `/api/config`) |
 | `receipt*.schema.json` | Kvitteringsformatet og OCR-formatet (prompt 48, brukt av server og apper) |
+| `api/receipts-scan.schema.json` | Svaret fra `POST /finans/api/receipts/scan` (multipart, derfor ikke i `endpoints.json`). `feil` i svaret og i hvert steg i `pipeline` er kontrollens forklaring på norsk, som klientene viser som den er. Eksempelet lages av `scripts/kontrakt-eksempler.mjs` uten nett og modell |
 
 Testen `test/kontrakt-schemas.test.js` starter serveren med eksempeldata (`MOCK_DATA=1`, samme app som
 `test/e2e/server.mjs`), henter hvert endepunkt i `endpoints.json` med økt og med app-token, og validerer svaret.

@@ -4,8 +4,9 @@
 // POST /finans/api/receipts/scan   (alias POST /api/receipts/scan)                     receipts:write | finance:write
 //   multipart: image (påkrevd, JPEG/PNG/WebP/HEIC), device_ocr (JSON, felles OCR-format), device_parse (JSON, felles
 //   kvitteringsformat), client («ios 1.2.3» | {"platform":"ios","version":"1.2.3"}), valgfritt thumb (JPEG) og scan (JPEG ~1600 px).
-//   → 201 {receipt_id, receipt, confidence, failed_fields, uncertain_fields, pipeline[], used, label, engine, model, compare,
+//   → 201 {receipt_id, receipt, confidence, failed_fields, feil[], uncertain_fields, pipeline[], used, label, engine, model, compare,
 //          warnings, errors, ocr:{source, rows, image_size}, stored:{…receiptOut, jobs[]}}
+//   feil[] (svaret og hvert steg i pipeline[]) = kontrollens forklaring på norsk (shared/schemas/api/receipts-scan.schema.json).
 //   Kvitteringen lagres i fh_receipts (source «scan48») og går videre i den vanlige køen (kategori, bankmatch, sammendrag,
 //   Til godkjenning) uten nytt AI-kall for selve tolkningen.
 // GET  /finans/api/receipts/health  (alias GET /api/receipts/health)                   finance:read | receipts:write
@@ -183,7 +184,7 @@ export function mountReceipts48(api, { W, R, adminOnly, sessionOnly, enqueue, ou
     const scanRel = scanImg ? await storeFile(id, scanImg, '_scan.jpg') : null;
     const thumbRel = thumb ? await storeFile(id, thumb, '_t.jpg') : null;
     const rc = res.receipt;
-    const meta48 = { used: res.used, label: res.label, engine: res.engine, provider: res.provider, model: res.model, confidence: res.confidence, failed_fields: res.failed_fields,
+    const meta48 = { used: res.used, label: res.label, engine: res.engine, provider: res.provider, model: res.model, confidence: res.confidence, failed_fields: res.failed_fields, feil: res.feil,
       uncertain_fields: res.uncertain_fields, pipeline: res.pipeline, compare: res.compare, client, seconds: res.seconds, ...(rc ? {} : { error: res.errors.join(' · ') }) };
     let extraction = null;
     if (rc && (rc.merchant || rc.total != null)) {
@@ -201,7 +202,7 @@ export function mountReceipts48(api, { W, R, adminOnly, sessionOnly, enqueue, ou
     scanLog(id, 'vei', `${res.pipeline.map((p) => `${p.step}:${p.status}${p.ms ? ` ${p.ms} ms` : ''}`).join(' → ')} · brukte ${res.used ?? 'ingen'} (${res.label ?? '–'}) · ${res.confidence}`);
     enqueue(id);
     return c.json({
-      receipt_id: id, receipt: rc, confidence: res.confidence, failed_fields: res.failed_fields, uncertain_fields: res.uncertain_fields, pipeline: res.pipeline,
+      receipt_id: id, receipt: rc, confidence: res.confidence, failed_fields: res.failed_fields, feil: res.feil, uncertain_fields: res.uncertain_fields, pipeline: res.pipeline,
       used: res.used, label: res.label, engine: res.engine, model: res.model, compare: res.compare, warnings: [...warnings, ...res.warnings], errors: res.errors,
       ocr: res.ocr ? { source: res.ocr.source, engine: res.ocr.source, rows: res.ocr.rows?.length ?? 0, image_size: res.ocr.image_size ?? null } : null, seconds: res.seconds, stored: out(id),
       merchant_source: res.merchant51?.source ?? null, merchant_label: MERCHANT_LABELS51[res.merchant51?.source] ?? null, org_number: res.merchant51?.org_number ?? rc?.org_number ?? null,

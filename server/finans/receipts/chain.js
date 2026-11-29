@@ -13,6 +13,8 @@
 //      standard qwen25vl). Samme schema og validering. Alt via ai-run/ai-gate til Ollama eller oMLX i huset (server/finans/receipts/lfm.js).
 // Hvert steg kan slås av (settings.receipts48). Finnes både device-OCR og Mac-OCR, sammenlignes totalen: avvik → resultatet
 // som består sumsjekken brukes, ellers merkes totalen som usikker. Består ingen, brukes det beste forsøket (færrest feil).
+// Hvert steg som feilet kontrollen, og hvert forsøk, har `feil`: kontrollens forklaring som ferdige norske setninger
+// (validate.js), så appene og web kan vise HVA som feilet under steget i stedet for bare «feilet kontrollen».
 import { checkOcr48, modelFormat48 } from './schema.js';
 import { normalizeOcr48, ocrText48 } from './normalize.js';
 import { validateReceipt48, score48, totalCandidates48 } from './validate.js';
@@ -82,7 +84,7 @@ export function deviceOcr48(x) {
 }
 
 /**
- * Kjører kjeden. → {receipt, confidence, failed_fields, uncertain_fields, errors, warnings, pipeline[], used, engine, provider,
+ * Kjører kjeden. → {receipt, confidence, failed_fields, feil, uncertain_fields, errors, warnings, pipeline[], used, engine, provider,
  *   model, label, ocr (beste OCR), compare, seconds}
  */
 export async function runChain48({ image, mime, smallImage = null, deviceOcr = null, deviceParse = null, client = null, categories = [], log = () => {}, signal = null, user = null, receiptId = null }) {
@@ -109,12 +111,12 @@ export async function runChain48({ image, mime, smallImage = null, deviceOcr = n
         const r = await parseRows48(rows, { categories, feedback, model: cfg.textModel, base: cfg.ollamaUrl, timeoutS: cfg.modelTimeoutS, signal });
         if (r.numCtx) Object.assign(e, { num_ctx: r.numCtx, prompt_tokens_est: r.promptEst, rows_sent: r.rowsSent });
         const v = validateReceipt48(r.data, { ocrText: text, categories });
-        e.attempts.push({ attempt, ms: Date.now() - ta, confidence: v.confidence, failed_fields: v.failed_fields });
+        e.attempts.push({ attempt, ms: Date.now() - ta, confidence: v.confidence, failed_fields: v.failed_fields, ...(v.ok ? {} : { feil: v.feil }) });
         cands.push({ step, v, ocr, engine, model: r.model, provider: 'ollama', order: cands.length });
         log(`steg-${step}`, `${engine} + ${r.model}${attempt > 1 ? ' (nytt forsøk)' : ''} · ${v.ok ? 'besto kontrollen' : `feilet: ${v.failed_fields.join(', ')}`} · ${Date.now() - ta} ms`);
-        if (v.ok) { Object.assign(e, { status: 'ok', ms: Date.now() - t0, confidence: v.confidence }); return v; }
+        if (v.ok) { Object.assign(e, { status: 'ok', ms: Date.now() - t0, confidence: v.confidence }); delete e.feil; return v; }
         feedback = v.feedback;
-        Object.assign(e, { failed_fields: v.failed_fields, confidence: v.confidence });
+        Object.assign(e, { failed_fields: v.failed_fields, confidence: v.confidence, feil: v.feil });
       } catch (err) {
         e.attempts.push({ attempt, ms: Date.now() - ta, error: err.message });
         log(`steg-${step}`, `${engine} + ${cfg.textModel}: ${err.message}`);
@@ -155,7 +157,7 @@ export async function runChain48({ image, mime, smallImage = null, deviceOcr = n
   else {
     const t0 = Date.now();
     const v = validateReceipt48(deviceParse, { ocrText: devText, categories });
-    const e = entry('A', { engine: client?.platform === 'android' ? 'android' : 'ios_fm', status: v.ok ? 'ok' : 'failed', ms: Date.now() - t0, confidence: v.confidence, failed_fields: v.failed_fields });
+    const e = entry('A', { engine: client?.platform === 'android' ? 'android' : 'ios_fm', status: v.ok ? 'ok' : 'failed', ms: Date.now() - t0, confidence: v.confidence, failed_fields: v.failed_fields, ...(v.ok ? {} : { feil: v.feil }) });
     cands.push({ step: 'A', v, ocr: deviceOcr, engine: e.engine, model: client?.platform === 'android' ? 'Android (på enheten)' : 'Apple Intelligence (på enheten)', provider: client?.platform === 'ios' || !client?.platform ? 'apple-fm' : 'device', order: cands.length });
     log('steg-A', v.ok ? 'device_parse besto kontrollen' : `device_parse feilet: ${v.failed_fields.join(', ')}`);
     if (v.ok) passed = 'A';
@@ -242,13 +244,13 @@ export async function runChain48({ image, mime, smallImage = null, deviceOcr = n
         const r = await visionParse55({ image, mime, categories, feedback, signal, engine: engine72, cfg, state: state72 });
         const v = validateReceipt48(r.data, { ocrText: r.ocrText ?? '', categories });
         e.model = r.model ?? null;
-        e.attempts.push({ attempt, ms: Date.now() - ta, confidence: v.confidence, failed_fields: v.failed_fields });
+        e.attempts.push({ attempt, ms: Date.now() - ta, confidence: v.confidence, failed_fields: v.failed_fields, ...(v.ok ? {} : { feil: v.feil }) });
         cands.push({ step: 'V', v, ocr: null, engine: 'vision', model: r.model ?? null, provider: 'ollama', order: cands.length });
         visionUsed = true;
         log('steg-V', `${r.model ?? 'visjonsmodell'}${attempt > 1 ? ' (nytt forsøk)' : ''} · ${v.ok ? 'besto kontrollen' : `feilet: ${v.failed_fields.join(', ')}`} · ${Date.now() - ta} ms`);
-        if (v.ok) { Object.assign(e, { status: 'ok', ms: Date.now() - t0, confidence: v.confidence }); passed = 'V'; break; }
+        if (v.ok) { Object.assign(e, { status: 'ok', ms: Date.now() - t0, confidence: v.confidence }); delete e.feil; passed = 'V'; break; }
         feedback = v.feedback;
-        Object.assign(e, { failed_fields: v.failed_fields, confidence: v.confidence });
+        Object.assign(e, { failed_fields: v.failed_fields, confidence: v.confidence, feil: v.feil });
       } catch (err) {
         e.attempts.push({ attempt, ms: Date.now() - ta, error: err.message });
         Object.assign(e, { status: 'error', error: err.message });
@@ -308,7 +310,7 @@ export async function runChain48({ image, mime, smallImage = null, deviceOcr = n
   if (pick?.step === 'V') { if (confidence === 'high') confidence = 'medium'; if (!uncertain.includes('total')) uncertain.push('total'); }
   const label = !pick ? null : pick.step === 'A' ? (client?.platform === 'android' ? 'Android' : 'iPhone') : pick.step === 'B' ? (deviceOcr?.source === 'android_mlkit' ? 'Android + Glimt' : 'iPhone + Glimt') : pick.step === 'C' ? 'Mac' : pick.step === 'L' ? 'Mac + layout' : pick.step === 'T' ? 'Glimt (Tesseract)' : pick.step === 'V' ? VISION_LABEL55 : 'Lokal AI';
   return {
-    receipt: v?.receipt ?? null, confidence, failed_fields: v?.failed_fields ?? [], uncertain_fields: uncertain, errors: v?.errors ?? ['Ingen steg ga et resultat'], warnings: v?.warnings ?? [],
+    receipt: v?.receipt ?? null, confidence, failed_fields: v?.failed_fields ?? [], feil: v?.feil ?? (v ? [] : ['Ingen steg ga en tolkning']), uncertain_fields: uncertain, errors: v?.errors ?? ['Ingen steg ga et resultat'], warnings: v?.warnings ?? [],
     checks: v?.checks ?? null, pipeline, used: pick?.step ?? null, passed: !!passed && pick?.step === passed, engine: pick?.engine ?? null, provider: pick?.provider ?? null, model: pick?.model ?? null, label,
     ocr: ocrUsed, compare, macError: macErr, seconds: (Date.now() - t00) / 1000, merchant51,
     ...(pick?.step === 'V' ? { noOcr: true, visionOnly: true } : noOcr55 && !visionUsed ? { noOcr: true } : {}),
