@@ -362,12 +362,32 @@ struct LockView: View {
     @Environment(Store.self) private var store
     var body: some View {
         VStack(spacing: 18) {
-            Image(systemName: "lock.fill").font(.system(size: 30)).foregroundStyle(Color.ink).frame(width: 72, height: 72).background(Color.accent, in: RoundedRectangle(cornerRadius: 24))
+            Image(systemName: "lock.fill").font(.system(size: 30)).foregroundStyle(DSFyll(.onAccent)).frame(width: 72, height: 72).background(DSFyll(.accent), in: RoundedRectangle(cornerRadius: 24))
             Text("Skjoldlab er låst").font(.title.weight(.bold))
             Text(store.displayName).foregroundStyle(Color.skinFg.opacity(0.7))
-            Button { store.unlock() } label: { Label("Lås opp", systemImage: "faceid").fontWeight(.bold).foregroundStyle(Color.ink).frame(maxWidth: 320, minHeight: 54) }
-                .buttonStyle(.plain).glass(27, tint: .accent)
+            // Prompt 58: hele pillen er knappen (contentShape), i aksentfargen med onAccent-tekst som låseikonet over.
+            // Ikke glass-tonen (den ble blek rosa og så deaktivert ut).
+            Button { store.unlock() } label: {
+                Label("Lås opp", systemImage: "faceid")
+                    .font(.headline)
+                    .foregroundStyle(DSFyll(.onAccent))
+                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .background(Capsule().fill(DSFyll(.accent)))
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(LasOppKnappStil())
+            .frame(maxWidth: 360)
         }
         .padding(32)
+    }
+}
+
+/// Prompt 58: trykket tilstand for «Lås opp» – litt mindre og litt mørkere, aldri blek.
+struct LasOppKnappStil: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .brightness(configuration.isPressed ? -0.08 : 0)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
