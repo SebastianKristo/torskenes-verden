@@ -34,6 +34,10 @@ final class HealthSync {
     }
     var lastSent: Date? = UserDefaults.standard.object(forKey: AcctScope.key("fh_health_sent")) as? Date
     var lastError: String?
+    /// Synken pågår (knappen «Synkroniser nå» på Helse-siden).
+    var syncing: Bool = false
+    /// Serveren lagret ingenting av det appen sendte til Helse-siden: lesetilgangen er trolig ikke gitt (iOS sier ikke fra).
+    var helseNothingStored: Bool = false
     /// Prompt 20: hovedbryteren «Del helsedata». Av = ingen synk, og serverdataene er slettet.
     var master: Bool = (UserDefaults.standard.object(forKey: AcctScope.key("fh_health_master")) as? Bool) ?? false {
         didSet { UserDefaults.standard.set(master, forKey: AcctScope.key("fh_health_master")) }
@@ -46,6 +50,7 @@ final class HealthSync {
         lastSent = ud.object(forKey: AcctScope.key("fh_health_sent")) as? Date
         master = (ud.object(forKey: AcctScope.key("fh_health_master")) as? Bool) ?? false
         lastError = nil
+        helseNothingStored = false
         if master { HealthObserver20.shared.start() } else { HealthObserver20.shared.stop() }
     }
     /// iOS sier ikke om lesetilgang er gitt, så vi husker bare at dialogen er vist.
@@ -64,6 +69,20 @@ final class HealthSync {
         return "Sist sendt " + JS.fmt(d, Calendar.current.isDateInToday(d) ? "HH:mm" : "dd.MM HH:mm") + ". Sendes omtrent hvert 15. minutt."
     }
 
+    /// Statuslinja på Helse-siden: av, synker, feil, sist synkronisert, eller ingen data funnet i Apple Helse.
+    var helseStatus: String {
+        if !available { return "Apple Helse finnes ikke på denne enheten." }
+        if !master { return "Apple Helse er av. Slå det på, så sendes søvn, skritt, trening og vekt hit." }
+        if syncing { return "Synkroniserer …" }
+        if let e = lastError { return "Kunne ikke synkronisere: \(e)" }
+        guard let d = lastSent else { return "Ikke synkronisert ennå." }
+        let when: String = JS.fmt(d, OsloDate.key(d) == OsloDate.today() ? "'i dag kl.' HH:mm" : "dd.MM.yyyy 'kl.' HH:mm")
+        if helseNothingStored {
+            return "Sist synkronisert \(when), men Apple Helse ga ingen data. Sjekk at Skjoldlab har lesetilgang: \(HealthLinks20.howTo)."
+        }
+        return "Sist synkronisert \(when)."
+    }
+
     /// shareHealth fra serveren (valgt på en annen enhet).
     func applyServer(_ o: [String: Any]) {
         // Hovedbryteren av: serveren har alt slått av, men de lokale valgene beholdes til den slås på igjen.
@@ -77,6 +96,12 @@ final class HealthSync {
 
     func setShare(_ key: String, _ on: Bool, _ store: Store) {
         share[key] = on
+        // Rettet (TestFlight 5.2.2): bryteren viste iOS-dialogen, men med hovedbryteren av stoppet syncNow og ingenting ble sendt.
+        // Å slå på deling er et ja til Apple Helse: hovedbryteren slås på (den sender valgene, spør iOS og synker).
+        if on && !master {
+            setMaster(true, store)
+            return
+        }
         Haptics.shared.select()
         var body: [String: Any] = [:]
         for k in HealthSync.kinds.map(\.0) { body[k] = share[k] ?? false }
@@ -112,6 +137,18 @@ final class HealthSync {
         }
         if let t = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) { out.insert(t) }
         return out
+    }
+
+    /// «Be om tilgang» og «Send helsedata nå»: med hovedbryteren av slås den på (spør iOS og synker), ellers spør iOS og synk nå.
+    /// Før viste «Be om tilgang» dialogen uten å slå på bryteren, og syncNow stoppet uten å si fra.
+    func connect(_ store: Store) async {
+        guard available else { return }
+        if !master {
+            setMaster(true, store)
+            return
+        }
+        await requestAll()
+        await syncNow(store.api)
     }
 
     /// Viser iOS-dialogen for alle typene. Etterpå ligger appen under Helse → Profil → Apper.
@@ -280,36 +317,49 @@ final class HealthSync {
         return body
     }
 
+    /// Familie-sammendraget og Helse-siden sendes hver for seg: en feil i det ene stopper ikke det andre, og feilen vises
+    /// (før ble feilen fra Helse-siden overskrevet med nil og «Sist sendt» vist selv om ingenting kom fram).
     func syncNow(_ api: API) async {
-        guard available, master, !api.base.isEmpty else { return }
-        do {
-            // Familie-sammendraget bare når noe deles (serveren lagrer bare de delte feltene der).
-            if share.values.contains(true) {
+        guard available, master, !api.base.isEmpty, !syncing else { return }
+        syncing = true
+        defer { syncing = false }
+        var errors: [String] = []
+        // Familie-sammendraget bare når noe deles (serveren lagrer bare de delte feltene der).
+        if share.values.contains(true) {
+            do {
                 let body = await summary()
                 _ = try await api.callAt("/api", "POST", "/family/health", json: body, timeout: 20)
+            } catch {
+                errors.append(error.localizedDescription)
             }
-            // Prompt 57: Helse-siden (bare for brukeren selv). Eldre servere uten /api/helse (404) hoppes over.
-            await sendHelse(api)
+        }
+        // Prompt 57: Helse-siden (bare for brukeren selv). Eldre servere uten /api/helse (404) hoppes over.
+        if let e = await sendHelse(api) { errors.append(e) }
+        if errors.isEmpty {
             lastSent = Date()
             UserDefaults.standard.set(lastSent, forKey: AcctScope.key("fh_health_sent"))
-            lastError = nil
-        } catch {
-            lastError = error.localizedDescription
         }
+        lastError = errors.isEmpty ? nil : errors.joined(separator: " · ")
     }
 
-    /// POST /api/helse: første gang 30 dager (så måneden har data), deretter de siste 3 dagene (hele netter).
-    func sendHelse(_ api: API) async {
+    /// POST /api/helse: første gang 30 dager (så måneden har data), deretter de siste 3 dagene (hele netter). → feilmelding, eller nil.
+    func sendHelse(_ api: API) async -> String? {
         let key: String = AcctScope.key("fh_helse_full")
         let full: Bool = UserDefaults.standard.bool(forKey: key)
         let body: [String: Any] = await HelseData.body(days: full ? 3 : 30, source: "Apple Helse · \(UIDevice.current.model)")
         do {
-            _ = try await api.callAt("/api", "POST", "/helse", json: body, timeout: 40)
-            UserDefaults.standard.set(true, forKey: key)
+            let d: Data = try await api.callAt("/api", "POST", "/helse", json: body, timeout: 40)
+            // Bare antall rader, aldri tallene. 0 overalt = Apple Helse ga ingenting (lesetilgang avslått eller ingen data).
+            let stored: [String: Any] = JS.dict(JS.obj(d), "stored") ?? [:]
+            let rows: Int = ["days", "nights", "workouts", "weight"].reduce(0) { $0 + (JS.int(stored, $1) ?? 0) }
+            helseNothingStored = rows == 0
+            // Full historikk er sendt først når noe faktisk ble lagret (ellers prøves 30 dager igjen når tilgangen er gitt).
+            if rows > 0 { UserDefaults.standard.set(true, forKey: key) }
+            return nil
         } catch let e as APIError where e.status == 404 || e.status == 405 {
-            return
+            return nil
         } catch {
-            lastError = error.localizedDescription
+            return error.localizedDescription
         }
     }
 

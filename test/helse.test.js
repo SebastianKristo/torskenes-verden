@@ -141,6 +141,38 @@ test('lagres per bruker: Ingrid ser aldri Sebastians helsedata, og ingenting log
   assert.ok(!logs.some((l) => /9876|81[.,]2|ABC-1/.test(l)), logs.join('\n'));
 });
 
+test('kontrakten med iOS: kroppen slik HelseData.body lager den (ISO-tid uten millisekunder, desimal varighet) lagres og vises', async () => {
+  // Samme form som apps/ios/FinansHub/Sources/HelseData.swift: ISO8601DateFormatter med .withInternetDateTime («…T22:10:00Z»),
+  // durationMin = HKWorkout.duration / 60 (desimaltall), vekt med én desimal. Ingrid (egen bruker), så Sebastians data ikke blandes inn.
+  const { osloDate, addDays } = await import('../server/dates/oslo.js');
+  const now = Date.now(), iso = (t) => new Date(t).toISOString().replace(/\.\d{3}Z$/, 'Z');
+  const today = osloDate(now), igaar = addDays(today, -1);
+  const r = await b('/', 'POST', {
+    source: 'Apple Helse · iPhone',
+    days: [{ date: igaar, steps: 10234, distanceM: 7480, activeKcal: 420, exerciseMin: 32, restingHr: 55 }, { date: today, steps: 2345, distanceM: 1800 }],
+    // Natten til i går (alltid ferdig, uansett når testen kjøres), i Oslo-tid.
+    sleep: [
+      { start: iso(osloToUtc(addDays(igaar, -1), '22:50')), end: iso(osloToUtc(addDays(igaar, -1), '23:10')), stage: 'inBed' },
+      { start: iso(osloToUtc(addDays(igaar, -1), '23:10')), end: iso(osloToUtc(igaar, '01:30')), stage: 'core' },
+      { start: iso(osloToUtc(igaar, '01:30')), end: iso(osloToUtc(igaar, '02:30')), stage: 'deep' },
+      { start: iso(osloToUtc(igaar, '02:30')), end: iso(osloToUtc(igaar, '06:40')), stage: 'rem' },
+    ],
+    workouts: [{ id: '2F1B6C3A-9E0D-4C1B-8A57-3D2E1F0A9B8C', type: 'running', start: iso(now - 30 * 3600e3), end: iso(now - 29.4 * 3600e3), durationMin: 36.25, kcal: 388, distanceM: 6012 }],
+    weight: [{ at: iso(now - 26 * 3600e3), kg: 72.4 }],
+  });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.deepEqual(r.body.stored, { days: 2, nights: 1, workouts: 1, weight: 1 });
+  const me = (await b('/')).body;
+  assert.equal(me.empty, false);
+  assert.equal(me.today.steps, 2345);
+  assert.ok(me.sleep.tonight ?? me.sleep.last, 'søvnen vises');
+  assert.equal(me.workouts.last.label, 'Løping');
+  assert.equal(me.weight.kg, 72.4);
+  // Sebastian ser ikke Ingrids tall.
+  assert.notEqual((await a('/')).body.weight?.kg, 72.4);
+  await b('/', 'DELETE');
+});
+
 test('to enheter: høyeste dagssum per felt, ikke summen', async () => {
   const { osloDate } = await import('../server/dates/oslo.js');
   const today = osloDate();

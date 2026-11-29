@@ -99,6 +99,7 @@ Når du finner et begrep som mangler eller brukes ulikt, legg det til her i samm
 | **Trening** (delingskategori: økter og distanse), **Siste økt**, **Distanse gått og løpt** | Workout, Aktivitet (om økter) | «Aktive kalorier» og «Aktivitet» er fortsatt energi og treningstid |
 | **Vekt** | Kroppsvekt, Weight | |
 | **Aktiv energi** (kcal, på Helse-siden som i Apple Helse) | | Familie bruker «Aktive kalorier» som før (samme tall) |
+| **Synkroniser nå**, **Sist synkronisert i dag kl. 14:05**, **Kunne ikke synkronisere: …** (Helse-siden i appen) | Synk, Oppdater helsedata | Familie-kortet beholder «Send helsedata nå» |
 
 ## Verksted
 

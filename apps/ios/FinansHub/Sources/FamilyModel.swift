@@ -893,7 +893,7 @@ struct FamilySettingsView: View {
                 Rectangle().fill(p.line).frame(height: 1)
                 VStack(alignment: .leading, spacing: 8) {
                     Text(h.statusText).font(PF.ui(12.5)).foregroundStyle(p.mut).fixedSize(horizontal: false, vertical: true)
-                    PInkButton(title: "Send helsedata nå", height: 40, full: true) { Task { await h.syncNow(store.api) } }
+                    PInkButton(title: "Send helsedata nå", height: 40, full: true) { Task { await h.connect(store) } }
                 }
                 .padding(14)
             }

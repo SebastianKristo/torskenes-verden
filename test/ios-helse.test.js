@@ -67,3 +67,51 @@ test('tillatelsestekstene stemmer med det appen leser', () => {
   assert.ok(m && m.length >= 2);
   for (const line of m) for (const w of ['skritt', 'søvn', 'trening', 'vekt', 'Helse-siden']) assert.ok(line.toLowerCase().includes(w.toLowerCase()), `${w} mangler i ${line}`);
 });
+
+/** Kroppen til en Swift-funksjon (fra signaturen til klammen som lukker den). */
+const fn = (src, sig) => {
+  const i = src.indexOf(sig);
+  assert.ok(i >= 0, `fant ikke ${sig}`);
+  let d = 0, j = src.indexOf('{', i);
+  for (let k = j; k < src.length; k++) { if (src[k] === '{') d++; else if (src[k] === '}' && --d === 0) return src.slice(i, k + 1); }
+  return src.slice(i);
+};
+
+// Feilen fra TestFlight 5.2.2: iOS-dialogen for Apple Helse ble vist, men Helse-siden var tom på web og i appen.
+// syncNow stopper når hovedbryteren («Bruk Apple Helse») er av, og flere knapper viste dialogen uten å slå den på.
+test('knappene som viser iOS-dialogen slår også på Apple Helse, så synken faktisk kjører', () => {
+  const s = code(SRC, 'HealthSync.swift');
+  const connect = fn(s, 'func connect(_ store: Store)');
+  assert.match(connect, /if !master \{\s*setMaster\(true, store\)/, '«Be om tilgang» med bryteren av slår den på');
+  assert.match(fn(s, 'func setShare(_ key: String'), /if on && !master \{[\s\S]*?setMaster\(true, store\)/, 'en delingsbryter i Familie slår på Apple Helse');
+  const h = code(SRC, 'HealthSettings.swift');
+  assert.match(h, /HealthLinkRow20\(title: "Be om tilgang"[\s\S]{0,300}?h\.connect\(store\)/);
+  const f = code(SRC, 'FamilyModel.swift');
+  assert.match(f, /PInkButton\(title: "Send helsedata nå"[^\n]*h\.connect\(store\)/, '«Send helsedata nå» virker også når bryteren er av');
+});
+
+test('feil fra opplastingen til Helse-siden svelges ikke, og Familie-feil stopper ikke Helse', () => {
+  const s = code(SRC, 'HealthSync.swift');
+  const send = fn(s, 'func sendHelse(_ api: API) async -> String?');
+  assert.match(send, /return nil/);
+  const sync = fn(s, 'func syncNow(_ api: API) async');
+  // Familie-sammendraget har sin egen do/catch, så Helse sendes selv om det feiler.
+  assert.match(sync, /catch \{\s*errors\.append/);
+  assert.match(sync, /if let e = await sendHelse\(api\) \{ errors\.append\(e\) \}/);
+  assert.match(sync, /lastError = errors\.isEmpty \? nil :/);
+  assert.doesNotMatch(sync, /await sendHelse\(api\)\s*\n\s*lastSent = Date\(\)/, '«Sist sendt» bare når det faktisk ble sendt');
+});
+
+test('Helse-siden viser «Sist synkronisert …», feilen på norsk og «Synkroniser nå», og henter på nytt etter synk', () => {
+  const s = code(SRC, 'HealthSync.swift');
+  const st = fn(s, 'var helseStatus: String');
+  for (const t of ['Sist synkronisert', 'Kunne ikke synkronisere', 'Apple Helse er av']) assert.ok(st.includes(t), t);
+  assert.match(st, /OsloDate\.key\(d\) == OsloDate\.today\(\)/, '«i dag» er Oslo-datoen (Q20)');
+  const side = code(SRC, 'HelseSide.swift');
+  assert.match(side, /"Synkroniser nå"/);
+  assert.match(side, /"Slå på Apple Helse"/);
+  assert.match(side, /HealthSync\.shared\.helseStatus/);
+  // Ved åpning: vis det serveren har, synk, og hent på nytt (før ble det første, tomme svaret vist til appen startet på nytt).
+  assert.match(side, /func refresh\(_ store: Store\) async \{[\s\S]*?syncNow\(store\.api\)[\s\S]*?load\(store, force: true\)/);
+  assert.match(side, /\.task \{ await m\.refresh\(store\) \}/);
+});

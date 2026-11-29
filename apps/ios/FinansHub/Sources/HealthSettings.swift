@@ -196,10 +196,8 @@ struct HealthPosSettings20: View {
                 HealthDivider20()
                 HealthLinkRow20(title: "Be om tilgang", sub: h.asked ? "Spurt før · trykk for å spørre igjen" : "Ikke spurt ennå", icon: "checkmark.shield") {
                     Haptics.shared.tap()
-                    Task {
-                        await h.requestAll()
-                        await h.syncNow(store.api)
-                    }
+                    // Med «Bruk Apple Helse» av slår dette den på; før viste iOS dialogen, men ingenting ble sendt.
+                    Task { await h.connect(store) }
                 }
                 HealthDivider20()
                 // Prompt 57: egen Helse-side med søvn, trening, vekt og trender (bare for deg).

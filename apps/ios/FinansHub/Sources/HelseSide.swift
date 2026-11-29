@@ -110,6 +110,21 @@ final class HelseModell {
             self.error = error.localizedDescription
         }
     }
+
+    /// Ved åpning og «Synkroniser nå»: vis det serveren har, send det nye fra Apple Helse og hent siden på nytt.
+    /// Før ble det første svaret (tomt, hvis synken ikke var ferdig) vist helt til appen ble startet på nytt.
+    func refresh(_ store: Store) async {
+        await load(store)
+        let h: HealthSync = HealthSync.shared
+        guard h.master else { return }
+        // Nye typer (trening, distanse, vekt kom i 5.2) må godkjennes før de kan leses; iOS spør bare om dem som ikke er besvart.
+        await h.requestAll()
+        await h.syncNow(store.api)
+        let keep: HelseSvar? = data[periode]
+        data = [:]
+        if let keep { data[periode] = keep }
+        await load(store, force: true)
+    }
 }
 
 struct HelseHost: ViewModifier {
@@ -153,6 +168,7 @@ struct HelseSide: View {
             .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 8)
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
+                    status
                     content
                     Text("Bare du ser denne siden. Familien ser bare det du deler under Innstillinger → Husstand → Helse.")
                         .font(PF.ui(12)).foregroundStyle(p.mut).fixedSize(horizontal: false, vertical: true)
@@ -161,13 +177,34 @@ struct HelseSide: View {
                 .padding(.horizontal, 16).padding(.bottom, 32)
             }
             .oppfrisk("HelseSide") {
-                await HealthSync.shared.syncNow(store.api)
-                m.data = [:]
-                await m.load(store, force: true)
+                await m.refresh(store)
             }
         }
         .background(p.bg.ignoresSafeArea())
-        .task { await m.load(store) }
+        .task { await m.refresh(store) }
+        // «Slå på Apple Helse» synker i bakgrunnen (setMaster): hent siden på nytt når en synk er ferdig.
+        .onChange(of: HealthSync.shared.lastSent) { _, _ in Task { await m.load(store, force: true) } }
+    }
+
+    /// Status for synken fra Apple Helse: av (med «Slå på Apple Helse»), sist synkronisert, eller feilen, og «Synkroniser nå».
+    @ViewBuilder private var status: some View {
+        let h: HealthSync = HealthSync.shared
+        HelseKort(title: "Apple Helse") {
+            Text(HealthSync.shared.helseStatus)
+                .font(PF.ui(13)).foregroundStyle(h.lastError == nil ? p.mut : p.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            if h.available {
+                if !h.master {
+                    PInkButton(title: "Slå på Apple Helse", height: 40, full: true) { Task { await h.connect(store) } }
+                        .padding(.top, 4)
+                } else {
+                    PInkButton(title: h.syncing ? "Synkroniserer …" : "Synkroniser nå", height: 40, full: true) {
+                        if !h.syncing { Haptics.shared.tap(); Task { await m.refresh(store) } }
+                    }
+                    .padding(.top, 4)
+                }
+            }
+        }
     }
 
     @ViewBuilder private var content: some View {
@@ -178,7 +215,7 @@ struct HelseSide: View {
         } else if let d = m.current {
             if d.empty {
                 HelseKort(title: "Ingen helsedata ennå") {
-                    Text("Slå på Apple Helse under Innstillinger → Husstand → Helse. Søvn, skritt, trening og vekt vises her.")
+                    Text("Søvn, skritt, trening og vekt fra Apple Helse vises her etter første synkronisering. Familien ser bare det du deler under Innstillinger → Husstand → Helse.")
                         .font(PF.ui(14)).foregroundStyle(p.mut).fixedSize(horizontal: false, vertical: true)
                 }
             } else {
