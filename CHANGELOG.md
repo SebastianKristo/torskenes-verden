@@ -2,6 +2,11 @@
 
 Alle merkbare endringer i Homelab OS, FinansHub og mobilappene. Nyeste øverst. Versjonene med APK og IPA ligger under [Releases](https://github.com/SebastianKristo/torskenes-verden/releases).
 
+## [5.2.1] – 29.11.2026 · Lås opp og tydeligere kvitteringskontroll
+- **Låseskjermen:** hele «Lås opp»-knappen kan trykkes, ikke bare teksten. Den er rød med hvit tekst som låseikonet, og ser ikke lenger deaktivert ut (iPhone og Android).
+- **Kvitteringer:** når Glimts kontroll feiler, står det hva som er galt under steget i «Vei gjennom Glimt» og øverst i skjemaet, for eksempel «Totalen 899,00 kr stemmer ikke med varelinjene 827,51 kr», «Mangler dato» eller «Datoen er i fremtiden» (iPhone, Android og web).
+- **TestFlight:** appene lastes opp til TestFlight av seg selv etter hver release, når nøklene er lagt inn i GitHub. Nøkkelen kan legges inn som hel `.p8`-fil (`ASC_KEY_P8`). Se `docs/testflight.md`.
+
 ## [5.2.0] – 28.11.2026 · Skjoldlab, Tailnet, Helse og TestFlight
 - **Nytt navn:** Homelab heter nå **Skjoldlab** overalt: appene, web, varsler, widgeter og klokka. Kalender-appen heter fortsatt Kalender. Du blir ikke logget ut, og gamle lenker og snarveier virker som før. Siri forstår også det gamle navnet.
 - **Verksted:** modulen som het Skjold Lab, heter nå Verksted. Gamle lenker og søk på «Skjold Lab» virker fortsatt.
