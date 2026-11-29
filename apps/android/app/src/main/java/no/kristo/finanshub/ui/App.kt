@@ -1,5 +1,6 @@
 package no.kristo.finanshub.ui
 
+import no.kristo.finanshub.ui.designsystem.LocalDsColors
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -242,12 +243,14 @@ internal fun ProfileSheet(vm: AppViewModel) {
 
 @Composable
 internal fun LockScreen(vm: AppViewModel, unlock: () -> Unit) {
+    // Prompt 58: knappen og låseikonet i aksentfargen med onAccent-tekst (tokens), ikke den bleke primary-tonen.
+    val ds = LocalDsColors.current
     Column(Modifier.fillMaxSize().background(C.bg).padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically)) {
-        Box(Modifier.size(72.dp).clip(RoundedCornerShape(24.dp)).background(C.accent), contentAlignment = Alignment.Center) { Icon(Icons.Filled.Lock, null, tint = tc(0xFF1A0C04), modifier = Modifier.size(32.dp)) }
+        Box(Modifier.size(72.dp).clip(RoundedCornerShape(24.dp)).background(ds.accent), contentAlignment = Alignment.Center) { Icon(Icons.Filled.Lock, null, tint = ds.onAccent, modifier = Modifier.size(32.dp)) }
         Text("Skjoldlab er låst", style = MaterialTheme.typography.headlineMedium)
         Text(vm.displayName, color = C.text2)
         Button(onClick = unlock, modifier = Modifier.fillMaxWidth().widthIn(max = 360.dp).height(56.dp), shape = RoundedCornerShape(28.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = C.primary, contentColor = C.onPrimary)) {
+            colors = ButtonDefaults.buttonColors(containerColor = ds.accent, contentColor = ds.onAccent)) {
             Icon(Icons.Filled.Fingerprint, null); Spacer(Modifier.width(8.dp)); Text("Lås opp", fontWeight = FontWeight.Bold)
         }
     }

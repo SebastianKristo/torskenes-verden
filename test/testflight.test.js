@@ -10,17 +10,23 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const raw = (p) => readFileSync(join(ROOT, p), 'utf8');
 const WF = raw('.github/workflows/testflight.yml');
-const HEMMELIGHETER = ['ASC_KEY_ID', 'ASC_ISSUER_ID', 'ASC_KEY_P8_BASE64', 'IOS_TEAM_ID'];
+const HEMMELIGHETER = ['ASC_KEY_ID', 'ASC_ISSUER_ID', 'ASC_KEY_P8', 'IOS_TEAM_ID'];
 
 /** Stegene i workflowen som tekstblokker (fra «- name:» til neste). */
 function steg(wf) {
   return wf.split(/\n(?=\s+- name: )/).filter((b) => /^\s+- name: /.test(b));
 }
 
-test('workflowen kan startes manuelt med valg av app, og ved tag v*', () => {
+test('workflowen kan startes manuelt med valg av app, og kjører av seg selv etter en grønn Release', () => {
   assert.match(WF, /workflow_dispatch:/);
   assert.match(WF, /options:\s*\[\s*alle,\s*homelab,\s*kalender,\s*kalender-mac\s*\]/);
-  assert.match(WF, /tags:\s*\['v\*'\]/);
+  // En tagg laget av Release (GITHUB_TOKEN) starter ikke andre workflows, så TestFlight følger Release med workflow_run.
+  assert.match(WF, /workflow_run:\s*\n\s*workflows: \['Release'\]\s*\n\s*types: \[completed\]/);
+  assert.match(WF, /github\.event\.workflow_run\.conclusion == 'success'/);
+  assert.match(WF, /ref: \$\{\{ github\.event\.workflow_run\.head_sha \|\| github\.sha \}\}/);
+  assert.doesNotMatch(WF, /tags:\s*\['v\*'\]/, 'ingen dobbel opplasting ved tag-push (Release starter TestFlight)');
+  // Nøkkelen kan ligge som hel .p8 (ASC_KEY_P8) eller base64 (ASC_KEY_P8_BASE64).
+  assert.match(WF, /secrets\.ASC_KEY_P8 != '' \|\| secrets\.ASC_KEY_P8_BASE64 != ''/);
   // Begge appene med riktige skjema og bundle-id.
   assert.match(WF, /"scheme":\s*"FinansHub"/);
   assert.match(WF, /"scheme":\s*"Kalender"/);
