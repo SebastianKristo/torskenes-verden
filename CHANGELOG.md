@@ -2,6 +2,11 @@
 
 Alle merkbare endringer i Homelab OS, FinansHub og mobilappene. Nyeste øverst. Versjonene med APK og IPA ligger under [Releases](https://github.com/SebastianKristo/torskenes-verden/releases).
 
+## [5.2.2] – 29.11.2026 · Alle appene i TestFlight
+- **TestFlight:** Skjoldlab (med Apple Watch), Kalender for iPhone og Kalender for Mac lastes opp til TestFlight av seg selv etter hver release. Installer dem med TestFlight-appen i stedet for å sideloade.
+- **Apple Watch:** klokka har fått appikon og følger med Skjoldlab fra TestFlight.
+- **Opplastingen:** appene bygges én om gangen, og kan bruke ett fast signeringssertifikat, så Apple-kontoen ikke fylles opp med nye sertifikater (se `docs/testflight.md`).
+
 ## [5.2.1] – 29.11.2026 · Lås opp og tydeligere kvitteringskontroll
 - **Låseskjermen:** hele «Lås opp»-knappen kan trykkes, ikke bare teksten. Den er rød med hvit tekst som låseikonet, og ser ikke lenger deaktivert ut (iPhone og Android).
 - **Kvitteringer:** når Glimts kontroll feiler, står det hva som er galt under steget i «Vei gjennom Glimt» og øverst i skjemaet, for eksempel «Totalen 899,00 kr stemmer ikke med varelinjene 827,51 kr», «Mangler dato» eller «Datoen er i fremtiden» (iPhone, Android og web).
