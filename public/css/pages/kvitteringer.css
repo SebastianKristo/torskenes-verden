@@ -81,6 +81,7 @@ input.r48-unc,.r48-unc input{border-color:var(--r48-warn)!important;box-shadow:0
 .r48-step{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:baseline}
 .r48-step b{font-weight:600}.r48-step .m{color:var(--r48-mut);font-variant-numeric:tabular-nums}
 .r48-step .s{color:var(--r48-mut);grid-column:2/-1}
+.r48-step .feil{color:var(--ds-warning);grid-column:2/-1;font-size:12px}
 .r48-st{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:11px;font-weight:700;background:var(--r48-line)}
 .r48-st.ok{background:var(--r48-ok);color:#fff}.r48-st.failed,.r48-st.error{background:var(--r48-bad);color:#fff}.r48-st.unavailable{background:var(--r48-warn);color:#fff}
 .r48-note{font-size:12px;color:var(--r48-mut)}

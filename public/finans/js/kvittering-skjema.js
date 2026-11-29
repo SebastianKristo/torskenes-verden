@@ -3,7 +3,9 @@
 //   - merkelapp for veien kvitteringen tok («iPhone», «Mac», «Glimt (Tesseract)», «Gemini» …) fra extraction.receipt48.label
 //   - usikre felt (uncertain_fields / failed_fields) markeres med «Usikker» på feltet
 //   - redigerbare detaljer: klokkeslett, org.nr., betaling, varelinjer og rabatter, med sumkontroll mens du skriver
-//   - stegene i kjeden (A/B/C/Tesseract/D) med status og tid
+//   - stegene i kjeden (A/B/C/Tesseract/D) med status og tid, og under et steg som feilet kontrollen serverens forklaring
+//     (pipeline[].feil, «Totalen 899,00 kr stemmer ikke med varelinjene 827,51 kr»). Det første problemet (feil[0]) står i den
+//     gule boksen. Eldre kvitteringer uten feil vises som før.
 // Butikk, dato, total og kategori lagres som før (PATCH /receipts/:id + /book – serveren lagrer rettelsen ved bokføring).
 // Endrer brukeren detaljene her, sendes hele kvitteringen i felles format til POST /receipts/:id/corrections før
 // bokføringen (modellens svar + rettelsen lagres som testdata på serveren, aldri i repoet).
@@ -44,6 +46,8 @@ const CONF = { high: 'Høy sikkerhet', medium: 'Middels sikkerhet', low: 'Lav si
 const STEP = { ok: '✓', failed: '!', error: '!', unavailable: '–', skipped: '·', compare: '=' };
 const STAT = { ok: 'Besto', failed: 'Besto ikke kontrollen', error: 'Feil', unavailable: 'Utilgjengelig', skipped: 'Hoppet over', compare: 'Bare sammenligning' };
 const FIELD_NO = { merchant: 'butikk', date: 'dato', total: 'total', items: 'varelinjer', vat: 'mva', category: 'kategori', org_number: 'org.nr.', time: 'klokkeslett', schema: 'format' };
+/** Serverens forklaring for et steg som ble kontrollert og ikke besto (tom for eldre kvitteringer). */
+export const stepFeil48 = (p) => (p?.status !== 'ok' && Array.isArray(p?.feil) ? p.feil.filter((t) => typeof t === 'string' && t.trim()) : []);
 const sec = (ms) => (ms == null || !ms ? '' : ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1).replace('.', ',')} s`);
 const num = (v) => (v == null || v === '' || !Number.isFinite(+v) ? '' : (+v).toFixed(2).replace('.', ','));
 
@@ -80,11 +84,12 @@ export function form48(R, opts = {}) {
   const items = s.items.map((x, i) => `<div class="r48-it"><input data-r48f="it-d" data-i="${i}" data-id="${id}" value="${esc(x.description ?? '')}" aria-label="Vare ${i + 1}"${dis}><input data-r48f="it-q" data-i="${i}" data-id="${id}" value="${esc(x.quantity ?? '')}" inputmode="decimal" aria-label="Antall"${dis}><input data-r48f="it-a" data-i="${i}" data-id="${id}" value="${esc(num(x.amount))}" inputmode="decimal" class="mono" aria-label="Beløp"${dis}>${opts.done ? '<span></span>' : `<button type="button" class="r48-x" data-r48="rm" data-i="${i}" data-id="${id}" aria-label="Fjern linjen">×</button>`}</div>`).join('');
   const disc = s.discounts.map((x, i) => `<div class="r48-it"><input data-r48f="dc-d" data-i="${i}" data-id="${id}" value="${esc(x.description ?? '')}" aria-label="Rabatt ${i + 1}"${dis}><span></span><input data-r48f="dc-a" data-i="${i}" data-id="${id}" value="${esc(num(x.amount))}" inputmode="decimal" aria-label="Rabattbeløp (negativt)"${dis}>${opts.done ? '<span></span>' : `<button type="button" class="r48-x" data-r48="rmd" data-i="${i}" data-id="${id}" aria-label="Fjern rabatten">×</button>`}</div>`).join('');
   const steps = (m.pipeline ?? []).map((p) => `<div class="r48-step"><span class="r48-st ${esc(p.status)}" aria-hidden="true">${STEP[p.status] ?? '·'}</span><span><b>${esc(p.step === 'T' ? 'Tesseract' : p.step)} · ${esc(p.name ?? '')}</b></span><span class="m">${esc(sec(p.ms))}</span>
-    <span class="s">${esc([STAT[p.status] ?? p.status, p.engine && p.engine !== 'gemini' ? p.engine.replace('_', ' ') : '', p.model ?? '', p.reason ?? '', p.error ?? '', p.failed_fields?.length ? `feilet: ${p.failed_fields.map((f) => FIELD_NO[f] ?? f).join(', ')}` : ''].filter(Boolean).join(' · '))}</span></div>`).join('');
+    <span class="s">${esc([STAT[p.status] ?? p.status, p.engine && p.engine !== 'gemini' ? p.engine.replace('_', ' ') : '', p.model ?? '', p.reason ?? '', p.error ?? '', p.failed_fields?.length && !stepFeil48(p).length ? `feilet: ${p.failed_fields.map((f) => FIELD_NO[f] ?? f).join(', ')}` : ''].filter(Boolean).join(' · '))}</span>${stepFeil48(p).map((t) => `<span class="feil" data-r48-feil>${esc(t)}</span>`).join('')}</div>`).join('');
+  const first = Array.isArray(m.feil) && m.feil[0] ? String(m.feil[0]) : '';
   const cmp = m.compare && m.compare.agree === false ? `<div class="r48-warn">Telefonen leste totalen som ${n2(m.compare.device)} kr, Mac-OCR som ${n2(m.compare.mac)} kr.${m.compare.chosen ? ` Brukte ${m.compare.chosen === 'mac' ? 'Mac' : 'telefonen'} (stemmer med varelinjene).` : ' Sjekk totalen.'}</div>` : '';
   return `<div class="r48" data-r48-form="${id}"${total != null ? ` data-total="${esc(total)}"` : ''}>
     ${opts.head === false ? '' : `<div class="r48-hd">${via48(R)}${m.confidence ? `<span class="r48-conf ${esc(m.confidence)}">${CONF[m.confidence] ?? esc(m.confidence)}</span>` : ''}${m.seconds ? `<span class="r48-sec">${sec(Math.round(m.seconds * 1000))}</span>` : ''}</div>`}
-    ${unc.length && !opts.done ? `<div class="r48-warn" data-r48-unc>Sjekk ${unc.join(', ')} – kontrollen var usikker. Rett feltene merket «Usikker» før du bokfører.</div>` : ''}${cmp}
+    ${unc.length && !opts.done ? `<div class="r48-warn" data-r48-unc>${first ? `<b data-r48-first>${esc(first)}.</b> ` : ''}Sjekk ${unc.join(', ')} – kontrollen var usikker. Rett feltene merket «Usikker» før du bokfører.</div>` : ''}${cmp}
     <div class="r48-grid">${dateF}${fld('time', 'Klokkeslett', s.time, ' inputmode="numeric" placeholder="TT:MM" maxlength="5"')}${fld('org_number', 'Org.nr.', s.org_number, ' inputmode="numeric" placeholder="9 siffer" maxlength="11"')}${fld('payment_method', 'Betaling', s.payment_method, ' maxlength="30" placeholder="BankAxept, Visa …"')}</div>
     <div class="r48-items${uncCls48(R, 'items')}"><div class="r48-it r48-ith"><span>VARELINJER${uncTag48(R, 'items')}</span><span>ANT.</span><span>BELØP</span><span></span></div>${items || '<div class="r48-note">Ingen varelinjer lest.</div>'}
       ${opts.done ? '' : `<button type="button" class="r48-add" data-r48="add" data-id="${id}">+ Varelinje</button>`}

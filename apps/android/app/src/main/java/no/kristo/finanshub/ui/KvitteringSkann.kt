@@ -181,7 +181,10 @@ private fun Draft48(vm: AppViewModel, s: ReceiptScanState48.Draft) {
     val f = s.form
     Path48(r)
     if (r.receipt == null) Text("Glimt fant ingen tolkning som besto kontrollen. Fyll ut feltene selv.", color = p.accent, style = HomelabType.subheadline)
-    (r.errors + r.warnings).take(3).forEach { Text(it, color = p.textTertiary, style = HomelabType.footnote, maxLines = 3) }
+    topNotes48(r).forEachIndexed { i, t ->
+        // Den første forklaringen fra kontrollen (serverens feil) i varselfargen; ellers som før.
+        Text(t, color = if (i == 0 && r.feil.isNotEmpty()) p.warning else p.textTertiary, style = HomelabType.footnote, maxLines = 3)
+    }
     Field48("Butikk", f.merchant, r.unsure("merchant")) { v -> vm.scan48.edit { it.copy(merchant = v) } }
     if (f.merchant.trim() == (r.receipt?.optStr("merchant") ?: "")) MerchantSource51(r.merchantSource, r.merchantLabel) // prompt 51
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -223,6 +226,10 @@ private fun Path48(r: ScanResult48) {
         if (open) r.pipeline.forEach { st ->
             val extra = listOfNotNull(st.engine, st.reason, if (st.ms > 0) ms48(st.ms) else null).joinToString(" · ")
             Text("${st.step} · ${st.name.ifBlank { st.step }} · ${status48(st.status)}${if (extra.isNotEmpty()) " · $extra" else ""}", color = p.textTertiary, style = HomelabType.footnote)
+            // Hva som feilet kontrollen (serverens tekst), rett under linja for steget.
+            stepProblems48(st).forEach { t ->
+                Text("– $t", color = p.warning, style = HomelabType.footnote, modifier = Modifier.padding(start = 14.dp))
+            }
         }
     }
 }

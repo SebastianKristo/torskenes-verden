@@ -223,6 +223,8 @@ struct Receipt48Notes: View {
 
     private var notes: [String] {
         var out: [String] = open.map { (k: String) in Rc48Check.fieldName(k) }
+        // Det første problemet med serverens forklaring først (eldre server uten `feil`: som før).
+        if let first: String = Rc48Check.firstProblem(result.response), !out.contains(first) { out.insert(first, at: 0) }
         if let r = result.response, r.receipt == nil {
             out.insert("Glimt klarte ikke å tolke kvitteringen – fyll ut feltene", at: 0)
         }
@@ -308,7 +310,8 @@ struct Receipt48Items: View {
     }
 }
 
-/// Veien gjennom kjeden: ett steg per linje («C · Mac Vision + lokal modell · besto · 1,5 s»).
+/// Veien gjennom kjeden: ett steg per linje («C · Mac Vision + lokal modell · besto · 1,5 s»). Under et steg som feilet kontrollen
+/// står serverens forklaring («Totalen 899,00 kr stemmer ikke med varelinjene 827,51 kr»), når serveren sender den.
 struct Receipt48Pipeline: View {
     @Environment(\.paper) private var p
     let steps: [Rc48Step]
@@ -319,6 +322,12 @@ struct Receipt48Pipeline: View {
                 Text("VEI GJENNOM GLIMT").font(PF.mono(10.5)).tracking(1.2).foregroundStyle(p.mut)
                 ForEach(steps) { (s: Rc48Step) in
                     Text(line(s)).font(PF.ui(12)).foregroundStyle(s.status == "ok" ? p.ink : p.mut).fixedSize(horizontal: false, vertical: true)
+                    // Hva som feilet kontrollen (serverens tekst), rett under linja for steget, i varselfargen fra tokenene.
+                    ForEach(Rc48Check.stepProblems(s), id: \.self) { (t: String) in
+                        Text("– " + t).font(PF.ui(11.5)).foregroundStyle(Color.ds(.warning))
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.leading, 14)
+                    }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

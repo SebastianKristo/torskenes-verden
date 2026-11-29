@@ -49,13 +49,19 @@ fun receiptIdemKey(parts: List<Api.Part>): String? {
     return "kv-" + d.take(16).joinToString("") { "%02x".format(it.toInt() and 0xff) }
 }
 
-data class ScanStep48(val step: String, val name: String, val status: String, val ms: Long, val engine: String?, val reason: String?)
+/**
+ * Ett steg i «Vei gjennom Glimt». feil = hva som feilet kontrollen, som ferdige norske setninger fra serveren («Totalen 899,00 kr
+ * stemmer ikke med varelinjene 827,51 kr»). Tom fra eldre servere – da vises bare statusen.
+ */
+data class ScanStep48(val step: String, val name: String, val status: String, val ms: Long, val engine: String?, val reason: String?, val feil: List<String> = emptyList())
 
 /** Svaret fra POST /receipts/scan, det skjemaet trenger. */
 data class ScanResult48(
     val receiptId: String, val receipt: JSONObject?, val confidence: String, val failed: Set<String>, val uncertain: Set<String>,
     val pipeline: List<ScanStep48>, val used: String?, val label: String?, val engine: String?, val model: String?,
     val warnings: List<String>, val errors: List<String>, val seconds: Double?, val sentOcr: Boolean,
+    /** Det som feilet kontrollen for tolkningen som ble brukt (serverens tekst). Tom når den besto eller serveren er eldre. */
+    val feil: List<String> = emptyList(),
     /** Prompt 51: kilden til butikknavnet og OCR-radene (stored.ocr_raw). */
     val merchantSource: String? = null, val merchantLabel: String? = null, val ocrRaw: OcrRaw51? = null,
 ) {
@@ -94,7 +100,7 @@ internal fun parseScan48(s: String, sentOcr: Boolean): ScanResult48 {
     fun list(k: String) = o.optJSONArray(k)?.let { a -> (0 until a.length()).map { a.optString(it) }.filter { it.isNotBlank() } } ?: emptyList()
     val steps = o.optJSONArray("pipeline")?.let { a ->
         (0 until a.length()).mapNotNull { a.optJSONObject(it) }.map { p ->
-            ScanStep48(p.optString("step"), p.optString("name"), p.optString("status"), p.optLong("ms"), p.optStr("engine"), p.optStr("reason"))
+            ScanStep48(p.optString("step"), p.optString("name"), p.optString("status"), p.optLong("ms"), p.optStr("engine"), p.optStr("reason"), strings48(p.optJSONArray("feil")))
         }
     } ?: emptyList()
     return ScanResult48(
@@ -103,8 +109,19 @@ internal fun parseScan48(s: String, sentOcr: Boolean): ScanResult48 {
         merchantSource = o.optStr("merchant_source") ?: o.optJSONObject("stored")?.optStr("merchant_source"),
         merchantLabel = o.optStr("merchant_label") ?: o.optJSONObject("stored")?.optStr("merchant_label"),
         ocrRaw = parseOcrRaw51(o.optJSONObject("stored")?.optJSONObject("ocr_raw")),
+        feil = strings48(o.optJSONArray("feil")),
     )
 }
+
+/** Tekstlisten fra serveren (feil), uten tomme. null (eldre server) → tom. */
+internal fun strings48(a: org.json.JSONArray?): List<String> =
+    a?.let { (0 until it.length()).map { i -> it.optString(i) }.filter { t -> t.isNotBlank() } } ?: emptyList()
+
+/** Feilforklaringene for et steg: bare når steget ble kontrollert og ikke besto. */
+internal fun stepProblems48(s: ScanStep48): List<String> = if (s.status == "ok") emptyList() else s.feil
+
+/** Det som vises øverst i skjemaet: serverens forklaring (feil) når den finnes, ellers errors som før, så advarslene. */
+internal fun topNotes48(r: ScanResult48): List<String> = (r.feil.ifEmpty { r.errors } + r.warnings).take(3)
 
 internal fun formOf48(r: JSONObject?): ScanForm48 {
     val items = r?.optJSONArray("items")?.let { a ->

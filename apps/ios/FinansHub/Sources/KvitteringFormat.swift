@@ -167,6 +167,9 @@ struct Rc48Step: Decodable, Hashable, Identifiable {
     var model: String?
     var confidence: String?
     var error: String?
+    /// Hva som feilet kontrollen i steget, som ferdige norske setninger fra serveren («Totalen 899,00 kr stemmer ikke med
+    /// varelinjene 827,51 kr»). nil fra eldre servere – da vises bare statusen.
+    var feil: [String]?
     var id: String { step }
 }
 
@@ -175,6 +178,8 @@ struct Rc48ScanResponse: Decodable {
     var receipt: Rc48Receipt?
     var confidence: String?
     var failedFields: [String]?
+    /// Det som feilet kontrollen for tolkningen som ble brukt (ferdig tekst fra serveren). Tom når den besto, nil fra eldre servere.
+    var feil: [String]?
     var uncertainFields: [String]?
     var pipeline: [Rc48Step]?
     var used: String?
@@ -195,6 +200,7 @@ struct Rc48ScanResponse: Decodable {
         case receipt
         case confidence
         case failedFields = "failed_fields"
+        case feil
         case uncertainFields = "uncertain_fields"
         case pipeline
         case used
@@ -252,6 +258,18 @@ enum Rc48Check {
         case "medium": return "Litt usikker"
         default: return "Usikker – sjekk feltene"
         }
+    }
+
+    /// Det første problemet kontrollen fant (serverens tekst), til den gule boksen. nil når serveren ikke sender `feil`.
+    static func firstProblem(_ r: Rc48ScanResponse?) -> String? {
+        guard let first: String = r?.feil?.first, !first.isEmpty else { return nil }
+        return first
+    }
+
+    /// Feilforklaringene for et steg (tom når steget besto, ikke ble kontrollert eller serveren er eldre).
+    static func stepProblems(_ s: Rc48Step) -> [String] {
+        guard s.status != "ok" else { return [] }
+        return (s.feil ?? []).filter { (t: String) in !t.isEmpty }
     }
 
     static func statusText(_ s: String) -> String {
