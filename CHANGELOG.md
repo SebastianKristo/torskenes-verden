@@ -2,6 +2,10 @@
 
 Alle merkbare endringer i Homelab OS, FinansHub og mobilappene. Nyeste øverst. Versjonene med APK og IPA ligger under [Releases](https://github.com/SebastianKristo/torskenes-verden/releases).
 
+## [5.2.3] – 29.11.2026 · Dato-widget for Kalender
+- **Kalender – Dato-widget:** ny liten widget som ser ut som Kalender-ikonet, med ukedag og dagens dato. Den skifter dag ved midnatt av seg selv, også uten nett, og trykk åpner Kalender på dagen (iPhone, iPad og Mac).
+- **Kalender på låseskjermen:** rund widget med ukedag og dato, rektangulær med dato og neste avtale, og en linje over klokka («Søn 29. nov») (iPhone).
+
 ## [5.2.2] – 29.11.2026 · Alle appene i TestFlight
 - **TestFlight:** Skjoldlab (med Apple Watch), Kalender for iPhone og Kalender for Mac lastes opp til TestFlight av seg selv etter hver release. Installer dem med TestFlight-appen i stedet for å sideloade.
 - **Apple Watch:** klokka har fått appikon og følger med Skjoldlab fra TestFlight.
