@@ -10,6 +10,7 @@ import os
 // som Kalender-appen skriver, og ellers henter widgeten selv med Kalender-appens token (KalGroup.token) hvert 15. minutt.
 
 // Prompt 41: samme fil bygges også for macOS (KalenderMacWidgets, macOS 14+ skrivebord og Varslingssenter).
+// Dato-widgeten (KalDatoWidget.swift): som Kalender-ikonet med dagens dato, liten på iOS og Mac, låseskjerm på iOS.
 // #if os(macOS) bare for størrelser (ekstra stor), farger («apper foran» = accented/vibrant) og tekster; ingen låseskjerm på Mac.
 #if os(iOS)
 @main
@@ -17,6 +18,7 @@ struct KalWidgetBundle: WidgetBundle {
     var body: some Widget {
         KalHomeWidget()
         KalLockWidget()
+        KalDatoWidget()
     }
 }
 #else
@@ -24,6 +26,7 @@ struct KalWidgetBundle: WidgetBundle {
 struct KalWidgetBundle: WidgetBundle {
     var body: some Widget {
         KalHomeWidget()
+        KalDatoWidget()
     }
 }
 #endif

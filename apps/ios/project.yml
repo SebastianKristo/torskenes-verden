@@ -312,7 +312,7 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
 
   # Fase 4 (Q25): enhetstester uten vertsapp (logiske tester, kjører på simulator uten signering). Kjører de felles fasitene
-  # i shared/testvektorer (serveradresse, i dag, datoer) mot det som fortsatt er lokal logikk i appene, og dekoder eksemplene i
+  # i shared/testvektorer (serveradresse, i dag, datoer, dato-widget) mot det som fortsatt er lokal logikk i appene, og dekoder eksemplene i
   # shared/schemas/eksempler med DTO-ene. Kildene er de delte mappene (bare Foundation/SwiftUI) og den rene tolkeren KalQuick.swift
   # (som Mac også kompilerer alene). Testene leser fasitfilene fra repoet (#filePath), så det finnes bare én kopi.
   #   xcodebuild test -project FinansHub.xcodeproj -scheme HomelabTests -destination 'platform=iOS Simulator,id=<udid>'
