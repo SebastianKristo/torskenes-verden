@@ -1,18 +1,20 @@
 # Laster opp appene til TestFlight: Homelab (FinansHub, no.kristo.finanshub, med FinansHubWidgets), Kalender for iPhone
 # (no.kristo.kalender, med KalenderWidgets) og Kalender for Mac (no.kristo.kalender.mac, med KalenderMacWidgets). Oppsettet i Apple Developer og App Store Connect: docs/testflight.md.
 #
-# Start: Actions → TestFlight → Run workflow (velg alle, homelab, kalender eller kalender-mac), eller push en tag v* (samme tag som
-# release.yml bruker; de to workflowene kjører hver for seg og deler ingenting).
+# Start: automatisk når Release (release.yml) er ferdig og grønn, på samme commit (alle tre appene). For hånd:
+# Actions → TestFlight → Run workflow (velg alle, homelab, kalender eller kalender-mac).
+# (En tagg laget av Release starter ikke andre workflows, derfor workflow_run og ikke push av tagger.)
 #
 # Hemmeligheter (uten dem hopper workflowen over med «Mangler TestFlight-hemmeligheter», og kjøringen er grønn):
-#   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_BASE64 (App Store Connect API-nøkkel med Admin-rolle), IOS_TEAM_ID
+#   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (hele .p8-fila) eller ASC_KEY_P8_BASE64 (base64 av den), IOS_TEAM_ID
 # Signering: Xcodes automatiske signering med API-nøkkelen (-allowProvisioningUpdates). Xcode lager sertifikat og profiler
 # selv, så det trengs ingen .p12 eller profiler i hemmelighetene. Nøkkelfila skrives til $RUNNER_TEMP og slettes til slutt.
 name: TestFlight
 
 on:
-  push:
-    tags: ['v*']
+  workflow_run:
+    workflows: ['Release']
+    types: [completed]
   workflow_dispatch:
     inputs:
       app:
@@ -30,6 +32,8 @@ concurrency:
 
 jobs:
   hemmeligheter:
+    # Etter Release: bare når den gikk grønt.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     outputs:
       klar: ${{ steps.sjekk.outputs.klar }}
@@ -41,14 +45,14 @@ jobs:
           # Bare 'true'/'false' – selve verdiene eksponeres ikke her.
           HAR_KEY_ID: ${{ secrets.ASC_KEY_ID != '' }}
           HAR_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID != '' }}
-          HAR_KEY_P8: ${{ secrets.ASC_KEY_P8_BASE64 != '' }}
+          HAR_KEY_P8: ${{ secrets.ASC_KEY_P8 != '' || secrets.ASC_KEY_P8_BASE64 != '' }}
           HAR_TEAM_ID: ${{ secrets.IOS_TEAM_ID != '' }}
           VALG: ${{ github.event.inputs.app || 'alle' }}
         run: |
           MANGLER=""
           [ "$HAR_KEY_ID" = "true" ] || MANGLER="$MANGLER ASC_KEY_ID"
           [ "$HAR_ISSUER_ID" = "true" ] || MANGLER="$MANGLER ASC_ISSUER_ID"
-          [ "$HAR_KEY_P8" = "true" ] || MANGLER="$MANGLER ASC_KEY_P8_BASE64"
+          [ "$HAR_KEY_P8" = "true" ] || MANGLER="$MANGLER ASC_KEY_P8"
           [ "$HAR_TEAM_ID" = "true" ] || MANGLER="$MANGLER IOS_TEAM_ID"
           if [ -n "$MANGLER" ]; then
             echo "::warning title=TestFlight::Mangler TestFlight-hemmeligheter:$MANGLER. Hopper over opplastingen, se docs/testflight.md."
@@ -89,6 +93,9 @@ jobs:
         working-directory: apps/ios
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Etter Release: samme commit som Release bygget.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Versjon og build-nummer
         # Marketing-versjonen er den øverste «## [x.y.z]» i CHANGELOG.md (som serveren). Build-nummeret er kjøringens
@@ -160,12 +167,15 @@ jobs:
         # Nøkkelen dekodes rett til fil (aldri til loggen). Den midlertidige nøkkelringen er standard under jobben, så
         # sertifikatet Xcode lager havner der og slettes sammen med den til slutt.
         env:
+          KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           KEY_P8_B64: ${{ secrets.ASC_KEY_P8_BASE64 }}
         run: |
           umask 077
-          printf '%s' "$KEY_P8_B64" | base64 --decode > "$RUNNER_TEMP/AuthKey_testflight.p8"
+          # ASC_KEY_P8 = hele .p8-fila (som i de andre repoene), ASC_KEY_P8_BASE64 = base64 av den.
+          if [ -n "$KEY_P8" ]; then printf '%s\n' "$KEY_P8" > "$RUNNER_TEMP/AuthKey_testflight.p8"
+          else printf '%s' "$KEY_P8_B64" | base64 --decode > "$RUNNER_TEMP/AuthKey_testflight.p8"; fi
           grep -q "BEGIN PRIVATE KEY" "$RUNNER_TEMP/AuthKey_testflight.p8" || {
-            echo "::error title=TestFlight::ASC_KEY_P8_BASE64 er ikke en base64-kodet .p8-nøkkel, se docs/testflight.md."; exit 1; }
+            echo "::error title=TestFlight::ASC_KEY_P8 er ikke en .p8-nøkkel (med BEGIN/END PRIVATE KEY), se docs/testflight.md."; exit 1; }
           KC="$RUNNER_TEMP/testflight.keychain-db"
           KP=$(uuidgen)
           security create-keychain -p "$KP" "$KC"

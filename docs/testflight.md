@@ -90,14 +90,12 @@ Repoet → Settings → Secrets and variables → Actions → New repository sec
 |---|---|
 | `ASC_KEY_ID` | Key ID fra steg 2 |
 | `ASC_ISSUER_ID` | Issuer ID fra steg 2 |
-| `ASC_KEY_P8_BASE64` | Innholdet i `.p8`-fila, base64-kodet (under) |
+| `ASC_KEY_P8` | Hele innholdet i `.p8`-fila, med linjene `-----BEGIN PRIVATE KEY-----` og `-----END PRIVATE KEY-----` (samme verdi som i de andre repoene dine) |
 | `IOS_TEAM_ID` | Team ID fra steg 1 |
 
-Kod nøkkelen på din egen Mac og lim inn resultatet:
+Hemmeligheter deles ikke mellom repoer, så de må legges inn her selv om de finnes i et annet repo. Lim verdiene inn bare i GitHub, ikke i en chat.
 
-```bash
-base64 -i AuthKey_ABC123DEFG.p8 | pbcopy     # Linux: base64 -w0 AuthKey_ABC123DEFG.p8
-```
+Vil du heller lagre nøkkelen base64-kodet, bruk `ASC_KEY_P8_BASE64` i stedet (`base64 -i AuthKey_ABC123DEFG.p8 | pbcopy`). Finnes begge, brukes `ASC_KEY_P8`.
 
 Slett den lokale `.p8`-fila etterpå, eller legg den et trygt sted. `IOS_TEAM_ID` brukes også av den valgfrie signerte
 IPA-en i `release.yml`.
@@ -108,7 +106,7 @@ I workflowen skrives nøkkelen til `$RUNNER_TEMP`, med tilgang bare for eieren, 
 ## 4. Kjør jobben
 
 - **Manuelt:** Actions → **TestFlight** → Run workflow, og velg `alle`, `homelab`, `kalender` eller `kalender-mac`.
-- **Ved release:** push en tag `vX.Y.Z`. Da kjører både Release og TestFlight (alle tre appene), hver for seg.
+- **Automatisk:** når **Release** (release.yml) er ferdig og grønn, starter TestFlight på samme commit og laster opp alle tre appene. Det gjelder både Run workflow i Release og en tag `vX.Y.Z` du pusher selv. Build-nummeret øker av seg selv; versjonen er den øverste i CHANGELOG.md.
 
 Mangler en av hemmelighetene, hopper workflowen over opplastingen med «Mangler TestFlight-hemmeligheter» og er grønn.
 
@@ -134,7 +132,7 @@ bruker vanlig HTTPS. Da trengs ingen eksportdokumentasjon.
 | Melding i loggen | Årsak |
 |---|---|
 | `Mangler TestFlight-hemmeligheter` | En eller flere av de fire hemmelighetene er ikke satt |
-| `ASC_KEY_P8_BASE64 er ikke en base64-kodet .p8-nøkkel` | Feil innhold i hemmeligheten. Kod fila på nytt (steg 3) |
+| `ASC_KEY_P8 er ikke en .p8-nøkkel` | Feil innhold i hemmeligheten. Lim inn hele fila med BEGIN/END-linjene (eller base64 i `ASC_KEY_P8_BASE64`) |
 | `No profiles for 'no.kristo…' were found` / `Provisioning profile … doesn't include the … entitlement` | App ID-en mangler, eller App Group/HealthKit er ikke slått på (steg 1) |
 | `Cloud signing permission error` / `not authorized` | API-nøkkelen har ikke Admin-rollen (steg 2) |
 | `The bundle version must be higher than the previously uploaded version` | En build med høyere nummer er lastet opp fra et annet sted. Kjør jobben på nytt (nummeret øker) |
