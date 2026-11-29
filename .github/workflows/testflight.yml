@@ -82,6 +82,8 @@ jobs:
     name: TestFlight (${{ matrix.navn }})
     strategy:
       fail-fast: false
+      # Én app om gangen: parallelle jobber lager hvert sitt sertifikat og fyller opp kvoten i Apple Developer.
+      max-parallel: 1
       matrix:
         include: ${{ fromJSON(needs.hemmeligheter.outputs.apper) }}
     # Samme runner som release.yml (Xcode 26 / iOS 26-SDK, som App Store Connect krever).
@@ -169,6 +171,8 @@ jobs:
         env:
           KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           KEY_P8_B64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          CERT_B64: ${{ secrets.IOS_CERT_P12_BASE64 }}
+          CERT_PASSWORD: ${{ secrets.IOS_CERT_PASSWORD }}
         run: |
           umask 077
           # ASC_KEY_P8 = hele .p8-fila (som i de andre repoene), ASC_KEY_P8_BASE64 = base64 av den.
@@ -183,6 +187,17 @@ jobs:
           security unlock-keychain -p "$KP" "$KC"
           security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
           security default-keychain -s "$KC"
+          # Valgfritt, men anbefalt: et fast signeringssertifikat (.p12) fra hemmelighetene. Da bruker Xcode det i stedet for
+          # å lage et nytt sertifikat på hver kjøring (kontoen har et tak, se docs/testflight.md).
+          if [ -n "$CERT_B64" ]; then
+            printf '%s' "$CERT_B64" | base64 --decode > "$RUNNER_TEMP/signering.p12"
+            security import "$RUNNER_TEMP/signering.p12" -k "$KC" -P "$CERT_PASSWORD" -A -t cert -f pkcs12 >/dev/null
+            rm -f "$RUNNER_TEMP/signering.p12"
+            security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KP" "$KC" >/dev/null
+            echo "Signeringssertifikatet fra IOS_CERT_P12_BASE64 er lagt i nøkkelringen."
+          else
+            echo "::notice title=TestFlight::Uten IOS_CERT_P12_BASE64 lager Xcode et nytt sertifikat på hver kjøring. Se docs/testflight.md («Sertifikat»)."
+          fi
           echo "ASC_KEY_PATH=$RUNNER_TEMP/AuthKey_testflight.p8" >> "$GITHUB_ENV"
 
       - name: Arkiver ${{ matrix.navn }}
@@ -207,6 +222,9 @@ jobs:
             archive > archive.log 2>&1 && s=0 || s=$?
           grep -E ": error: |: fatal error: |error: No |requires a provisioning profile|Signing for " archive.log | sort -u | head -80 || true
           tail -25 archive.log
+          if grep -q "maximum number of certificates" archive.log; then
+            echo "::error title=TestFlight::Apple Developer-kontoen har nådd taket for sertifikater. Trekk tilbake gamle «Apple Development»-sertifikater (Certificates på developer.apple.com) og legg inn et fast sertifikat som IOS_CERT_P12_BASE64, se docs/testflight.md («Sertifikat»)."
+          fi
           [ $s -eq 0 ] || exit $s
           # Widgetene og App Group-en skal være med i den signerte appen.
           APP="$RUNNER_TEMP/$SCHEME.xcarchive/Products/Applications/${{ matrix.produkt }}.app"
@@ -244,5 +262,5 @@ jobs:
         # Fra roten av arbeidsmappa, så steget også kjører når checkout feilet.
         working-directory: ${{ github.workspace }}
         run: |
-          rm -f "$RUNNER_TEMP"/AuthKey_*.p8 "$RUNNER_TEMP/ExportOptions-testflight.plist"
+          rm -f "$RUNNER_TEMP"/AuthKey_*.p8 "$RUNNER_TEMP/ExportOptions-testflight.plist" "$RUNNER_TEMP/signering.p12"
           security delete-keychain "$RUNNER_TEMP/testflight.keychain-db" 2>/dev/null || true

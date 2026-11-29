@@ -103,6 +103,21 @@ IPA-en i `release.yml`.
 I workflowen skrives nøkkelen til `$RUNNER_TEMP`, med tilgang bare for eieren, og slettes i et eget steg som alltid kjører
 (også når bygget feiler). Verdiene skrives aldri til loggen.
 
+### Sertifikat (anbefalt)
+
+Uten et fast sertifikat lager Xcode et nytt «Apple Development»-sertifikat på hver kjøring, fordi maskinen er ny hver gang. Kontoen har et tak, og da stopper bygget med «Your account has reached the maximum number of certificates».
+
+1. **Rydd:** developer.apple.com → Certificates, IDs & Profiles → **Certificates**. Trekk tilbake (Revoke) gamle **Apple Development**-sertifikater du ikke bruker, særlig de som er laget av byggejobber. Behold det Mac-en din bruker.
+2. **Eksporter ett sertifikat fra Mac-en:** Nøkkelring → «Mine sertifikater» → «Apple Development: …» (med nøkkelen under) → høyreklikk → **Eksporter** → `.p12` med et passord.
+3. **Legg det inn i GitHub:**
+
+   | Hemmelighet | Verdi |
+   |---|---|
+   | `IOS_CERT_P12_BASE64` | `base64 -i sertifikat.p12 \| pbcopy` |
+   | `IOS_CERT_PASSWORD` | passordet fra steg 2 |
+
+Jobben legger sertifikatet i en midlertidig nøkkelring, bruker det til å signere, og sletter alt til slutt. Distribusjonssignaturen til App Store lager Xcode med API-nøkkelen (skybasert), så det trengs ikke noe eget distribusjonssertifikat. Appene bygges én om gangen.
+
 ## 4. Kjør jobben
 
 - **Manuelt:** Actions → **TestFlight** → Run workflow, og velg `alle`, `homelab`, `kalender` eller `kalender-mac`.

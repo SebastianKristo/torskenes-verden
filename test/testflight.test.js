@@ -63,14 +63,27 @@ test('nøkkelfila og nøkkelringen slettes i et if: always()-steg', () => {
   assert.match(rydd, /security delete-keychain/);
 });
 
-test('signerer automatisk med API-nøkkelen (ingen .p12, ingen profiler i hemmeligheter)', () => {
+test('signerer automatisk med API-nøkkelen (ingen profiler i hemmeligheter; .p12 bare som valgfritt fast sertifikat)', () => {
   for (const flagg of ['-allowProvisioningUpdates', '-authenticationKeyPath', '-authenticationKeyID', '-authenticationKeyIssuerID']) {
     assert.ok(WF.split(flagg).length - 1 >= 2, `${flagg} både i archive og -exportArchive`);
   }
   assert.match(WF, /-exportArchive/);
   assert.match(WF, /CODE_SIGN_STYLE=Automatic/);
   const kode = WF.split('\n').filter((l) => !/^\s*#/.test(l)).join('\n');
-  assert.doesNotMatch(kode, /IOS_CERT_P12|\.p12|mobileprovision/);
+  assert.doesNotMatch(kode, /mobileprovision/);
+});
+
+test('fast sertifikat: valgfri .p12 importeres i den midlertidige nøkkelringen, slettes, og appene bygges én om gangen', () => {
+  // Uten fast sertifikat lager Xcode et nytt på hver kjøring, og kontoen når taket («maximum number of certificates»).
+  assert.match(WF, /max-parallel: 1/);
+  assert.match(WF, /CERT_B64: \$\{\{ secrets\.IOS_CERT_P12_BASE64 \}\}/);
+  assert.match(WF, /CERT_PASSWORD: \$\{\{ secrets\.IOS_CERT_PASSWORD \}\}/);
+  assert.match(WF, /if \[ -n "\$CERT_B64" \]; then/);
+  assert.match(WF, /security import "\$RUNNER_TEMP\/signering\.p12" -k "\$KC"/);
+  assert.match(WF, /rm -f "\$RUNNER_TEMP\/signering\.p12"/);
+  assert.match(WF, /maximum number of certificates/);
+  // Ryddesteget fjerner også .p12-fila.
+  assert.match(WF, /if: always\(\)[\s\S]*"\$RUNNER_TEMP\/signering\.p12"/);
 });
 
 test('build-nummer fra run_number og marketing-versjon fra øverste ## [x.y.z] i CHANGELOG.md', () => {
