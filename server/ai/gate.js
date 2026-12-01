@@ -59,7 +59,9 @@ import { omlxConf58 } from './omlx/config.js'; // prompt 58: «Bruk Ollama hvis 
 
 // Prompt 47: llama3.2:3b har ikke lenger 1 t keep_alive (den skal ikke ligge lastet ved siden av qwen3:8b på 16 GB) – standarden gjelder.
 export const DEFAULT_MODEL_KEEP_ALIVE = { 'qwen3:8b': '15m', 'qwen2.5vl:7b': 0 };
-export const GATE_DEFAULTS = { ollamaConcurrency: 1, keepAlive: '30m', loadTimeout: 90, firstTokenTimeout: 30, idleTimeout: 30, idleTimeoutImage: 60 };
+// minNumCtx: minste kontekstlengde som sendes til Ollama. Ollama laster modellen inn på nytt når num_ctx endres, så korte kall
+// (4096) og søk (8192) om hverandre ga en ny innlasting per kall (over ett minutt på et 8 GB-kort). Én fast lengde holder modellen varm.
+export const GATE_DEFAULTS = { ollamaConcurrency: 1, keepAlive: '30m', loadTimeout: 90, firstTokenTimeout: 30, idleTimeout: 30, idleTimeoutImage: 60, minNumCtx: 8192 };
 export const GATE_FAIR = { maxJobs: 6, maxMs: 90_000 };
 export const SHORT_KEEP = '2m'; // keep_alive mens det står noe i kø for en modell med keep_alive 0
 export const EMBED_MS = 60_000;
@@ -422,6 +424,12 @@ async function attempt(o, job) {
   const body = { ...(o.body ?? {}), model: o.model, keep_alive: keepAlive };
   if (o.kind === 'chat' || o.kind === 'generate' || o.kind === 'load') body.stream = true;
   if (o.kind === 'load') { body.prompt = ''; delete body.think; }
+  // Fast kontekstlengde (se GATE_DEFAULTS.minNumCtx): aldri mindre enn den, så samme lastede modell brukes av alle kallene.
+  if (!be.conf && (o.kind === 'chat' || o.kind === 'generate' || o.kind === 'load')) {
+    const floor = Math.max(2048, Math.round(+p.minNumCtx) || GATE_DEFAULTS.minNumCtx);
+    const want = +body.options?.num_ctx || 0;
+    if (want < floor) body.options = { ...(body.options ?? {}), num_ctx: floor };
+  }
   // think: korte kall for tenkemodeller får alltid think:false (ikke styrt av 400-minnet).
   const thinking = isThinkingModel(o.model);
   if ((o.kind === 'chat' || o.kind === 'generate') && o.short !== false && thinking && !o.allowThink) body.think = false;

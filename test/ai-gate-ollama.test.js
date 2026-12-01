@@ -314,3 +314,19 @@ test('backend-grensesnittet: chatStream(req, {onToken, signal}) → {text, usage
   await assert.rejects(gate.gateChat({ model: 'llama3.2:3b', backend: 'openwebui', body: {}, base: BASE, retries: 0 }), (e) => e.kind === 'http' && e.status === 501);
   assert.deepEqual(gate.backendNames().slice(0, 2), ['ollama', 'openwebui']);
 });
+
+/* ---------------- Fast kontekstlengde ---------------- */
+
+// Hos brukeren byttet kallene mellom num_ctx 4096 (chat og korte kall) og 8192 (søk), og Ollama lastet da qwen3:8b inn på nytt
+// hver gang (36 s på et 8 GB-kort). Chatten tok over ett minutt og så ut som den ikke svarte. Gaten sender nå minst én fast
+// kontekstlengde, så samme lastede modell kan brukes; bare kall som trenger mer (kvitteringer), ber om mer.
+test('num_ctx: korte kall og kall uten num_ctx får den faste lengden (8192), større forespørsler beholdes', async () => {
+  const ctxOf = (x) => x.body?.options?.num_ctx;
+  await ask('qwen3:8b', { body: { options: { num_predict: 8, num_ctx: 4096 } } });
+  await ask('qwen3:8b', { body: { options: { num_predict: 8, num_ctx: 8192 } } });
+  await ask('qwen3:8b', { body: { options: { num_predict: 8 } } });
+  await ask('qwen3:8b', { body: { options: { num_predict: 8, num_ctx: 16384 } } });
+  const sent = sim.log.filter((x) => !x.unload && x.path === '/api/chat').map(ctxOf);
+  assert.deepEqual(sent, [8192, 8192, 8192, 16384], JSON.stringify(sent));
+  assert.equal(gate.GATE_DEFAULTS.minNumCtx, 8192);
+});
