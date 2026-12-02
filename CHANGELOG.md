@@ -2,6 +2,13 @@
 
 Alle merkbare endringer i Homelab OS, FinansHub og mobilappene. Nyeste øverst. Versjonene med APK og IPA ligger under [Releases](https://github.com/SebastianKristo/torskenes-verden/releases).
 
+## [5.2.4] – 02.12.2026 · Apple Helse og raskere AI-svar
+- **Helse:** data fra Apple Helse kommer fram på Helse-siden på iPhone og web. Før ble ingenting sendt når «Bruk Apple Helse» var av, selv om du hadde gitt tilgang (iPhone).
+  - «Be om tilgang» og delingsbryterne slår nå også på Apple Helse og sender dataene med en gang.
+  - Helse-siden viser når den sist ble synkronisert eller hva som gikk galt, med knappene «Synkroniser nå» og «Slå på Apple Helse».
+  - Hele historikken for de siste 30 dagene sendes, ikke bare de siste 3 dagene.
+- **AI og chat:** svarene kommer etter noen sekunder i stedet for over ett minutt. Modellen ble lastet inn på nytt for nesten hvert kall fordi kallene ba om ulik kontekstlengde. Nå brukes samme lengde, så modellen holder seg lastet.
+
 ## [5.2.3] – 29.11.2026 · Dato-widget for Kalender
 - **Kalender – Dato-widget:** ny liten widget som ser ut som Kalender-ikonet, med ukedag og dagens dato. Den skifter dag ved midnatt av seg selv, også uten nett, og trykk åpner Kalender på dagen (iPhone, iPad og Mac).
 - **Kalender på låseskjermen:** rund widget med ukedag og dato, rektangulær med dato og neste avtale, og en linje over klokka («Søn 29. nov») (iPhone).
