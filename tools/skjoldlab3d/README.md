@@ -399,7 +399,7 @@ Konsollen skriver én linje per del (`SKJOLDLAB-DEL: navn=… del=… antall=…
 | Bred skuff 2 × 1 / stor 2 × 2 | ca. 55 / 93 g | ca. 44 / 75 g | ca. 2 / 3,5 t |
 | Maske / diffusor | ca. 3 g / 2 g | | ca. 15 min |
 | **Hele hylla** (20 moduler, 103 skuffer med 20 store og brede, masker, lasker, boks) | **ca. 7,0 kg** (moduler ca. 2,1 kg, skuffer ca. 4,6 kg) | **ca. 5,6 kg** | **ca. 250 t** |
-| **Hele hylla, K2-utgaven** (12 moduler, stivere ramme, skuffvegg 1,3 mm; 4 vegger og 20–25 % gyroid ≈ 0,85) | ca. 10 kg | **ca. 8,6 kg** (moduler 3,7 kg, skuffer 4,6 kg) | **ca. 290 t** (30 g/t) |
+| **Hele hylla, K2-utgaven** (12 moduler, stivere ramme, skuffvegg 1,3 mm; 4 vegger og 20–25 % gyroid ≈ 0,85) | ca. 10 kg | **ca. 8,6 kg** (moduler 3,7 kg, skuffer 4,6 kg) | **ca. 145 t** (60 g/t med 0,28 mm lag) |
 | **Rundt Raaco** (12 moduler, 80 skuffer, Raaco-deler, boks) | ca. 4,5 kg | ca. 3,6 kg | ca. 160 t |
 
 Den gamle modulen (150 × 232 × 240 mm) var 1041 g massivt og 842 g slicet. En modul er nå 6–8 ganger lettere. Det meste av filamentet går nå til skuffene. Med `dybde_maks = 0` (240 mm) blir både moduler og skuffer ca. 1,5 ganger tyngre, og 3 × 4-moduler (`modul_rader_maks = 4`) havner på ca. 190 g massivt.
@@ -554,21 +554,22 @@ Gjelder LED-skapet (`skjoldlab_ledvegg.scad`, `printer = "k2"`). Ferdig pakke: `
 
 | Innstilling (Creality Print) | Verdi |
 | --- | --- |
-| Dyse / lag | 0,4 mm / 0,2 mm (første lag 0,25 mm) |
-| Vegger | 4 (linjebredde 0,42). Topp 5 lag, bunn 4 lag |
-| Fyll | 20–25 % gyroid |
-| Temperatur | Dyse 240 °C (første lag 245), plate 80 °C |
+| Dyse / lag | 0,4 mm / **0,28 mm** (første lag 0,3 mm). Ca. 30 % kortere tid enn 0,2, og godt nok for et skap |
+| Vegger | 3 (linjebredde 0,45, Arachne). Topp 4 lag, bunn 3 lag. Rammene er 1,6–2 mm tykke, så de blir hele vegger uansett |
+| Fyll | 15 % gyroid (det er lite fyll i rammene) |
+| Temperatur | Dyse 245–250 °C (første lag 245), plate 80 °C. Litt varmere dyse trengs for å smelte nok plast i høy fart |
 | Kammer | Lokket på, men **ikke varmt**: kammervarme av (maks ca. 35 °C), gjerne lokket på glipp eller av. Varmt kammer gjør PETG mykt, gir mer stringing og mer krymping når delen kjøles |
 | Kjøling | 30–50 %, 100 % på broer, av de første 3 lagene |
 | Retraction | 0,8 mm ved 40 mm/s (direktedrift), z-hop 0,2 mm, «Wipe while retracting» på |
 | Forflytning | Combing / «Avoid crossing walls»: «Not in skin» |
-| Hastighet | Yttervegg 60–80 mm/s, indre vegger ca. 120 mm/s, fyll ca. 150 mm/s. Rolige yttervegger gir jevnere krymping og renere vegger |
+| Hastighet | Yttervegg 100 mm/s, indre vegger 200 mm/s, fyll 250 mm/s, forflytning 400 mm/s. Akselerasjon 5000 mm/s² (yttervegg 3000). **Maks volumetrisk hastighet 18 mm³/s** for PETG (dyse 245–250 °C), det er den som egentlig styrer farten, fordi rammene nesten bare er vegger. Minste lagtid 4 s |
 | Support | **Ingen** («Enable support» av) |
-| Brim | 5 mm på veggmodulene og prøvemodulene (museørene i hjørnene er i tillegg). Ikke på skuffene |
+| Brim | 5 mm bare på de største veggmodulene (museørene i hjørnene holder ellers). Ikke på skuffene |
 | Plate | PEI med limstift (eller PETG-lim). PETG kan rive flak av PEI uten |
 
 - **Tørk filamentet:** 65 °C i 4–6 timer, og print fra tørkeboks. Fuktig PETG er den vanligste årsaken til stringing og «spaghetti», selv med riktig geometri.
 - **La delen kjøle ned på plata** (under ca. 35 °C) før du tar den av. Tar du av en varm modul, kan den vri seg mens den kjøles.
+- **Tid:** modulene er nesten bare vegger, så tiden styres av hvor mye plast dysa klarer per sekund. Med disse innstillingene tar den største veggmodulen (ca. 455 g) ca. 7–8 timer i stedet for ca. 11, og de minste 3–4 timer. Blir veggene stygge eller får du stringing, senk ytterveggen til 80 mm/s og den volumetriske grensen til 15 mm³/s.
 - Skuffplatene (5 skuffer per plate) gir mange forflytninger. Blir det tråder, print 2–3 skuffer per plate eller én og én.
 - Sitter skuffene for trangt, sett `toleranse = 0.35` (eller 0.4) og eksporter på nytt. Slarker de, 0.25.
 

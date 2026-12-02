@@ -26,7 +26,7 @@ GRUPPER = [  # (mappe, tittel, forklaring) i printrekkefølge
 ]
 GRUPPE_AV = {'prove': '1-prove', 'skuffer': '3-skuffer', 'led': '4-led', 'beslag': '5-beslag', 'elektronikk': '6-elektronikk', 'moduler': '2-veggmoduler'}
 FAKTOR = 0.85  # slicer (4 vegger, 20–25 % gyroid) ≈ 85 % av massivt for tynnveggede deler som rammene og skuffene
-G_PER_TIME = 30.0  # PETG på K2 med 0,4-dyse, 0,2 mm lag, 4 vegger og rolige yttervegger: ca. 30 g i timen (sliceren gir fasit)
+G_PER_TIME = 60.0  # PETG på K2 med 0,4-dyse, 0,28 mm lag og maks 18 mm³/s: ca. 60 g i timen (brukerens 455 g-modul tok 11 t med 0,2 mm lag; sliceren gir fasit)
 PROVE = [  # (fil i eksporten, nytt navn, antall) – i printrekkefølge
     ('prove_modul', '1_provemodul', 2), ('skuff', '2_skuff', 1), ('lask', '3_lask', 2),
     ('prove_maske', '4_maske', 2), ('prove_diffusor', '5_diffusor', 2)]
@@ -155,14 +155,16 @@ def svg(moduler, nett, ut, rader_info=(), hylle=(560, 760)):
 
 
 INNSTILLINGER = '''Innstillinger i Creality Print (Creality K2, PETG, dyse 0,4)
-- Lag 0,2 mm (første lag 0,25), 4 vegger, 5 topp- og 4 bunnlag, fyll 20-25 % gyroid.
-- Dyse 240 °C (første lag 245), plate 80 °C. Lukk kabinettet, men ikke varm det opp: ta av lokket eller
+- Lag 0,28 mm (første lag 0,3), 3 vegger (linjebredde 0,45, Arachne), 4 topp- og 3 bunnlag, fyll 15 % gyroid.
+- Hastighet: yttervegg 100 mm/s, indre vegger 200, fyll 250, forflytning 400 mm/s. Akselerasjon 5000 (yttervegg 3000).
+  Maks volumetrisk hastighet 18 mm³/s for PETG med dyse 245-250 °C (den styrer farten). Minste lagtid 4 s.
+  Den største veggmodulen (ca. 455 g) tar da ca. 7-8 timer, de minste 3-4. Blir veggene stygge: yttervegg 80 mm/s og 15 mm³/s.
+- Dyse 245-250 °C (første lag 245), plate 80 °C. Lukk kabinettet, men ikke varm det opp: ta av lokket eller
   sett kammeret av / maks 35 °C. Varmt kammer gjør PETG mykt og gir mer krymping og stringing.
 - Kjøling 30-50 % (100 % på broer), ingen kjøling de første 3 lagene.
 - Retraction 0,8 mm ved 40 mm/s (K2 har direktedrift), z-hop 0,2 mm, «Wipe while retracting» på,
   combing/avoid crossing «Not in skin», minst mulig travel.
-- Yttervegg 60-80 mm/s, indre vegger 120 mm/s, fyll 150 mm/s. Rolige yttervegger gir jevnere krymping.
-- Ingen support. Brim 5 mm på veggmodulene og prøvemodulene (museørene i hjørnene hjelper også).
+- Ingen support. Brim 5 mm bare på de største veggmodulene (museørene i hjørnene holder ellers).
 - Plate: PEI med limstift (eller Magigoo/PETG-lim). PETG kan rive flak av PEI uten.
 - La delen kjøle helt ned på plata (under 35 °C) før du tar den av. Tar du den av varm, kan den vri seg.
 - TØRK FILAMENTET: 65 °C i 4-6 timer før print, og print fra tørkeboks. Fuktig PETG er den vanligste årsaken
