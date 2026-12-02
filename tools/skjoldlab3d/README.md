@@ -174,6 +174,24 @@ Modellen har to varianter (`variant`):
 
 Alt printes i **sort PETG**. Det eneste unntaket er diffusoren, som bør være natur eller hvit PETG. Du kan også bruke bakepapir eller en opal plaststrimmel i sporet.
 
+### Stabil utgave for Creality K2 i PETG (fra 2026-12-02)
+
+Utgaven før ble printet på en Creality K1C i PETG og ble ikke brukbar: modulene ble skjeve etter at de var tatt av plata (de satt godt fast under printen), de holdt dårlig sammen, var ustabile, og det ble mye stringing og «spaghetti». Årsakene i geometrien, og hva som er endret:
+
+| Problem | Årsak | Rettet med |
+| --- | --- | --- |
+| Skjev etter print | Bakstoppen var en massiv kile over hele bredden nederst i hver rad, og ryggkrysset var 9 mm brede lister. Massive bånd nederst krymper mer enn de tynne, åpne rammene over og drar modulen skjev. | Én kort kile (16 mm, `bakstopp_b`) midt bak hver skuff. Ryggen er lister og kryss på 7 × 2 mm, samme gods som resten (`bakvegg = 2`). Ingen hel ryggplate (`rygg_t = 0`): en massiv plate på printsiden ville krympet mer enn resten. Veggene er 1,6–2,0 mm overalt. |
+| Spaghetti | LED-veggen hang 12 mm ut uten noe under, frontlista og tverrstagene i gulvet var broer på 34 mm, og vinduene i siderammene laget løse spisser. `sjekk_stl.py` fant 4 øyer og spenn på opptil 47 mm i en modul. | Taket over skuffene går i hele dybden (`tak_hel`, med ett vindu per skuff), og en skråplate i 45° bak LED-veggen står på det. Gulvet har sikksakk-stag i 45° i stedet for rette tverrstag, og en V under frontlista. Siderammene har bare vinduer under taket. Nå: 0 øyer og maks ca. 13 mm spenn. |
+| Ustabil, holder ikke sammen | 1,6 mm sider, 1,2 mm lister og tak, én bolt per rad og små skruebosser. 20 moduler = mange skjøter. | Sider 2,0 mm, tak, lister og LED-vegg 1,6 mm. Taket i hver rad gjør rammen til en stiv kasse. To bolter per rad mellom moduler side om side (en bak, en foran over taket), skruebosser 9 mm og lasker 4 mm tykke, og lask også midt på brede moduler. Med K2 blir det 12 moduler (3 × 4) i stedet for 20. Toleranse 0,3 mm. Skuffveggene er 1,3 mm (3 hele perimetre). |
+
+**Printer:** `printer = "k2"` (standard) bruker byggevolumet til en vanlig Creality K2: **260 × 260 × 260 mm** (antatt ut fra Creality sine spesifikasjoner; K2 Plus/Pro er større). `printer = "k1c"` gir 220 × 220 × 250 mm, og `printer = "egen"` bruker `byggeplate`/`byggehoyde`. Modulene blir så store som printeren tillater, med museører og 2 mm luft: K2 gir moduler på maks 4 skuffer × 4 rader (200 × 234 mm), K1C maks 4 × 3 (15 moduler).
+
+**Skuffoppsettet er det samme:** hvor de store og brede skuffene står, bestemmes av `oppsett_kolonner`/`oppsett_rader` (3 × 3, som før), ikke av modulstørrelsen. Modulene er hele grupper fra oppsettet slått sammen. Derfor stemmer Skjold Lab-malen «Verksted-hylla» (4 og 5 etasjer) fortsatt, og en stor eller bred skuff deles aldri av en modulskjøt. Med K2 blir etasjene 3/3/3/4 rader nedenfra og kolonnene 4/3/4.
+
+**Prøv først:** `prove_modul` er en modul på 1 skuff × 1 rad med alle detaljene. Print to og skru dem sammen side om side, sammen med én skuff, to lasker og `prove_maske`/`prove_diffusor`. Da ser du om rammen blir rett, om skuffen glir og om skjøten er stram, før du bruker 8–9 kg PETG.
+
+**Kontroll:** `python3 sjekk_stl.py <mappe> k2` sjekker at hver del passer K2, at det ikke er øyer (steder der printen starter i lufta), at ingen broer eller utstikk er lengre enn 30 mm, og viser overhengsareal og vekt.
+
 ### Lett konstruksjon, printes uten support
 
 Den første utgaven hadde hele hyller per rad, hel bakvegg, massive sidevegger og 240 mm dybde. En modul på 150 × 232 mm brukte 842 g og 20 t 45 min i sliceren (1041 g massivt), og sliceren varslet «floating cantilever». Årsakene var korte, flate utstikk som hang i lufta når modulen ligger på ryggen: ribbene for masken (1,5 mm), den loddrette innsiden av stoppkanten (2 mm) og LED-veggen i øverste rad (11 mm som bare hang i taket).
@@ -187,7 +205,7 @@ Nå er rammen bygd slik:
 - **Åpen rygg:** bare lister oppe og nede og et kryss, pluss puter rundt skruebossene til laskene.
 - **Sidene er rammer:** to store vinduer per rad, med plass rundt boltehullene bak og der lister og tak sitter fast foran.
 - **Dybde:** standard `dybde_maks = 165`. Skuffen blir 156 mm, eller 164 mm med grep, omtrent som Raaco (153 mm). `dybde_maks = 0` gir 240 mm som før, men da blir rammene og skuffene ca. 1,5 ganger tyngre.
-- **Mindre moduler:** maks 3 skuffer × 3 rader per modul (`modul_kolonner_maks`, `modul_rader_maks`). Det gir moduler på maks 150 × 176 mm.
+- **Modulstørrelse:** `modul_kolonner_maks`/`modul_rader_maks` = 0 betyr så store som printeren tillater (K2: 4 × 4). Sett dem lavere for mindre moduler.
 
 **Printretning:** rammene printes fortsatt **liggende på ryggen** (`modul_print`), med ryggen ned og fronten opp. Det er den beste retningen. Skinner, siderammer og skråstag står da loddrett og blir sterke langs lagene. Ryggen og enden av skinnene står på platen. Stående eller på siden ville gjort skinnene til lange broer. Alle flater som vender ned i denne retningen er laget for print uten support:
 
@@ -285,7 +303,7 @@ Rekkefølgen (nr) er den samme som på linjene `SKJOLDLAB-MODUL` i konsollen: ne
 | --- | --- | --- | --- |
 | **Vegg** (B × D × H) | 550 × 165 × 756, x = 5–555 | 250 × 165 × 756, x = 303–553 | 250 × 165 × 176, x = 25–275, oppå Raaco |
 | **Rader × kolonner** | 13 × 11 = 143 | 13 × 5 = 65 | 3 × 5 = 15 |
-| **Moduler** (B × H) | 4 × 5 = 20: 150/150/150/100 mm brede, 3/3/3/2/2 rader (174/174/174/116/118 mm høye) | 2 × 5 = 10: 150 og 100 mm brede, 3/3/3/2/2 rader | 2 × 1: 150 og 100 mm brede, 176 mm høye |
+| **Moduler** (B × H) | K2: 3 × 4 = 12: 200/150/200 mm brede, 3/3/3/4 rader (174/174/174/234 mm høye). K1C: 3 × 5 = 15 | 2 × 5 = 10: 150 og 100 mm brede, 3/3/3/2/2 rader | 2 × 1: 150 og 100 mm brede, 176 mm høye |
 | **Skuff** | 46,0 × 156 × 40 (42 med leppe, 164 med grep) | samme | samme |
 
 Slik regner modellen ut målene:
@@ -293,8 +311,8 @@ Slik regner modellen ut målene:
 - **Radavstanden** er `rad_hoyde + kanal_h` = 45 + 13 = **58 mm**. Gulvnivået er 2 mm, skuffåpningen 43 mm og LED-kanalen 13 mm. `kanal_h = 0` betyr auto, altså `led_bredde + 3`, som gir 15 mm for 12 mm stripe.
 - **Hele hylla:** bredden er 560 − 2 × 3 = 554 mm, som gir 11 skuffer à 50 mm (550 mm), midt i hylla. Høyden er 760 − 3 = 757 mm, som gir 13 rader: 13 × 58 + 2 = 756 mm. Overstyr med `kolonner_hele`/`rader_hele`.
 - **Rundt Raaco:** sideveggen er 560 − 300 − 2 × 3 = 254 mm bred (5 skuffer). Toppveggen har 760 − 552 − 3 = 205 mm og får 3 rader (176 mm).
-- **Moduler:** maks `modul_kolonner_maks` × `modul_rader_maks` = 3 × 3 skuffer, og aldri større enn byggeplaten (256 − 10 = 246 mm). Rammene printes liggende på ryggen, så dybden er printhøyde: 165 mm.
-- **Skuffen** er `50 − 2 × 1,6 − 2 × 0,4` = 46,0 mm bred og `165 − 2 − 7` = 156 mm dyp. Høyden er 43 − 2 − 1 = 40 mm, og leppa bak gjør den 42 mm, akkurat som Raaco.
+- **Moduler:** hele grupper fra skuffoppsettet, så store som byggeplaten tillater med museører (K2: 260 − 2 × 6 − 4 = 244 mm → maks 4 skuffer og 4 rader). Rammene printes liggende på ryggen, så dybden er printhøyde: 165 mm.
+- **Skuffen** er `50 − 2 × 2,0 − 2 × 0,3` = 45,4 mm bred og `165 − 2 − 7` = 156 mm dyp. Høyden er 43 − 2 − 1 = 40 mm, og leppa bak gjør den 42 mm, akkurat som Raaco.
 
 ### Kanalen over hver rad (snitt fra siden)
 
@@ -381,11 +399,12 @@ Konsollen skriver én linje per del (`SKJOLDLAB-DEL: navn=… del=… antall=…
 | Bred skuff 2 × 1 / stor 2 × 2 | ca. 55 / 93 g | ca. 44 / 75 g | ca. 2 / 3,5 t |
 | Maske / diffusor | ca. 3 g / 2 g | | ca. 15 min |
 | **Hele hylla** (20 moduler, 103 skuffer med 20 store og brede, masker, lasker, boks) | **ca. 7,0 kg** (moduler ca. 2,1 kg, skuffer ca. 4,6 kg) | **ca. 5,6 kg** | **ca. 250 t** |
+| **Hele hylla, K2-utgaven** (12 moduler, stivere ramme, skuffvegg 1,3 mm; 4 vegger og 20–25 % gyroid ≈ 0,85) | ca. 10 kg | **ca. 8,6 kg** (moduler 3,7 kg, skuffer 4,6 kg) | **ca. 290 t** (30 g/t) |
 | **Rundt Raaco** (12 moduler, 80 skuffer, Raaco-deler, boks) | ca. 4,5 kg | ca. 3,6 kg | ca. 160 t |
 
 Den gamle modulen (150 × 232 × 240 mm) var 1041 g massivt og 842 g slicet. En modul er nå 6–8 ganger lettere. Det meste av filamentet går nå til skuffene. Med `dybde_maks = 0` (240 mm) blir både moduler og skuffer ca. 1,5 ganger tyngre, og 3 × 4-moduler (`modul_rader_maks = 4`) havner på ca. 190 g massivt.
 
-Begynn med én skuff, én maske og `modul_x0_y0` som prøve (gruppen `prove` i `SKJOLDLAB-DEL`).
+Begynn med prøvedelene (gruppen `prove` i `SKJOLDLAB-DEL`): to `prove_modul`, én skuff, to lasker og maske/diffusor.
 
 ### Montering
 
@@ -528,6 +547,30 @@ Alle deler legges ut i riktig retning for print:
 - **Skilleveggen, lasken og pinnen** ligger flatt.
 
 ---
+
+## Print på Creality K2 i PETG
+
+Gjelder LED-skapet (`skjoldlab_ledvegg.scad`, `printer = "k2"`). Ferdig pakke: `eksporter.sh <mappe> --led` og `pakk.py` (se workflowen), med `LES-MEG.txt` og mappene i printrekkefølge.
+
+| Innstilling (Creality Print) | Verdi |
+| --- | --- |
+| Dyse / lag | 0,4 mm / 0,2 mm (første lag 0,25 mm) |
+| Vegger | 4 (linjebredde 0,42). Topp 5 lag, bunn 4 lag |
+| Fyll | 20–25 % gyroid |
+| Temperatur | Dyse 240 °C (første lag 245), plate 80 °C |
+| Kammer | Lokket på, men **ikke varmt**: kammervarme av (maks ca. 35 °C), gjerne lokket på glipp eller av. Varmt kammer gjør PETG mykt, gir mer stringing og mer krymping når delen kjøles |
+| Kjøling | 30–50 %, 100 % på broer, av de første 3 lagene |
+| Retraction | 0,8 mm ved 40 mm/s (direktedrift), z-hop 0,2 mm, «Wipe while retracting» på |
+| Forflytning | Combing / «Avoid crossing walls»: «Not in skin» |
+| Hastighet | Yttervegg 60–80 mm/s, indre vegger ca. 120 mm/s, fyll ca. 150 mm/s. Rolige yttervegger gir jevnere krymping og renere vegger |
+| Support | **Ingen** («Enable support» av) |
+| Brim | 5 mm på veggmodulene og prøvemodulene (museørene i hjørnene er i tillegg). Ikke på skuffene |
+| Plate | PEI med limstift (eller PETG-lim). PETG kan rive flak av PEI uten |
+
+- **Tørk filamentet:** 65 °C i 4–6 timer, og print fra tørkeboks. Fuktig PETG er den vanligste årsaken til stringing og «spaghetti», selv med riktig geometri.
+- **La delen kjøle ned på plata** (under ca. 35 °C) før du tar den av. Tar du av en varm modul, kan den vri seg mens den kjøles.
+- Skuffplatene (5 skuffer per plate) gir mange forflytninger. Blir det tråder, print 2–3 skuffer per plate eller én og én.
+- Sitter skuffene for trangt, sett `toleranse = 0.35` (eller 0.4) og eksporter på nytt. Slarker de, 0.25.
 
 ## Printinnstillinger
 
