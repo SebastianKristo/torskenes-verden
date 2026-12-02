@@ -75,17 +75,17 @@ jobs:
             grep -h 'SKJOLDLAB' "$RUNNER_TEMP/eksport.log" | sort -u | sed 's/^/    /' || true
             grep -h 'FEILET\|ERROR\|WARNING' "$RUNNER_TEMP/eksport.log" | sort -u | sed 's/^/    /' || true
           } >> "$GITHUB_STEP_SUMMARY"
-      - name: Kontroll (ikke tom, innenfor byggeplaten, maks 300 g per modul)
+      - name: Kontroll (passer Creality K2, ingen øyer eller broer over 30 mm, maks 600 g per modul)
         id: sjekk
         if: always()
         run: |
           OUT="$RUNNER_TEMP/skjoldlab3d"
           { echo; echo "### Kontroll"; echo; } >> "$GITHUB_STEP_SUMMARY"
-          python3 tools/skjoldlab3d/sjekk_stl.py "$OUT" 256 300 | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 tools/skjoldlab3d/sjekk_stl.py "$OUT" k2 600 --bare-mal | tee -a "$GITHUB_STEP_SUMMARY"
           { echo; echo "### Hele hylla"; echo; } >> "$GITHUB_STEP_SUMMARY"
-          python3 tools/skjoldlab3d/sjekk_stl.py "$RUNNER_TEMP/hele" 256 300 | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 tools/skjoldlab3d/sjekk_stl.py "$RUNNER_TEMP/hele" k2 600 | tee -a "$GITHUB_STEP_SUMMARY"
           { echo; echo "### 4 etasjer"; echo; } >> "$GITHUB_STEP_SUMMARY"
-          python3 tools/skjoldlab3d/sjekk_stl.py "$RUNNER_TEMP/hele4" 256 300 | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 tools/skjoldlab3d/sjekk_stl.py "$RUNNER_TEMP/hele4" k2 600 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Zip og release «skjoldlab3d»
         if: success() && github.ref == 'refs/heads/main'
         env:

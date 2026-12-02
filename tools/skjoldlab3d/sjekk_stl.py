@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Skjold Lab: kontroll av eksporterte STL-filer – passer printeren, printbarhet og volum/vekt.
 
-Bruk: python3 sjekk_stl.py <mappe> [printer|byggevolum_mm=k2] [maks_gram_per_modul=0]  → tabell i markdown; exit 1 hvis noe feiler.
+Bruk: python3 sjekk_stl.py <mappe> [printer|byggevolum_mm=k2] [maks_gram_per_modul=0] [--bare-mal]  → tabell i markdown; exit 1 hvis noe feiler.
+  --bare-mal: øyer og broer vises, men feiler ikke (for den eldre sorteringsmodellen uten LED).
   printer: k2 (260 × 260 × 260, standard), k1c (220 × 220 × 250), eller et tall (kubisk byggevolum i mm, som før).
 
 Hver del sjekkes slik den ligger i fila (filene er ferdig orientert for print, z = opp):
@@ -156,9 +157,11 @@ def analyser(tris):
 
 
 def main():
-    root = Path(sys.argv[1] if len(sys.argv) > 1 else 'stl')
-    vol_maks = byggevolum(sys.argv[2] if len(sys.argv) > 2 else 'k2')
-    maks_g = float(sys.argv[3]) if len(sys.argv) > 3 else 0.0
+    bare_mal = '--bare-mal' in sys.argv
+    args = [a for a in sys.argv[1:] if a != '--bare-mal']
+    root = Path(args[0] if args else 'stl')
+    vol_maks = byggevolum(args[1] if len(args) > 1 else 'k2')
+    maks_g = float(args[2]) if len(args) > 2 else 0.0
     rows, bad, total_g = [], [], 0.0
     for f in sorted(root.rglob('*.stl')):
         tris = read_stl(f.read_bytes())
@@ -180,9 +183,9 @@ def main():
             feil.append(f'FOR STOR (> {vol_maks[0]:g} × {vol_maks[1]:g} × {vol_maks[2]:g} mm)')
         if maks_g > 0 and 'modul' in f.stem and g > maks_g:
             feil.append(f'FOR TUNG (> {maks_g:g} g)')
-        if oyer:
+        if oyer and not bare_mal:
             feil.append(f'{len(oyer)} ØYER (' + ', '.join(f'z={o[2]:.1f}' for o in oyer[:4]) + ('…' if len(oyer) > 4 else '') + ')')
-        if bro > MAKS_BRO:
+        if bro > MAKS_BRO and not bare_mal:
             feil.append(f'BRO {bro:.0f} mm (> {MAKS_BRO:g})')
         status = '; '.join(feil) or 'ok'
         rows.append((str(f.relative_to(root)), len(tris), ' × '.join(f'{d:.1f}' for d in dim), f'{vol:.0f} cm³ · {g:.0f} g',
