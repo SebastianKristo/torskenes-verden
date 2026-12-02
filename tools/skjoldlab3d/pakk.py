@@ -16,7 +16,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from stl2_3mf import read_stl  # noqa: E402
 
 GRUPPER = [  # (mappe, tittel, forklaring) i printrekkefølge
-    ('1-prove', 'Prøvedeler', 'Print disse først og sjekk at skuffen glir i modulen og at LED-stripa passer i kanalen.'),
+    ('1-prove', 'Prøvedeler', 'Print disse først: to små prøvemoduler (1 skuff × 1 rad) skrudd sammen side om side, én skuff, lasker, maske og diffusor. '
+     'Sjekk at modulen er rett, at skuffen glir lett uten å slarke, at LED-stripa passer i kanalen og at bolten og laskene drar modulene stramt sammen.'),
     ('2-veggmoduler', 'Veggmoduler', 'Print i nummerrekkefølge (M01, M02 …). Nederste rad først, fra venstre. Se oversikt.svg for hvor hver modul står.'),
     ('3-skuffer', 'Skuffer', 'Skuffplate gir flere skuffer per print. Skillevegger er valgfrie.'),
     ('4-led', 'LED (maske og diffusor)', 'Ett sett per modulkolonne, monteres etter at stripa er limt i kanalen.'),
@@ -24,7 +25,11 @@ GRUPPER = [  # (mappe, tittel, forklaring) i printrekkefølge
     ('6-elektronikk', 'Elektronikk', 'Boks og lokk for ESP32 og strøm.'),
 ]
 GRUPPE_AV = {'prove': '1-prove', 'skuffer': '3-skuffer', 'led': '4-led', 'beslag': '5-beslag', 'elektronikk': '6-elektronikk', 'moduler': '2-veggmoduler'}
-FAKTOR = 0.8  # slicer (2 vegger, 15 % infill) ≈ 80 % av massivt for tynnveggede deler – målt mot Creality-slicer
+FAKTOR = 0.85  # slicer (4 vegger, 20–25 % gyroid) ≈ 85 % av massivt for tynnveggede deler som rammene og skuffene
+G_PER_TIME = 30.0  # PETG på K2 med 0,4-dyse, 0,2 mm lag, 4 vegger og rolige yttervegger: ca. 30 g i timen (sliceren gir fasit)
+PROVE = [  # (fil i eksporten, nytt navn, antall) – i printrekkefølge
+    ('prove_modul', '1_provemodul', 2), ('skuff', '2_skuff', 1), ('lask', '3_lask', 2),
+    ('prove_maske', '4_maske', 2), ('prove_diffusor', '5_diffusor', 2)]
 
 
 def kv(line):
@@ -149,6 +154,97 @@ def svg(moduler, nett, ut, rader_info=(), hylle=(560, 760)):
     (ut / 'oversikt.svg').write_text('\n'.join(out), encoding='utf-8')
 
 
+INNSTILLINGER = '''Innstillinger i Creality Print (Creality K2, PETG, dyse 0,4)
+- Lag 0,2 mm (første lag 0,25), 4 vegger, 5 topp- og 4 bunnlag, fyll 20-25 % gyroid.
+- Dyse 240 °C (første lag 245), plate 80 °C. Lukk kabinettet, men ikke varm det opp: ta av lokket eller
+  sett kammeret av / maks 35 °C. Varmt kammer gjør PETG mykt og gir mer krymping og stringing.
+- Kjøling 30-50 % (100 % på broer), ingen kjøling de første 3 lagene.
+- Retraction 0,8 mm ved 40 mm/s (K2 har direktedrift), z-hop 0,2 mm, «Wipe while retracting» på,
+  combing/avoid crossing «Not in skin», minst mulig travel.
+- Yttervegg 60-80 mm/s, indre vegger 120 mm/s, fyll 150 mm/s. Rolige yttervegger gir jevnere krymping.
+- Ingen support. Brim 5 mm på veggmodulene og prøvemodulene (museørene i hjørnene hjelper også).
+- Plate: PEI med limstift (eller Magigoo/PETG-lim). PETG kan rive flak av PEI uten.
+- La delen kjøle helt ned på plata (under 35 °C) før du tar den av. Tar du den av varm, kan den vri seg.
+- TØRK FILAMENTET: 65 °C i 4-6 timer før print, og print fra tørkeboks. Fuktig PETG er den vanligste årsaken
+  til stringing og «spaghetti».
+'''
+
+
+def les_meg_txt(rader, prove, total, prove_g):
+    L = ['SKJOLD LAB - LED-SKAPET (hele hylla) - printet på Creality K2 i PETG', '',
+         f'Alt: ca. {total / 1000:.1f} kg PETG og {total / G_PER_TIME:.0f} timer (anslag, sliceren gir fasit).', '',
+         'PRINTREKKEFØLGE (mappene i stl/ og 3mf/ - 3MF anbefales for Creality Print)', '',
+         f'1-prove  - PRINT FØRST (ca. {prove_g:.0f} g, {prove_g / G_PER_TIME:.1f} t):']
+    L += [f'          {n}  x {a}  ({g:.0f} g)' for _, n, a, g in prove]
+    L += ['          Skru de to prøvemodulene sammen side om side (bolt M3 x 12 + mutter, to stk), sett i skuffen',
+          '          og LED-stripa. Er alt rett og stramt, print resten. Går skuffen tregt: toleranse 0.35 i modellen.', '']
+    for mappe, tittel, _ in GRUPPER[1:]:
+        r = [x for x in rader if x[0] == mappe]
+        if not r:
+            continue
+        g = sum(a * gg for _, _, a, gg, mer in r if 'alternativ' not in mer)
+        L.append(f'{mappe:<16} {tittel} (ca. {g / 1000:.2f} kg, {g / G_PER_TIME:.0f} t):')
+        L += [f'          {n}  x {a}  ({gg:.0f} g)' + ('  - alternativ' if 'alternativ' in mer else '') for _, n, a, gg, mer in r]
+        L.append('')
+    L += ['Se oversikt.png / oversikt.svg for hvor hver modul (M01 ...) står, og LES-MEG.md for akryl og montering.', '', INNSTILLINGER]
+    return '\n'.join(L)
+
+
+def oversikt_png(ut):
+    """oversikt.png fra oversikt.svg med ImageMagick eller rsvg-convert hvis de finnes (ellers bare SVG)."""
+    import shutil as sh
+    import subprocess
+    svgf, png = ut / 'oversikt.svg', ut / 'oversikt.png'
+    for cmd in (['rsvg-convert', '-o', str(png), str(svgf)], ['convert', '-density', '120', str(svgf), str(png)]):
+        if sh.which(cmd[0]):
+            try:
+                subprocess.run(cmd, check=True, capture_output=True, timeout=120)
+                return
+            except (subprocess.SubprocessError, OSError):
+                pass
+    try:  # reserve: tegn SVG-en (bare rect/line/circle/text) med Pillow hvis den finnes
+        from PIL import Image, ImageDraw, ImageFont
+    except ImportError:
+        return
+    txt = svgf.read_text(encoding='utf-8')
+    vb = [float(v) for v in re.search(r'viewBox="([^"]+)"', txt).group(1).split()]
+    k = 2.0
+    img = Image.new('RGB', (int(vb[2] * k), int(vb[3] * k)), '#FBF8F1')
+    d = ImageDraw.Draw(img, 'RGBA')
+    def font(sz):
+        b = '-Bold' if sz >= 16 else ''
+        for f in (f'DejaVuSans{b}.ttf', f'/usr/share/fonts/truetype/dejavu/DejaVuSans{b}.ttf'):
+            try:
+                return ImageFont.truetype(f, int(sz * k))
+            except OSError:
+                pass
+        return ImageFont.load_default()
+    def a(el, n, std=None):
+        m = re.search(rf' {n}="([^"]*)"', el)
+        return m.group(1) if m else std
+    def farge(el, n):
+        c = a(el, n)
+        if not c or c == 'none':
+            return None
+        op = float(a(el, 'opacity', 1))
+        return c + format(int(255 * op), '02x') if c.startswith('#') and len(c) == 7 else c
+    for el in re.findall(r'<(?:rect|line|circle|text)[^>]*>(?:[^<]*</text>)?', txt):
+        if el.startswith('<rect') and a(el, 'width') != '100%':
+            x, y, w, h = (float(a(el, n)) * k for n in ('x', 'y', 'width', 'height'))
+            d.rounded_rectangle([x, y, x + w, y + h], radius=float(a(el, 'rx', 0)) * k, fill=farge(el, 'fill'),
+                                outline=farge(el, 'stroke'), width=max(1, int(float(a(el, 'stroke-width', 1)) * k)) if a(el, 'stroke') else 0)
+        elif el.startswith('<line'):
+            d.line([float(a(el, n)) * k for n in ('x1', 'y1', 'x2', 'y2')], fill=farge(el, 'stroke'), width=int(float(a(el, 'stroke-width', 1)) * k))
+        elif el.startswith('<circle'):
+            cx, cy, r = (float(a(el, n)) * k for n in ('cx', 'cy', 'r'))
+            d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=farge(el, 'fill'))
+        elif el.startswith('<text'):
+            t = re.search(r'>([^<]*)</text>', el).group(1)
+            anc = {'middle': 'ms', 'end': 'rs'}.get(a(el, 'text-anchor'), 'ls')
+            d.text((float(a(el, 'x')) * k, float(a(el, 'y')) * k), t, fill=a(el, 'fill', '#000'), font=font(float(a(el, 'font-size', 12))), anchor=anc)
+    img.save(png)
+
+
 def main():
     src, logg, ut = Path(sys.argv[1]), Path(sys.argv[2]).read_text(encoding='utf-8', errors='replace'), Path(sys.argv[3])
     moduler, deler, nett, ekstra = les_plan(logg)
@@ -182,10 +278,13 @@ def main():
     for d in deler:
         grp = GRUPPE_AV.get(d.get('gruppe', ''), '5-beslag')
         n = int(float(d.get('antall', 1)))
-        hits = treff(d.get('del', ''))
+        eget = finn(src, [d['navn']]) if d.get('navn') else None  # fila heter som regel det samme som delen i planen (maske_hele_x0 …)
+        hits = [eget] if eget else treff(d.get('del', ''))
         if not hits:
             mangler.append(d.get('navn', d.get('del')))
             continue
+        if grp == '1-prove':
+            continue  # prøvedelene pakkes for seg under
         for stl in hits:
             g = gram(stl)
             per = n if len(hits) == 1 else max(1, round(n / len(hits)))
@@ -194,25 +293,22 @@ def main():
                 total += g * per
             kopier(stl, ut, grp, stl.stem)
             rader.append((grp, stl.stem, per, g, 'enkeltvis – alternativ til skuffplate' if alternativ else d.get('navn', '')))
-    # Prøvedeler: én skuff + minste veggmodul + én maske
-    prove = []
-    sk = finn(src, ['skuff'])
-    if sk:
-        prove.append((sk, '1_skuff'))
-    mod_rader = [r for r in rader if r[0] == '2-veggmoduler']
-    if mod_rader:
-        minst = min(mod_rader, key=lambda r: r[3])
-        prove.append((ut / 'stl' / '2-veggmoduler' / f'{minst[1]}.stl', f'2_{minst[1]}'))
-    mk = next(iter(sorted((src / 'ledvegg').glob('maske*.stl'))), None)
-    if mk:
-        prove.append((mk, '3_maske'))
-    for stl, navn in prove:
+    # Prøvedeler: to små prøvemoduler (skjøten), én skuff, lasker, maske og diffusor
+    prove, prove_g = [], 0.0
+    for fil, navn, ant in PROVE:
+        stl = finn(src, [fil])
+        if not stl:
+            continue
+        g = gram(stl)
+        prove_g += g * ant
+        prove.append((stl, navn, ant, g))
         kopier(stl, ut, '1-prove', navn)
     svg(moduler, nett, ut, [r for r in ekstra['rader'] if r.get('seksjon') == nett.get('seksjon')])
     # LES-MEG
     L = ['# Skjold Lab – hele hylla som sorteringsskap', '',
          'Print i mappe-rekkefølge. Samme filer finnes som **stl/** og **3mf/** (3MF anbefales for Creality Print).', '',
-         f'**Anslag filament (alt): ca. {total / 1000:.1f} kg PETG** (massivt × {FAKTOR}, sliceren gir fasit) · ca. {total / 1000 * 25:.0f} timer på K2.', '',
+         f'**Anslag filament (alt): ca. {total / 1000:.1f} kg PETG** (massivt × {FAKTOR}, sliceren gir fasit) · ca. {total / G_PER_TIME:.0f} timer på K2'
+         f' · prøvedelene i tillegg ca. {prove_g:.0f} g / {prove_g / G_PER_TIME:.1f} t.', '',
          '![Oversikt](oversikt.svg)', '']
     sk = ekstra['skuffer']
     if sk:
@@ -235,7 +331,7 @@ def main():
     for mappe, tittel, tekst in GRUPPER:
         r = [x for x in rader if x[0] == mappe]
         if mappe == '1-prove':
-            L += [f'## {mappe} – {tittel}', '', tekst, ''] + [f'- `{n}`' for _, n in prove] + ['']
+            L += [f'## {mappe} – {tittel}', '', tekst, ''] + [f'- `{n}` × {a} ({g:.0f} g per stk)' for _, n, a, g in prove] + ['']
             continue
         if not r:
             continue
@@ -243,14 +339,17 @@ def main():
         L += [f'| `{n}` | {a} | {g:.0f} | {mer} |' for _, n, a, g, mer in r] + ['']
     L += ['## Montering', '',
           '1. Print prøvedelene og sjekk passform. Juster `toleranse` i modellen hvis skuffen går tregt.',
-          '2. Bygg veggen nedenfra: modulene i nummerrekkefølge, skru/pinn sammen med lasker og pinner.',
+          '2. Bygg veggen nedenfra: modulene i nummerrekkefølge. Side om side: 2 bolter M3 × 12 med mutter per rad (en bak i skuffhøyden, en foran over taket). '
+          'Mellom etasjene: lasker bak med skruer M3 × 10 (selvgjengende i PETG) – lask i ytterkantene og midt på brede moduler, lask4 der fire moduler møtes.',
           '3. Lim LED-stripa i kanalen over hver rad, og sett på maske og diffusor. Med store skuffer til venstre: alle rader fra venstre mot høyre med en tynn dataledning tilbake, og 12 blinde LED-er skjult på høyre side før radene uten kanal til venstre (se tools/skjoldlab3d/README.md). Ellers serpentine: annenhver rad motsatt vei.',
           '4. Koble til ESP32 i elektronikkboksen (se tools/skjoldlab-led/README.md), installer WLED.',
           '5. Skjold Lab → Skap-oppsett: «Sorteringsskap (LED)» med rader × kolonner over (13 × 11), LED-oppsett («Samme retning» med store skuffer til venstre), kalibrer. En stor skuff bruker øverste venstre celle.', '']
     if mangler:
         L += ['## Mangler', '', 'Disse delene var i planen, men fantes ikke som fil: ' + ', '.join(mangler), '']
     (ut / 'LES-MEG.md').write_text('\n'.join(L), encoding='utf-8')
-    print(f'Pakket {len(rader)} filer + {len(prove)} prøvedeler i {ut} · ca. {total / 1000:.1f} kg' + (f' · MANGLER: {", ".join(mangler)}' if mangler else ''))
+    (ut / 'LES-MEG.txt').write_text(les_meg_txt(rader, prove, total, prove_g), encoding='utf-8')
+    oversikt_png(ut)
+    print(f'Pakket {len(rader)} filer + {len(prove)} prøvedeler i {ut} · ca. {total / 1000:.1f} kg · ca. {total / G_PER_TIME:.0f} t' + (f' · MANGLER: {", ".join(mangler)}' if mangler else ''))
     return 1 if mangler else 0
 
 
