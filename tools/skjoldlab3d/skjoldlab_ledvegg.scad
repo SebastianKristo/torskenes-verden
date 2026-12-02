@@ -16,12 +16,20 @@
 // ELEKTRONIKKBOKSEN (del="elboks"/"elboks_lokk") har plass til ESP32-DevKit,
 // nivåskifter, 5 V-inntak og sikring.
 //
-// LETT KONSTRUKSJON: ingen hele hyller eller vegger. Hver rad har to smale
-// skinner per skuffkolonne (L ytterst, T mellom kolonnene) som skuffen glir
-// på, en frontlist + LED-kanal foran (en lukket boks som bærer stripa) og en
-// tynn tverrstang bak som også er bakstopp. Sidene er rammer med store
-// vinduer, ryggen er åpen med kryss. Alt printes liggende på ryggen UTEN
-// support: alle overheng er 45° eller korte broer mellom skinner/stag.
+// LETT, STIV KONSTRUKSJON: hver rad har to smale skinner per skuffkolonne
+// (L ytterst, T mellom kolonnene) som skuffen glir på, en frontlist +
+// LED-kanal foran (en lukket boks som bærer stripa), et tak over skuffene i
+// hele dybden (med vinduer) og en kile bak som er bakstopp. Sidene er rammer
+// med vinduer, ryggen er en tynn plate med kryss. Alt printes liggende på
+// ryggen UTEN support: ryggplata er en flat første flate, og alt over den
+// står på noe (ingen øyer, broer maks 30 mm, overheng maks 45–60°).
+// Sjekk med sjekk_stl.py etter endringer.
+//
+// PRINTER: printer = "k2" (Creality K2, 260 x 260 x 260 mm, standard) eller
+// "k1c" (220 x 220 x 250 mm). Modulene blir så store som printeren tillater
+// (K2: maks 4 skuffer brede og 4 rader høye, 12 moduler for hele hylla).
+// Skuffoppsettet (hvor de store og brede skuffene står) er det samme uansett
+// printer, så Skjold Lab-malen «Verksted-hylla» stemmer.
 //
 // LÅST AVSTAND: Skuffavstanden er et helt antall LED-er. Med led_per_m = 60
 // er LED-avstanden 16,667 mm, og med led_per_skuff = 3 blir skuffavstanden
@@ -49,7 +57,7 @@
 // Hele hylla som ett skap med LED, eller LED-vegg rundt Raaco
 variant = "hele_hylla"; // [hele_hylla, rundt_raaco]
 // Hvilken del som vises/eksporteres
-del = "oversikt"; // [oversikt, vegg, modul, topp_modul, skuff, skuffplate, skillevegg, skilleplate, skuff_2x1, skuff_1x2, skuff_2x2, skuffplate_2x1, skuffplate_1x2, skuffplate_2x2, skilleplate_2x1, skilleplate_1x2, skilleplate_2x2, maske, diffusor, lask, lask4, raaco_skinne, raaco_klips, raaco_klipsplate, elboks, elboks_lokk]
+del = "oversikt"; // [oversikt, vegg, modul, topp_modul, prove_modul, skuff, skuffplate, skillevegg, skilleplate, skuff_2x1, skuff_1x2, skuff_2x2, skuffplate_2x1, skuffplate_1x2, skuffplate_2x2, skilleplate_2x1, skilleplate_1x2, skilleplate_2x2, maske, diffusor, lask, lask4, raaco_skinne, raaco_klips, raaco_klipsplate, elboks, elboks_lokk]
 // Kolonne av moduler (0 = venstre) – modul, topp_modul, maske, diffusor
 modul_x = 0;
 // Etasje av moduler (0 = nederst) – modul, topp_modul
@@ -104,20 +112,34 @@ kolonner_side = 0;
 rader_side = 0;
 kolonner_topp = 0;
 rader_topp = 0;
-// Maks skuffer i bredden og rader i høyden per modul (mindre moduler = lettere, raskere og mindre skjevhet)
-modul_kolonner_maks = 3;
-modul_rader_maks = 3;
+// Maks skuffer i bredden og rader i høyden per modul. 0 = så store som printeren tillater (færre skjøter).
+// Modulene er alltid hele grupper fra skuffoppsettet under, så en stor eller bred skuff deles aldri.
+modul_kolonner_maks = 0;
+modul_rader_maks = 0;
+// Skuffoppsettet: grupper på maks så mange kolonner/rader bestemmer hvor store og brede skuffer står
+// (som Skjold Lab-malen «Verksted-hylla»). Ikke endre hvis skapet er lagt inn i Skjold Lab med malen.
+oppsett_kolonner = 3;
+oppsett_rader = 3;
 // Rammedybde (0 = auto: hylla eller dybde_maks, det minste)
 lv_dybde = 0;
 // Maks rammedybde. 165 gir skuff 156 mm (164 med grep, som Raaco). 0 = byggehoyde - 10 (240 mm, ca. 1,5 x filament i rammene)
 dybde_maks = 165;
-// Sideramme. To moduler inntil hverandre gir 2 x vegg_t, som er det samme som styrekanten på skinnene mellom kolonnene.
-vegg_t = 1.6;
+// Sideramme (2,0 = 4–5 perimetre à 0,42). To moduler inntil hverandre gir 2 x vegg_t, som er det samme som styrekanten på skinnene mellom kolonnene.
+vegg_t = 2.0;
 // Gulvnivå: overkant skinner og frontlist ligger hylle_t over raden
 hylle_t = 2.0;
-tak_t = 1.2;
-// Ryggrammen (kryss og lister bak)
+tak_t = 1.6;
+// Ryggrammen (kryss og lister bak). Samme tykkelse som resten av rammen, så alt krymper likt.
 bakvegg = 2.0;
+// Hel ryggplate under krysset (0 = åpen rygg). Av som standard: en massiv plate på printsiden krymper mer enn de
+// åpne rammene over og bøyer modulen (det var det som gjorde K1C-printen skjev). Stivheten kommer fra taket i hver rad.
+rygg_t = 0;
+// Tak over skuffene i hele dybden (stivhet, og bærer LED-kanalen i printen). Vinduer i taket sparer filament
+tak_hel = true;
+tak_vindu = true;
+// «Museører»: tynne skiver i hjørnene av ryggen mot hjørneløft (brekkes av etter print). 0 = ingen
+ore_d = 12;
+ore_h = 0.4;
 // Rom bak skuffene til skrueboss, bolter og mutter
 bak_rom = 7;
 
@@ -130,27 +152,32 @@ skinne_h = 3;
 midt_b = 8;
 bro_maks = 55;
 // Frontlist (gulvet foran, lukker LED-kanalen under) og LED-veggen i kanalen
-list_t = 1.2;
-led_vegg_t = 1.2;
-// Bakstopp: høyde over skinna
+list_t = 1.6;
+led_vegg_t = 1.6;
+// Bakstopp: høyde over skinna og bredde (én kort kile midt bak hver skuff)
 bakstopp_h = 4;
+bakstopp_b = 16;
 // Skråstag foran mellom kolonnene (fra skinna opp til taket): tykkelse (= styrekanten, 2 x vegg_t) og bredde i eget plan
-stolpe_t = 3.2;
+stolpe_t = 4.0;
 stolpe_b = 6;
 // Ryggkryss og lister: bredde
-stag_b = 9;
+stag_b = 7;
 // Minste materiale foran vinduene i siderammene
 vindu_kant = 6;
 // Vinkelen på taket over vinduene i siderammene, fra vannrett i printen. 45 er minimum uten support; 60 printer sikrere.
 vindu_vinkel = 60;
-// Stivere ramme: vinduene i siderammene deles av stag langs dybden, og tverrstag binder skinnene sammen på samme dybder
+// Stivere ramme: vinduene i siderammene deles av stag langs dybden
 vindu_stag_n = 2;
 vindu_stag_b = 8;
-tverrstag_b = 3;
+// Gulvet: skråstag i 45° (sikksakk) mellom skinnene binder dem sammen og bærer frontlista i printen.
+// (Rette tverrstag ble broer på 34 mm i printen.) Bredde og hvor langt under skinnetoppen de ligger
+tverrstag_b = 4;
+tverrstag_senk = 0.5;
 
 /* [Skuff] */
-skuff_vegg = 1.2;
-skuff_bunn = 1.0;
+// 1,6 = 4 perimetre à 0,4 (1,2 ga tynne, myke skuffer)
+skuff_vegg = 1.6;
+skuff_bunn = 1.2;
 skuff_front = 1.6;
 // Avrundet grep foran (hult skall): hvor langt det stikker ut, bredde, høyde og gods
 grep_ut = 8;
@@ -216,13 +243,18 @@ kabel_antall = 2;
 usb_luke = [14, 9, 40, 16];
 
 /* [Printer og toleranser] */
+// k2 = Creality K2 (vanlig, 260 x 260 x 260 mm), k1c = Creality K1C (220 x 220 x 250 mm), egen = byggeplate/byggehoyde under
+printer = "k2"; // [k2, k1c, egen]
 byggeplate = 256;
-plate_margin = 10;
 byggehoyde = 250;
-toleranse = 0.4;
+plate_margin = 10;
+// Luft mellom delene som glir (PETG: 0,2–0,3)
+toleranse = 0.3;
 bolt_hull = 3.4;
-skrue_kjerne = 2.6;
-lask_t = 3;
+skrue_kjerne = 2.5;
+// Skrueboss bak for laskene (diameter)
+boss_d = 9;
+lask_t = 4;
 
 /* [Skjult] */
 e = 0.01;
@@ -232,8 +264,12 @@ $fn = 40;
 // Avledede mål
 // ---------------------------------------------------------------------
 hel = variant == "hele_hylla";
-plass = byggeplate - plate_margin;                       // 246
-dmaks = dybde_maks > 0 ? dybde_maks : byggehoyde - 10;    // 165
+bp = printer == "k2" ? 260 : printer == "k1c" ? 220 : byggeplate;     // byggeplaten (kvadratisk)
+bh = printer == "k2" ? 260 : printer == "k1c" ? 250 : byggehoyde;     // byggehøyden
+plass = bp - plate_margin;                                // 250 (skuffplater o.l.)
+ore_ut = ore_d > 0 ? ore_d / 2 : 0;                       // museørene stikker ut fra hjørnene
+plass_modul = bp - 2 * ore_ut - 4;                        // 244 (modul + museører + 2 mm luft)
+dmaks = dybde_maks > 0 ? dybde_maks : bh - 10;            // 165
 pled = 1000 / led_per_m;                                  // 16,667
 P = led_per_skuff * pled;                                 // 50 (skuffavstand)
 kh = kanal_h > 0 ? kanal_h : led_bredde + 3;              // 13
@@ -266,14 +302,26 @@ zT_rel = Pr + hylle_t - list_t;                           // 58,8 underkant fron
 kanal_fri = zT_rel - zt_rel;                              // 12,6 fri høyde i kanalen
 tak_d_topp = led_bak + 2.7 + kanal_fri;                   // 28,4 taket i øverste rad (bærer skråstaget)
 innsats_h = kanal_fri - toleranse;                        // maske/diffusor
+tak_vindu_y = led_bak + 1.7 + kanal_fri + 4;              // 31 forkant av vinduene i taket (bak skråplata)
+tak_ramme = max(vegg_t, stolpe_t / 2) + 4;                // 6 materiale langs skinnene i taket
+// Skruebosser bak for laskene: i hjørnene, og midt på brede moduler
+function lask_x(W) = W >= 120 ? [8, W / 2, W - 8] : [8, W - 8];
 vb = vindu_b > 0 ? vindu_b : min(14, P - 8);
 led_odde = led_per_skuff % 2 == 1;
 led_offset = led_odde ? pled / 2 : pled;                  // første LED fra venstre kant
 function led_antall(K) = led_odde ? K * led_per_skuff : K * led_per_skuff - 1;
 function n_midt(s) = max(0, ceil((s - 2 * flens_b) / bro_maks) - 1);
 
-kpm_maks = max(1, min(modul_kolonner_maks, floor(plass / P)));
-rpm_maks = max(1, min(modul_rader_maks, floor((plass - hylle_t - ribbe_h) / Pr)));
+kpm_plass = floor(plass_modul / P);                          // K2: 4
+rpm_plass = floor((plass_modul - hylle_t - ribbe_h) / Pr);   // K2: 4
+kpm_maks = max(1, modul_kolonner_maks > 0 ? min(modul_kolonner_maks, kpm_plass) : kpm_plass);
+rpm_maks = max(1, modul_rader_maks > 0 ? min(modul_rader_maks, rpm_plass) : rpm_plass);
+// Slå sammen hele grupper (lengder v) fra venstre/nedenfra så lenge summen er <= m: [[første gruppe, antall grupper], ...]
+function grupper(v, m, i = 0, s = 0, acc = 0) =
+    i >= len(v) ? [[s, i - s]] :
+    acc > 0 && acc + v[i] > m ? concat([[s, i - s]], grupper(v, m, i + 1, i, v[i])) :
+    grupper(v, m, i + 1, s, acc + v[i]);
+function sum_fra(v, a, n) = n <= 0 ? 0 : v[a] + sum_fra(v, a + 1, n - 1);
 function deling(n, m, i) = floor(n / m) + (i < n % m ? 1 : 0);
 function sum_deling(n, m, i) = i <= 0 ? 0 : deling(n, m, i - 1) + sum_deling(n, m, i - 1);
 
@@ -286,43 +334,60 @@ h_U = rader_hele > 0 ? rader_hele : floor((h_Hav - hylle_t) / Pr);   // 13
 h_W = h_K * P;                                            // 550
 h_H = h_U * Pr + hylle_t;                                 // 756
 h_x0 = (hylle_bredde - h_W) / 2;                          // 5
-h_ny = max(1, ceil(h_U / rpm_maks));                      // 5 etasjer (3/3/3/2/2 rader nedenfra)
+// Skuffoppsettet deler hylla i grupper på maks oppsett_rader rader og oppsett_kolonner kolonner
+// (5 oppsett-etasjer 3/3/3/2/2 nedenfra, kolonnegrupper 4/3/2/2). Modulene er hele grupper slått sammen
+// så langt printeren rekker (K2: etasjer 3/3/3/4 og kolonner 4/3/4 = 12 moduler; K1C: 3/3/3/2/2 og 4/3/4 = 15).
+l_ny = max(1, ceil(h_U / oppsett_rader));                 // 5 oppsett-etasjer
 // Store skuffer: egen modulkolonne til venstre (vk skuffkolonner, vk/2 doble skuffer side om side).
-// I hver etasje står de store (2 rader høye) nederst og brede/vanlige over. Resten av hylla er vanlige skuffer.
+// I hver oppsett-etasje står de store (2 rader høye) nederst og brede/vanlige over. Resten av hylla er vanlige skuffer.
 vk_on = hel && venstre_kolonner >= 2 && store_skuffer + brede_skuffer > 0;
 vk = vk_on ? 2 * floor(venstre_kolonner / 2) : 0;          // 4
 halv = max(1, vk / 2);                                    // 2 doble skuffer side om side
-nxr = max(1, ceil((h_K - vk) / kpm_maks));                // 3 (3/2/2)
-kw = vk_on ? concat([vk], [for (i = [0 : nxr - 1]) deling(h_K - vk, nxr, i)]) : [for (i = [0 : max(1, ceil(h_K / kpm_maks)) - 1]) deling(h_K, max(1, ceil(h_K / kpm_maks)), i)];
-h_nx = len(kw);                                           // 4 (4/3/2/2)
+l_nxr = max(1, ceil((h_K - vk) / oppsett_kolonner));      // 3 (3/2/2)
+l_nx0 = max(1, ceil(h_K / oppsett_kolonner));
+l_kw = vk_on ? concat([vk], [for (i = [0 : l_nxr - 1]) deling(h_K - vk, l_nxr, i)]) : [for (i = [0 : l_nx0 - 1]) deling(h_K, l_nx0, i)];
+function lkw_for(i) = i <= 0 ? 0 : lkw_for(i - 1) + l_kw[i - 1];
+function le_u(j) = deling(h_U, l_ny, j);
+function le_s(j) = sum_deling(h_U, l_ny, j);
+l_eu = [for (j = [0 : l_ny - 1]) le_u(j)];
+// Modulene: [første oppsett-gruppe, antall grupper] for etasjer (nedenfra) og kolonner (fra venstre)
+rg = grupper(l_eu, rpm_maks);
+cg = vk_on ? concat([[0, 1]], [for (g = grupper([for (i = [1 : len(l_kw) - 1]) l_kw[i]], kpm_maks)) [g[0] + 1, g[1]]])
+           : grupper(l_kw, kpm_maks);
+h_ny = len(rg);                                           // K2: 4 etasjer (3/3/3/4 rader nedenfra)
+kw = [for (g = cg) sum_fra(l_kw, g[0], g[1])];            // K2: 4/3/4
+h_nx = len(kw);
 function kw_for(i) = i <= 0 ? 0 : kw_for(i - 1) + kw[i - 1];
-function et_u(j) = deling(h_U, h_ny, j);
-function et_s(j) = sum_deling(h_U, h_ny, j);
-// Venstre kolonne: store rader (2 høye) fylles nedenfra, så brede rader, så vanlige
-function cap_b(j) = floor(et_u(j) / 2);
+function et_u(j) = sum_fra(l_eu, rg[j][0], rg[j][1]);
+function et_s(j) = le_s(rg[j][0]);
+// Venstre kolonne: store rader (2 høye) fylles nedenfra, så brede rader, så vanlige (per oppsett-etasje j)
+function cap_b(j) = floor(le_u(j) / 2);
 function cap_b_for(j) = j <= 0 ? 0 : cap_b_for(j - 1) + cap_b(j - 1);
-NB = vk_on ? min(cap_b_for(h_ny), ceil(max(0, store_skuffer) / halv)) : 0;   // 5 store rader
+NB = vk_on ? min(cap_b_for(l_ny), ceil(max(0, store_skuffer) / halv)) : 0;   // 5 store rader
 function nb(j) = max(0, min(cap_b(j), NB - cap_b_for(j)));
-function f1_for(j) = j <= 0 ? 0 : f1_for(j - 1) + et_u(j - 1) - 2 * nb(j - 1);
-NWL = vk_on ? min(f1_for(h_ny), ceil(max(0, brede_skuffer) / halv)) : 0;       // 3 brede rader
+function f1_for(j) = j <= 0 ? 0 : f1_for(j - 1) + le_u(j - 1) - 2 * nb(j - 1);
+NWL = vk_on ? min(f1_for(l_ny), ceil(max(0, brede_skuffer) / halv)) : 0;       // 3 brede rader
 mg_full = [for (p = [0 : 1 : halv - 1]) 2 * p + 1];
-function venstre_rader(j) = concat(
+function venstre_rader_l(j) = concat(
     [for (b = [0 : 1 : nb(j) - 1]) [2 * b, 2, mg_full]],
-    [for (t = [0 : 1 : et_u(j) - 2 * nb(j) - 1]) [2 * nb(j) + t, 1, f1_for(j) + t < NWL ? mg_full : []]]);
-// Brede skuffer som ikke fikk plass til venstre: rader øverst i resten av hylla, fylt fra venstre
+    [for (t = [0 : 1 : le_u(j) - 2 * nb(j) - 1]) [2 * nb(j) + t, 1, f1_for(j) + t < NWL ? mg_full : []]]);
+// Venstre kolonne i modul-etasje p: oppsett-etasjene i den, med rader regnet fra bunnen av modulen
+function venstre_rader(p) = [for (j = [rg[p][0] : rg[p][0] + rg[p][1] - 1]) for (r = venstre_rader_l(j)) [r[0] + le_s(j) - et_s(p), r[1], r[2]]];
+// Brede skuffer som ikke fikk plass til venstre: rader øverst i resten av hylla, fylt fra venstre (per oppsett-kolonnegruppe i)
 i0r = vk_on ? 1 : 0;
-par_r = sum_liste([for (i = [i0r : h_nx - 1]) floor(kw[i] / 2)]);
+par_r = sum_liste([for (i = [i0r : len(l_kw) - 1]) floor(l_kw[i] / 2)]);
 n_br_r = hel ? min(par_r * h_U, max(0, brede_skuffer - NWL * halv)) : 0;
-function par_for_r(i) = i <= i0r ? 0 : par_for_r(i - 1) + floor(kw[i - 1] / 2);
-function brede_h(u, i) = let(q = h_U - 1 - u, n = n_br_r - q * par_r) max(0, min(floor(kw[i] / 2), n - par_for_r(i)));
+function par_for_r(i) = i <= i0r ? 0 : par_for_r(i - 1) + floor(l_kw[i - 1] / 2);
+function brede_h(u, i) = let(q = h_U - 1 - u, n = n_br_r - q * par_r) max(0, min(floor(l_kw[i] / 2), n - par_for_r(i)));
 // Radene i modul (i, j) nedenfra: [enhet fra bunnen av modulen, høyde i rader, lokale skjøter uten T-skinne]
 function h_rader(i, j) = vk_on && i == 0 ? venstre_rader(j) :
-    [for (t = [0 : et_u(j) - 1]) [t, 1, [for (p = [0 : 1 : brede_h(et_s(j) + t, i) - 1]) 2 * p + 1]]];
+    [for (t = [0 : et_u(j) - 1]) [t, 1, [for (il = [cg[i][0] : cg[i][0] + cg[i][1] - 1]) for (p = [0 : 1 : brede_h(et_s(j) + t, il) - 1])
+        lkw_for(il) - kw_for(i) + 2 * p + 1]]];
 n22 = NB * halv;
 n21 = NWL * halv + n_br_r;
 n12 = 0;
 // Rader (nedenfra) der venstre kolonne ikke har LED-kanal (midt i en stor skuff)
-blinde = vk_on ? [for (j = [0 : h_ny - 1]) for (b = [0 : 1 : nb(j) - 1]) et_s(j) + 2 * b] : [];
+blinde = vk_on ? [for (j = [0 : l_ny - 1]) for (b = [0 : 1 : nb(j) - 1]) le_s(j) + 2 * b] : [];
 
 // Rundt Raaco: plassering
 rx0 = raaco_side == "venstre" ? 0 : hylle_bredde - raaco_bredde;
@@ -357,7 +422,7 @@ m_ny = hel ? h_ny : s_ny;
 function mod_k(top, i) = top ? deling(t_K, t_nx, i) : hel ? kw[i] : deling(m_K, m_nx, i);
 function mod_x(top, i) = (top ? sum_deling(t_K, t_nx, i) : hel ? kw_for(i) : sum_deling(m_K, m_nx, i)) * P;
 // Etasje j: [første rad nedenfra, antall rader] (i enkeltrader)
-function mod_rows(top, j) = top ? [sum_deling(t_R, t_ny, j), deling(t_R, t_ny, j)] : [sum_deling(m_R, m_ny, j), deling(m_R, m_ny, j)];
+function mod_rows(top, j) = top ? [sum_deling(t_R, t_ny, j), deling(t_R, t_ny, j)] : hel ? [et_s(j), et_u(j)] : [sum_deling(m_R, m_ny, j), deling(m_R, m_ny, j)];
 function mod_rader(top, i, j) = !top && hel ? h_rader(i, j) : [for (t = [0 : mod_rows(top, j)[1] - 1]) [t, 1, []]];
 function har(v, x) = len([for (a = v) if (a == x) 1]) > 0;
 function bredder(k, mg) = [for (c = [0 : k - 1]) if (!har(mg, c)) (har(mg, c + 1) ? 2 : 1)];
@@ -389,16 +454,19 @@ assert(skuff_b >= 25, str("Skuffene blir bare ", skuff_b, " mm brede. Sett led_p
 assert(skuff_h >= 20, str("Skuffene blir bare ", skuff_h, " mm høye. Øk rad_hoyde."));
 assert(kanal_fri >= led_bredde + 0.4, str("LED-kanalen (", kanal_fri, " mm fri høyde) er for lav for en ", led_bredde, " mm stripe. Øk kanal_h."));
 assert(flens_t <= hylle_t && list_t <= hylle_t, "flens_t og list_t kan ikke være tykkere enn hylle_t.");
-assert(D <= byggehoyde, str("Rammene printes liggende på ryggen, så dybden (", D, " mm) må være <= byggehoyde (", byggehoyde, " mm)."));
+assert(printer == "k2" || printer == "k1c" || printer == "egen", "printer må være \"k2\", \"k1c\" eller \"egen\".");
+assert(D <= bh, str("Rammene printes liggende på ryggen, så dybden (", D, " mm) må være <= byggehøyden (", bh, " mm)."));
 assert(skuff_d + grep_ut <= plass, "Skuffen får ikke plass på byggeplaten. Sett lv_dybde lavere.");
 assert(skuff_d >= 60, "Skuffene blir for korte. Sjekk lv_dybde og bak_rom.");
 assert(bak_rom >= 6, "bak_rom må være minst 6 mm (skrueboss bak skuffene).");
 assert(D - bakvegg - bak_rom - 1 > tak_d_topp + 2 + 30, "Rammen er for grunn til vinduene i siderammene. Øk lv_dybde/dybde_maks.");
 assert(rpm_maks >= 1, "Radavstanden er større enn byggeplaten.");
-assert(rpm_maks * Pr + hylle_t <= plass && kpm_maks * P <= plass, "Modulene blir større enn byggeplaten. Sett modul_kolonner_maks/modul_rader_maks lavere.");
+assert(rpm_maks * Pr + hylle_t <= plass_modul && kpm_maks * P <= plass_modul, "Modulene blir større enn byggeplaten. Sett modul_kolonner_maks/modul_rader_maks lavere.");
+assert(!hel || max(kw) <= kpm_maks, str("En kolonnegruppe i skuffoppsettet (", max(l_kw), " skuffer) er bredere enn printeren tillater (", kpm_maks, "). Sett oppsett_kolonner/venstre_kolonner lavere."));
+assert(!hel || max(l_eu) <= rpm_maks, str("En etasje i skuffoppsettet (", max(l_eu), " rader) er høyere enn printeren tillater (", rpm_maks, "). Sett oppsett_rader lavere."));
 assert(!hel || h_K >= 1, str("For lite plass i hylla (", h_Wav, " mm) til én skuff på ", P, " mm."));
 assert(!hel || h_U >= 1, "Hylla er for lav til én rad.");
-assert(!vk_on || vk * P <= plass, str("Venstre kolonne (", vk * P, " mm) er bredere enn byggeplaten. Sett venstre_kolonner lavere."));
+assert(!vk_on || vk * P <= plass_modul, str("Venstre kolonne (", vk * P, " mm) er bredere enn byggeplaten. Sett venstre_kolonner lavere."));
 assert(!vk_on || vk < h_K, "venstre_kolonner må være mindre enn antall kolonner.");
 assert(!vk_on || rpm_maks >= 2 || NB == 0, "Store skuffer er høyere enn modul_rader_maks tillater.");
 assert(!akryl || skuff_h >= ak_zw + 8, "Skuffene er for lave til akrylvindu over grepet. Sett akryl = false eller øk rad_hoyde.");
@@ -414,7 +482,7 @@ assert(hel || !lag_topp || t_H <= t_Hav, str("Toppveggen (", t_H, " mm) er for h
 assert(hel || rs_h <= r_spalte - 2 * raaco_luft,
        str("Raaco-skinna (", rs_h, " mm) får ikke plass i spalten (", r_spalte, " mm) mellom radene. Mål raaco_spalte. ",
            "Er spalten mindre enn ", rs_h + 2 * raaco_luft, " mm, limer du stripa rett på rammen i stedet (se README)."));
-assert((rs_l + rs_b) / sqrt(2) <= plass, "Raaco-skinna får ikke plass diagonalt på byggeplaten.");
+assert(hel || (rs_l + rs_b) / sqrt(2) <= plass, "Raaco-skinna får ikke plass diagonalt på byggeplaten (K1C er for liten – bruk K2).");
 
 // ---------------------------------------------------------------------
 // Oversikt i konsollen
@@ -428,7 +496,8 @@ echo(str("SKJOLDLAB-LED: skuff ", skuff_b, " x ", skuff_d, " x ", skuff_h, " mm 
 if (hel) {
     echo(str("SKJOLDLAB-LED: hele hylla ", h_U, " rader x ", h_K, " kolonner", vk_on ? str(", store skuffer i de ", vk, " kolonnene til venstre") : "",
              ", ", h_W, " x ", D, " x ", h_H, " mm, x = ", h_x0));
-    echo(str("SKJOLDLAB-LED: hele moduler ", h_nx, " x ", h_ny, " kolonner ", kw, " rader per etasje ", [for (j = [0 : h_ny - 1]) et_u(j)]));
+    echo(str("SKJOLDLAB-LED: printer ", printer, " (", bp, " x ", bp, " x ", bh, " mm), hele moduler ", h_nx, " x ", h_ny, " kolonner ", kw, " rader per etasje ", [for (j = [0 : h_ny - 1]) et_u(j)],
+             " (skuffoppsett ", l_kw, " / ", l_eu, ")"));
 }
 if (!hel && lag_side) {
     echo(str("SKJOLDLAB-LED: sidevegg ", s_R, " rader x ", s_K, " kolonner = ", s_R * s_K, " skuffer, ", s_W, " x ", D, " x ", s_H, " mm, x = ", s_x0));
@@ -519,12 +588,17 @@ if (akryl) {
     echo(str("SKJOLDLAB-AKRYL: tykkelse=", akryl_t, " areal_cm2=",
              round(sum_liste([for (t = concat([["1x1", 1, 1, n11]], TYPER)) t[3] * akryl_b(t[1]) * akryl_h(t[2])]) / 100)));
 }
-n_lask = sum_liste([for (s = seksjoner) 2 * (s[5] - 1)]);
+// Lask (2 hull) i ytterkantene og midt på brede moduler mellom etasjene, lask4 der fire moduler møtes
+n_lask = sum_liste([for (s = seksjoner) let(top = s[0] == "topp")
+    (s[5] - 1) * (2 + sum_liste([for (i = [0 : s[4] - 1]) len(lask_x(mod_k(top, i) * P)) - 2]))]);
 n_lask4 = sum_liste([for (s = seksjoner) (s[4] - 1) * (s[5] - 1)]);
 module del_linje(navn, d, antall, gruppe, ekstra = "") {
     echo(str("SKJOLDLAB-DEL: navn=", navn, " del=", d, " antall=", antall, " gruppe=", gruppe, ekstra));
 }
 del_linje("skuff", "skuff", 1, "prove");
+// Prøvemodul: 1 skuff bred og 1 rad høy, med alle detaljene (skinner, tak, LED-kanal, bolter og lask-bosser).
+// Print 2 og skru dem sammen side om side: da prøver du skuffen, LED-stripa og skjøten før du printer resten.
+del_linje("prove_modul", "prove_modul", 2, "prove");
 del_linje("skillevegg", "skillevegg", 1, "prove");
 del_linje("skuffplate", "skuffplate", ceil(max(0, n11 - 1) / skp_n), "skuffer", str(" per_plate=", skp_n));
 del_linje("skilleplate", "skilleplate", ceil(n11 / skl_n), "skuffer", str(" per_plate=", skl_n));
@@ -699,6 +773,30 @@ module lv_skinner(W, k, z0, mg = []) {
     }
 }
 
+// Mellomrommene mellom skinnene i en rad: [[xa, xb], ...] (innerkant flens til innerkant flens)
+function gulv_rom(W, k, mg) = [for (c = [0 : k - 1]) if (!har(mg, c)) let(
+        Sx = (har(mg, c + 1) ? 2 : 1) * P - 2 * vegg_t, x0 = c * P + vegg_t + flens_b, nm = n_midt(Sx),
+        st = [for (i = [1 : 1 : nm]) x0 + i * (Sx - 2 * flens_b) / (nm + 1)],
+        kanter = concat([x0], [for (m = st) each [m - midt_b / 2, m + midt_b / 2]], [x0 + Sx - 2 * flens_b]))
+    for (q = [0 : 2 : len(kanter) - 1]) [kanter[q], kanter[q + 1]]];
+// Sikksakk i 45° i hvert mellomrom: først en V med spissen inn i frontlista (bærer bakkanten, så det frie spennet blir
+// ca. en tredjedel av rommet), så skrått fram og tilbake til bakstoppen
+module lv_gulvstag(W, k, z0, mg, ys) {
+    zf = z0 + hylle_t - flens_t;
+    ztopp = z0 + hylle_t - tverrstag_senk;
+    b = tverrstag_b;
+    for (rom = gulv_rom(W, k, mg)) let(xa = rom[0] - e, xb = rom[1] + e, g = xb - xa, xm = (xa + xb) / 2, inn = g / 6,
+                                       y0 = fl_d - b - inn, n = max(0, floor((ys - y0 - g / 2 - b) / g))) {
+        // V under frontlista (i høyde med lista, så den ikke stikker ned i LED-kanalen under)
+        translate([0, 0, z0 + hylle_t - list_t]) linear_extrude(ztopp - (z0 + hylle_t - list_t))
+            polygon([[xa, y0 + g / 2], [xm, y0], [xb, y0 + g / 2], [xb, y0 + g / 2 + b], [xm, y0 + b], [xa, y0 + g / 2 + b]]);
+        // Sikksakk bakover
+        translate([0, 0, zf]) linear_extrude(ztopp - zf)
+            for (q = [0 : 1 : n - 1]) let(ya = y0 + g / 2 + q * g, fra = q % 2 == 0 ? xa : xb, til = q % 2 == 0 ? xb : xa)
+                polygon([[fra, ya], [til, ya + g], [til, ya + g + b], [fra, ya + b]]);
+    }
+}
+
 module lv_rygg(W, Hm, bx, bz) {
     b = stag_b;
     translate([0, D - bakvegg, 0]) {
@@ -708,8 +806,10 @@ module lv_rygg(W, Hm, bx, bz) {
             translate([s == 0 ? 0 : W - b, 0, 0]) cube([b, bakvegg, b]);
             translate([s == 0 ? W - b : 0, 0, Hm - b]) cube([b, bakvegg, b]);
         }
+        // Ryggplate (flat første flate i printen, skjærvegg)
+        if (rygg_t > 0) translate([0, bakvegg - rygg_t, 0]) cube([W, rygg_t, Hm]);
         // Puter rundt skruebossene
-        for (x = bx, z = bz) translate([x - 7, 0, z - 7]) cube([14, bakvegg, 14]);
+        for (x = bx, z = bz) translate([x - boss_d / 2 - 2.5, 0, z - boss_d / 2 - 2.5]) cube([boss_d + 5, bakvegg, boss_d + 5]);
     }
 }
 
@@ -721,7 +821,7 @@ module lv_modul(k, n, bunn, topp, vs, hs, rf = [], mg = []) {
     W = k * P;
     Hr = zsum(rfx, n);
     Hm = Hr + (topp ? hylle_t : 0);
-    bx = [8, W - 8];
+    bx = lask_x(W);
     bz = [8, Hr - 8];
     ys = skuff_d + 0.3;                    // bakstopp
     y1 = D - bakvegg - bak_rom - 1;        // bakkant av vinduene
@@ -741,25 +841,31 @@ module lv_modul(k, n, bunn, topp, vs, hs, rf = [], mg = []) {
                 zr = z0 + hylle_t;
                 Ls = zt - zr;
                 lv_skinner(W, k, z0, mgx[r]);
-                // Tverrstag i gulvet på samme dybder som stagene i siderammene: binder skinnene sammen (i flukt med flensen)
-                for (y = stag_y(y1)) translate([vegg_t - e, y - tverrstag_b / 2, z0 + hylle_t - flens_t]) cube([W - 2 * vegg_t + 2 * e, tverrstag_b, flens_t]);
+                // Gulvet: sikksakk i 45° mellom skinnene (binder dem sammen og bærer frontlista – ingen broer i printen)
+                lv_gulvstag(W, k, z0, mgx[r], ys);
                 // Frontlist (gulvet foran). I nederste rad i en modul griper ribbene ned i kanalen i modulen under og låser fronten.
                 translate([0, 0, z0 + hylle_t - list_t]) cube([W, fl_d, list_t]);
                 if (!(bunn && r == 0)) langs_x(W) for (ya = [0, spor_bak]) ribbe_ned2d(ya, z0 + hylle_t - list_t);
-                // Bakstopp: kile med loddrett stoppflate foran og skrå bakside helt ned til ryggen (57°),
-                // så den står på printplata i stedet for å være en bro mellom skinnene
-                translate([vegg_t - e, 0, 0]) langs_x(W - 2 * vegg_t + 2 * e)
-                    polygon([[ys, z0 + hylle_t - flens_t], [ys, z0 + hylle_t + bakstopp_h], [D, z0 + hylle_t - flens_t]]);
-                // Tak over skuffåpningen foran, stoppkant (45° foran og bak) og ribber for masken
-                translate([0, 0, zc]) cube([W, td, tak_t]);
+                // Bakstopp: kile med loddrett stoppflate foran og skrå bakside helt ned til ryggen (57°), så den står på
+                // printplata. Én kort kile midt i hver skuff (ikke ett massivt bånd over hele bredden: et langt, massivt
+                // bånd nederst i printen krymper mer enn de tynne rammene over og drar modulen skjev).
+                for (rom = gulv_rom(W, k, mgx[r])) let(xa = rom[0], xb = rom[1], kb = min(bakstopp_b, xb - xa))
+                    translate([(xa + xb - kb) / 2, 0, 0]) langs_x(kb)
+                        polygon([[ys, z0 + hylle_t - flens_t], [ys, z0 + hylle_t + bakstopp_h], [D, z0 + hylle_t - flens_t]]);
+                // Tak over skuffåpningen foran, stoppkant (45° foran og bak) og ribber for masken.
+                // Med tak_hel går taket helt bak til ryggen: det står på ryggplata i printen og bærer LED-kanalen.
+                translate([0, 0, zc]) cube([W, tak_hel ? D - e : td, tak_t]);
                 langs_x(W) {
                     polygon([[0, zc + e], [stopp_h, zc - stopp_h], [stopp_h + 1.5, zc - stopp_h], [2 * stopp_h + 1.5, zc + e]]);
                     for (ya = [0, spor_bak]) ribbe_opp2d(ya, zt);
                 }
                 // LED-veggen i kanalen: stripa limes på forsiden
                 translate([0, kanal_d, zt - e]) cube([W, led_vegg_t, zT - zt + 2 * e]);
-                // Øverste rad: skråstag 45° bak LED-veggen ned til det forlengede taket
-                if (sist) langs_x(W) polygon([[led_bak - e, zT], [led_bak + 1.7, zT], [led_bak + 1.7 + (zT - zt), zt - e], [led_bak - e + (zT - zt), zt - e]]);
+                // Skråplate 45° bak LED-veggen ned til taket (alle rader med tak_hel, ellers bare øverste rad):
+                // LED-veggen og frontlista i raden over står da på noe i printen i stedet for å henge 12 mm ut
+                // (den går 0,5 mm opp i frontlista over, så de henger sammen i printen)
+                zs = zT + (sist && !topp ? 0 : 0.5);
+                if (sist || tak_hel) langs_x(W) polygon([[led_bak - e, zs], [led_bak + 1.7, zs], [led_bak + 1.7 + (zs - zt), zt - e], [led_bak - e + (zs - zt), zt - e]]);
                 // Skråstag 45° foran mellom kolonnene, fra T-skinna opp til bakkanten av taket
                 if (k > 1) for (c = [1 : k - 1]) if (!har(mgx[r], c)) translate([c * P - stolpe_t / 2, 0, 0]) langs_x(stolpe_t)
                     polygon([[td - 1, zt], [td - 1 + stolpe_b, zt], [td - 1 + stolpe_b + Ls, zr - e], [td - 1 + Ls, zr - e]]);
@@ -776,7 +882,7 @@ module lv_modul(k, n, bunn, topp, vs, hs, rf = [], mg = []) {
             // Åpen rygg: lister + kryss
             lv_rygg(W, Hm, bx, bz);
             // Skrueboss bak for lasker
-            for (x = bx, z = bz) translate([x, D - bakvegg + e, z]) rotate([90, 0, 0]) cylinder(d = 7, h = bak_rom - 1);
+            for (x = bx, z = bz) translate([x, D - bakvegg + e, z]) rotate([90, 0, 0]) cylinder(d = boss_d, h = bak_rom - 1);
         }
         for (r = [0 : n - 1]) {
             f = rfx[r];
@@ -790,9 +896,19 @@ module lv_modul(k, n, bunn, topp, vs, hs, rf = [], mg = []) {
             zm = z0 + hylle_t + (zc - z0 - hylle_t) / 2;
             // Vinduer i siderammene: ett stort bak frontlista og taket, og ett i skuffhøyden helt fram.
             // I en dobbel rad deles de i to med en tverrligger midt på.
+            // Med tak_hel er siden over taket hel (der sitter bolten foran, og taket og skråplata fester seg).
             for (x = [-e, W - vegg_t - e]) translate([x, 0, 0]) langs_x(vegg_t + 2 * e)
                 for (b = (f == 1 ? [[za, z0 + f * Pr - 2, zc - 2]] : [[za, zm - 1.5, zm - 1.5], [zm + 1.5, z0 + f * Pr - 2, zc - 2]]))
-                    vinduer2d(vindu_kant, td + 2, y1, b[0], b[2], b[1]);
+                    vinduer2d(vindu_kant, tak_hel ? vindu_kant : td + 2, y1, b[0], b[2], tak_hel ? b[2] : b[1]);
+            // Vinduer i taket: ett per skuffkolonne, spiss foran (vindu_vinkel) og flat bak, utenfor skinnene og skråstagene
+            if (tak_hel && tak_vindu) for (c = [0 : k - 1]) let(xa = c * P + tak_ramme, xb = (c + 1) * P - tak_ramme, ya = tak_vindu_y, yb = ys - 4,
+                                                             gh = (xb - xa) / 2 * tan(vindu_vinkel))
+                if (yb - ya > gh + 10) translate([0, 0, zc - e]) linear_extrude(tak_t + 2 * e)
+                    polygon([[xa, yb], [xa, ya + gh], [(xa + xb) / 2, ya], [xb, ya + gh], [xb, yb]]);
+            // Bolt foran mellom moduler side om side, over taket bak skråplata (bolten bak sitter i skuffhøyden)
+            zbf = (zt + z0 + f * Pr) / 2;
+            if (tak_hel && vs) translate([-e, tak_vindu_y, zbf]) draape_x(bolt_hull, vegg_t + 2 * e);
+            if (tak_hel && hs) translate([W - vegg_t - e, tak_vindu_y, zbf]) draape_x(bolt_hull, vegg_t + 2 * e);
             // Kanalen går gjennom siderammene: stripa, masken og ledningene går videre til neste modul
             for (x = [-e, W - vegg_t - e]) translate([x, -e, zt]) cube([vegg_t + 2 * e, kanal_d + e, zT - zt + e]);
             for (c = [0 : k - 1]) {
@@ -824,6 +940,12 @@ module topp_modul(i, j) { modul_ij(true, i, j); }
 // Print: liggende på ryggen (ryggen ned, fronten opp). Skinner, sider og stag står da loddrett,
 // og alle flater som vender ned er 45° eller korte broer mellom skinnene/stagene.
 module modul_print() { translate([0, 0, D]) rotate([-90, 0, 0]) children(); }
+// Ferdig for print: modulen på ryggen, med museører (ore_d) i hjørnene av ryggplata. W x Hm = modulens bredde og høyde.
+module modul_print_mo(W, Hm) {
+    modul_print() children();
+    if (ore_d > 0) for (x = [0, W], y = [0, Hm]) translate([x, y, 0]) cylinder(d = ore_d, h = ore_h);
+}
+function modul_hm(top, i, j) = let(ny = top ? t_ny : m_ny) sum_liste([for (rr = mod_rader(top, i, j)) rr[1]]) * Pr + (j == ny - 1 ? hylle_t : 0);
 
 module lv_maske(k) {
     W = k * P - 0.5;
@@ -842,8 +964,8 @@ function sek_k(i) = seksjon == "topp" ? mod_k(true, min(i, t_nx - 1)) : mod_k(fa
 // ---------------------------------------------------------------------
 module lv_lask(fire) {
     a = 16;
-    w = fire ? a + 10 : 10;
-    l = a + 10;
+    w = fire ? a + 12 : 12;
+    l = a + 12;
     difference() {
         translate([-w / 2, -l / 2, 0]) cube([w, l, lask_t]);
         for (x = fire ? [-a / 2, a / 2] : [0], y = [-a / 2, a / 2])
@@ -1080,8 +1202,11 @@ module vegg() { lv_seksjon(false); }
 // ---------------------------------------------------------------------
 if (del == "oversikt") oversikt();
 else if (del == "vegg") vegg();
-else if (del == "modul") { assert(lag_m, "lag_side er av."); modul_print() hoved_modul(min(modul_x, m_nx - 1), min(modul_y, m_ny - 1)); }
-else if (del == "topp_modul") { assert(lag_t, "Toppveggen finnes bare med variant = \"rundt_raaco\" og lag_topp = true."); modul_print() topp_modul(min(modul_x, t_nx - 1), min(modul_y, t_ny - 1)); }
+else if (del == "modul") { assert(lag_m, "lag_side er av."); let(i = min(modul_x, m_nx - 1), j = min(modul_y, m_ny - 1))
+    modul_print_mo(mod_k(false, i) * P, modul_hm(false, i, j)) hoved_modul(i, j); }
+else if (del == "topp_modul") { assert(lag_t, "Toppveggen finnes bare med variant = \"rundt_raaco\" og lag_topp = true."); let(i = min(modul_x, t_nx - 1), j = min(modul_y, t_ny - 1))
+    modul_print_mo(mod_k(true, i) * P, modul_hm(true, i, j)) topp_modul(i, j); }
+else if (del == "prove_modul") modul_print_mo(P, Pr + hylle_t) lv_modul(1, 1, true, true, true, true);
 else if (del == "skuff") skuff_print();
 else if (del == "skuffplate") skuffplate();
 else if (del == "skillevegg") lv_skillevegg();
