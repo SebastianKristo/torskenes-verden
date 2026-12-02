@@ -57,7 +57,7 @@
 // Hele hylla som ett skap med LED, eller LED-vegg rundt Raaco
 variant = "hele_hylla"; // [hele_hylla, rundt_raaco]
 // Hvilken del som vises/eksporteres
-del = "oversikt"; // [oversikt, vegg, modul, topp_modul, prove_modul, skuff, skuffplate, skillevegg, skilleplate, skuff_2x1, skuff_1x2, skuff_2x2, skuffplate_2x1, skuffplate_1x2, skuffplate_2x2, skilleplate_2x1, skilleplate_1x2, skilleplate_2x2, maske, diffusor, lask, lask4, raaco_skinne, raaco_klips, raaco_klipsplate, elboks, elboks_lokk]
+del = "oversikt"; // [oversikt, vegg, modul, topp_modul, prove_modul, prove_maske, prove_diffusor, skuff, skuffplate, skillevegg, skilleplate, skuff_2x1, skuff_1x2, skuff_2x2, skuffplate_2x1, skuffplate_1x2, skuffplate_2x2, skilleplate_2x1, skilleplate_1x2, skilleplate_2x2, maske, diffusor, lask, lask4, raaco_skinne, raaco_klips, raaco_klipsplate, elboks, elboks_lokk]
 // Kolonne av moduler (0 = venstre) – modul, topp_modul, maske, diffusor
 modul_x = 0;
 // Etasje av moduler (0 = nederst) – modul, topp_modul
@@ -175,8 +175,8 @@ tverrstag_b = 4;
 tverrstag_senk = 0.5;
 
 /* [Skuff] */
-// 1,6 = 4 perimetre à 0,4 (1,2 ga tynne, myke skuffer)
-skuff_vegg = 1.6;
+// 1,3 = 3 hele perimetre à 0,42 (1,2 ga 2 perimetre + glippe i noen slicere). 1,7 = 4 perimetre, men ca. 1 kg mer PETG
+skuff_vegg = 1.3;
 skuff_bunn = 1.2;
 skuff_front = 1.6;
 // Avrundet grep foran (hult skall): hvor langt det stikker ut, bredde, høyde og gods
@@ -599,6 +599,8 @@ del_linje("skuff", "skuff", 1, "prove");
 // Prøvemodul: 1 skuff bred og 1 rad høy, med alle detaljene (skinner, tak, LED-kanal, bolter og lask-bosser).
 // Print 2 og skru dem sammen side om side: da prøver du skuffen, LED-stripa og skjøten før du printer resten.
 del_linje("prove_modul", "prove_modul", 2, "prove");
+del_linje("prove_maske", "prove_maske", 2, "prove");
+del_linje("prove_diffusor", "prove_diffusor", 2, "prove");
 del_linje("skillevegg", "skillevegg", 1, "prove");
 del_linje("skuffplate", "skuffplate", ceil(max(0, n11 - 1) / skp_n), "skuffer", str(" per_plate=", skp_n));
 del_linje("skilleplate", "skilleplate", ceil(n11 / skl_n), "skuffer", str(" per_plate=", skl_n));
@@ -1220,6 +1222,8 @@ else if (del == "skuffplate_2x2") skuffplate(2, 2);
 else if (del == "skilleplate_2x1") skilleplate(2, 1);
 else if (del == "skilleplate_1x2") skilleplate(1, 2);
 else if (del == "skilleplate_2x2") skilleplate(2, 2);
+else if (del == "prove_maske") lv_maske(1);
+else if (del == "prove_diffusor") lv_diffusor(1);
 else if (del == "maske") lv_maske(sek_k(modul_x));
 else if (del == "diffusor") lv_diffusor(sek_k(modul_x));
 else if (del == "lask") lv_lask(false);
