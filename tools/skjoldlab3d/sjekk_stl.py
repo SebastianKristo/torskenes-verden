@@ -10,6 +10,11 @@ Hver del sjekkes slik den ligger i fila (filene er ferdig orientert for print, z
 - Øyer: steder der printen starter i lufta (et lokalt bunnpunkt over platen). Det er de som blir «spaghetti» i PETG. Skal være 0.
 - Lengste bro: lengste frie spenn av en nedovervendt, vannrett flate som ikke står på noe (bro, eller 2 × utstikket). Maks 30 mm i PETG.
 - Overheng: areal som henger mer enn 50° fra loddrett (vannrette broer medregnet), i cm². Bare til informasjon.
+- Regioner per lag: hvor mange adskilte flater et lag har (typisk og maks, målt i 24 snitt). Hver region er en
+  forflytning med retraksjon, og det er der stringing kommer fra. Få og lange sammenhengende vegger printer
+  raskest og renest. Bare til informasjon.
+- Tid: grovt anslag for Creality K2 med 0,4-dyse, 0,28 mm lag, 3 vegger, 15 % gyroid, yttervegg 100 / innervegg
+  200 / fyll 250 mm/s og maks 18 mm³/s, pluss forflytning per region. Sliceren gir fasit.
 Vekt = volum × 1,27 g/cm³ (PETG, massivt) – et øvre anslag; slicer med 4 vegger og 20 % gyroid gir ca. 85 % for
 tynnveggede deler som rammene og skuffene, og nærmere 55 % for tykke deler.
 Med maks_gram_per_modul > 0 feiler filer som heter *modul* og er tyngre enn grensen (massivt anslag).
@@ -156,17 +161,90 @@ def analyser(tris):
     return oyer, bro, areal
 
 
+def lagsnitt(tris, z):
+    """Snitt gjennom delen i høyden z → lukkede løkker [(punkter, areal)], areal > 0 = ytterkant (mot klokka), < 0 = hull."""
+    seg = []
+    for a, b, c in tris:
+        pts = []
+        for p, q in ((a, b), (b, c), (c, a)):
+            if (p[2] - z) * (q[2] - z) < 0:
+                t = (z - p[2]) / (q[2] - p[2])
+                pts.append((p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])))
+        if len(pts) != 2:
+            continue
+        u = (b[0] - a[0], b[1] - a[1], b[2] - a[2]); w = (c[0] - a[0], c[1] - a[1], c[2] - a[2])
+        nx, ny = u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2]
+        p, q = pts
+        # materialet til venstre for retningen p → q: (q - p) × z peker utover = normalen
+        if (q[1] - p[1]) * nx - (q[0] - p[0]) * ny < 0:
+            p, q = q, p
+        seg.append((p, q))
+    k = lambda v: (round(v[0], 2), round(v[1], 2))
+    nxt = {}
+    for p, q in seg:
+        nxt.setdefault(k(p), []).append(q)
+    loops, brukt = [], set()
+    for p0, q0 in seg:
+        if (k(p0), k(q0)) in brukt:
+            continue
+        loop, p, q = [p0], p0, q0
+        brukt.add((k(p), k(q)))
+        for _ in range(len(seg) + 1):
+            loop.append(q)
+            if k(q) == k(p0):
+                break
+            kand = [r for r in nxt.get(k(q), []) if (k(q), k(r)) not in brukt]
+            if not kand:
+                break
+            p, q = q, kand[0]
+            brukt.add((k(p), k(q)))
+        areal = sum(loop[i][0] * loop[i + 1][1] - loop[i + 1][0] * loop[i][1] for i in range(len(loop) - 1)) / 2
+        lengde = sum(math.dist(loop[i], loop[i + 1]) for i in range(len(loop) - 1))
+        if abs(areal) > 1.0:  # bort med degenererte bitløkker
+            loops.append((loop, areal, lengde))
+    return loops
+
+
+def lagregioner(tris, lag=0.28, prover=24):
+    """Hvor mange adskilte flater (regioner) hvert lag har, og et grovt tidsanslag for K2 (0,28 mm lag, 3 vegger).
+    → (min, typisk, maks regioner, timer). Mange regioner per lag = mange forflytninger og retraksjoner = stringing."""
+    zs = [v[2] for t in tris for v in t]
+    z0, z1 = min(zs), max(zs)
+    n_lag = max(1, int((z1 - z0) / lag))
+    tall, tid = [], 0.0
+    for i in range(prover):
+        z = z0 + lag * 0.5 + (z1 - z0 - lag) * (i + 0.5) / prover
+        loops = lagsnitt(tris, z)
+        ytre = [l for l in loops if l[1] > 0]
+        tall.append(len(ytre))
+        L = sum(l[2] for l in loops)                # kantlengde i laget (alle løkker)
+        A = sum(l[1] for l in loops)                # netto areal
+        bredde = 0.45
+        vegg_lengde = L * 3                           # 3 vegger (Arachne fyller tynne vegger med færre)
+        vegg_vol = min(A, vegg_lengde * bredde) * lag
+        fyll_areal = max(0.0, A - vegg_lengde * bredde)
+        fyll_lengde = fyll_areal * 0.15 / bredde       # 15 % gyroid
+        t_vegg = L / 100 + 2 * L / 200                 # yttervegg 100 mm/s, 2 innervegger 200 mm/s
+        t_fyll = fyll_lengde / 250
+        t_flyt = (vegg_vol + fyll_areal * 0.15 * lag) / 18   # maks 18 mm³/s
+        t = max(t_vegg + t_fyll, t_flyt) + len(loops) * 0.35 + 0.3   # forflytning/retraksjon per løkke + lagskifte
+        tid += t
+    tid *= n_lag / prover
+    tall.sort()
+    return tall[0], tall[len(tall) // 2], tall[-1], tid / 3600
+
+
 def main():
     bare_mal = '--bare-mal' in sys.argv
     args = [a for a in sys.argv[1:] if a != '--bare-mal']
     root = Path(args[0] if args else 'stl')
     vol_maks = byggevolum(args[1] if len(args) > 1 else 'k2')
     maks_g = float(args[2]) if len(args) > 2 else 0.0
-    rows, bad, total_g = [], [], 0.0
+    rows, bad, total_g, total_t = [], [], 0.0, 0.0
     for f in sorted(root.rglob('*.stl')):
         tris = read_stl(f.read_bytes())
         if not tris:
-            rows.append((str(f.relative_to(root)), 0, '-', '-', '-', 'TOM'))
+            rows.append((str(f.relative_to(root)), 0, '-', '-', '-', '-', 'TOM'))
             bad.append(f.name)
             continue
         xs = [v[0] for t in tris for v in t]
@@ -188,14 +266,16 @@ def main():
         if bro > MAKS_BRO and not bare_mal:
             feil.append(f'BRO {bro:.0f} mm (> {MAKS_BRO:g})')
         status = '; '.join(feil) or 'ok'
+        rmin, rtyp, rmaks, timer = lagregioner(tris)
+        total_t += timer
         rows.append((str(f.relative_to(root)), len(tris), ' × '.join(f'{d:.1f}' for d in dim), f'{vol:.0f} cm³ · {g:.0f} g',
-                     f'{len(oyer)} · {bro:.0f} mm · {areal / 100:.1f} cm²', status))
+                     f'{len(oyer)} · {bro:.0f} mm · {areal / 100:.1f} cm²', f'{rtyp} / {rmaks} · {timer:.1f} t', status))
         if feil:
             bad.append(f.name)
-    print('| Del | Trekanter | Mål (mm) | Volum · vekt (massiv PETG) | Øyer · lengste bro · overheng > 50° | Status |\n|---|---:|---|---:|---|---|')
+    print('| Del | Trekanter | Mål (mm) | Volum · vekt (massiv PETG) | Øyer · lengste bro · overheng > 50° | Regioner per lag (typisk / maks) · tid K2 | Status |\n|---|---:|---|---:|---|---|---|')
     for r in rows:
         print('| ' + ' | '.join(str(x) for x in r) + ' |')
-    print(f'\n{len(rows)} filer, {len(bad)} med feil' + (f': {", ".join(bad)}' if bad else '') + f'. Sum én av hver: {total_g / 1000:.2f} kg massivt.')
+    print(f'\n{len(rows)} filer, {len(bad)} med feil' + (f': {", ".join(bad)}' if bad else '') + f'. Sum én av hver: {total_g / 1000:.2f} kg massivt, ca. {total_t:.0f} t på K2 (grovt).')
     return 1 if bad else 0
 
 
