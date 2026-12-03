@@ -126,6 +126,8 @@ led_plate_t = 1.2;
 // Lepp foran som skjermer LED-ene mot øynene
 led_lepp = true;
 lepp_t = 1.2;
+// Bakkanten på LED-sporet (sporet er led_b + 0,4 mm bredt mellom denne og leppa)
+spor_t = 1.2;
 
 /* [Etasjeskjøter (M3 x 4 linsehode + M3-mutter)] */
 bolt_d = 3.4;
@@ -385,6 +387,10 @@ module modul(k, r, stor_rom = [], u_skjot = false, o_skjot = false, v_ytre = tru
         if ((!topp && hylle_hud > 0) || (topp && !o_skjot)) translate([side_t - e, y1 - (topp ? hud_t : hylle_hud), 0]) cube([W - 2 * side_t + 2 * e, topp ? hud_t : hylle_hud, z_d]);
         // LED-skjerm: plate under overkanten, stripa limes under den
         translate([side_t - e, y1 - led_plate_t, z_d - e]) cube([W - 2 * side_t + 2 * e, led_plate_t, led_d + e]);
+        // Bakkant på LED-sporet: stripa ligger i et spor mellom denne og leppa foran (45° under, uten support)
+        translate([side_t - e, 0, 0]) rotate([90, 0, 90]) linear_extrude(W - 2 * side_t + 2 * e)
+          polygon([[y1 - led_plate_t + e, z_d - (band_t - hylle_t)], [y1 - hylle_t, z_d - (band_t - hylle_t)], [y1 - band_t, z_d],
+                   [y1 - band_t, z_d + spor_t], [y1 - led_plate_t + e, z_d + spor_t]]);
         // Lepp foran som skjermer LED-ene, 45° under
         if (led_lepp) {
           translate([side_t - e, y1 - band_t, dybde - lepp_t]) cube([W - 2 * side_t + 2 * e, band_t, lepp_t]);

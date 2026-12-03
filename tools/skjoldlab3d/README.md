@@ -502,7 +502,8 @@ så sidene trenger ingen bolter.
 
 Stripa (WS2812B, 60/m, 10 mm, ca. 2 mm tykk) limes under en skjerm foran hver rad.
 
-- Skjermen har en lepp med 45° kile, så den printes uten support og skjuler LED-ene forfra.
+- Stripa ligger i et **spor** foran hver rad, 10,4 mm bredt og 2,2 mm dypt (`led_b` + 0,4). Taket i sporet er skjermen (1,2 mm), og stripa limes opp under den med LED-ene ned. Foran er leppa, bak er en kant på 1,2 mm (`spor_t`). Begge har 45° under, så de printes uten support.
+- Leppa skjuler LED-ene forfra. Du ser derfor ikke sporet rett forfra, bare nedenfra.
 - Sideveggene har spor i lommehøyde, så stripa går gjennom hele raden.
 - Ledningene går ned i spalten til venstre. `kabelklemme` holder dem.
 - **32 LED per rad, 512 i alt.** Skuffavstanden (60,2) er ikke låst til LED-avstanden (16,667). Nærmeste LED er maks 8,2 mm fra skuffmidten, og det tar kalibreringen i Skjold Lab.
