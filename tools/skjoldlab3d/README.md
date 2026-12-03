@@ -465,9 +465,12 @@ lag, ingen øyer og ingen support.
 | Sidevegg i modul | `side_t` 1,6 mm | Halv skillevegg, så to moduler side om side gir én hel. Samme kolonneavstand over skjøten |
 | Hylle (bånd) over hver rad | `band_t` 3,4 mm | LED-plate 1,2 mm + lomme 2,2 mm til stripa |
 | Gulv i modulen | `bunn_t` 3,2 mm | Senkede bolthoder |
+| Hud øverst i hvert gulv | `hylle_hud` 0,8 mm | Flat flate for skinnene under Raaco-skuffene, se under |
 
 **Rommet** er `rom_b` 57 × `rom_h` 43 mm (skuffen 55 × 40, 42 med leppa bak, pluss `luft_b`/`luft_h` 1 mm).
 Leppa bak går fri under LED-skjermen. Klar høyde der er 43,2 mm, og 44,8 mm i frontrammen.
+
+**Flatt gulv:** Raaco-skuffene har to smale skinner (1–2 mm) under bunnen, og de er med i høyden foran (40 mm). Uten hud står skuffen bare på 6 mm brede skinner langs veggene, med et stort vindu med 45° spiss mellom dem. Der kan skinnene under skuffen falle ned og hekte seg i spissen og frontrammen når du trekker ut skuffen. Derfor har hvert gulv en hel, flat hud på 0,8 mm (`hylle_hud`, to linjer med 0,4 mm dyse). Den koster ca. 0,8 kg PETG og 25–30 timer. Står skinnene under skuffen mindre enn 5 mm fra kanten, glir de på veggskinnene, og da kan `hylle_hud = 0` brukes.
 Dybden er `z_d` 148,6 mm innvendig + skjerm = **163,6 mm** (krav 155–165), med lukket bakvegg.
 
 ### Oppsett og antall
@@ -509,13 +512,13 @@ Stripa (WS2812B, 60/m, 10 mm, ca. 2 mm tykk) limes under en skjerm foran hver ra
 
 | Del | Antall | Gram | Tid K2 (0,28 mm) |
 | --- | --- | --- | --- |
-| `prove_modul` (2 × 2 rom, én stor nederst) | 1 | 158 | 3,0 t |
-| `prove_skjot` (2 × 1, boltes oppå) | 1 | 122 | 2,5 t |
-| `modul` x 0–2, y 0–3 | 12 | 250–470, sum ca. 4,0 kg | 5–9 t hver, sum ca. 79 t |
+| `prove_modul` (2 × 2 rom, én stor nederst) | 1 | 180 | 4,0 t |
+| `prove_skjot` (2 × 1, boltes oppå) | 1 | 131 | 2,9 t |
+| `modul` x 0–2, y 0–3 | 12 | 290–560, sum ca. 4,8 kg | 6,5–12 t hver, sum ca. 107 t |
 | `stor_skuff_x2` (115 × 153 × 40 per skuff) | 5 | 129 | 1,8 t |
 | `elboks` + `elboks_lokk` | 1 + 1 | 86 | 1,2 t |
 | `kabelklemme_x6` | 3 | 3 | 0,1 t |
-| **Alt** | | **ca. 5,1 kg** | **ca. 95 t** |
+| **Alt** | | **ca. 5,9 kg** | **ca. 125 t** |
 
 - Gram er massivt volum × 1,27 g/cm³ × 0,95, fordi delene nesten bare er hele vegger.
 - Tida er et grovt anslag fra `sjekk_stl.py` med innstillingene i [Print på Creality K2 i PETG](#print-på-creality-k2-i-petg). Sliceren gir fasit.
@@ -557,7 +560,7 @@ Det finnes ikke noe ferdig oppsett for rutenettet ennå. Forhåndsoppsettet «Ve
 - **Høyden er trang.** Skapet er 755,2 mm av 757 mm.
 - M3 × 4 er kort. Sjekk at bolten tar to hele gjenger i mutteren (prøve 1 + 2).
 - Bakveggen kan vri seg på store moduler. Bruk brim og limstift, og la delen kjøles på plata.
-- Rammen veier ca. 4,0 kg uten skuffer, og ca. 120 fylte Raaco-skuffer kommer i tillegg. Sjekk at hylla tåler det.
+- Rammen veier ca. 4,8 kg uten skuffer, og ca. 120 fylte Raaco-skuffer kommer i tillegg. Sjekk at hylla tåler det.
 
 ---
 

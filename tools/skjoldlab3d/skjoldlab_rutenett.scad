@@ -110,8 +110,9 @@ bolt_skinne_b = 10;
 stag_h = 8;
 // Tykkelse på de loddrette armene (frontramma har hele vegg_t)
 stag_t = 2.0;
-// Hele hyller i stedet for skinner (tynn hud under hele skuffen, mm). 0 = skinner som i originalen
-hylle_hud = 0;
+// Tynn hel hud øverst i hvert gulv, så skinnene under Raaco-skuffene (1–2 mm) glir på en flat
+// flate og ikke hekter seg i vinduene mellom skinnene. 0 = bare skinner som i originalen
+hylle_hud = 0.8;
 
 /* [LED-stripe] */
 // LED-er per meter (60 -> 16,667 mm, som resten av Skjold Lab)
@@ -225,6 +226,7 @@ raaco_plasser = kolonner * rader - 2 * store_n;
 assert(rom_h > raaco_lepp_h, "Rommet må være høyere enn leppa bak på skuffen, ellers låses skuffen.");
 assert(band_t >= led_plate_t + led_tykk, "Båndet over raden er for tynt til LED-stripa.");
 assert(2 * skinne_b < rom_b - 10, "skinne_b er for bred for rommet.");
+assert(hylle_hud <= hylle_t && hylle_hud <= bunn_t - hud_t, "hylle_hud må være tynnere enn båndet og gulvet.");
 assert(store_skuffer <= store_maks, str("For mange store skuffer: maks ", store_maks, " med dette oppsettet."));
 assert(total_b + kabelrom_min <= hylle_bredde - 2 * klaring,
        str("Skapet er for bredt: ", total_b, " mm + kabelrom ", kabelrom_min, " > ", hylle_bredde - 2 * klaring, " mm. Færre kolonner, tynnere vegger eller mindre luft_b."));
@@ -367,6 +369,8 @@ module modul(k, r, stor_rom = [], u_skjot = false, o_skjot = false, v_ytre = tru
         for (lc = [0:k - 1]) vindu_xz(cx(lc) + bolt_skinne_b, cx(lc) + rom_b - bolt_skinne_b, -1, zf, hud_t, bunn_t + e);
       }
       translate([0, 0, z_d - e]) cube([W, bunn_t, dybde - z_d + e]);   // terskel under LED-skjermen
+      // Gulvet i nederste rad får samme flate hud som båndene (hylle_hud)
+      if (hylle_hud > 0) translate([0, bunn_t - hylle_hud, 0]) cube([W, hylle_hud, z_d]);
       // Bånd over hver rad: skinner (kryss) bak, hel frontramme, LED-skjerm foran
       for (rr = [0:r - 1]) {
         y1 = bt(rr);
@@ -377,7 +381,8 @@ module modul(k, r, stor_rom = [], u_skjot = false, o_skjot = false, v_ytre = tru
           for (lc = [0:k - 1]) vindu_xz(cx(lc) + sk, cx(lc) + rom_b - sk, bak_t, zf, y1 - hylle_t - e, y1 + e);
         }
         // Toppen av øverste etasje er lukket med en tynn hud (de andre lukkes av gulvet i etasjen over)
-        if (hylle_hud > 0 || (topp && !o_skjot)) translate([side_t - e, y1 - (topp ? hud_t : hylle_hud), 0]) cube([W - 2 * side_t + 2 * e, topp ? hud_t : hylle_hud, z_d]);
+        // Gulvet i raden over får en flat hud (hylle_hud). Øverst i en modul med en annen oppå er gulvet i den modulen nok.
+        if ((!topp && hylle_hud > 0) || (topp && !o_skjot)) translate([side_t - e, y1 - (topp ? hud_t : hylle_hud), 0]) cube([W - 2 * side_t + 2 * e, topp ? hud_t : hylle_hud, z_d]);
         // LED-skjerm: plate under overkanten, stripa limes under den
         translate([side_t - e, y1 - led_plate_t, z_d - e]) cube([W - 2 * side_t + 2 * e, led_plate_t, led_d + e]);
         // Lepp foran som skjermer LED-ene, 45° under
