@@ -138,9 +138,15 @@ bolt_z_bak = 70;
 bolt_z_front = 12;
 
 /* [Printer] */
-// Creality K2: 260 x 260 x 260
-byggeplate = 260;
-byggehoyde = 260;
+// Hvilken printer delene skal passe på. «felles» = 256 x 256 x 256, som passer både Creality K2 (260)
+// og Bambu Lab A1 / P1S / X1C (256), så de samme filene kan printes på begge.
+printer = "felles"; // [felles, k2, bambu, egen]
+// Bare med printer = "egen": byggeplate og byggehøyde (mm)
+egen_byggeplate = 256;
+egen_byggehoyde = 256;
+byggeplate = printer == "k2" ? 260 : printer == "bambu" || printer == "felles" ? 256 : egen_byggeplate;
+byggehoyde = printer == "k2" ? 260 : printer == "bambu" || printer == "felles" ? 256 : egen_byggehoyde;
+assert(printer == "felles" || printer == "k2" || printer == "bambu" || printer == "egen", "printer må være \"felles\", \"k2\", \"bambu\" eller \"egen\".");
 // Luft rundt delen på plata (brim)
 margin = 5;
 

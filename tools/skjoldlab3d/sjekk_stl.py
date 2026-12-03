@@ -3,7 +3,7 @@
 
 Bruk: python3 sjekk_stl.py <mappe> [printer|byggevolum_mm=k2] [maks_gram_per_modul=0] [--bare-mal]  → tabell i markdown; exit 1 hvis noe feiler.
   --bare-mal: øyer og broer vises, men feiler ikke (for den eldre sorteringsmodellen uten LED).
-  printer: k2 (260 × 260 × 260, standard), k1c (220 × 220 × 250), eller et tall (kubisk byggevolum i mm, som før).
+  printer: k2 (260 × 260 × 260, standard), bambu / felles (256 × 256 × 256, Bambu Lab A1/P1S/X1C og K2), k1c (220 × 220 × 250), eller et tall (kubisk byggevolum i mm, som før).
 
 Hver del sjekkes slik den ligger i fila (filene er ferdig orientert for print, z = opp):
 - Mål: innenfor byggevolumet (X/Y mot platen, Z mot byggehøyden).
@@ -28,6 +28,8 @@ from stl2_3mf import read_stl  # noqa: E402
 
 PRINTERE = {  # byggevolum X, Y, Z i mm (Creality: K2 260³ – vanlig K2, ikke Plus/Pro; K1C 220 × 220 × 250)
     'k2': (260.0, 260.0, 260.0),
+    'bambu': (256.0, 256.0, 256.0),  # Bambu Lab A1, P1S, P1P, X1C (ikke A1 mini, 180)
+    'felles': (256.0, 256.0, 256.0),  # passer både Creality K2 og Bambu Lab A1/P1S/X1C
     'k1c': (220.0, 220.0, 250.0),
 }
 MAKS_BRO = 30.0      # mm, lengre broer/utstikk henger og trekker tråder i PETG

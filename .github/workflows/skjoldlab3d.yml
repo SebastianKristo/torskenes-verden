@@ -95,7 +95,7 @@ jobs:
           { echo; echo "### 4 etasjer"; echo; } >> "$GITHUB_STEP_SUMMARY"
           python3 tools/skjoldlab3d/sjekk_stl.py "$RUNNER_TEMP/hele4" k2 600 | tee -a "$GITHUB_STEP_SUMMARY"
           { echo; echo "### Rutenett for Raaco-skuffer"; echo; } >> "$GITHUB_STEP_SUMMARY"
-          python3 tools/skjoldlab3d/sjekk_stl.py "$RUNNER_TEMP/rutenett" k2 600 | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 tools/skjoldlab3d/sjekk_stl.py "$RUNNER_TEMP/rutenett" felles 600 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Zip og release «skjoldlab3d»
         if: success() && github.ref == 'refs/heads/main'
         env:

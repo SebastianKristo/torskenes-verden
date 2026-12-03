@@ -441,6 +441,8 @@ Konsollen skriver de samme tallene på linjen `SKJOLDLAB-LED: Skjold Lab: …`, 
 
 ## Rutenett for Raaco-skuffer (fra 2026-12-03)
 
+**Printere:** `printer = "felles"` (standard) gjør alle delene høyst 256 × 256 × 256 mm med brim, så de samme filene printes både på **Creality K2** (260 mm) og **Bambu Lab A1, P1S, P1P og X1C** (256 mm). A1 mini (180 mm) er for liten. `printer = "k2"` eller `"bambu"` sjekker mot bare den ene. Innstillinger for både Creality Print og Bambu Studio står i `LES-MEG.txt` i pakken.
+
 `skjoldlab_rutenett.scad` er et skap for **kjøpte Raaco-skuffer**: hele hylla blir et rutenett
 der skuffene glir rett inn, med en LED-stripe over hver rad. Skuffene tas fra to
 Cocraft-sortimentskap med 60 skuffer (art. 31-2376 hos Clas Ohlson). Bare de 10 store
