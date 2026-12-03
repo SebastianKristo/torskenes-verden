@@ -9,7 +9,10 @@ små og store skuffer, en topphylle over Raaco, valgfrie bakkasser og løse kass
 | --- | --- |
 | `skjoldlab_tilleggsskap.scad` | Sorteringen uten LED: sidetårn, topphylle, bakkasser og kasser. Alle mål er parametre øverst i filen og kan også endres i Customizer. |
 | `skjoldlab_ledvegg.scad` | **LED-skap** (prompt 78): skuffer i rader med en LED-kanal over hver rad. Standard er **hele hylla som ett sorteringsskap med LED** (`variant = "hele_hylla"`, uten Raaco: 103 skuffer, av dem 10 store 2 × 2 i en egen kolonne til venstre og 10 brede 2 × 1, alle med akrylfront; 143 like skuffer med `venstre_kolonner = 0`). `variant = "rundt_raaco"` gir LED-vegg rundt Raaco med LED-skinne og klips for Raaco. Elektronikkboks i begge. Se [LED-vegg](#led-vegg-lys-over-skuffen). |
-| `eksporter.sh` | Eksporterer alle printdeler fra begge modellene til STL med OpenSCAD CLI. |
+| `skjoldlab_rutenett.scad` | **Rutenett for kjøpte Raaco-skuffer**: 16 × 9 rom (124 Raaco-plasser + 10 store printede skuffer 2 × 1), LED over hver rad, 12 moduler som boltes i høyden. Se [Rutenett for Raaco-skuffer](#rutenett-for-raaco-skuffer-fra-2026-12-03). |
+| `eksporter.sh` | Eksporterer alle printdeler fra modellene til STL og 3MF med OpenSCAD CLI. `--rutenett` eksporterer rutenettet. |
+| `sjekk_stl.py` | Sjekker STL-ene: mål mot byggevolumet, øyer, lange broer, regioner per lag og grov printtid på K2. |
+| `pakk_rutenett.py` | Pakker rutenettet i printrekkefølge med oversikt og `LES-MEG.txt`. |
 | `../skjoldlab-led/README.md` | Innkjøp, kobling, WLED og oppsett i Skjold Lab for LED-ene. |
 | `.gitignore` | Holder STL/3MF/G-code/PNG utenfor git. Repoet skal ikke ha binærfiler. |
 
@@ -433,6 +436,126 @@ Begynn med prøvedelene (gruppen `prove` i `SKJOLDLAB-DEL`): to `prove_modul`, �
 | **LED-vegg side** | 13 × 5 | start 261, 15 per rad, 50, 25, 8,333 |
 
 Konsollen skriver de samme tallene på linjen `SKJOLDLAB-LED: Skjold Lab: …`, og de følger parametrene dine. Fremgangsmåten står i `../skjoldlab-led/README.md`.
+
+---
+
+## Rutenett for Raaco-skuffer (fra 2026-12-03)
+
+`skjoldlab_rutenett.scad` er et skap for **kjøpte Raaco-skuffer**: hele hylla blir et rutenett
+der skuffene glir rett inn, med en LED-stripe over hver rad. Skuffene tas fra to
+Cocraft-sortimentskap med 60 skuffer (art. 31-2376 hos Clas Ohlson). Bare de 10 store
+skuffene nederst printes. De andre modellene er uendret.
+
+### Prinsipp
+
+Konstruksjonen følger forholdene i et rutenett som virker i praksis (målt fra et skap brukeren
+har printet, ikke kopiert): **hel, tynn bakvegg** på plata, **hel frontramme** de fremste
+millimeterne og bare **korte kryss** i dybden mellom dem. Ingen gjennomgående vegger.
+Kryssene er en liten hylle under hver skuff og en styring mellom skuffene. Hele modulen
+printes liggende på ryggen, og nesten hvert lag har samme tverrsnitt. Det gir få regioner per
+lag, ingen øyer og ingen support.
+
+| Del | Tykkelse | Merknad |
+| --- | --- | --- |
+| Bakvegg | `bak_t` 1,6 mm | Med vinduer (`bak_vindu`, kant `bak_kant` 7 mm) mot vridning |
+| Frontramme | `front_t` 6 mm dyp | Hele vegger, går over i kryssene med 45° gavler |
+| Skillevegg mellom kolonner | `vegg_t` 3,2 mm i frontrammen, stag `stag_t` 2,0 mm i dybden | |
+| Sidevegg i modul | `side_t` 1,6 mm | Halv skillevegg, så to moduler side om side gir én hel. Samme kolonneavstand over skjøten |
+| Hylle (bånd) over hver rad | `band_t` 3,4 mm | LED-plate 1,2 mm + lomme 2,2 mm til stripa |
+| Gulv i modulen | `bunn_t` 3,2 mm | Senkede bolthoder |
+
+**Rommet** er `rom_b` 57 × `rom_h` 43 mm (skuffen 55 × 40, 42 med leppa bak, pluss `luft_b`/`luft_h` 1 mm).
+Leppa bak går fri under LED-skjermen. Klar høyde der er 43,2 mm, og 44,8 mm i frontrammen.
+Dybden er `z_d` 148,6 mm innvendig + skjerm = **163,6 mm** (krav 155–165), med lukket bakvegg.
+
+### Oppsett og antall
+
+- **16 rader × 9 kolonner = 144 rom.** Kolonneavstand 60,2 mm, radavstand 46,4 mm.
+- **124 plasser for Raaco** (120 skuffer fra to skap + 4 ledige) og **10 store printede skuffer 2 × 1** nederst:
+  - rad 16, 15 og 14: kolonne 1, 4 og 7,
+  - rad 13: kolonne 1.
+- **Utvendig 541,8 × 755,2 × 163,6 mm.**
+  - Hylla har 554 × 754 innenfor `klaring` 3 mm.
+  - Høyden er 755,2 av 757 mulige. Det er trangt, så **mål hylla**.
+- **Spalte til ledningene:** 12,2 mm på venstre side (`kabel_side`). Skapet står inntil høyre side.
+- **12 moduler, 3 × 4 etasjer, 4 rader hver.**
+  - Bredde 180,6, 240,8 eller 120,4 mm og høyde 188,8 mm. Alle passer på K2 (260³).
+  - Etasje 2 og 4 er forskjøvet én kolonne (murforband: 3+3+3 og 4+3+2). Ingen skuff deles av en skjøt.
+- `del = "oversikt"` viser hele hylla. Se også `oversikt.svg` i pakken.
+
+### Skjøter
+
+Modulene boltes bare **i høyden**. Hver modul i etasjen over står på to moduler under (murforbandet),
+så sidene trenger ingen bolter.
+
+- Bolten er M3 × 4 linsehode (ISO 7380), senket i gulvet på modulen over.
+- Mutteren er en M3-mutter presset inn i en sekskantlomme (s 5,8, 2,6 dyp) i båndet på modulen under.
+- Det er to bolter per kolonne: én 12 mm fra fronten og én 70 mm fra bakveggen.
+- Det gir 18 per etasjeskjøt og **54 i alt**.
+
+### LED
+
+Stripa (WS2812B, 60/m, 10 mm, ca. 2 mm tykk) limes under en skjerm foran hver rad.
+
+- Skjermen har en lepp med 45° kile, så den printes uten support og skjuler LED-ene forfra.
+- Sideveggene har spor i lommehøyde, så stripa går gjennom hele raden.
+- Ledningene går ned i spalten til venstre. `kabelklemme` holder dem.
+- **32 LED per rad, 512 i alt.** Skuffavstanden (60,2) er ikke låst til LED-avstanden (16,667). Nærmeste LED er maks 8,2 mm fra skuffmidten, og det tar kalibreringen i Skjold Lab.
+- Elboksen er den samme som i LED-skapet (`skjoldlab_ledvegg.scad`).
+
+### Deler, vekt og tid (anslag)
+
+| Del | Antall | Gram | Tid K2 (0,28 mm) |
+| --- | --- | --- | --- |
+| `prove_modul` (2 × 2 rom, én stor nederst) | 1 | 158 | 3,0 t |
+| `prove_skjot` (2 × 1, boltes oppå) | 1 | 122 | 2,5 t |
+| `modul` x 0–2, y 0–3 | 12 | 250–470, sum ca. 4,0 kg | 5–9 t hver, sum ca. 79 t |
+| `stor_skuff_x2` (115 × 153 × 40 per skuff) | 5 | 129 | 1,8 t |
+| `elboks` + `elboks_lokk` | 1 + 1 | 86 | 1,2 t |
+| `kabelklemme_x6` | 3 | 3 | 0,1 t |
+| **Alt** | | **ca. 5,1 kg** | **ca. 95 t** |
+
+- Gram er massivt volum × 1,27 g/cm³ × 0,95, fordi delene nesten bare er hele vegger.
+- Tida er et grovt anslag fra `sjekk_stl.py` med innstillingene i [Print på Creality K2 i PETG](#print-på-creality-k2-i-petg). Sliceren gir fasit.
+
+### Eksport og pakke
+
+```bash
+R=skjoldlab_rutenett.scad
+openscad -o prove_modul.stl -D 'del="prove_modul"' $R
+openscad -o modul_x0_y0.stl -D 'del="modul"' -D modul_x=0 -D modul_y=0 $R   # x 0–2, y 0–3
+openscad -o stor_skuff_x2.stl -D 'del="stor_skuff_x2"' $R
+openscad -o snitt.png -D 'del="snitt"' $R                                   # snitt fra siden, bare visning
+
+./eksporter.sh stl --rutenett                       # alt til stl/rutenett/ (+ 3MF, plan.log, oversikt.png)
+python3 sjekk_stl.py stl/rutenett k2 600            # øyer, broer, regioner per lag og tid
+python3 pakk_rutenett.py stl/rutenett/rutenett pakke skjoldlab3d-rutenett.zip
+```
+
+`pakk_rutenett.py` lager mappene `1-prove`, `2-moduler` (M01 … nederst først), `3-store-skuffer`,
+`4-led` og `5-beslag`. Den lager også `oversikt.png`/`.svg` og `LES-MEG.txt` med innkjøp, gram, tid,
+printinnstillinger og montering.
+
+### Legg rutenettet inn i Skjold Lab
+
+Det finnes ikke noe ferdig oppsett for rutenettet ennå. Forhåndsoppsettet «Verksted-hylla (3D-print)» er uendret. Inntil videre gjør du det for hånd:
+
+1. Sett skapet til **16 rader × 9 kolonner**.
+2. Slå sammen to og to skuffer (1 rad × 2 kolonner) til de store skuffene, med ankeret til venstre:
+   - rad 16, 15 og 14: kolonne 1, 4 og 7,
+   - rad 13: kolonne 1.
+3. Sett opp LED med disse verdiene:
+   - layout «Samme retning», start 0, 32 per rad,
+   - `drawerPitchMm` 60,2, `firstDrawerXmm` 28,5, `offsetMm` 8,333,
+   - WLED Length 512.
+
+### Risiko
+
+- **Skuffmålene er ikke målt.** Det gjelder 55 × 40/42 × 153, leppa bak og håndtaket. Print prøvene først.
+- **Høyden er trang.** Skapet er 755,2 mm av 757 mm.
+- M3 × 4 er kort. Sjekk at bolten tar to hele gjenger i mutteren (prøve 1 + 2).
+- Bakveggen kan vri seg på store moduler. Bruk brim og limstift, og la delen kjøles på plata.
+- Rammen veier ca. 4,0 kg uten skuffer, og ca. 120 fylte Raaco-skuffer kommer i tillegg. Sjekk at hylla tåler det.
 
 ---
 
