@@ -49,6 +49,7 @@ Når du finner et begrep som mangler eller brukes ulikt, legg det til her i samm
 
 | Bruk | Ikke bruk | Merknad |
 |---|---|---|
+| **Skjold Kalender** (kalenderen som egen nettside på `/kalender/`, med eget ikon på hjemskjermen) | Kalender-web, Kalender (som navn på nettsiden) | Q44. Inne i Skjoldlab heter fanen fortsatt **Kalender** |
 | **Kalender** med filtrene **Alle**, **Familie**, **Bursdager** og **Skole** | Familiekalender (som egen side) | `#/kalender/familie` og `#/kalender/bursdager`; `#/familiekalender` og `#/bursdager` videresendes. Bursdagsadministrasjonen er en visning under Kalender (Q5) |
 | Kalendervisningene **År**, **Måned**, **Uke**, **3 dager**, **Dag**, **Liste** (i den rekkefølgen) | Dag → År (motsatt rekkefølge), Mnd, 3 d | Kort form **Mnd** og **3 d** bare der plassen ikke strekker til (smale skjermer, widgets, klokka) |
 | **Hvem kjører?** (henting og bringing, under filteret Familie i Kalender) | Familiekalender | iOS: Mer og dyplenken `#/kalender/familie` (Q5) |

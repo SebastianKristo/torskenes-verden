@@ -84,3 +84,4 @@ Grunnregler for beslutningene:
 |---|---|---|
 | Q42 | Produktnavn | **«Skjoldlab»** overalt i UI (appnavn, titler, varsler, widgeter, klokka). Kalender-appen heter fortsatt **«Kalender»** under ikonet. Tekniske id-er (repo, mapper, `homelab://`, bundle-id-er, nøkler, databasen, Docker-tjenestene) beholdes, så ingen logges ut og gamle lenker virker. Erstatter Q2 for produktnavnet |
 | Q43 | Modulen «Skjold Lab» | Heter **«Verksted»** i UI, fordi produktet nå heter Skjoldlab. Id-er og adresser (`skjold`, `/api/skjold`, `#/skjold`) beholdes, og «Skjold Lab» er alias |
+| Q44 | Kalender som egen nettside | **«Skjold Kalender»** på `/kalender/`: samme kalender som i Skjoldlab og Mac-appen, alene i vinduet, med eget navn, ikon og manifest, så den kan legges på hjemskjermen som en app. Kalender inne i Skjoldlab (`#/kalender`, `/kalender`) og fanenavnet «Kalender» er uendret. Appnavnene under ikonet er ikke endret ennå (se Q42) |
