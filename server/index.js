@@ -81,6 +81,7 @@ import { mountRom, startRom } from './rom/index.js'; // Rom: /api/space og /api/
 import { mountDomener } from './domener/index.js'; // Domener: statistikk, Glimt-oppsummering og Google Search Console
 import { mountTailscale } from './tailscale/index.js'; // Tailscale: tailnetet på Nettverk, Hjem-flis, Glimt og varsler (bare admin)
 import { mountCloud } from './cloud/index.js'; // Skjold Cloud: Skjoldlab og Skjold Kalender som tjenester i Skjold Cloud (bare admin)
+import { erKalenderVert, KALENDER_STI } from './cloud/adresser.js'; // KALENDER_HOST: «/» til /kalender/ på Kalenders eget vertsnavn
 import { companionsOf } from './kalender/calendars.js'; // companion-tokens (Kalender) i /api/me/devices
 import { osloDate } from './dates/oslo.js';
 if (process.env.MOCK_DATA === '1' && !fhDb.prepare('SELECT 1 FROM fh_transactions LIMIT 1').get()) (await import('./finans/demo.js')).loadDemo();
@@ -177,7 +178,12 @@ const withTheme = (body, u) => {
   return body.replace('<html lang="nb">', `<html lang="nb"${attrs}>`);
 };
 
-app.get('/', async (c) => { const u = sessionUser(c); return u ? html(c, withTheme(await page('app.html'), u)) : c.redirect('/login'); });
+// Kalender på eget vertsnavn (KALENDER_HOST, f.eks. kalender.eksempel.no bak en tunnel uten sti): «/» går til /kalender/.
+// Bare en omdirigering; innloggingen gjøres som før av /kalender/ (server/cloud/adresser.js).
+app.get('/', async (c) => {
+  if (erKalenderVert(c.req.header('host'))) return c.redirect(KALENDER_STI);
+  const u = sessionUser(c); return u ? html(c, withTheme(await page('app.html'), u)) : c.redirect('/login');
+});
 // /login viser førstegangsoppsettet når det ikke finnes noen brukere (login.js spør /api/setup/status).
 app.get('/login', async (c) => sessionUser(c) ? c.redirect('/') : html(c, await page('login.html')));
 app.get('/cv', async (c) => html(c, await page('cv.html')));

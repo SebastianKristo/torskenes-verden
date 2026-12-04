@@ -1,6 +1,6 @@
 // Innstillinger → Konto og sikkerhet → Skjold Cloud (bare admin). Kobler Skjoldlab og Skjold Kalender til Skjold Cloud, så de vises
 // som tjenester der med adressene hjemme og ute (server/cloud/, docs/skjold-cloud.md).
-//   Ikke koblet: «Koble til Skjold Cloud» (én kode per tjeneste, med QR) eller «Koblingsnøkkel» (ett klikk kobler begge).
+//   Ikke koblet: «Koble til Skjold Cloud» (én kode for begge, med QR; to koder mot en eldre Skjold Cloud) eller «Koblingsnøkkel» (ett klikk kobler begge).
 //   Koblet: status, adressene som sendes, Kalender av/på, «Send adressene nå» og «Koble fra».
 // Serveren sender aldri hemmeligheter hit: ikke server_secret, ikke koblingsnøkkelen og ikke device_code.
 import { api, esc } from './util.js';

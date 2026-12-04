@@ -1,5 +1,6 @@
-// Skjold Cloud (server/cloud/) mot en falsk Skjold Cloud: kobling med kode (start og poll), kobling med nøkkel (auto),
-// adressene (PUT), Kalender av/på, koble fra, admin-krav og at ingen hemmelighet når frontend.
+// Skjold Cloud (server/cloud/) mot en falsk Skjold Cloud: kobling med kode (én kode for begge, start og poll), kobling med nøkkel
+// (auto, ett kall for begge), reserve mot en eldre Skjold Cloud uten `servers`, adressene (PUT), Kalender av/på, koble fra,
+// admin-krav, at ingen hemmelighet når frontend, og at «/» går til /kalender/ på Kalenders vertsnavn (KALENDER_HOST).
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync } from 'node:fs';
@@ -27,7 +28,8 @@ const { createUser } = await import('../server/auth/session.js');
 
 /* ---------------- Den falske Skjold Cloud ---------------- */
 const NOKKEL = 'skk_testnokkel1234567890ABCDEF';
-const F = { kall: [], servere: new Map(), koder: new Map(), godkjent: new Set(), auto5xx: 0, n: 0, tunnel: false };
+// gammel: oppfører seg som en Skjold Cloud fra før `servers` (leser bare feltene øverst og svarer uten `servers`).
+const F = { kall: [], servere: new Map(), koder: new Map(), godkjent: new Set(), auto5xx: 0, n: 0, tunnel: false, gammel: false };
 const hemmelighet = (id) => `sks_hemmelig_${id}_9f8e7d6c5b4a`;
 function falskCloud(url, init = {}) {
   const u = new URL(url), body = init.body ? JSON.parse(init.body) : null, auth = init.headers?.authorization ?? '';
@@ -40,6 +42,12 @@ function falskCloud(url, init = {}) {
     return { server_id: id, server_secret: hemmelighet(id), oidc: null, account: { sub: 'sub1', email: 'eier@eksempel.no', name: 'Eier' },
       remote: F.tunnel ? { enabled: true, hostname: 'lab-hjemme.skjold-lab.com', url: 'https://lab-hjemme.skjold-lab.com', tunnel_id: 't1', tunnel_token: 'tunnel-token-hemmelig' } : { enabled: false } };
   };
+  const liste = !F.gammel && Array.isArray(body?.servers) ? body.servers : null;
+  if (u.pathname === '/api/cloud/pair/start' && liste) {
+    F.koder.set('dc_begge', liste);
+    return svar({ device_code: 'dc_begge', user_code: 'BEGG-ODE3', verification_uri: 'https://cloud.eksempel.no/koble', verification_uri_complete: 'https://cloud.eksempel.no/koble?kode=BEGG-ODE3', expires_in: 600, interval: 3,
+      servers: liste.map((x) => ({ kind: x.kind, name: x.name, instance_id: x.instance_id })) });
+  }
   if (u.pathname === '/api/cloud/pair/start') {
     if (!['skjold-lab', 'skjold-kalender'].includes(body.kind)) return svar({ error: 'invalid_request' }, 400);
     const dc = `dc_${body.kind}`, kode = body.kind === 'skjold-lab' ? 'LABK-ODE1' : 'KALK-ODE2';
@@ -51,12 +59,12 @@ function falskCloud(url, init = {}) {
     if (!b) return svar({ error: 'expired_token' }, 400);
     if (!F.godkjent.has(body.device_code)) return svar({ error: 'authorization_pending' }, 428);
     F.koder.delete(body.device_code);
-    return svar(nyServer(b));
+    return svar(Array.isArray(b) ? { servers: b.map((x) => ({ kind: x.kind, instance_id: x.instance_id, ...nyServer(x) })) } : nyServer(b));
   }
   if (u.pathname === '/api/cloud/pair/auto') {
     if (auth !== `Bearer ${NOKKEL}`) return svar({ error: 'invalid_client' }, 401);
     if (F.auto5xx > 0) { F.auto5xx--; return svar({ error: 'unavailable' }, 503); }
-    return svar(nyServer(body));
+    return svar(liste ? { servers: liste.map((x) => ({ kind: x.kind, instance_id: x.instance_id, ...nyServer(x) })) } : nyServer(body));
   }
   const m = /^\/api\/cloud\/servers\/(srv_[a-z0-9]+)(\/remote)?$/.exec(u.pathname);
   if (m) {
@@ -90,13 +98,13 @@ const utenHemmeligheter = (text) => {
   assert.ok(!/sks_/.test(text), 'server_secret sendes aldri til frontend');
   assert.ok(!text.includes(NOKKEL), 'koblingsnøkkelen sendes aldri til frontend');
   assert.ok(!text.includes('tunnel-token'), 'tunnel-tokenet sendes aldri til frontend');
-  assert.ok(!/dc_skjold/.test(text), 'device_code blir på serveren');
+  assert.ok(!/dc_(skjold|begge)/.test(text), 'device_code blir på serveren');
 };
 
 beforeEach(async () => {
   cloud._nullstillCloud();
   kv.del(OWNER, 'skjold_cloud');
-  Object.assign(F, { kall: [], koder: new Map(), godkjent: new Set(), auto5xx: 0, tunnel: false });
+  Object.assign(F, { kall: [], koder: new Map(), godkjent: new Set(), auto5xx: 0, tunnel: false, gammel: false });
   F.servere.clear();
 });
 
@@ -120,33 +128,45 @@ test('status før kobling: ikke koblet, Kalender på, adressene som skal sendes'
   assert.deepEqual(kal.adresser, { remote: 'https://lab.eksempel.no/kalender/', local: ['http://192.168.1.20:3000/kalender/', 'http://homelab.tailnet-eksempel.ts.net:3000/kalender/'] });
 });
 
-test('kode: én kode per tjeneste, poll venter (428), godkjent gir kobling, adressene meldes, ingen hemmeligheter ut', async () => {
+test('kode: én kode for begge, poll venter (428), godkjent gir begge koblingene, adressene meldes, ingen hemmeligheter ut', async () => {
   const s = await A('/pair', 'POST');
   assert.equal(s.status, 200);
-  assert.deepEqual(s.body.koder.map((k) => [k.hvem, k.kode]), [['lab', 'LABK-ODE1'], ['kalender', 'KALK-ODE2']]);
-  assert.equal(s.body.koder[0].lenke, 'https://cloud.eksempel.no/koble?kode=LABK-ODE1');
+  assert.equal(s.body.koder.length, 1, 'én kode for Skjoldlab og Kalender');
+  const [kode] = s.body.koder;
+  assert.equal(kode.kode, 'BEGG-ODE3');
+  assert.deepEqual(kode.tjenester, ['lab', 'kalender']);
+  assert.equal(kode.navn, 'Skjoldlab og Skjold Kalender');
+  assert.equal(kode.lenke, 'https://cloud.eksempel.no/koble?kode=BEGG-ODE3');
   utenHemmeligheter(s.text);
   const start = F.kall.filter((k) => k.sti === '/api/cloud/pair/start');
-  assert.equal(start.length, 2);
-  assert.equal(start[0].body.kind, 'skjold-lab');
-  assert.equal(start[0].body.name, 'Skjoldlab');
-  assert.match(start[0].body.version, /^\d+\.\d+\.\d+$/);
-  assert.deepEqual(start[0].body.urls.local, ['http://192.168.1.20:3000', 'http://homelab.tailnet-eksempel.ts.net:3000']);
-  assert.equal(start[1].body.kind, 'skjold-kalender');
-  assert.equal(start[1].body.urls.remote, 'https://lab.eksempel.no/kalender/');
-  assert.ok(!('redirect_uris' in start[0].body), 'ingen «Logg inn med Skjold»: ingen redirect_uris');
+  assert.equal(start.length, 1, 'ett kall');
+  const [lab, kal] = start[0].body.servers;
+  assert.equal(start[0].body.kind, 'skjold-lab', 'den første står også øverst (for en eldre Skjold Cloud)');
+  assert.equal(lab.kind, 'skjold-lab');
+  assert.equal(lab.name, 'Skjoldlab');
+  assert.match(lab.version, /^\d+\.\d+\.\d+$/);
+  assert.deepEqual(lab.urls.local, ['http://192.168.1.20:3000', 'http://homelab.tailnet-eksempel.ts.net:3000']);
+  assert.deepEqual(lab.remote, { enabled: false }, 'Skjoldlab ber ikke om Skjold-adresse (tunnel)');
+  assert.equal(kal.kind, 'skjold-kalender');
+  assert.equal(kal.urls.remote, 'https://lab.eksempel.no/kalender/');
+  assert.deepEqual(kal.remote, { enabled: false, path: '/kalender/' }, 'Kalender oppgir stien sin');
+  assert.match(lab.instance_id, /^[A-Za-z0-9]{32}$/);
+  assert.notEqual(lab.instance_id, kal.instance_id);
+  assert.ok(!('redirect_uris' in lab), 'ingen «Logg inn med Skjold»: ingen redirect_uris');
 
   const venter = await A('/pair/poll', 'POST');
   assert.equal(venter.body.koblet, false);
-  assert.equal(venter.body.koder.length, 2);
+  assert.equal(venter.body.koder.length, 1);
 
-  F.godkjent.add('dc_skjold-lab'); F.godkjent.add('dc_skjold-kalender');
+  F.godkjent.add('dc_begge');
   const ferdig = await A('/pair/poll', 'POST');
   utenHemmeligheter(ferdig.text);
   assert.equal(ferdig.body.koblet, true);
   assert.equal(ferdig.body.koder.length, 0);
   assert.ok(ferdig.body.servere.every((x) => x.koblet && x.med === 'kode' && /^srv_/.test(x.serverId)));
+  assert.notEqual(ferdig.body.servere[0].serverId, ferdig.body.servere[1].serverId);
   assert.equal(ferdig.body.servere[0].konto.email, 'eier@eksempel.no');
+  assert.equal(F.servere.get(ferdig.body.servere[1].serverId).kind, 'skjold-kalender', 'Kalender får Kalender-serveren');
   // Etter koblingen meldes adressene med Basic server_id:server_secret.
   const put = F.kall.filter((k) => k.metode === 'PUT' && /^\/api\/cloud\/servers\/srv_[a-z0-9]+$/.test(k.sti));
   assert.equal(put.length, 2);
@@ -159,7 +179,23 @@ test('kode: én kode per tjeneste, poll venter (428), godkjent gir kobling, adre
   assert.match(lagret, /enc1:/);
 });
 
+test('kode mot en eldre Skjold Cloud (uten servers): én kode per tjeneste, som før', async () => {
+  F.gammel = true;
+  const s = await A('/pair', 'POST');
+  assert.deepEqual(s.body.koder.map((k) => [k.hvem, k.kode]), [['lab', 'LABK-ODE1'], ['kalender', 'KALK-ODE2']]);
+  const start = F.kall.filter((k) => k.sti === '/api/cloud/pair/start');
+  assert.equal(start.length, 2, 'først begge, så Kalender alene');
+  assert.ok(Array.isArray(start[0].body.servers));
+  assert.equal(start[1].body.kind, 'skjold-kalender');
+  assert.ok(!('servers' in start[1].body));
+  F.godkjent.add('dc_skjold-lab'); F.godkjent.add('dc_skjold-kalender');
+  const ferdig = await A('/pair/poll', 'POST');
+  utenHemmeligheter(ferdig.text);
+  assert.ok(ferdig.body.servere.every((x) => x.koblet && x.med === 'kode'));
+});
+
 test('kode som avvises eller utløper, og avbryt', async () => {
+  F.gammel = true; // to koder, så den ene kan utløpe
   await A('/pair', 'POST');
   F.koder.delete('dc_skjold-kalender'); // Skjold Cloud kjenner ikke koden lenger → expired_token
   const r = await A('/pair/poll', 'POST');
@@ -187,11 +223,26 @@ test('koblingsnøkkel: ugyldig format 400, avvist nøkkel 401 prøves ikke igjen
   assert.equal(ok.body.nokkel.tilstand, 'koblet');
   assert.ok(ok.body.servere.every((x) => x.koblet && x.med === 'nøkkel'));
   const auto = F.kall.filter((k) => k.sti === '/api/cloud/pair/auto' && k.auth === `Bearer ${NOKKEL}`);
-  assert.deepEqual(auto.map((k) => k.body.kind), ['skjold-lab', 'skjold-kalender']);
-  assert.deepEqual(auto[0].body.remote, { enabled: false }, 'Skjoldlab ber ikke om Skjold-adresse (tunnel)');
-  assert.match(auto[0].body.instance_id, /^[A-Za-z0-9]{32}$/);
-  assert.notEqual(auto[0].body.instance_id, auto[1].body.instance_id);
+  assert.equal(auto.length, 1, 'ett kall for begge');
+  const [lab, kal] = auto[0].body.servers;
+  assert.deepEqual([lab.kind, kal.kind], ['skjold-lab', 'skjold-kalender']);
+  assert.deepEqual(lab.remote, { enabled: false }, 'Skjoldlab ber ikke om Skjold-adresse (tunnel)');
+  assert.deepEqual(kal.remote, { enabled: false, path: '/kalender/' });
+  assert.match(lab.instance_id, /^[A-Za-z0-9]{32}$/);
+  assert.notEqual(lab.instance_id, kal.instance_id);
+  assert.equal(F.servere.get(ok.body.servere[1].serverId).kind, 'skjold-kalender');
   assert.ok(!JSON.stringify(kv.get(OWNER, 'skjold_cloud')).includes(NOKKEL), 'nøkkelen lagres kryptert');
+});
+
+test('nøkkel mot en eldre Skjold Cloud (uten servers): Skjoldlab først, så Kalender i et eget kall', async () => {
+  F.gammel = true;
+  const r = await A('/key', 'PUT', { key: NOKKEL });
+  assert.equal(r.body.koblet, true);
+  assert.ok(r.body.servere.every((x) => x.koblet && x.med === 'nøkkel'));
+  const auto = F.kall.filter((k) => k.sti === '/api/cloud/pair/auto');
+  assert.equal(auto.length, 2);
+  assert.equal(auto[1].body.kind, 'skjold-kalender');
+  assert.deepEqual([...F.servere.values()].map((x) => x.kind).sort(), ['skjold-kalender', 'skjold-lab']);
 });
 
 test('nøkkel: 503 gir nytt forsøk senere fra planleggeren', async () => {
@@ -226,8 +277,8 @@ test('adressene: meldes på nytt når de endrer seg, ellers ikke før det har g�
   assert.equal(puts(), n0 + 4, '«Send adressene nå» sender uansett');
 });
 
-test('Skjold-adresse (tunnel) fra en kodekobling slås av og tokenet lagres aldri', async () => {
-  F.tunnel = true;
+test('Skjold-adresse (tunnel) fra en eldre Skjold Cloud slås av og tokenet lagres aldri', async () => {
+  F.tunnel = true; F.gammel = true;
   await A('/pair', 'POST');
   F.godkjent.add('dc_skjold-lab'); F.godkjent.add('dc_skjold-kalender');
   const r = await A('/pair/poll', 'POST');
@@ -282,4 +333,21 @@ test('koble fra: fjerner begge i Skjold Cloud, glemmer hemmelighetene og bruker 
     await cloud.jobb();
     assert.equal(F.kall.length, n, 'kobler ikke til igjen av seg selv');
   } finally { delete process.env.SKJOLD_CLOUD_KEY; }
+});
+
+test('KALENDER_HOST: «/» går til /kalender/ på Kalenders vertsnavn, ellers som før', async () => {
+  const hent = (host, sti = '/') => app.request(sti, { headers: { host } });
+  process.env.KALENDER_HOST = 'kalender.eksempel.no, kal-hjemme.eksempel.no:443';
+  try {
+    for (const host of ['kalender.eksempel.no', 'KALENDER.eksempel.no:3000', 'kal-hjemme.eksempel.no']) {
+      const r = await hent(host);
+      assert.equal(r.status, 302, host);
+      assert.equal(r.headers.get('location'), '/kalender/');
+    }
+    assert.equal((await hent('lab.eksempel.no')).headers.get('location'), '/login', 'Skjoldlab selv er som før');
+    assert.equal((await hent('kalender.eksempel.no', '/login')).status, 200, 'bare roten sendes videre');
+    // /kalender/ krever fortsatt innlogging: omdirigeringen gir ingen tilgang.
+    assert.match((await hent('kalender.eksempel.no', '/kalender/')).headers.get('location'), /^\/login\?next=/);
+  } finally { delete process.env.KALENDER_HOST; }
+  assert.equal((await hent('kalender.eksempel.no')).headers.get('location'), '/login', 'uten KALENDER_HOST');
 });

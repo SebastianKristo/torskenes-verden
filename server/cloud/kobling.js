@@ -6,16 +6,21 @@
 // Hver får sin egen instans-id (32 tegn, laget én gang), så Skjold Cloud kjenner igjen serveren ved ny kobling med nøkkel.
 //
 // To måter å koble på:
-//   1. Koblingsnøkkel (skk_…): SKJOLD_CLOUD_KEY i .env eller lagt inn i Innstillinger. Ett klikk kobler begge (POST /api/cloud/pair/auto).
-//   2. Kode: POST /api/cloud/pair/start gir én kode per server. Eieren godkjenner dem på <Cloud>/koble (QR i Innstillinger).
-//      Serveren spør POST /api/cloud/pair/poll til koden er godkjent, utløpt eller avvist.
+//   1. Koblingsnøkkel (skk_…): SKJOLD_CLOUD_KEY i .env eller lagt inn i Innstillinger. Ett klikk kobler begge (POST /api/cloud/pair/auto
+//      med `servers: [...]`, ett kall for begge).
+//   2. Kode: POST /api/cloud/pair/start med `servers: [...]` gir én kode for begge. Eieren godkjenner den én gang på <Cloud>/koble
+//      (QR i Innstillinger). Serveren spør POST /api/cloud/pair/poll til koden er godkjent, utløpt eller avvist, og får da
+//      id og hemmelighet per server.
+//   En eldre Skjold Cloud kjenner ikke `servers` og svarer uten. Da gjelder svaret (koden) bare den første, og resten kobles
+//   hver for seg som før (to koder, eller ett kall til per tjeneste med nøkkel).
 // Etterpå holder planleggeren (server/jobs/) adressene oppdatert med PUT /api/cloud/servers/<id> (Basic server_id:server_secret).
 //
 // Det Skjoldlab ikke bruker fra Skjold Cloud (se docs/skjold-cloud.md):
 //   - «Logg inn med Skjold»: ingen redirect_uris sendes, så Skjold Cloud lager ingen innloggingsapp. Innlogging uten Skjoldlab-passordet
 //     ville brutt regelen om at internett alltid krever passord (og 2FA).
-//   - Skjold-adressen (tunnel): Skjoldlab har sin egen adresse (PUBLIC_URL bak Cloudflare Tunnel) og kjører ikke cloudflared. Kobling med
-//     nøkkel ber om remote.enabled=false. Gir en kobling med kode likevel en tunnel, slås den av igjen, og tokenet lagres aldri.
+//   - Skjold-adressen (tunnel): Skjoldlab har sin egen adresse (PUBLIC_URL bak Cloudflare Tunnel) og kjører ikke cloudflared. Både kode og
+//     nøkkel ber om remote.enabled=false, så /koble tilbyr den ikke. Gir Skjold Cloud likevel en tunnel (eldre versjon), slås den av igjen,
+//     og tokenet lagres aldri. Kalender sender remote.path=/kalender/, så adressen blir riktig hvis tunnelen noen gang slås på.
 //
 // Hemmeligheter: server_secret og koblingsnøkkelen lagres kryptert (sealSecret, «enc1:», samme nøkkel som integrasjonsinnstillingene).
 // De sendes aldri til nettleseren, står aldri i en feilmelding og logges aldri.
@@ -25,7 +30,7 @@ import { kv, OWNER } from '../db.js';
 import { config } from '../config.js';
 import { sealSecret, openSecret } from '../settings.js';
 import { jobsAllowed } from '../jobs/index.js';
-import { alleAdresser } from './adresser.js';
+import { alleAdresser, KALENDER_STI } from './adresser.js';
 
 export const STANDARD_CLOUD_URL = 'https://hjem.skjold-lab.com';
 export const TJENESTER = {
@@ -91,7 +96,7 @@ const onsket = (s) => (s.kalender ? ['lab', 'kalender'] : ['lab']);
 
 /* ---------------- Tilstand i minnet ---------------- */
 const M = {
-  koder: {}, // hvem → {device_code, user_code, verification_uri, verification_uri_complete, expires_at, interval, state, nesteAt, feil}
+  koder: {}, // første tjeneste → {tjenester:[hvem…], device_code, user_code, verification_uri, verification_uri_complete, expires_at, interval, state, nesteAt, feil}
   auto: 'av', // av | kobler | venter | ugyldig | feil | koblet
   melding: '',
   forsok: 0,
@@ -131,6 +136,21 @@ async function info(hvem, adresser) {
   return { kind: t.kind, name: t.navn, version: egenVersjon(), port: config.port, upstream: '127.0.0.1', urls: { remote: a.remote, local: a.local } };
 }
 
+/** Det som sendes ved kobling (start og auto): info, instans-id og nei til Skjold-adresse. Kalender oppgir stien sin. */
+async function parInfo(hvem, adresser) {
+  return { ...(await info(hvem, adresser)), instance_id: instans(hvem), remote: { enabled: false, ...(hvem === 'kalender' ? { path: KALENDER_STI } : {}) } };
+}
+/** Kroppen til pair/start og pair/auto: `servers` for flere, med den første også øverst (en eldre Skjold Cloud leser bare den). */
+async function parKropp(hvemListe, adresser) {
+  const liste = [];
+  for (const hvem of hvemListe) liste.push(await parInfo(hvem, adresser[hvem]));
+  return liste.length > 1 ? { ...liste[0], servers: liste } : liste[0];
+}
+/** Forsto Skjold Cloud `servers`? Da har svaret en lik liste (samme typer i samme rekkefølge). */
+const forstoListe = (d, hvemListe) => hvemListe.length > 1 && Array.isArray(d?.servers) && d.servers.length === hvemListe.length
+  && d.servers.every((x, i) => x?.kind === TJENESTER[hvemListe[i]].kind);
+const hvemForKind = (kind) => Object.keys(TJENESTER).find((h) => TJENESTER[h].kind === kind);
+
 /* ---------------- Lagre en kobling ---------------- */
 async function lagreKobling(hvem, d, auto) {
   const s = les();
@@ -144,7 +164,8 @@ async function lagreKobling(hvem, d, auto) {
   delete s.meldt[hvem];
   lagre(s);
   console.info(`[skjold-cloud] ${TJENESTER[hvem].navn} er koblet til${auto ? ' med nøkkel' : ' med kode'}`);
-  // Skjold-adressen (tunnel) brukes ikke. Kom den med likevel (kobling med kode der eieren krysset av), slås den av igjen.
+  // Skjold-adressen (tunnel) brukes ikke, og Skjoldlab sier nei til den (remote.enabled=false). Kom den med likevel (en eldre Skjold Cloud
+  // tilbød den på /koble), slås den av igjen.
   if (d.remote?.enabled) {
     const k = kobling(s, hvem);
     const res = await kall(s, 'PUT', `/api/cloud/servers/${encodeURIComponent(k.serverId)}/remote`, { enabled: false }, basic(k));
@@ -171,9 +192,17 @@ async function autoKobling(env) {
   if (s.nokkelFeil === h) { M.auto = 'ugyldig'; M.melding = 'Nøkkelen er ugyldig. Lag en ny koblingsnøkkel i Skjold Cloud og legg den inn her.'; return status(); }
   M.auto = 'kobler'; M.melding = '';
   const adresser = await alleAdresser({ env });
-  for (const hvem of mangler) {
-    const res = await kall(s, 'POST', '/api/cloud/pair/auto', { ...(await info(hvem, adresser[hvem])), instance_id: instans(hvem), remote: { enabled: false } }, { authorization: `Bearer ${nokkel}` });
-    if (res.status === 200 && res.data?.server_id && res.data?.server_secret) { await lagreKobling(hvem, res.data, true); continue; }
+  // Alle som mangler i ett kall. Svarer Skjold Cloud uten `servers` (eldre versjon), gjaldt det bare den første, og resten tas ett og ett.
+  let igjen = [...mangler];
+  while (igjen.length) {
+    const gruppe = igjen;
+    const res = await kall(s, 'POST', '/api/cloud/pair/auto', await parKropp(gruppe, adresser), { authorization: `Bearer ${nokkel}` });
+    if (res.status === 200 && forstoListe(res.data, gruppe)) {
+      for (const [i, d] of res.data.servers.entries()) if (d?.server_id && d?.server_secret) await lagreKobling(gruppe[i], d, true);
+      igjen = [];
+      continue;
+    }
+    if (res.status === 200 && res.data?.server_id && res.data?.server_secret) { await lagreKobling(gruppe[0], res.data, true); igjen = gruppe.slice(1); continue; }
     if (res.status === 401) {
       const n = les(); n.nokkelFeil = h; lagre(n);
       M.auto = 'ugyldig'; M.melding = 'Nøkkelen er ugyldig. Lag en ny koblingsnøkkel i Skjold Cloud og legg den inn her.';
@@ -208,22 +237,28 @@ export async function settNokkel(nokkel) {
 }
 
 /* ---------------- Kobling med kode ---------------- */
-/** Ber om én kode per tjeneste som mangler. → status med kodene */
+/** Ber om én kode for tjenestene som mangler (`servers`). En eldre Skjold Cloud gir koden bare til den første, og da
+ *  bes det om en egen kode for hver av de andre, som før. → status med kodene */
 export async function startKode({ bare = null } = {}) {
   const s = les();
   const mangler = (bare ? [bare] : onsket(s)).filter((h) => !kobling(s, h));
   if (!mangler.length) return status();
   const adresser = await alleAdresser();
-  for (const hvem of mangler) {
-    const res = await kall(s, 'POST', '/api/cloud/pair/start', { ...(await info(hvem, adresser[hvem])), instance_id: instans(hvem), remote: { enabled: false } });
+  let igjen = [...mangler];
+  while (igjen.length) {
+    const gruppe = igjen;
+    const res = await kall(s, 'POST', '/api/cloud/pair/start', await parKropp(gruppe, adresser));
     const d = res.data ?? {};
     if (res.status !== 200 || !d.device_code) throw Object.assign(new Error(feiltekst(res, 'Skjold Cloud ga ingen kode')), { status: 502 });
+    const tjenester = forstoListe(d, gruppe) ? gruppe : [gruppe[0]];
     const interval = Math.max(1, Number(d.interval) || 3);
-    M.koder[hvem] = {
-      device_code: String(d.device_code), user_code: String(d.user_code ?? ''), verification_uri: String(d.verification_uri ?? ''),
+    for (const [id, gml] of Object.entries(M.koder)) if (gml.tjenester.some((h) => tjenester.includes(h))) delete M.koder[id];
+    M.koder[tjenester[0]] = {
+      tjenester, device_code: String(d.device_code), user_code: String(d.user_code ?? ''), verification_uri: String(d.verification_uri ?? ''),
       verification_uri_complete: String(d.verification_uri_complete ?? ''), expires_at: Date.now() + (Number(d.expires_in) || 600) * 1000,
       interval, state: 'venter', nesteAt: Date.now() + interval * 1000, feil: '',
     };
+    igjen = gruppe.slice(tjenester.length);
   }
   planleggPoll();
   return status();
@@ -239,14 +274,20 @@ export function avbrytKode() {
 /** Spør Skjold Cloud én gang for hver kode som venter. force: ikke vent på intervallet (tester og «Sjekk nå»). */
 export async function pollKoder({ force = false } = {}) {
   const naa = Date.now();
-  for (const [hvem, k] of Object.entries(M.koder)) {
+  for (const k of Object.values(M.koder)) {
     if (k.state !== 'venter') continue;
     if (naa > k.expires_at) { k.state = 'utlopt'; continue; }
     if (!force && naa < k.nesteAt) continue;
     const res = await kall(les(), 'POST', '/api/cloud/pair/poll', { device_code: k.device_code });
     const d = res.data ?? {};
     k.nesteAt = Date.now() + k.interval * 1000;
-    if (res.status === 200 && d.server_id && d.server_secret) { k.state = 'koblet'; await lagreKobling(hvem, d, false); continue; }
+    if (res.status === 200 && Array.isArray(d.servers)) {
+      // Én kode for flere: id og hemmelighet per server, kjent igjen på typen.
+      k.state = 'koblet';
+      for (const x of d.servers) { const h = hvemForKind(x?.kind); if (h && k.tjenester.includes(h) && x.server_id && x.server_secret) await lagreKobling(h, x, false); }
+      continue;
+    }
+    if (res.status === 200 && d.server_id && d.server_secret) { k.state = 'koblet'; await lagreKobling(k.tjenester[0], d, false); continue; }
     if (res.status === 428) continue;
     if (res.status === 429) { k.interval += 2; k.nesteAt = Date.now() + k.interval * 1000; continue; }
     if (res.status === 0) { k.nesteAt = Date.now() + (k.interval + 3) * 1000; continue; }
@@ -318,7 +359,7 @@ async function fjern(hvem) {
   const n = les();
   delete n.servere[hvem]; delete n.meldt[hvem];
   lagre(n);
-  delete M.koder[hvem];
+  for (const [id, kode] of Object.entries(M.koder)) if (kode.tjenester.includes(hvem)) delete M.koder[id];
   return feil;
 }
 /** Koble fra begge. Serverne fjernes i Skjold Cloud (går ikke det, glemmes de likevel her). SKJOLD_CLOUD_KEY brukes ikke igjen før den byttes. */
@@ -360,7 +401,7 @@ export async function endreInnstillinger(b = {}) {
 }
 
 /* ---------------- Status til Innstillinger (ingen hemmeligheter) ---------------- */
-const KODE_UT = (hvem, k) => ({ hvem, navn: TJENESTER[hvem].navn, kode: k.user_code, adresse: k.verification_uri, lenke: k.verification_uri_complete, utloper: new Date(k.expires_at).toISOString(), tilstand: k.state, feil: k.feil || '' });
+const KODE_UT = (hvem, k) => ({ hvem, tjenester: k.tjenester, navn: k.tjenester.map((h) => TJENESTER[h].navn).join(' og '), kode: k.user_code, adresse: k.verification_uri, lenke: k.verification_uri_complete, utloper: new Date(k.expires_at).toISOString(), tilstand: k.state, feil: k.feil || '' });
 
 export async function status({ env = process.env } = {}) {
   const s = les();
