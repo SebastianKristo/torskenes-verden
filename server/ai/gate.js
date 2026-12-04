@@ -36,7 +36,7 @@
 //   - Nye forsøk (maks 2, 2 s og 8 s, bakerst i køen) ved forbigående feil; aldri ved vanlige 4xx eller når brukeren avbrøt.
 //
 // API:
-//   gateChat({model, body, priority:'interactive'|'background', short=true, allowThink=false, image, signal, fetch, base,
+//   gateChat({model, body, priority:'interactive'|'background'|'ekstern', short=true, allowThink=false, image, signal, fetch, base,
 //             loadMs, warmMs, idleMs, deadlineMs, onQueue, onStart, onChunk, onPhase, label, retries, retryTimeouts})
 //     → {text, content, thinking, message, final, telemetry}
 //   gateGenerate({...samme, body:{model, prompt, images?}}) · gateEmbed({model, input, ...}) → {embeddings, final, telemetry}
@@ -241,14 +241,17 @@ const isLoadedIn = (ps, model) => !!ps?.some((m) => sameModel(m.name ?? m.model,
 /* ---------------- Køen ---------------- */
 
 const Q = { seq: 0, waiting: [], running: new Map(), retrying: new Map(), current: null, streakN: 0, streakAt: 0, paused: false, hold: 0, warm: new Map(), wake: null, lastBase: null, unloadTimers: new Map() };
-const PRIO = { interactive: 0, background: 1 };
+// ekstern: andre Skjold-tjenester (Skjold Glimt) via Ollama-inngangen (server/ai/ollama-inngang.js). Under bakgrunn, så
+// Skjoldlabs egne kall (interaktive og bakgrunn) alltid går foran. Pause og hold gjelder både bakgrunn og ekstern.
+const PRIO = { interactive: 0, background: 1, ekstern: 2 };
+const prioName = (p) => (p === PRIO.interactive ? 'interactive' : p === PRIO.ekstern ? 'ekstern' : 'background');
 export const holdGate = () => { Q.hold++; let done = false; return () => { if (done) return; done = true; Q.hold = Math.max(0, Q.hold - 1); pump(); }; };
 export const setGatePaused = (v) => { Q.paused = !!v; pump(); return Q.paused; };
 export const gatePaused = () => Q.paused;
 
 function eligible(j, now) {
   if (j.notBefore && j.notBefore > now) return false;
-  if (j.prio === PRIO.background && (Q.paused || Q.hold > 0)) return false;
+  if (j.prio >= PRIO.background && (Q.paused || Q.hold > 0)) return false;
   return true;
 }
 const better = (a, b) => (a.prio - b.prio) || (a.seq - b.seq);
@@ -288,15 +291,19 @@ function pickNextIn(base, now) {
     const otherWaiting = fresh.some((j) => !sameModel(j.model, m));
     const pick = best(same);
     if (otherWaiting && streakOver) return null;
-    if (pick.prio === PRIO.background && fresh.some((j) => j.prio === PRIO.interactive && !sameModel(j.model, m))) return null; // interaktivt kall for en annen modell tas som neste
+    // Et kall med høyere prioritet for en annen modell tas som neste (interaktivt foran bakgrunn, bakgrunn foran ekstern).
+    if (fresh.some((j) => j.prio < pick.prio && !sameModel(j.model, m))) return null;
     return pick;
   }
   // Ledig: interaktive først (helst for modellen som er lastet), så bakgrunn gruppert per modell med rettferdighet.
   if (!fresh.length) return best(el.filter((j) => !j.exclusive)); // bare nye forsøk igjen: køen er ledig
   const inter = fresh.filter((j) => j.prio === PRIO.interactive);
   if (inter.length) return best(inter.filter((j) => sameModel(j.model, Q.current))) ?? best(inter);
-  const cur = fresh.filter((j) => sameModel(j.model, Q.current));
-  const others = fresh.filter((j) => !sameModel(j.model, Q.current));
+  // Bakgrunn før ekstern: eksterne kall (andre Skjold-tjenester) starter bare når ingen av Skjoldlabs egne venter.
+  const tierP = Math.min(...fresh.map((j) => j.prio));
+  const tier = fresh.filter((j) => j.prio === tierP);
+  const cur = tier.filter((j) => sameModel(j.model, Q.current));
+  const others = tier.filter((j) => !sameModel(j.model, Q.current));
   if (cur.length && (!others.length || !streakOver)) return best(cur);
   if (others.length) { const oldest = others.slice().sort((a, b) => a.seq - b.seq)[0]; return best(others.filter((j) => sameModel(j.model, oldest.model))); }
   return best(cur);
@@ -328,7 +335,7 @@ function startJob(j) {
     afterJob(j);
     pump();
     // Prompt 59: «Varm modell» varmer opp hovedmodellen etter en bildejobb (når køen for bilder er tom).
-    if (doneHooks.size && !j.exclusive && !j.internal) for (const fn of doneHooks) { try { fn({ model: j.model, kind: j.kind ?? null, image: !!j.image, backend: j.backend ?? 'ollama', priority: j.prio === PRIO.interactive ? 'interactive' : 'background', label: j.label ?? null, ok }); } catch { /* */ } }
+    if (doneHooks.size && !j.exclusive && !j.internal) for (const fn of doneHooks) { try { fn({ model: j.model, kind: j.kind ?? null, image: !!j.image, backend: j.backend ?? 'ollama', priority: prioName(j.prio), label: j.label ?? null, ok }); } catch { /* */ } }
   });
 }
 /**
@@ -864,7 +871,7 @@ export function gateState() {
   const p = gateParams();
   return {
     current: Q.current, paused: Q.paused, hold: Q.hold, concurrency: p.ollamaConcurrency,
-    running: [...Q.running.values()].map((j) => ({ model: j.model, backend: j.backend ?? 'ollama', kind: j.kind ?? null, label: j.label ?? null, priority: j.prio === PRIO.interactive ? 'interactive' : 'background', ms: now - (j.startedAt ?? now), internal: !!j.internal })),
+    running: [...Q.running.values()].map((j) => ({ model: j.model, backend: j.backend ?? 'ollama', kind: j.kind ?? null, label: j.label ?? null, priority: prioName(j.prio), ms: now - (j.startedAt ?? now), internal: !!j.internal })),
     waiting: [...groups.values()],
     loaded: (ps ?? []).map((m) => ({ name: m.name ?? m.model, sizeGb: m.size ? Math.round(m.size / 1e8) / 10 : null, vramGb: m.size_vram ? Math.round(m.size_vram / 1e8) / 10 : null, expiresAt: m.expires_at ?? null, keepAlive: keepAliveFor(m.name ?? m.model, p) })),
   };
