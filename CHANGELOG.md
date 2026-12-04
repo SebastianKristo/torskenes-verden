@@ -2,6 +2,12 @@
 
 Alle merkbare endringer i Homelab OS, FinansHub og mobilappene. Nyeste øverst. Versjonene med APK og IPA ligger under [Releases](https://github.com/SebastianKristo/torskenes-verden/releases).
 
+## [5.4.1] – 04.12.2026 · Én kode for Skjoldlab og Kalender i Skjold Cloud
+- **Skjold Cloud:** «Koble til» gir nå én kode med QR for både Skjoldlab og Skjold Kalender, og du godkjenner begge med ett trykk i Skjold Cloud (web).
+  - Med koblingsnøkkel kobles begge i ett kall. Mot en eldre Skjold Cloud er det som før, med en kode per tjeneste.
+  - Skjold Cloud tilbyr ikke lenger Skjold-adresse når du kobler Skjoldlab, siden Skjoldlab ikke bruker den.
+- **Skjold Kalender:** kan få sitt eget vertsnavn. Sett `KALENDER_HOST` (f.eks. `kalender.eksempel.no`), så åpner adressen Kalender i stedet for Skjoldlab. Se `docs/skjold-cloud.md`.
+
 ## [5.4.0] – 04.12.2026 · Skjoldlab og Kalender i Skjold Cloud
 - **Skjold Cloud:** Skjoldlab og Skjold Kalender kan kobles til Skjold Cloud og vises der som to tjenester, med adressene hjemme, på Tailscale og ute (web).
   - Innstillinger → Konto og sikkerhet → Skjold Cloud: «Koble til» gir en kode med QR per tjeneste, eller lim inn en koblingsnøkkel fra Skjold Cloud og koble begge med ett klikk. Bare for administrator.
