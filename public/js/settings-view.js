@@ -39,6 +39,7 @@ import { TAB_IC, icBox, loadIndex, sideResults, wantsAi, ask, resetAsk, byId, ro
 import { sheetBtn } from './util.js';
 import { appName } from './appicon.js'; // E-B10: fanetittelen «Side · Innstillinger · Appnavn»
 import { loadServer41, serverGroup41 } from './settings-server.js'; // prompt 41: Konto → Server (lokal/ekstern adresse)
+import { loadCloud, cloudGroup } from './settings-skjold-cloud.js'; // Konto → Skjold Cloud (bare admin)
 import { glimtSettingsHtml, loadGlimt, glimtClick, glimtChange, glimtSubmit } from './glimt-settings.js'; // prompt 35: GLIMT → Glimt
 import { TABS44, modeGroup44, loggerView44, huskeView44, usersGroups44, click44 } from './settings-utseende-logger.js'; // prompt 44
 import { TABS46, ALIAS46, nyheterView46, gphotoBox46 } from './settings-nyheter.js'; // prompt 46: Innstillinger → Nyheter
@@ -173,7 +174,7 @@ function loadSessions38() {
   api('/me/sessions').then((r) => { const n = Number.isFinite(r?.count) ? r.count : Array.isArray(r?.sessions) ? r.sessions.length : Array.isArray(r) ? r.length : null; if (n !== sessCount38) { sessCount38 = n; if (tab === 'konto' && !sub) render(); } }).catch(() => {});
 }
 function kontoView() {
-  if (!sub) { loadSessions38(); loadServer41(() => { if (!modal().hidden && tab === 'konto' && !sub) render(); }); }
+  if (!sub) { loadSessions38(); loadServer41(() => { if (!modal().hidden && tab === 'konto' && !sub) render(); }); if (isAdmin()) loadCloud(() => { if (!modal().hidden && tab === 'konto' && !sub) render(); }); }
   const d = loginData(), me = store.me.me ?? d?.me ?? {}, mu = d?.users?.find((u) => u.id === me.id) ?? me;
   const name = me.name || me.username || '';
   if (!sub) return { sub: [me.name || me.username, me.username ? '@' + me.username : ''].filter(Boolean).join(' · '), groups: [
@@ -192,6 +193,7 @@ function kontoView() {
     ] : [row({ t: 'Laster …' })], 'Pålitelig enhet gjelder bare når siden åpnes fra en lokal adresse (192.168.x.x, 10.x.x.x, 172.16–31.x.x). Fra internett kreves alltid passord, og kode hvis totrinnsbekreftelse er på.'),
     isAdmin() ? group('Servernavn', [row({ t: 'Navn på serveren', s: 'Vises i menyen og i mobilappen.', v: store.me.serverName ?? '', go: 'konto|server' })]) : null,
     serverGroup41(row, group),
+    isAdmin() ? cloudGroup(row, group) : null,
     // Prompt 38: «Lås skjermen» og «Logg ut» er flyttet hit fra sidemenyen (web og mobil), + «Logg ut av alle enheter».
     group('Økt', [
       row({ t: 'Lås skjermen', k: 'lås låse skjerm pin', s: 'Låser med en gang. Passord (eller Face ID i appen) for å fortsette · Ctrl+Alt+L', btn: 'Lås', act: 'data-set-lock', ico: svg(P.lock, 16), ic: '#2b5d8a' }),
