@@ -3,14 +3,16 @@
 // - Admin lager og fjerner nøkler i Innstillinger → Glimt og AI → AI → Tjenester (GET/POST/PATCH/DELETE /api/ai/tjenester).
 // - Nøkkelen vises én gang når den lages. Bare SHA-256 av den lagres (kv hos eieren), sammen med de fire siste tegnene.
 // - Valgfritt per nøkkel: en liste med modeller den får bruke (tom = alle lokale), og en grense for forespørsler per minutt.
+// - Rettigheten «Glimt for brukere» (glimt: true, av som standard): nøkkelen får bruke Glimt-tjenesten (/api/ai/glimt-tjeneste,
+//   server/glimt/tjeneste/) for brukere som selv har slått det på. Uten den gir nøkkelen bare Ollama-inngangen.
 // - Nøkkelen logges aldri. Feilmeldinger og logglinjer viser bare navnet på nøkkelen.
 //
 // API (bare admin):
 //   GET    /            → {nokler:[rad], inngang:'/api/ai/ollama'}
-//   POST   / {navn, modeller?, perMin?} → {...rad, nokkel}  (nøkkelen vises bare her)
-//   PATCH  /:id {navn?, modeller?, perMin?} → rad
-//   DELETE /:id         → {ok}
-//   rad = {id, navn, tail, laget, modeller:[], perMin, sistBrukt, antall}
+//   POST   / {navn, modeller?, perMin?, glimt?} → {...rad, nokkel}  (nøkkelen vises bare her)
+//   PATCH  /:id {navn?, modeller?, perMin?, glimt?} → rad
+//   DELETE /:id         → {ok}  (Skjold Glimt-koblingene som ble laget med nøkkelen, slutter å virke)
+//   rad = {id, navn, tail, laget, modeller:[], perMin, glimt, sistBrukt, antall}
 import { Hono } from 'hono';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { kv, OWNER } from '../db.js';
@@ -26,29 +28,32 @@ const MAKS_NOKLER = 20;
 const hash = (s) => createHash('sha256').update(String(s)).digest();
 const alle = () => { const v = kv.get(OWNER, KEY, []); return Array.isArray(v) ? v : []; };
 const lagre = (l) => kv.set(OWNER, KEY, l);
-const rad = (k) => ({ id: k.id, navn: k.navn, tail: k.tail, laget: k.laget, modeller: k.modeller ?? [], perMin: k.perMin ?? STANDARD_PER_MIN, sistBrukt: k.sistBrukt ?? null, antall: k.antall ?? 0 });
+const rad = (k) => ({ id: k.id, navn: k.navn, tail: k.tail, laget: k.laget, modeller: k.modeller ?? [], perMin: k.perMin ?? STANDARD_PER_MIN, glimt: k.glimt === true, sistBrukt: k.sistBrukt ?? null, antall: k.antall ?? 0 });
+/** Har nøkkelen rettigheten «Glimt for brukere»? */
+export const harGlimtRett = (k) => k?.glimt === true;
 
 const rensNavn = (v) => String(v ?? '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 60);
 const rensModeller = (v) => (Array.isArray(v) ? v : String(v ?? '').split(/[,\s]+/)).map((m) => String(m).trim()).filter((m) => m && m.length <= 120 && /^[\w.:/-]+$/.test(m)).slice(0, 50);
 const rensPerMin = (v) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n >= 1 ? Math.min(n, 600) : STANDARD_PER_MIN; };
 
 /** Lager en nøkkel. → {rad, nokkel} (nøkkelen finnes bare i dette svaret). */
-export function lagNokkel({ navn, modeller = [], perMin } = {}) {
+export function lagNokkel({ navn, modeller = [], perMin, glimt = false } = {}) {
   const n = rensNavn(navn);
   if (!n) throw Object.assign(new Error('Gi nøkkelen et navn, f.eks. «Skjold Glimt»'), { status: 400 });
   const l = alle();
   if (l.length >= MAKS_NOKLER) throw Object.assign(new Error(`Maks ${MAKS_NOKLER} tjenestenøkler`), { status: 400 });
   const nokkel = PREFIKS + randomBytes(32).toString('base64url');
-  const k = { id: randomBytes(6).toString('hex'), navn: n, hash: hash(nokkel).toString('hex'), tail: nokkel.slice(-4), laget: Date.now(), modeller: rensModeller(modeller), perMin: rensPerMin(perMin), sistBrukt: null, antall: 0 };
+  const k = { id: randomBytes(6).toString('hex'), navn: n, hash: hash(nokkel).toString('hex'), tail: nokkel.slice(-4), laget: Date.now(), modeller: rensModeller(modeller), perMin: rensPerMin(perMin), glimt: glimt === true, sistBrukt: null, antall: 0 };
   lagre([...l, k]);
   return { rad: rad(k), nokkel };
 }
-export function endreNokkel(id, { navn, modeller, perMin } = {}) {
+export function endreNokkel(id, { navn, modeller, perMin, glimt } = {}) {
   const l = alle(), k = l.find((x) => x.id === id);
   if (!k) return null;
   if (navn !== undefined && rensNavn(navn)) k.navn = rensNavn(navn);
   if (modeller !== undefined) k.modeller = rensModeller(modeller);
   if (perMin !== undefined) k.perMin = rensPerMin(perMin);
+  if (typeof glimt === 'boolean') k.glimt = glimt;
   lagre(l);
   return rad(k);
 }
