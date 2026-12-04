@@ -3,7 +3,7 @@
 // Stiene følger Skjold Drive (/api/admin/cloud …), så klientene kan behandle Skjold-tjenestene likt.
 //
 //   GET    /api/admin/cloud                  → status (spør også Skjold Cloud om kodene som venter, når det er på tide)
-//   POST   /api/admin/cloud/pair             → start kobling med kode (én kode per tjeneste som mangler) → status
+//   POST   /api/admin/cloud/pair             → start kobling med kode (én kode for tjenestene som mangler) → status
 //   POST   /api/admin/cloud/pair/poll        → spør Skjold Cloud om kodene nå → status
 //   DELETE /api/admin/cloud/pair             → avbryt kodene → status
 //   PUT    /api/admin/cloud/key {key}        → lagre koblingsnøkkelen (kryptert) og koble til med den → status

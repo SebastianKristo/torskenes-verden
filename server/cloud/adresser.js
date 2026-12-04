@@ -6,6 +6,10 @@
 //              lokale adressen. Bare når Tailscale-kilden er LocalAPI (API-et vet ikke hvilken enhet som er denne).
 // Skjold Kalender får de samme adressene med /kalender/ til slutt, så flisen i Skjold Cloud åpner Kalender-siden.
 // Adressene er ikke hemmelige (Konto og sikkerhet viser dem), men de sendes bare til Skjold Cloud når serveren er koblet.
+//
+// Kalender på eget vertsnavn (KALENDER_HOST): en tunnel kan ikke peke på en sti, så kalender.<domene> lander på roten av Skjoldlab.
+// Da sender «/» videre til /kalender/ (server/index.js). Host settes av klienten, men det gjør ikke noe her: det er bare en
+// omdirigering til en side alle kan åpne, og innlogging og tilgang avgjøres som før. Host brukes aldri til noe sikkerhetsrelatert.
 import { config } from '../config.js';
 import { serverUrls47 } from '../system/server-urls.js';
 import { cleanUrl46, isInternalIp46 } from '../auth/server-address.js';
@@ -53,4 +57,16 @@ export function medKalenderSti(a) {
 export async function alleAdresser(opts) {
   const lab = await labAdresser(opts);
   return { lab, kalender: medKalenderSti(lab) };
+}
+
+/** Vertsnavnene som åpner Skjold Kalender på «/» (KALENDER_HOST, kommaliste). Små bokstaver, uten port. */
+export function kalenderVerter(env = process.env) {
+  return String(env.KALENDER_HOST ?? '').split(',').map((h) => h.trim().toLowerCase().replace(/:\d+$/, '').replace(/\.$/, '')).filter((h) => /^[a-z0-9.-]{1,253}$/.test(h));
+}
+/** Skal «/» sendes til /kalender/ for denne Host-headeren? */
+export function erKalenderVert(host, env = process.env) {
+  const verter = kalenderVerter(env);
+  if (!verter.length || !host) return false;
+  const h = String(host).trim().toLowerCase().replace(/:\d+$/, '').replace(/\.$/, '');
+  return verter.includes(h);
 }

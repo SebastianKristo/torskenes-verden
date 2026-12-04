@@ -113,7 +113,7 @@ Kobler Skjoldlab (`skjold-lab`) og Skjold Kalender (`skjold-kalender`) til Skjol
 | Metode | Sti | Beskrivelse |
 |---|---|---|
 | GET | `/api/admin/cloud` | Status, adressene som sendes og kodene som venter |
-| POST / DELETE | `/api/admin/cloud/pair` | Start kobling med kode (én per tjeneste) / avbryt |
+| POST / DELETE | `/api/admin/cloud/pair` | Start kobling med kode (én kode for Skjoldlab og Kalender) / avbryt |
 | POST | `/api/admin/cloud/pair/poll` | Spør Skjold Cloud om kodene nå |
 | PUT | `/api/admin/cloud/key` | `{key}`: koblingsnøkkel (`skk_…`), kobler begge |
 | POST | `/api/admin/cloud/report` | Send adressene nå |

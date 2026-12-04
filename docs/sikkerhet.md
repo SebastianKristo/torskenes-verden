@@ -61,6 +61,8 @@ bruker har.
 
 IP-en leses fra tilkoblingen, eller fra `CF-Connecting-IP` bak Cloudflare. Den leses **aldri** fra `X-Forwarded-For`, som klienten kan sette selv. Fra internett kreves alltid passord og eventuelt 2FA. **Lås** i menyen pauser enheten til neste innlogging med passord.
 
+`Host`-headeren avgjør aldri tilgang. Den brukes bare til å sende `/` videre til `/kalender/` på Kalenders eget vertsnavn (`KALENDER_HOST`, se [skjold-cloud.md](skjold-cloud.md)), og innloggingen der er som ellers.
+
 ## Sesjoner og tokens
 
 - **Sesjoner:** tilfeldig ID i en httpOnly-cookie (`SameSite=Lax`, `Secure` når `COOKIE_SECURE=true`), varighet 30 dager. Bare en HMAC av ID-en lagres.

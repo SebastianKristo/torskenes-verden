@@ -71,6 +71,7 @@ Skjoldlab og Skjold Kalender kan kobles til Skjold Cloud (Innstillinger → Kont
 | `SKJOLD_CLOUD_URL` | `https://hjem.skjold-lab.com` | Adressen til Skjold Cloud |
 | `SKJOLD_CLOUD_KEY` | – | Koblingsnøkkel (`skk_…`). Kobler Skjoldlab og Kalender ved oppstart |
 | `SKJOLD_TAILSCALE_URL` | – | Tailscale-adressen som sendes til Skjold Cloud. Uten den brukes MagicDNS-navnet fra tailscaled |
+| `KALENDER_HOST` | – | Vertsnavn for Skjold Kalender (kommaliste, f.eks. `kalender.eksempel.no`). På disse sender `/` videre til `/kalender/` |
 
 ## Integrasjoner (Skjoldlab)
 
