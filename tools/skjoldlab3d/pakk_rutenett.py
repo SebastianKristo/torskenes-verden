@@ -30,7 +30,9 @@ def spalte_tekst(r, desimaler=0):
     mm = f'{float(r.get("kabelrom", 0)):.{desimaler}f}'.replace('.', ',')
     side = r.get('kabel_side', 'begge')
     if side == 'kanal':
-        return 'i kabelkanalene inni ytterveggene på begge sider (lukket mot hylla og forfra)'
+        if str(r.get('flukt', '0')) == '1':
+            return 'i kabelkanalene inni ytterveggene på begge sider (lukket mot hylla og forfra)'
+        return 'i kanallistene på utsiden av ytterveggene på begge sider (lukket mot hylla og forfra)'
     if side == 'begge':
         return f'på begge sider (ca. {mm} mm hver)'
     return f'på {"høyre" if side == "hoyre" else "venstre"} side ({mm} mm)'
@@ -170,6 +172,12 @@ def main():
     else:
         legg('4-led', 'elboks', 'elboks', 1, 'ESP32 + nivåskifter + sikring (fra skjoldlab_ledvegg.scad)')
         legg('4-led', 'elboks_lokk', 'elboks_lokk', 1, 'lokk til elboksen')
+    if antall.get('kanal_list', 0):
+        legg('5-beslag', 'kanal_list', 'kanal_list', antall['kanal_list'],
+             'kabelkanal, limes på utsiden av ytterveggen (én per etasje på hver side)')
+    if antall.get('kanal_list_bunn', 0):
+        legg('5-beslag', 'kanal_list_bunn', 'kanal_list_bunn', antall['kanal_list_bunn'],
+             'nederst til venstre, med hakk bak der LED-kabelen fra elskuffen kommer inn')
     if antall.get('kabelklemme_x6', 0):
         legg('5-beslag', 'kabelklemme_x6', 'kabelklemme_x6', antall['kabelklemme_x6'], '6 klemmer per plate, holder ledningene i spalten')
     for f in ('oversikt.png',):
@@ -194,11 +202,16 @@ def main():
     w('Du kjøper skuffene og printer bare rammen. Rammen er et rutenett av tynne vegger')
     w('som printes liggende på ryggen med åpningene opp, samme tverrsnitt i nesten hvert')
     w('lag: hel bakvegg på plata, korte kryss inni (skinner og styringer) og hel frontramme')
-    w('foran, med et LED-spor over hver rad. Skuffronten flukter med fronten, bare håndtaket')
-    w('stikker ut. Ingen support, ingen øyer, ingen lange broer.')
+    el = har_elskuff(plan)
+    flukt = str(r.get('flukt', '0')) == '1'   # skuff_i_flukt: LED-spor i båndet, ellers skjerm foran
+    if flukt:
+        w('foran, med et LED-spor over hver rad. Skuffronten flukter med fronten, bare håndtaket')
+        w('stikker ut. Ingen support, ingen øyer, ingen lange broer.')
+    else:
+        w('foran, og en LED-skjerm over hver rad som stikker 15 mm fram foran skuffene.')
+        w('Ingen support, ingen øyer, ingen lange broer.')
     w('')
     w(f'Skapet: {r.get("rader")} rader × {r.get("kolonner")} kolonner = {r.get("rom")} rom')
-    el = har_elskuff(plan)
     w(f'  {r.get("raaco")} plasser for Raaco-skuffer + {store_n} store plasser (2 × 1) nederst'
       + (f': {store_n - 1} store printede skuffer og elskuffen med elektronikken (rad {r.get("rader")}, kolonne 1).' if el else ' til store printede skuffer.'))
     w(f'  Utvendig {r.get("skap", "").replace("x", " × ")} mm (B × H × D). Rom {r.get("rom_b")} × {r.get("rom_h")} mm '
@@ -244,8 +257,11 @@ def main():
     w('   - en Raaco-skuff glir inn og ut uten å hekte (leppa bak skal gå fri under LED-stripa),')
     w('   - den store skuffen glir, og at fronten flukter med Raaco-skuffene,')
     w('   - mutrene går inn i lommene og boltene trekker prøvene sammen,')
-    w('   - skuffronten flukter med fronten på modulen, og bare håndtaket stikker ut,')
-    w('   - LED-stripa (10 mm) passer i sporet over skuffen, mellom leppa foran og kanten bak.')
+    if flukt:
+        w('   - skuffronten flukter med fronten på modulen, og bare håndtaket stikker ut,')
+        w('   - LED-stripa (10 mm) passer i sporet over skuffen, mellom leppa foran og kanten bak.')
+    else:
+        w('   - LED-stripa (10 mm) passer under skjermen foran skuffen, mellom leppa og skuffronten.')
     w('   Sitter skuffene trangt: øk luft_b / luft_h litt. Slarker de: senk luft_b.')
     w('2. Moduler: M01, M02, … (nederst først, fra venstre). Etasje 2 og 4 er forskjøvet én kolonne')
     w('   (murforband), så hver modul boltes fast i to moduler under. Da trengs ingen bolter mellom')
@@ -284,8 +300,13 @@ def main():
     w('MONTERING')
     w('---------')
     w('1. Press en M3-mutter inn i hver lomme i toppen av modulene (taket i øverste rad).')
-    if r.get('kabel_side') == 'kanal':
+    if r.get('kabel_side') == 'kanal' and flukt:
         w('2. Sett M01–M03 midt i hylla. Kabelkanalene i ytterveggene står i flukt fra etasje til etasje.')
+        w('   Legg ledningene i kanalene etter hvert som du bygger (kanalen er åpen oppover til neste etasje settes på).')
+    elif r.get('kabel_side') == 'kanal':
+        w('2. Lim en kanalliste på utsiden av ytterveggen på hver side av etasjen (PETG-lim eller dobbeltsidig')
+        w('   tape på de tre kantene), bakkant mot bakkant og forkant mot forkant. kanal_list_bunn nederst til venstre.')
+        w('   Sett M01–M03 midt i hylla. Listene står i flukt fra etasje til etasje og blir én kanal.')
         w('   Legg ledningene i kanalene etter hvert som du bygger (kanalen er åpen oppover til neste etasje settes på).')
     elif r.get('kabel_side', 'begge') == 'begge':
         w(f'2. Sett M01–M03 midt i hylla, med en spalte på ca. {float(r.get("kabelrom", 0)):.0f} mm mot hylleveggen på hver side.')
@@ -294,21 +315,30 @@ def main():
     w('3. Sett modulene i etasje 2 oppå. Stikk en M3 × 4 linsehode ned i hver forsenkning i gulvet')
     w('   (to per kolonne: én foran og én midt i dybden) og skru den i mutteren under.')
     w('4. Fortsett etasje for etasje.')
-    w('5. LED: lim en stripe på 32 LED-er i sporet over hver rad (rett over skuffronten), med LED-ene ned.')
+    if flukt:
+        w('5. LED: lim en stripe på 32 LED-er i sporet over hver rad (rett over skuffronten), med LED-ene ned.')
+    else:
+        w('5. LED: lim en stripe på 32 LED-er under skjermen over hver rad (foran skuffene), med LED-ene ned.')
     w('   Stripa går gjennom skilleveggene og ut gjennom sideveggene i begge ender.')
     w('   Stripa (533 mm) er ca. 5 mm kortere enn raden. Legg ALLE stripene helt inntil venstre sidevegg,')
     w('   også radene som går baklengs, så LED-ene står likt over skuffene i hver rad.')
     if r.get('kabel_side') == 'kanal':
         w('   Slange: rad 1 (øverst) går fra venstre mot høyre, rad 2 fra høyre mot venstre, rad 3 fra venstre')
-        w('   igjen osv. (pila på stripa peker dit dataen går). Alle ledningene ligger i kanalene inni ytterveggene:')
+        w('   igjen osv. (pila på stripa peker dit dataen går). Alle ledningene ligger i kanalene ' + ('inni' if flukt else 'utenpå') + ' ytterveggene:')
         w('   - Venstre kanal: 5 V og GND (0,5–0,75 mm²) fra elskuffen og opp til rad 1, med en grein til')
         w('     venstre ende av hver rad (strømmen tas i venstre ende, også i radene som går baklengs).')
         w('     Data fra elskuffen opp til starten av rad 1, og de korte hoppene for radene som snur til venstre.')
         w('   - Høyre kanal: bare de korte datahoppene (5–8 cm) for radene som snur til høyre.')
-        w('   Elskuffen står i den store plassen nederst til venstre. Ledningene går fra hakket bak i elskuffen,')
-        w('   gjennom vinduet i sideveggen og inn i venstre kanal. Strømledningen går ut bak, gjennom vinduet i')
-        w('   bakveggen, og videre bak skapet ut av hylla (ingen hull i hylla). WLED oppdateres over WiFi,')
-        w('   så ESP32-en flashes før elskuffen settes inn.')
+        if flukt:
+            w('   Elskuffen står i den store plassen nederst til venstre. Ledningene går fra hakket bak i elskuffen,')
+            w('   gjennom vinduet i sideveggen og inn i venstre kanal. Strømledningen går ut bak, gjennom vinduet i')
+            w('   bakveggen, og videre bak skapet ut av hylla (ingen hull i hylla).')
+        else:
+            w('   Elskuffen står i den store plassen nederst til venstre. LED-ledningene går ut gjennom hullet bak i')
+            w('   elskuffen og vinduet i bakveggen, langs baksiden av skapet og inn i hakket nederst bak i')
+            w('   kanal_list_bunn. Strømledningen går også ut bak og videre bak skapet ut av hylla (ingen hull i hylla).')
+            w('   La 15–20 cm slakk, så elskuffen kan trekkes ut.')
+        w('   WLED oppdateres over WiFi, så ESP32-en flashes før elskuffen settes inn.')
         w('   I Skjold Lab: huk av «Serpentine» under «Fyll ut», og ikke legg deler i elskuffens plass.')
     elif r.get('kabel_side', 'begge') == 'begge':
         w('   Slange: rad 1 (øverst) går fra venstre mot høyre, rad 2 fra høyre mot venstre, rad 3 fra venstre')

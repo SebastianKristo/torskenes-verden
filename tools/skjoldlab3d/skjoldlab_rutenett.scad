@@ -15,8 +15,9 @@
 //     skinna skuffen glir på, den loddrette styrer skuffen i siden,
 //   - en hel frontramme ytterst, som går over i kryssene med 45°
 //     (ingen broer, ingen overheng over 45°),
-//   - i frontramma: et spor for LED-stripa i båndet over hver rad.
-// Skuffronten står i flukt med fronten på modulene, og bare håndtaket stikker ut.
+//   - foran den (standard): en LED-skjerm over hver rad med stripa limt under,
+//     eller med skuff_i_flukt: et spor for LED-stripa i båndet over hver rad, så
+//     skuffronten står i flukt med fronten og bare håndtaket stikker ut.
 // Ingen øyer, ingen support, få og store sammenhengende flater per lag.
 //
 // Koordinater i hver modul (= printretning):
@@ -36,7 +37,7 @@
 // =====================================================================
 
 /* [Del] */
-del = "oversikt"; // [oversikt, modul, prove_modul, prove_skjot, stor_skuff, stor_skuff_x2, elskuff, kabelklemme, kabelklemme_x6, snitt]
+del = "oversikt"; // [oversikt, modul, prove_modul, prove_skjot, stor_skuff, stor_skuff_x2, elskuff, kanal_list, kanal_list_bunn, kabelklemme, kabelklemme_x6, snitt]
 // Kolonne av moduler (0 = venstre)
 modul_x = 0;
 // Etasje av moduler (0 = nederst)
@@ -69,6 +70,12 @@ luft_h = 1.0;
 // Luft bak skuffen
 luft_d = 1.0;
 
+/* [Front] */
+// false (standard): LED-skjermen stikker 15 mm fram foran skuffene (163,6 mm dypt). Det er utgaven M01 og M02
+// er printet i, så de andre modulene må ha den for å passe (bolter, dybde og front).
+// true: skuffronten flukter med fronten og LED-sporet ligger i båndet (148,6 mm). Krever at alle moduler printes slik.
+skuff_i_flukt = false;
+
 /* [Oppsett] */
 kolonner = 9;
 rader = 16;
@@ -82,14 +89,17 @@ store_skuffer = 10;
 // Kolonner og rader per modul (0 = så mange som får plass på printeren)
 modul_kolonner = 3;
 modul_rader = 4;
-// Kabelkanal i ytterveggen på begge sider: all LED-kabling går inni skapet (lukket mot hylleveggen og forfra),
-// og skapet står midt i hylla. Ingen hull i hylla. Uten kanal gjelder kabel_side under.
+// Kabelkanal på utsiden av ytterveggen på begge sider: all LED-kabling går inni skapet (lukket mot hylleveggen
+// og forfra), og skapet står midt i hylla. Ingen hull i hylla. Uten kanal gjelder kabel_side under.
+// Med skuff_i_flukt er kanalen bygd inn i modulene. Ellers er den egne lister (kanal_list) som limes på
+// utsiden av modulene, så moduler som alt er printet kan brukes.
 kabelkanal = true;
 // Fri bredde i kanalen og ytterveggen utenfor den
 kanal_b = 4.2;
 kanal_vegg = 0.8;
 // Elektronikken (ESP32, nivåskifter, DC-inntak) i en egen skuff i den nederste store plassen til venstre.
-// Kabelen går gjennom et vindu i sideveggen inn i kanalen, og strømledningen ut bak.
+// Strømledningen går ut bak. LED-kabelen går gjennom et vindu i sideveggen inn i kanalen (skuff_i_flukt),
+// eller ut bak og inn nederst i venstre kanalliste bakfra (standard).
 elskuff = true;
 // Uten kabelkanal: hvor ledningene går (spalten mot hylleveggen). «begge»: skapet står midt i hylla med en spalte på hver side,
 // og LED-radene kobles som en slange (annenhver rad baklengs), så hvert datahopp mellom radene blir bare noen cm.
@@ -104,14 +114,16 @@ hylle_t = 1.6;
 side_t = 1.6;
 // Bunnen i hver modul (skinnene), her sitter bolthodene til etasjeskjøten
 bunn_t = 3.2;
-// Tynn hel hud i bunnen og toppen av modulen (lukker ramma)
-hud_t = 0.8;
+// Tynn hel hud i bunnen og toppen av modulen (lukker ramma). 0 = auto: 1,0 mm (som M01/M02),
+// eller 0,8 mm med skuff_i_flukt (der den innebygde kanalen gjør modulene tyngre)
+hud_mm = 0;
+hud_t = hud_mm > 0 ? hud_mm : skuff_i_flukt ? 0.8 : 1.0;
 // Bakvegg (første lag på plata)
 bak_t = 1.6;
 // Lettende vindu i bakveggen bak hver skuff (kanten er skuffstopp)
 bak_vindu = true;
 bak_kant = 7;
-// Hel frontramme ytterst (minst; den blir dypere så LED-sporet ligger i den)
+// Hel frontramme ytterst (med skuff_i_flukt blir den dypere, så LED-sporet ligger i den)
 front_t = 6;
 // Skinne under skuffkanten, målt fra veggen
 skinne_b = 6;
@@ -132,9 +144,9 @@ led_per_m = 60;
 led_b = 10; // [10, 12]
 // Tykkelse med LED (bar IP30-stripe ca. 2 mm)
 led_tykk = 2.0;
-// Taket i sporet, stripa limes under det
+// Skjermen (eller taket i sporet) stripa limes under
 led_plate_t = 1.2;
-// Lepp foran som skjermer LED-ene mot øynene (i flukt med fronten)
+// Lepp foran som skjermer LED-ene mot øynene
 led_lepp = true;
 lepp_t = 1.2;
 // Bakkanten på LED-sporet (sporet er led_b + 0,4 mm bredt mellom denne og leppa)
@@ -147,9 +159,11 @@ hode_dybde = 2.0;
 // Mutter M3: 5,5 mm nøkkelvidde + toleranse (presses inn)
 mutter_s = 5.8;
 mutter_dybde = 2.6;
-// Bolter i hver kolonne: én midt i dybden (så langt fra bakveggen) og én foran (så langt inn fra fronten, bak LED-sporet)
+// Bolter i hver kolonne: én midt i dybden (så langt fra bakveggen) og én foran (så langt inn fra skuffronten).
+// 0 = auto: 12 mm (som M01/M02), eller 26 mm med skuff_i_flukt (bak LED-sporet)
 bolt_z_bak = 70;
-bolt_z_front = 26;
+bolt_z_front_mm = 0;
+bolt_z_front = bolt_z_front_mm > 0 ? bolt_z_front_mm : skuff_i_flukt ? 26 : 12;
 
 /* [Printer] */
 // Hvilken printer delene skal passe på. «felles» = 256 x 256 x 256, som passer både Creality K2 (260)
@@ -188,13 +202,15 @@ lomme_h = led_tykk + 0.2;                           // plass til stripa under sk
 band_t = max(hylle_t, led_plate_t + lomme_h);       // båndet over hver rad (3,4)
 rad_p = rom_h + band_t;                             // radavstand (46,4)
 skuff_l = raaco_l - raaco_grep;                     // skuffkroppen
-z_d = bak_t + luft_d + skuff_l;                     // fronten av skuffkroppen = fronten av modulen
-led_d = led_b + 1 + (led_lepp ? lepp_t + lomme_h : 0) + 0.6; // LED-sporet med kant og lepp, fremst i båndet
-z_led = z_d - led_d;                                // bakkant av LED-sporet
-dybde = z_d;                                        // printhøyde: skuffronten flukter, håndtaket stikker ut
-// Frontramma er hel herfra (LED-sporet ligger i den). 0,3 mm under skråkanten bak sporet, så spissen på
-// vinduene i båndet ikke treffer den kanten nøyaktig (to kanter som berører hverandre får CGAL til å krasje).
-zf = min(z_d - front_t, z_led - (band_t - hylle_t) - 0.3);
+z_d = bak_t + luft_d + skuff_l;                     // fronten av skuffkroppen
+led_d = led_b + 1 + (led_lepp ? lepp_t + lomme_h : 0) + 0.6; // LED-skjermen/-sporet med kant og lepp
+// Standard: skjermen foran skuffene. Flukt: sporet fremst i båndet, og modulen slutter ved skuffronten.
+z_led = skuff_i_flukt ? z_d - led_d : z_d;          // bakkant av LED-sporet
+dybde = skuff_i_flukt ? z_d : z_d + led_d;          // printhøyde
+// Frontramma er hel herfra. Med flukt ligger LED-sporet i den: 0,3 mm under skråkanten bak sporet, så spissen
+// på vinduene i båndet ikke treffer den kanten nøyaktig (to kanter som berører hverandre får CGAL til å krasje).
+zf = skuff_i_flukt ? min(z_d - front_t, z_led - (band_t - hylle_t) - 0.3) : z_d - front_t;
+kanal_inne = skuff_i_flukt;                         // kanalen bygd inn i modulene (ellers egne lister)
 rom2_b = 2 * rom_b + vegg_t;                        // stort rom 2 x 1
 led_p = 1000 / led_per_m;
 
@@ -262,12 +278,13 @@ assert(total_h <= hylle_hoyde - klaring,
 assert(dybde <= hylle_dybde - klaring, "Skapet er dypere enn hylla.");
 assert(dybde <= byggehoyde, str("Modulene er ", dybde, " mm høye i printen, mer enn byggehøyden."));
 // Modulene ytterst får kanalen i tillegg
-mod_b_maks = max([for (j = [0:nmy - 1], i = [0:nmx - 1]) mb(nkv(j)[i]) + (i == 0 ? kanal_t : 0) + (i == nmx - 1 ? kanal_t : 0)]);
+kt_inne = kanal_inne ? kanal_t : 0;
+mod_b_maks = max([for (j = [0:nmy - 1], i = [0:nmx - 1]) mb(nkv(j)[i]) + (i == 0 ? kt_inne : 0) + (i == nmx - 1 ? kt_inne : 0)]);
 assert(mod_b_maks <= modul_b_maks && max(mhv) <= modul_b_maks,
        str("En modul (", mod_b_maks, " x ", max(mhv), ") er større enn byggeplaten minus margin (", modul_b_maks, "). Sett forskyv_kol = 0, færre kolonner per modul eller smalere kanal."));
 assert(min(nk_b) >= 1, "forskyv_kol er for stor: en modul i de forskjøvne etasjene blir tom.");
 assert(z_d - bolt_z_front > bolt_z_bak + 20, "Boltene foran havner bak de midterste.");
-assert(z_d - bolt_z_front + 6 <= z_led - (band_t - hylle_t), "Boltene foran treffer LED-sporet. Øk bolt_z_front.");
+assert(!skuff_i_flukt || z_d - bolt_z_front + 6 <= z_led - (band_t - hylle_t), "Boltene foran treffer LED-sporet. Øk bolt_z_front_mm.");
 assert(bolt_skinne_b >= mutter_s / sqrt(3) * 2 + 1, "bolt_skinne_b er for smal til mutteren.");
 assert(stag_t <= vegg_t, "stag_t kan ikke være tykkere enn vegg_t (2 x side_t).");
 
@@ -287,7 +304,7 @@ leds_avvik = max([for (c = [0:kolonner - 1]) let(x = kol_midt(c) - stripe_start,
 
 echo(str("SKJOLDLAB-RUTENETT: rader=", rader, " kolonner=", kolonner, " rom=", kolonner * rader,
          " raaco=", raaco_plasser, " store=", store_n, " moduler=", nmx * nmy, " (", nmx, " x ", nmy, ")",
-         " skap=", skap_ut, "x", total_h, "x", dybde, " kabelrom=", kabelrom, " kabel_side=", kabelkanal ? "kanal" : kabel_side,
+         " skap=", skap_ut, "x", total_h, "x", dybde, " kabelrom=", kabelrom, " kabel_side=", kabelkanal ? "kanal" : kabel_side, " flukt=", skuff_i_flukt ? 1 : 0,
          " rom_b=", rom_b, " rom_h=", rom_h, " kolonneavstand=", kol_p, " radavstand=", rad_p,
          " etasjeskjot_ekstra=", bunn_t, " moduler_a=", nk_a, " moduler_b=", nk_b));
 echo(str("SKJOLDLAB-NETT: rader=", rader, " kolonner=", kolonner, " skuffavstand=", kol_p, " radavstand=", rad_p,
@@ -310,6 +327,9 @@ echo(str("SKJOLDLAB-DEL: navn=stor_skuff del=stor_skuff antall=", store_print % 
 echo(str("SKJOLDLAB-DEL: navn=stor_skuff_x2 del=stor_skuff_x2 antall=", floor(store_print / 2), " gruppe=skuffer"));
 if (el_paa) echo(str("SKJOLDLAB-DEL: navn=elskuff del=elskuff antall=1 gruppe=led"));
 if (el_paa) echo(str("SKJOLDLAB-ELSKUFF: rad=", rader, " kol=1"));
+// Kanallister (uten skuff_i_flukt): én per etasje på hver side. Den nederst til venstre har hakk bak for elskuffen.
+if (kabelkanal && !kanal_inne) echo(str("SKJOLDLAB-DEL: navn=kanal_list del=kanal_list antall=", 2 * nmy - (el_paa ? 1 : 0), " gruppe=beslag"));
+if (kabelkanal && !kanal_inne && el_paa) echo(str("SKJOLDLAB-DEL: navn=kanal_list_bunn del=kanal_list_bunn antall=1 gruppe=beslag"));
 echo(str("SKJOLDLAB-DEL: navn=kabelklemme_x6 del=kabelklemme_x6 antall=", kabelkanal ? 0 : ceil(rader / 6), " gruppe=beslag"));
 bolter = (nmy - 1) * kolonner * 2;
 echo(str("SKJOLDLAB-BOLTER: etasjeskjoter=", nmy - 1, " per_skjot=", kolonner * 2, " sum=", bolter,
@@ -387,10 +407,12 @@ module modul(k, r, stor_rom = [], u_skjot = false, o_skjot = false, v_ytre = tru
               translate([x0 + 4, y0 + 4, -e]) linear_extrude(bak_t + 2 * e) offset(r = 4) square([x1 - x0 - 8, y1 - y0 - 8]);
           }
       }
-      // Sidevegger i hele dybden (LED-sporet skjæres gjennom dem lenger ned, så stripa går hele raden).
+      // Sidevegger i hele dybden. Standard: spor for LED-stripa i hver rad foran (under skjermen).
+      // Med flukt skjæres LED-sporet gjennom dem lenger ned. Begge deler: stripa går hele raden.
       // Mot en nabomodul: vindu mellom armene, som i skilleveggene (de to sidene blir til sammen én skillevegg).
       for (x = [0, W - side_t]) difference() {
         translate([x, 0, 0]) cube([side_t, H, dybde]);
+        if (!skuff_i_flukt) for (rr = [0:r - 1]) translate([x - e, yf(rr) + rom_h - e, z_d]) cube([side_t + 2 * e, lomme_h + e, dybde]);
         if (!(x == 0 ? v_ytre : h_ytre))
           for (rr = [0:r - 1]) vindu_yz(yf(rr) + stag_h, bt(rr) - hylle_t - stag_h, bak_t, zf, x, x + side_t);
       }
@@ -414,6 +436,7 @@ module modul(k, r, stor_rom = [], u_skjot = false, o_skjot = false, v_ytre = tru
         for (lc = [0:k - 1]) vindu_xz(cx(lc) + bolt_skinne_b, cx(lc) + rom_b - bolt_skinne_b, -1, zf, hud_t, bunn_t + e);
       }
       // Gulvet i nederste rad får samme flate hud som båndene (hylle_hud)
+      if (!skuff_i_flukt) translate([0, 0, z_d - e]) cube([W, bunn_t, dybde - z_d + e]);   // terskel under LED-skjermen
       if (hylle_hud > 0) translate([0, bunn_t - hylle_hud, 0]) cube([W, hylle_hud, z_d]);
       // Bånd over hver rad: skinner (kryss) bak, hel frontramme, LED-skjerm foran
       for (rr = [0:r - 1]) {
@@ -427,8 +450,10 @@ module modul(k, r, stor_rom = [], u_skjot = false, o_skjot = false, v_ytre = tru
         // Toppen av øverste etasje er lukket med en tynn hud (de andre lukkes av gulvet i etasjen over)
         // Gulvet i raden over får en flat hud (hylle_hud). Øverst i en modul med en annen oppå er gulvet i den modulen nok.
         if ((!topp && hylle_hud > 0) || (topp && !o_skjot)) translate([side_t - e, y1 - (topp ? hud_t : hylle_hud), 0]) cube([W - 2 * side_t + 2 * e, topp ? hud_t : hylle_hud, z_d]);
+        // LED-skjerm foran skuffene (standard): plate under overkanten, stripa limes under den
+        if (!skuff_i_flukt) translate([side_t - e, y1 - led_plate_t, z_d - e]) cube([W - 2 * side_t + 2 * e, led_plate_t, led_d + e]);
         // Bakkant på LED-sporet: stripa ligger i et spor mellom denne og leppa foran (45° under, uten support).
-        // Sporet ligger i båndet over raden, fremst i frontramma, så skuffen kan stå helt fram.
+        // Med flukt ligger sporet i båndet over raden, fremst i frontramma, så skuffen kan stå helt fram.
         translate([side_t - e, 0, 0]) rotate([90, 0, 90]) linear_extrude(W - 2 * side_t + 2 * e)
           polygon([[y1 - led_plate_t + e, z_led - (band_t - hylle_t)], [y1 - hylle_t, z_led - (band_t - hylle_t)], [y1 - band_t, z_led],
                    [y1 - band_t, z_led + spor_t], [y1 - led_plate_t + e, z_led + spor_t]]);
@@ -462,7 +487,7 @@ module modul(k, r, stor_rom = [], u_skjot = false, o_skjot = false, v_ytre = tru
     }
     // LED-sporet: lomme_h dypt under taket (led_plate_t), gjennom skilleveggene, så stripa går hele raden.
     // Fremst følger det 45° undersiden av leppa, så det blir ingen flate tak i printen.
-    for (rr = [0:r - 1]) {
+    if (skuff_i_flukt) for (rr = [0:r - 1]) {
       ya = yf(rr) + rom_h - e;
       yp = bt(rr) - led_plate_t;
       // 0,3 mm under skråkanten på leppa: to nesten like skråflater får CGAL til å krasje.
@@ -488,7 +513,8 @@ module modul(k, r, stor_rom = [], u_skjot = false, o_skjot = false, v_ytre = tru
 function stor_liste(i, j) = [for (rr = [0:nr[j] - 1], lc = [0:nkv(j)[i] - 1]) if (stor(j, i, rad0(j) + rr, lc)) [rr, lc]];
 module skapmodul(i, j) {
   modul(nkv(j)[i], nr[j], stor_liste(i, j), u_skjot = j > 0, o_skjot = j < nmy - 1, v_ytre = i == 0, h_ytre = i == nmx - 1,
-        kanal_v = kabelkanal && i == 0, kanal_h = kabelkanal && i == nmx - 1, el_vindu = el_paa && i == 0 && j == 0);
+        kanal_v = kabelkanal && kanal_inne && i == 0, kanal_h = kabelkanal && kanal_inne && i == nmx - 1,
+        el_vindu = el_paa && kanal_inne && i == 0 && j == 0);
 }
 
 // ---------------------------------------------------------------------
@@ -515,9 +541,9 @@ module stor_skuff() {
 module stor_skuff_print() { translate([0, raaco_grep, 0]) stor_skuff(); }
 
 // ---------------------------------------------------------------------
-// Elskuff: stor skuff med ESP32 + 74AHCT125 på hullkort (70 × 50), DC-inntak bak og kabelhakk
-// i venstre side bak, rett mot vinduet inn i kabelkanalen. Fronten flukter som de andre skuffene.
-// Strømledningen går ut gjennom vinduet i bakveggen på skapet. WLED oppdateres over WiFi.
+// Elskuff: stor skuff med ESP32 + 74AHCT125 på hullkort (70 × 50), DC-inntak og kabelhull bak, og kabelhakk
+// i venstre side bak (rett mot vinduet inn i kanalen med skuff_i_flukt). Fronten står som de andre skuffene.
+// Strømledningen og LED-kabelen går ut gjennom vinduet i bakveggen på skapet. WLED oppdateres over WiFi.
 // ---------------------------------------------------------------------
 el_pcb = [70, 50];
 el_pcb_hull = [66, 46];
@@ -528,6 +554,8 @@ module elskuff() {
     stor_skuff();
     // DC-kontakt (5,5/2,1 panel) i bakveggen
     hull_y(sb * 0.3, sh * 0.45, sl - stor_vegg, sl, el_dc_d);
+    // Kabelhull bak for LED-kabelen (5 V, GND, data) til venstre kanalliste
+    hull_y(sb * 0.12, sh * 0.45, sl - stor_vegg, sl, 9);
     // Kabelhakk i venstre side bak, åpent opp (LED: 5 V, GND, data)
     translate([-e, sl - 46, 12]) cube([stor_vegg + 2 * e, 36, sh]);
     // Lufting i bunnen
@@ -541,6 +569,27 @@ module elskuff() {
   }
 }
 module elskuff_print() { translate([0, raaco_grep, 0]) elskuff(); }
+
+// ---------------------------------------------------------------------
+// Kanalliste: limes (eller festes med dobbeltsidig tape) på utsiden av ytterveggen, én per etasje på hver side.
+// Lukket mot hylleveggen, bak og foran (der den dekker LED-sporene i sideveggen), åpen opp og ned, så listene
+// blir én kanal fra gulv til tak. Printes liggende på ytterveggen: plata ned, kantene står rett opp.
+// x = dybde (0 = bak), y = høyde, z = ut fra sideveggen (kantene står mot sideveggen).
+// bunn: hakk bak nederst, der LED-kabelen fra elskuffen kommer inn bakfra.
+// ---------------------------------------------------------------------
+module kanal_list(h = mhv[0], bunn = false) {
+  difference() {
+    union() {
+      cube([dybde, h, kanal_vegg]);                                   // ytterveggen (mot hylla)
+      cube([bak_t + 0.4, h, kanal_t]);                                // kant bak (mot bakveggen)
+      translate([dybde - 1.2, 0, 0]) cube([1.2, h, kanal_t]);         // kant foran (dekker LED-sporene)
+      translate([dybde * 0.45, 0, 0]) cube([1.2, h, kanal_t]);        // midtkant: limflate og avstiver
+    }
+    // Midtkanten har gjennomgang for ledningene hver 30 mm
+    for (y = [8 : 30 : h - 12]) translate([dybde * 0.45 - e, y, kanal_vegg]) cube([1.2 + 2 * e, 18, kanal_t]);
+    if (bunn) translate([-e, -e, kanal_vegg]) cube([bak_t + 0.4 + 2 * e, 30, kanal_t]);
+  }
+}
 
 // ---------------------------------------------------------------------
 // Kabelklemme: skyves på ytterveggen foran, holder ledningene i spalten mot hylleveggen
@@ -569,6 +618,9 @@ module oversikt() {
     translate([0, -5, 0]) cube([hylle_bredde, hylle_dybde + 1, hylle_hoyde]);
   }
   for (j = [0:nmy - 1], i = [0:nmx - 1]) color((i + j) % 2 == 0 ? [0.16, 0.16, 0.17] : [0.3, 0.3, 0.32]) plassert(i, j);
+  // Kanallister på utsiden av ytterveggene (uten skuff_i_flukt)
+  if (kabelkanal && !kanal_inne) for (j = [0:nmy - 1], x = [skap_x - kanal_t, skap_x + total_b])
+    color([0.1, 0.1, 0.11]) translate([x, 0, sum_til(mhv, j)]) cube([kanal_t, dybde, mhv[j]]);
   if (vis_skuffer) for (j = [0:nmy - 1], i = [0:nmx - 1], rr = [0:nr[j] - 1], lc = [0:nkv(j)[i] - 1]) {
     u = rad0(j) + rr;
     x = skap_x + (kol0(j, i) + lc) * kol_p + side_t + luft_b;
@@ -593,11 +645,13 @@ module snitt() {
 // ---------------------------------------------------------------------
 if (del == "oversikt") oversikt();
 else if (del == "modul") skapmodul(modul_x, modul_y);
-else if (del == "prove_modul") modul(2, 2, [[0, 0]], u_skjot = false, o_skjot = true, kanal_v = kabelkanal, el_vindu = el_paa);
+else if (del == "prove_modul") modul(2, 2, [[0, 0]], u_skjot = false, o_skjot = true, kanal_v = kabelkanal && kanal_inne, el_vindu = el_paa && kanal_inne);
 else if (del == "prove_skjot") modul(2, 1, [], u_skjot = true, o_skjot = false);
 else if (del == "stor_skuff") stor_skuff_print();
 else if (del == "elskuff") elskuff_print();
 else if (del == "stor_skuff_x2") for (n = [0:1]) translate([n * (sb + 8), 0, 0]) stor_skuff_print();
+else if (del == "kanal_list") kanal_list();
+else if (del == "kanal_list_bunn") kanal_list(bunn = true);
 else if (del == "kabelklemme") kabelklemme();
 else if (del == "kabelklemme_x6") for (n = [0:5]) translate([(n % 3) * 26, floor(n / 3) * 20, 0]) kabelklemme();
 else if (del == "snitt") snitt();

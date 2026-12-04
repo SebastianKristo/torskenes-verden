@@ -471,7 +471,7 @@ lag, ingen øyer og ingen support.
 Leppa bak går fri under LED-sporet. Klar høyde under kantene på sporet er 43 mm, og 44,8 mm ellers.
 
 **Flatt gulv:** Raaco-skuffene har to smale skinner (1–2 mm) under bunnen, og de er med i høyden foran (40 mm). Uten hud står skuffen bare på 6 mm brede skinner langs veggene, med et stort vindu med 45° spiss mellom dem. Der kan skinnene under skuffen falle ned og hekte seg i spissen og frontrammen når du trekker ut skuffen. Derfor har hvert gulv en hel, flat hud på 0,8 mm (`hylle_hud`, to linjer med 0,4 mm dyse). Den koster ca. 0,8 kg PETG og 25–30 timer. Står skinnene under skuffen mindre enn 5 mm fra kanten, glir de på veggskinnene, og da kan `hylle_hud = 0` brukes.
-**Skuffene flukter med fronten:** skuffronten står i flukt med fronten på modulene, og bare håndtaket stikker ut (`raaco_grep`, ca. 7 mm). LED-sporet ligger derfor i båndet over hver rad, fremst i frontramma, og ikke foran skuffene.
+**Front (`skuff_i_flukt`):** standard (`false`) er LED-skjermen foran skuffene: den stikker 15 mm fram, stripa limes under den, og modulene er 163,6 mm dype. Det er utgaven M01 og M02 er printet i (fra 2026-11), så resten må printes slik for å passe (bolter, dybde og front er like). Med `true` står skuffronten i flukt med fronten, og bare håndtaket stikker ut (`raaco_grep`, ca. 7 mm). LED-sporet ligger da i båndet over hver rad, fremst i frontramma, og modulene er 148,6 mm dype. Det krever at alle modulene printes slik. Tabellen og avsnittene under om LED-sporet i båndet gjelder `skuff_i_flukt = true`.
 Dybden er `z_d` **148,6 mm** med lukket bakvegg, og **155,6 mm** med håndtaket (krav 155–165).
 
 ### Oppsett og antall
@@ -480,12 +480,12 @@ Dybden er `z_d` **148,6 mm** med lukket bakvegg, og **155,6 mm** med håndtaket 
 - **124 plasser for Raaco** (120 skuffer fra to skap + 4 ledige) og **10 store plasser 2 × 1** nederst (9 store printede skuffer + elskuffen i rad 16, kolonne 1):
   - rad 16, 15 og 14: kolonne 1, 4 og 7,
   - rad 13: kolonne 1.
-- **Utvendig 551,8 × 755,2 × 148,6 mm** med kabelkanalene (155,6 mm dypt med håndtakene).
+- **Utvendig 551,8 × 755,2 × 163,6 mm** med kabelkanalene (148,6 mm med `skuff_i_flukt`, der håndtakene stikker 7 mm ut).
   - Hylla har 554 × 754 innenfor `klaring` 3 mm.
   - Høyden er 755,2 av 757 mulige. Det er trangt, så **mål hylla**.
-- **Kabelkanaler (`kabelkanal = true`):** ytterveggen på venstre og høyre side er dobbel, med en lukket kanal på 4,2 × ca. 143 mm mellom (`kanal_b`, ytterst `kanal_vegg` 0,8 mm, to linjer med 0,4 mm dyse). All LED-kabling ligger inni skapet, og ingenting skal bores i hylla. Kanalen er lukket bak og forfra (45° underside) og åpen opp og ned, så kanalene i etasjene står i flukt og blir én kanal fra gulv til tak. LED-sporet i hver rad går gjennom sideveggen og inn i kanalen. Skapet står midt i hylla og er 551,8 mm bredt med kanalene, med ca. 4 mm luft mot hver hyllevegg.
+- **Kabelkanaler (`kabelkanal = true`):** uten `skuff_i_flukt` er kanalene egne lister (`kanal_list`, én per etasje på hver side, 8 i alt) som limes på utsiden av ytterveggene, så modulene som alt er printet kan brukes. Lista er lukket mot hylleveggen, bak og foran (der den dekker LED-sporene i sideveggen), og har en midtkant med gjennomganger. `kanal_list_bunn` (nederst til venstre) har et hakk bak der LED-kabelen fra elskuffen kommer inn. Med `skuff_i_flukt` er kanalen bygd inn: ytterveggen på venstre og høyre side er dobbel, med en lukket kanal på 4,2 × ca. 143 mm mellom (`kanal_b`, ytterst `kanal_vegg` 0,8 mm, to linjer med 0,4 mm dyse). All LED-kabling ligger inni skapet, og ingenting skal bores i hylla. Kanalen er lukket bak og forfra (45° underside) og åpen opp og ned, så kanalene i etasjene står i flukt og blir én kanal fra gulv til tak. LED-sporet i hver rad går gjennom sideveggen og inn i kanalen. Skapet står midt i hylla og er 551,8 mm bredt med kanalene, med ca. 4 mm luft mot hver hyllevegg.
 - **Uten kanal** (`kabelkanal = false`): `kabel_side = "begge"` gir en åpen spalte på 6,1 mm på hver side, og `"venstre"`/`"hoyre"` gir hele spalten (12,2 mm) på den ene siden.
-- **Elskuff (`elskuff = true`):** ESP32 og nivåskifter (hullkort 70 × 50) sitter i en egen skuff i den store plassen nederst til venstre (rad 16, kolonne 1). Fronten flukter som de andre skuffene. Bak i venstre side har elskuffen et hakk, og sideveggen i skapet har et vindu rett utenfor, inn i venstre kanal. DC-kontakten (5,5/2,1) sitter bak, og strømledningen går ut gjennom vinduet i bakveggen og bak skapet. 9 store printede skuffer + elskuffen.
+- **Elskuff (`elskuff = true`):** ESP32 og nivåskifter (hullkort 70 × 50) sitter i en egen skuff i den store plassen nederst til venstre (rad 16, kolonne 1). Fronten flukter som de andre skuffene. Bak har elskuffen et kabelhull, og LED-kabelen går ut gjennom vinduet i bakveggen og inn i hakket i `kanal_list_bunn`. Med `skuff_i_flukt` går den i stedet gjennom hakket bak i venstre side og et vindu i sideveggen, rett inn i venstre kanal. DC-kontakten (5,5/2,1) sitter bak, og strømledningen går ut gjennom vinduet i bakveggen og bak skapet. 9 store printede skuffer + elskuffen.
 - **12 moduler, 3 × 4 etasjer, 4 rader hver.**
   - Bredde 180,6, 240,8 eller 120,4 mm og høyde 188,8 mm. Alle passer på K2 (260³).
   - Etasje 2 og 4 er forskjøvet én kolonne (murforband: 3+3+3 og 4+3+2). Ingen skuff deles av en skjøt.
@@ -498,7 +498,7 @@ så sidene trenger ingen bolter.
 
 - Bolten er M3 × 4 linsehode (ISO 7380), senket i gulvet på modulen over.
 - Mutteren er en M3-mutter presset inn i en sekskantlomme (s 5,8, 2,6 dyp) i båndet på modulen under.
-- Det er to bolter per kolonne: én 26 mm fra fronten (bak LED-sporet) og én 70 mm fra bakveggen.
+- Det er to bolter per kolonne: én 12 mm fra skuffronten (26 mm med `skuff_i_flukt`, bak LED-sporet) og én 70 mm fra bakveggen.
 - Det gir 18 per etasjeskjøt og **54 i alt**.
 
 ### LED
