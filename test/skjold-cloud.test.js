@@ -152,7 +152,9 @@ test('kode: én kode for begge, poll venter (428), godkjent gir begge koblingene
   assert.deepEqual(kal.remote, { enabled: false, path: '/kalender/' }, 'Kalender oppgir stien sin');
   assert.match(lab.instance_id, /^[A-Za-z0-9]{32}$/);
   assert.notEqual(lab.instance_id, kal.instance_id);
-  assert.ok(!('redirect_uris' in lab), 'ingen «Logg inn med Skjold»: ingen redirect_uris');
+  // Tilbake-adressene for koblingen av Skjold-kontoen per bruker (bare identitet, aldri innlogging). Kalender sender ingen.
+  assert.deepEqual(lab.redirect_uris, ['https://lab.eksempel.no/api/me/skjold-konto/callback', 'http://192.168.1.20:3000/api/me/skjold-konto/callback', 'http://homelab.tailnet-eksempel.ts.net:3000/api/me/skjold-konto/callback']);
+  assert.ok(!('redirect_uris' in kal));
 
   const venter = await A('/pair/poll', 'POST');
   assert.equal(venter.body.koblet, false);
