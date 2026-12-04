@@ -105,6 +105,21 @@ For andre Skjold-tjenester (Skjold Glimt). Svarer som Ollama, og kallene går i 
 | GET / POST | `/api/ai/tjenester` | Tjenestenøklene (admin). POST `{navn, modeller?, perMin?}` → nøkkelen én gang |
 | PATCH / DELETE | `/api/ai/tjenester/:id` | Endre eller trekke tilbake (admin) |
 
+## Skjold Cloud (`/api/admin/cloud`, bare admin med økt)
+
+Kobler Skjoldlab (`skjold-lab`) og Skjold Kalender (`skjold-kalender`) til Skjold Cloud. Ingen svar inneholder hemmeligheter. Se
+[skjold-cloud.md](skjold-cloud.md).
+
+| Metode | Sti | Beskrivelse |
+|---|---|---|
+| GET | `/api/admin/cloud` | Status, adressene som sendes og kodene som venter |
+| POST / DELETE | `/api/admin/cloud/pair` | Start kobling med kode (én per tjeneste) / avbryt |
+| POST | `/api/admin/cloud/pair/poll` | Spør Skjold Cloud om kodene nå |
+| PUT | `/api/admin/cloud/key` | `{key}`: koblingsnøkkel (`skk_…`), kobler begge |
+| POST | `/api/admin/cloud/report` | Send adressene nå |
+| PUT | `/api/admin/cloud/settings` | `{kalender?, cloudUrl?}` |
+| DELETE | `/api/admin/cloud` | Koble fra begge |
+
 ## Helse (`/api/helse`, sesjon eller app-token)
 
 Brukerens egne helsedata fra Apple Helse til Helse-siden, Glimt og Brief. Bare for brukeren selv; andre i husstanden ser bare

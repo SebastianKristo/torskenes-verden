@@ -1539,3 +1539,31 @@ html[data-mode="dark"][data-hl="2c"] #settings .ny-setup .upd-cmd code{backgroun
 html[data-hl="2c"]:not([data-mode="dark"]) .set-moved{color:var(--ds-accent)}
 html[data-hl="cur"] #settings .set-badge{background:var(--ds-accent);color:var(--ds-on-accent)}
 #settings .s51-tag.green{background:var(--ds-success);color:var(--ds-on-success)}
+
+/* ---------- Konto og sikkerhet → Skjold Cloud: arket med kode og QR, eller koblingsnøkkel (settings-skjold-cloud.js) ---------- */
+.cloud-ov{position:fixed;inset:0;z-index:130;background:var(--ds-scrim);display:flex;align-items:flex-end;justify-content:center;padding:var(--ds-space-lg)}
+@media (min-width:700px){ .cloud-ov{align-items:center} }
+.cloud-sh{width:min(520px,100%);max-height:calc(100dvh - 32px);overflow:auto;display:flex;flex-direction:column;gap:var(--ds-space-md);padding:var(--ds-space-xl);border-radius:var(--ds-radius-xl);background:var(--ds-surface-raised);color:var(--ds-text-primary);box-shadow:var(--ds-shadow-high);font-family:var(--ds-font-sans);box-sizing:border-box}
+.cloud-h{display:flex;align-items:center;justify-content:space-between;gap:var(--ds-space-sm)}
+.cloud-h b{font-size:var(--ds-text-headline-size);font-weight:var(--ds-text-headline-weight)}
+.cloud-tekst{margin:0;font-size:var(--ds-text-callout-size);line-height:var(--ds-text-callout-line);color:var(--ds-text-secondary)}
+.cloud-ok{margin:0;font-weight:600;color:var(--ds-success)}
+.cloud-koder{display:flex;flex-direction:column;gap:var(--ds-space-md)}
+.cloud-kode{display:flex;gap:var(--ds-space-lg);align-items:center;padding:var(--ds-space-md);border:1px solid var(--ds-line);border-radius:var(--ds-radius-lg);background:var(--ds-surface-sunken)}
+.cloud-qr{flex:none;width:120px;height:120px;border-radius:var(--ds-radius-sm)}
+/* QR-koden er alltid mørk på lys bunn, også i mørk modus, så telefonkameraet leser den. */
+.cloud-qr-bg{fill:var(--ds-qr-paper)}
+.cloud-qr-fg{fill:var(--ds-qr-ink)}
+.cloud-kode-txt{display:flex;flex-direction:column;align-items:flex-start;gap:var(--ds-space-xs);min-width:0}
+.cloud-navn{font-size:var(--ds-text-footnote-size);color:var(--ds-text-secondary)}
+.cloud-mono{font-family:var(--ds-font-mono);font-size:var(--ds-text-large-title-size);font-weight:600;letter-spacing:.04em}
+.cloud-st{font-size:var(--ds-text-footnote-size);color:var(--ds-text-secondary)}
+.cloud-st.feil,.cloud-feil{color:var(--ds-danger);font-size:var(--ds-text-footnote-size);font-weight:600}
+.cloud-felt{display:flex;flex-direction:column;gap:var(--ds-space-xs);font-size:var(--ds-text-footnote-size);color:var(--ds-text-secondary)}
+.cloud-felt input{height:44px;padding:0 var(--ds-space-md);border-radius:var(--ds-radius-md);border:1px solid var(--ds-line);background:var(--ds-surface-field);color:var(--ds-text-primary);font:500 var(--ds-text-body-size) var(--ds-font-mono);min-width:0}
+.cloud-acts{display:flex;justify-content:flex-end;gap:var(--ds-space-sm);flex-wrap:wrap}
+.cloud-btn{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 var(--ds-space-lg);border-radius:var(--ds-radius-full);border:1px solid var(--ds-line);background:transparent;color:var(--ds-text-primary);font:600 var(--ds-text-footnote-size) var(--ds-font-sans);text-decoration:none;cursor:pointer}
+.cloud-btn.pri{background:var(--ds-accent);border-color:var(--ds-accent);color:var(--ds-on-accent)}
+.cloud-btn:disabled{opacity:.5;cursor:default}
+.cloud-btn:focus-visible,.cloud-felt input:focus-visible{outline:2px solid var(--ds-focus);outline-offset:2px}
+@media (max-width:420px){ .cloud-kode{flex-direction:column;align-items:flex-start} .cloud-qr{width:160px;height:160px} }

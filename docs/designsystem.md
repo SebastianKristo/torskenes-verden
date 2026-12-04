@@ -58,6 +58,8 @@ Da kan verdien endres ett sted, og mørk modus, glass og økt kontrast får hver
 | `warningSoft` | `#f4e8cf` | `rgba(224,168,90,0.16)` | `rgba(224,168,90,0.16)` | Svakt fyll bak advarsler |
 | `dangerSoft` | `#f6dfd8` | `rgba(236,122,100,0.16)` | `rgba(236,122,100,0.16)` | Svakt fyll bak feil og «slett» |
 | `navInk` | `#ffffff` | `#ffffff` | `#ffffff` | Tekst og ikon på inaktive faner i den flytende fanelinjen (mørk pille i begge moduser) |
+| `qrInk` | `#1b1a17` | `#1b1a17` | `#1b1a17` | Modulene i en QR-kode (f.eks. kobling til Skjold Cloud). Alltid mørke, så kameraet leser koden |
+| `qrPaper` | `#ffffff` | `#ffffff` | `#ffffff` | Bunnen bak en QR-kode. Alltid lys, også i mørk modus |
 
 Merk: `warning` i Papir lys har 4,0:1 mot `surface`. Bruk den som ikon, fyll (med `onWarning`) eller stor tekst, ikke som liten tekst.
 

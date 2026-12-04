@@ -2,6 +2,12 @@
 
 Alle merkbare endringer i Homelab OS, FinansHub og mobilappene. Nyeste øverst. Versjonene med APK og IPA ligger under [Releases](https://github.com/SebastianKristo/torskenes-verden/releases).
 
+## [5.4.0] – 04.12.2026 · Skjoldlab og Kalender i Skjold Cloud
+- **Skjold Cloud:** Skjoldlab og Skjold Kalender kan kobles til Skjold Cloud og vises der som to tjenester, med adressene hjemme, på Tailscale og ute (web).
+  - Innstillinger → Konto og sikkerhet → Skjold Cloud: «Koble til» gir en kode med QR per tjeneste, eller lim inn en koblingsnøkkel fra Skjold Cloud og koble begge med ett klikk. Bare for administrator.
+  - Adressene sendes av seg selv når de endrer seg. «Skjold Kalender som egen tjeneste» kan slås av, og «Koble fra» fjerner begge fra Skjold Cloud.
+  - Innloggingen er som før: «Logg inn med Skjold» og Skjold-adressen brukes ikke av Skjoldlab. Se `docs/skjold-cloud.md`.
+
 ## [5.3.0] – 04.12.2026 · Skjold Glimt bruker Skjoldlabs Ollama
 - **AI – Ollama-inngangen:** andre Skjold-tjenester, som Skjold Glimt, kan bruke husets Ollama gjennom Skjoldlab. Kallene står i samme kø som resten, og Skjoldlabs egne kall går alltid foran. Før snakket Glimt rett med Ollama og kunne laste inn en annen modell midt i en brief eller en kvittering.
   - Admin lager en nøkkel per tjeneste under Innstillinger → Glimt og AI → AI → Tjenester → Skjold-tjenester. Nøkkelen vises bare én gang, og du kan velge hvilke modeller tjenesten får bruke og en grense per minutt.

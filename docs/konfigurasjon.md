@@ -62,6 +62,16 @@ Tailnet på Nettverk (bare admin) leser tailnetet fra én av to kilder, valgt au
 
 Mangler både socket og nøkkel, svarer `/api/tailscale/*` 503 med «Fant ikke tailscaled.sock – mount /var/run/tailscale eller bruk API-nøkkel».
 
+## Skjold Cloud
+
+Skjoldlab og Skjold Kalender kan kobles til Skjold Cloud (Innstillinger → Konto og sikkerhet → Skjold Cloud, bare admin). Se [skjold-cloud.md](skjold-cloud.md).
+
+| Miljøvariabel | Standard | Hva |
+|---|---|---|
+| `SKJOLD_CLOUD_URL` | `https://hjem.skjold-lab.com` | Adressen til Skjold Cloud |
+| `SKJOLD_CLOUD_KEY` | – | Koblingsnøkkel (`skk_…`). Kobler Skjoldlab og Kalender ved oppstart |
+| `SKJOLD_TAILSCALE_URL` | – | Tailscale-adressen som sendes til Skjold Cloud. Uten den brukes MagicDNS-navnet fra tailscaled |
+
 ## Integrasjoner (Skjoldlab)
 
 Alt her kan også settes i **Innstillinger → Integrasjoner**.

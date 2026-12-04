@@ -53,6 +53,8 @@ enum DS {
         case warningSoft
         case dangerSoft
         case navInk
+        case qrInk
+        case qrPaper
 
         fileprivate var assetSuffix: String {
             switch self {
@@ -83,6 +85,8 @@ enum DS {
             case .warningSoft: return "WarningSoft"
             case .dangerSoft: return "DangerSoft"
             case .navInk: return "NavInk"
+            case .qrInk: return "QrInk"
+            case .qrPaper: return "QrPaper"
             }
         }
     }

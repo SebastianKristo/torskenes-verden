@@ -65,6 +65,8 @@ data class DsColors(
     val warningSoft: Color,
     val dangerSoft: Color,
     val navInk: Color,
+    val qrInk: Color,
+    val qrPaper: Color,
     val category: DsCategoryColors,
 )
 
@@ -112,6 +114,8 @@ object DsPalette {
         warningSoft = Color(0xFFF4E8CF),
         dangerSoft = Color(0xFFF6DFD8),
         navInk = Color(0xFFFFFFFF),
+        qrInk = Color(0xFF1B1A17),
+        qrPaper = Color(0xFFFFFFFF),
         category = Category,
     )
 
@@ -144,6 +148,8 @@ object DsPalette {
         warningSoft = Color(0x29E0A85A),
         dangerSoft = Color(0x29EC7A64),
         navInk = Color(0xFFFFFFFF),
+        qrInk = Color(0xFF1B1A17),
+        qrPaper = Color(0xFFFFFFFF),
         category = Category,
     )
 
@@ -179,6 +185,8 @@ object DsPalette {
         warningSoft = Color(0x29E0A85A),
         dangerSoft = Color(0x29EC7A64),
         navInk = Color(0xFFFFFFFF),
+        qrInk = Color(0xFF1B1A17),
+        qrPaper = Color(0xFFFFFFFF),
         category = Category,
     )
 
