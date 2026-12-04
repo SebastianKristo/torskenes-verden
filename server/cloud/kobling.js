@@ -1,0 +1,401 @@
+// Skjold Cloud: koblingen for Skjoldlab og Skjold Kalender (protokollen i skjold/sky, som Skjold Drive og Skjold Glimt).
+//
+// To servere i Skjold Cloud, koblet samlet:
+//   lab       kind «skjold-lab», adressene til Skjoldlab
+//   kalender  kind «skjold-kalender», de samme adressene med /kalender/ (kan slås av; på som standard)
+// Hver får sin egen instans-id (32 tegn, laget én gang), så Skjold Cloud kjenner igjen serveren ved ny kobling med nøkkel.
+//
+// To måter å koble på:
+//   1. Koblingsnøkkel (skk_…): SKJOLD_CLOUD_KEY i .env eller lagt inn i Innstillinger. Ett klikk kobler begge (POST /api/cloud/pair/auto).
+//   2. Kode: POST /api/cloud/pair/start gir én kode per server. Eieren godkjenner dem på <Cloud>/koble (QR i Innstillinger).
+//      Serveren spør POST /api/cloud/pair/poll til koden er godkjent, utløpt eller avvist.
+// Etterpå holder planleggeren (server/jobs/) adressene oppdatert med PUT /api/cloud/servers/<id> (Basic server_id:server_secret).
+//
+// Det Skjoldlab ikke bruker fra Skjold Cloud (se docs/skjold-cloud.md):
+//   - «Logg inn med Skjold»: ingen redirect_uris sendes, så Skjold Cloud lager ingen innloggingsapp. Innlogging uten Skjoldlab-passordet
+//     ville brutt regelen om at internett alltid krever passord (og 2FA).
+//   - Skjold-adressen (tunnel): Skjoldlab har sin egen adresse (PUBLIC_URL bak Cloudflare Tunnel) og kjører ikke cloudflared. Kobling med
+//     nøkkel ber om remote.enabled=false. Gir en kobling med kode likevel en tunnel, slås den av igjen, og tokenet lagres aldri.
+//
+// Hemmeligheter: server_secret og koblingsnøkkelen lagres kryptert (sealSecret, «enc1:», samme nøkkel som integrasjonsinnstillingene).
+// De sendes aldri til nettleseren, står aldri i en feilmelding og logges aldri.
+import { createHash, randomInt } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { kv, OWNER } from '../db.js';
+import { config } from '../config.js';
+import { sealSecret, openSecret } from '../settings.js';
+import { jobsAllowed } from '../jobs/index.js';
+import { alleAdresser } from './adresser.js';
+
+export const STANDARD_CLOUD_URL = 'https://hjem.skjold-lab.com';
+export const TJENESTER = {
+  lab: { kind: 'skjold-lab', navn: 'Skjoldlab' },
+  kalender: { kind: 'skjold-kalender', navn: 'Skjold Kalender' },
+};
+const KV = 'skjold_cloud';
+const NOKKEL_RE = /^skk_[A-Za-z0-9_-]{8,200}$/;
+const MIN = 60_000;
+/** Adressene meldes når de endrer seg, og ellers minst så ofte (Skjold Cloud ser da at serveren lever). */
+export const MELD_MINST_MS = 6 * 60 * MIN;
+
+const sha = (s) => createHash('sha256').update(String(s)).digest('hex');
+const trim = (u) => String(u ?? '').trim().replace(/\/+$/, '');
+const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+const nyInstans = () => Array.from({ length: 32 }, () => ABC[randomInt(ABC.length)]).join('');
+/** Ventetid før nytt forsøk med nøkkelen: 30 s, 1 min, 2 min … høyst 30 min (som Skjold Drive). */
+export const ventetid = (forsok) => Math.min(30_000 * 2 ** forsok, 30 * MIN);
+
+let cloudFetch = (...a) => globalThis.fetch(...a);
+/** Tester: bytt ut fetch (falsk Skjold Cloud). */
+export const _setCloudFetch = (fn) => { cloudFetch = fn ?? ((...a) => globalThis.fetch(...a)); };
+
+let versjon = null;
+function egenVersjon() {
+  if (versjon !== null) return versjon;
+  try { versjon = /^## \[(\d+\.\d+\.\d+)\]/m.exec(readFileSync(new URL('../../CHANGELOG.md', import.meta.url), 'utf8'))?.[1] ?? ''; } catch { versjon = ''; }
+  return versjon;
+}
+
+/* ---------------- Lagring (kv hos eieren) ---------------- */
+// {instanser:{lab, kalender}, kalender:bool, cloudUrl?, servere:{lab?, kalender?}, nokkel?:enc1, nokkelFeil?:hash, nokkelAv?:hash, meldt:{hvem:{at, ok, status, fp}}}
+// server = {serverId, hemmelighet:enc1, konto:{email, name}, kobletAt, auto, skjoldAdresseAv?}
+function les() {
+  const v = kv.get(OWNER, KV, null);
+  const s = v && typeof v === 'object' ? v : {};
+  s.instanser ??= {}; s.servere ??= {}; s.meldt ??= {};
+  if (typeof s.kalender !== 'boolean') s.kalender = true;
+  return s;
+}
+const lagre = (s) => kv.set(OWNER, KV, s);
+/** Instans-id-en til tjenesten (lages én gang). Leser og lagrer selv, så en eldre kopi av tilstanden aldri skrives tilbake. */
+function instans(hvem) {
+  const s = les();
+  if (!/^[A-Za-z0-9]{32}$/.test(s.instanser[hvem] ?? '')) { s.instanser[hvem] = nyInstans(); lagre(s); }
+  return s.instanser[hvem];
+}
+/** Koblingen med hemmeligheten åpnet, eller null (ikke koblet, eller serverhemmeligheten er byttet). */
+function kobling(s, hvem) {
+  const k = s.servere[hvem];
+  if (!k?.serverId) return null;
+  const hemmelighet = openSecret(k.hemmelighet);
+  return hemmelighet ? { ...k, hemmelighet } : null;
+}
+const ulesbar = (s, hvem) => !!s.servere[hvem]?.serverId && !kobling(s, hvem);
+
+export const cloudUrl = (s = les(), env = process.env) => trim(env.SKJOLD_CLOUD_URL) || trim(s.cloudUrl) || STANDARD_CLOUD_URL;
+const miljoNokkel = (env = process.env) => String(env.SKJOLD_CLOUD_KEY ?? '').trim();
+/** Nøkkelen som gjelder: den fra Innstillinger, ellers SKJOLD_CLOUD_KEY. */
+const aktivNokkel = (s, env = process.env) => openSecret(s.nokkel ?? '') || miljoNokkel(env) || '';
+/** Tjenestene som skal være koblet nå. */
+const onsket = (s) => (s.kalender ? ['lab', 'kalender'] : ['lab']);
+
+/* ---------------- Tilstand i minnet ---------------- */
+const M = {
+  koder: {}, // hvem → {device_code, user_code, verification_uri, verification_uri_complete, expires_at, interval, state, nesteAt, feil}
+  auto: 'av', // av | kobler | venter | ugyldig | feil | koblet
+  melding: '',
+  forsok: 0,
+  nesteForsok: 0,
+  timer: null,
+  opptatt: null,
+};
+/** Tester: glem det som ligger i minnet. */
+export function _nullstillCloud() {
+  if (M.timer) clearTimeout(M.timer);
+  Object.assign(M, { koder: {}, auto: 'av', melding: '', forsok: 0, nesteForsok: 0, timer: null, opptatt: null });
+  versjon = null;
+}
+
+/* ---------------- HTTP mot Skjold Cloud ---------------- */
+async function kall(s, method, sti, body, headers = {}) {
+  const h = { accept: 'application/json', ...headers };
+  if (body !== undefined) h['content-type'] = 'application/json';
+  let r;
+  try {
+    r = await cloudFetch(cloudUrl(s) + sti, { method, headers: h, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(15_000) });
+  } catch (e) {
+    return { status: 0, data: { error: 'network', error_description: `Fikk ikke kontakt med Skjold Cloud (${String(e?.cause?.code ?? e?.name ?? 'nettfeil')})` } };
+  }
+  let data = {};
+  try { data = (await r.json()) ?? {}; } catch { /* tomt svar */ }
+  return { status: r.status, data };
+}
+const basic = (k) => ({ authorization: `Basic ${Buffer.from(`${k.serverId}:${k.hemmelighet}`).toString('base64')}` });
+/** Feilteksten fra Skjold Cloud (aldri en hemmelighet: svarene inneholder ingen). */
+const feiltekst = (res, reserve) => String(res.data?.error_description || res.data?.error || `${reserve} (HTTP ${res.status})`).slice(0, 200);
+
+/** Det Skjoldlab melder om seg selv. Ingen redirect_uris: Skjoldlab bruker ikke «Logg inn med Skjold». */
+async function info(hvem, adresser) {
+  const a = adresser ?? (await alleAdresser())[hvem];
+  const t = TJENESTER[hvem];
+  return { kind: t.kind, name: t.navn, version: egenVersjon(), port: config.port, upstream: '127.0.0.1', urls: { remote: a.remote, local: a.local } };
+}
+
+/* ---------------- Lagre en kobling ---------------- */
+async function lagreKobling(hvem, d, auto) {
+  const s = les();
+  s.servere[hvem] = {
+    serverId: String(d.server_id),
+    hemmelighet: sealSecret(String(d.server_secret)),
+    konto: d.account ? { email: String(d.account.email ?? ''), name: String(d.account.name ?? '') } : null,
+    kobletAt: Date.now(),
+    auto,
+  };
+  delete s.meldt[hvem];
+  lagre(s);
+  console.info(`[skjold-cloud] ${TJENESTER[hvem].navn} er koblet til${auto ? ' med nøkkel' : ' med kode'}`);
+  // Skjold-adressen (tunnel) brukes ikke. Kom den med likevel (kobling med kode der eieren krysset av), slås den av igjen.
+  if (d.remote?.enabled) {
+    const k = kobling(s, hvem);
+    const res = await kall(s, 'PUT', `/api/cloud/servers/${encodeURIComponent(k.serverId)}/remote`, { enabled: false }, basic(k));
+    s.servere[hvem].skjoldAdresseAv = res.status === 200 ? 'av' : 'feil';
+    lagre(s);
+  }
+  await meld(hvem, { tving: true });
+}
+
+/* ---------------- Kobling med nøkkel ---------------- */
+/** Kobler de tjenestene som mangler, med nøkkelen. Feiler det midlertidig, prøver planleggeren igjen senere. */
+export function kobleMedNokkel({ env = process.env } = {}) {
+  if (!M.opptatt) M.opptatt = autoKobling(env).finally(() => { M.opptatt = null; });
+  return M.opptatt;
+}
+async function autoKobling(env) {
+  const s = les();
+  const mangler = onsket(s).filter((h) => !kobling(s, h));
+  if (!mangler.length) { M.auto = 'koblet'; return status(); }
+  const nokkel = aktivNokkel(s, env);
+  if (!nokkel) { M.auto = 'av'; return status(); }
+  const h = sha(nokkel);
+  if (s.nokkelAv === h) { M.auto = 'av'; return status(); }
+  if (s.nokkelFeil === h) { M.auto = 'ugyldig'; M.melding = 'Nøkkelen er ugyldig. Lag en ny koblingsnøkkel i Skjold Cloud og legg den inn her.'; return status(); }
+  M.auto = 'kobler'; M.melding = '';
+  const adresser = await alleAdresser({ env });
+  for (const hvem of mangler) {
+    const res = await kall(s, 'POST', '/api/cloud/pair/auto', { ...(await info(hvem, adresser[hvem])), instance_id: instans(hvem), remote: { enabled: false } }, { authorization: `Bearer ${nokkel}` });
+    if (res.status === 200 && res.data?.server_id && res.data?.server_secret) { await lagreKobling(hvem, res.data, true); continue; }
+    if (res.status === 401) {
+      const n = les(); n.nokkelFeil = h; lagre(n);
+      M.auto = 'ugyldig'; M.melding = 'Nøkkelen er ugyldig. Lag en ny koblingsnøkkel i Skjold Cloud og legg den inn her.';
+      console.warn('[skjold-cloud] koblingsnøkkelen ble avvist (401). Prøver ikke igjen før nøkkelen er byttet.');
+      return status();
+    }
+    if (res.status === 0 || res.status === 429 || res.status >= 500) {
+      const ms = ventetid(M.forsok); M.forsok++;
+      M.auto = 'venter'; M.nesteForsok = Date.now() + ms;
+      M.melding = `${feiltekst(res, 'Skjold Cloud svarte ikke')}. Prøver igjen om ${ms >= MIN ? `${Math.round(ms / MIN)} min` : `${Math.round(ms / 1000)} s`}.`;
+      console.warn(`[skjold-cloud] kobling med nøkkel feilet (${res.status || 'nettfeil'}), prøver igjen om ${Math.round(ms / 1000)} s`);
+      return status();
+    }
+    M.auto = 'feil'; M.melding = `Skjold Cloud avviste koblingen: ${feiltekst(res, 'ukjent feil')}`;
+    console.warn(`[skjold-cloud] kobling med nøkkel avvist (${res.status})`);
+    return status();
+  }
+  M.auto = 'koblet'; M.forsok = 0; M.nesteForsok = 0; M.melding = '';
+  return status();
+}
+
+/** Admin legger inn (eller bytter) nøkkelen. Den lagres kryptert og vises aldri igjen. */
+export async function settNokkel(nokkel) {
+  const k = String(nokkel ?? '').trim();
+  if (!NOKKEL_RE.test(k)) throw Object.assign(new Error('Nøkkelen skal starte med skk_. Kopier den på nytt fra Skjold Cloud.'), { status: 400 });
+  const s = les();
+  s.nokkel = sealSecret(k);
+  delete s.nokkelFeil; delete s.nokkelAv;
+  lagre(s);
+  M.forsok = 0; M.nesteForsok = 0;
+  return kobleMedNokkel();
+}
+
+/* ---------------- Kobling med kode ---------------- */
+/** Ber om én kode per tjeneste som mangler. → status med kodene */
+export async function startKode({ bare = null } = {}) {
+  const s = les();
+  const mangler = (bare ? [bare] : onsket(s)).filter((h) => !kobling(s, h));
+  if (!mangler.length) return status();
+  const adresser = await alleAdresser();
+  for (const hvem of mangler) {
+    const res = await kall(s, 'POST', '/api/cloud/pair/start', { ...(await info(hvem, adresser[hvem])), instance_id: instans(hvem), remote: { enabled: false } });
+    const d = res.data ?? {};
+    if (res.status !== 200 || !d.device_code) throw Object.assign(new Error(feiltekst(res, 'Skjold Cloud ga ingen kode')), { status: 502 });
+    const interval = Math.max(1, Number(d.interval) || 3);
+    M.koder[hvem] = {
+      device_code: String(d.device_code), user_code: String(d.user_code ?? ''), verification_uri: String(d.verification_uri ?? ''),
+      verification_uri_complete: String(d.verification_uri_complete ?? ''), expires_at: Date.now() + (Number(d.expires_in) || 600) * 1000,
+      interval, state: 'venter', nesteAt: Date.now() + interval * 1000, feil: '',
+    };
+  }
+  planleggPoll();
+  return status();
+}
+/** Avbryt kodene som venter. */
+export function avbrytKode() {
+  M.koder = {};
+  if (M.timer) clearTimeout(M.timer);
+  M.timer = null;
+  return status();
+}
+
+/** Spør Skjold Cloud én gang for hver kode som venter. force: ikke vent på intervallet (tester og «Sjekk nå»). */
+export async function pollKoder({ force = false } = {}) {
+  const naa = Date.now();
+  for (const [hvem, k] of Object.entries(M.koder)) {
+    if (k.state !== 'venter') continue;
+    if (naa > k.expires_at) { k.state = 'utlopt'; continue; }
+    if (!force && naa < k.nesteAt) continue;
+    const res = await kall(les(), 'POST', '/api/cloud/pair/poll', { device_code: k.device_code });
+    const d = res.data ?? {};
+    k.nesteAt = Date.now() + k.interval * 1000;
+    if (res.status === 200 && d.server_id && d.server_secret) { k.state = 'koblet'; await lagreKobling(hvem, d, false); continue; }
+    if (res.status === 428) continue;
+    if (res.status === 429) { k.interval += 2; k.nesteAt = Date.now() + k.interval * 1000; continue; }
+    if (res.status === 0) { k.nesteAt = Date.now() + (k.interval + 3) * 1000; continue; }
+    if (d.error === 'expired_token') k.state = 'utlopt';
+    else if (d.error === 'access_denied') k.state = 'avvist';
+    else { k.state = 'feil'; k.feil = feiltekst(res, 'Skjold Cloud svarte uventet'); }
+  }
+  // Kodene som er ferdige (koblet) trenger ikke vises lenger; utløpt/avvist/feil vises til admin starter på nytt.
+  for (const [hvem, k] of Object.entries(M.koder)) if (k.state === 'koblet') delete M.koder[hvem];
+  planleggPoll();
+  return status();
+}
+/** Med planleggeren tillatt spør serveren selv, også når Innstillinger er lukket. I test/sandkasse driver API-kallene pollingen. */
+function planleggPoll() {
+  if (M.timer) clearTimeout(M.timer);
+  M.timer = null;
+  const venter = Object.values(M.koder).filter((k) => k.state === 'venter');
+  if (!venter.length || !jobsAllowed()) return;
+  const ms = Math.max(1000, Math.min(...venter.map((k) => k.nesteAt)) - Date.now());
+  M.timer = setTimeout(() => { M.timer = null; pollKoder().catch(() => {}); }, ms);
+  M.timer.unref?.();
+}
+
+/* ---------------- Adressene ---------------- */
+/**
+ * Melder navn, versjon og adresser (PUT /api/cloud/servers/<id>) for én tjeneste, når de har endret seg, når siste melding feilet,
+ * eller når det har gått MELD_MINST_MS. tving: send uansett. → {ok, status} eller null (ikke koblet / ikke nødvendig).
+ */
+export async function meld(hvem, { tving = false, adresser = null } = {}) {
+  const s = les(), k = kobling(s, hvem);
+  if (!k) return null;
+  const i = await info(hvem, adresser?.[hvem]);
+  const fp = sha(JSON.stringify(i));
+  const sist = s.meldt[hvem];
+  if (!tving && sist?.ok && sist.fp === fp && Date.now() - sist.at < MELD_MINST_MS) return null;
+  const { kind, ...uten } = i; // typen kan ikke byttes etter kobling
+  const res = await kall(s, 'PUT', `/api/cloud/servers/${encodeURIComponent(k.serverId)}`, uten, basic(k));
+  const ok = res.status === 200;
+  const n = les();
+  n.meldt[hvem] = { at: Date.now(), ok, status: res.status, fp, feil: ok ? '' : res.status === 401 ? 'Skjold Cloud kjenner ikke igjen serveren lenger. Koble fra og koble til på nytt.' : feiltekst(res, 'Skjold Cloud svarte ikke') };
+  lagre(n);
+  if (!ok) console.warn(`[skjold-cloud] fikk ikke meldt adressene for ${TJENESTER[hvem].navn} (${res.status || 'nettfeil'})`);
+  return { ok, status: res.status };
+}
+/** Alle koblede tjenester. → {lab?, kalender?} */
+export async function meldAlle({ tving = false } = {}) {
+  const adresser = await alleAdresser();
+  const ut = {};
+  for (const hvem of Object.keys(TJENESTER)) { const r = await meld(hvem, { tving, adresser }); if (r) ut[hvem] = r; }
+  return ut;
+}
+
+/** Jobben i planleggeren: koble med nøkkelen når det er på tide, og hold adressene oppdatert. */
+export async function jobb({ env = process.env } = {}) {
+  const s = les();
+  const mangler = onsket(s).some((h) => !kobling(s, h) && !ulesbar(s, h));
+  if (mangler && aktivNokkel(s, env) && Date.now() >= M.nesteForsok && !['ugyldig', 'feil'].includes(M.auto)) await kobleMedNokkel({ env });
+  await meldAlle();
+}
+
+/* ---------------- Koble fra og innstillinger ---------------- */
+async function fjern(hvem) {
+  const s = les(), k = kobling(s, hvem);
+  let feil = '';
+  if (k) {
+    const res = await kall(s, 'DELETE', `/api/cloud/servers/${encodeURIComponent(k.serverId)}`, undefined, basic(k));
+    if (![200, 204, 401, 404].includes(res.status)) feil = feiltekst(res, 'Skjold Cloud svarte ikke');
+  }
+  const n = les();
+  delete n.servere[hvem]; delete n.meldt[hvem];
+  lagre(n);
+  delete M.koder[hvem];
+  return feil;
+}
+/** Koble fra begge. Serverne fjernes i Skjold Cloud (går ikke det, glemmes de likevel her). SKJOLD_CLOUD_KEY brukes ikke igjen før den byttes. */
+export async function kobleFra({ env = process.env } = {}) {
+  const feil = [];
+  for (const hvem of Object.keys(TJENESTER)) { const f = await fjern(hvem); if (f) feil.push(`${TJENESTER[hvem].navn}: ${f}`); }
+  const s = les();
+  delete s.nokkel; delete s.nokkelFeil;
+  if (miljoNokkel(env)) s.nokkelAv = sha(miljoNokkel(env));
+  lagre(s);
+  avbrytKode();
+  M.auto = 'av'; M.forsok = 0; M.nesteForsok = 0;
+  M.melding = feil.length ? `Koblet fra her, men Skjold Cloud svarte ikke for ${feil.join('; ')}. Fjern serverne i Skjold Cloud.` : miljoNokkel(env) ? 'Koblet fra. SKJOLD_CLOUD_KEY brukes ikke igjen før du bytter nøkkelen eller legger den inn her.' : '';
+  console.info('[skjold-cloud] koblet fra');
+  return status();
+}
+
+/** Innstillinger: Kalender av/på og adressen til Skjold Cloud (bare når ingenting er koblet). */
+export async function endreInnstillinger(b = {}) {
+  const s = les();
+  if (b.cloudUrl !== undefined) {
+    if (Object.keys(s.servere).length) throw Object.assign(new Error('Koble fra før du bytter adresse til Skjold Cloud.'), { status: 409 });
+    const u = trim(b.cloudUrl);
+    if (u && !/^https:\/\/[^\s/?#]+$/i.test(u)) throw Object.assign(new Error('Adressen til Skjold Cloud må starte med https:// og være uten sti.'), { status: 400 });
+    if (u && u !== STANDARD_CLOUD_URL) s.cloudUrl = u; else delete s.cloudUrl;
+    lagre(s);
+  }
+  if (typeof b.kalender === 'boolean' && b.kalender !== s.kalender) {
+    s.kalender = b.kalender;
+    lagre(s);
+    if (!b.kalender) await fjern('kalender');
+    else if (kobling(s, 'lab')) {
+      // Skjoldlab er koblet: Kalender kobles med nøkkelen hvis den finnes, ellers med en egen kode.
+      if (aktivNokkel(s)) await kobleMedNokkel();
+      else await startKode({ bare: 'kalender' });
+    }
+  }
+  return status();
+}
+
+/* ---------------- Status til Innstillinger (ingen hemmeligheter) ---------------- */
+const KODE_UT = (hvem, k) => ({ hvem, navn: TJENESTER[hvem].navn, kode: k.user_code, adresse: k.verification_uri, lenke: k.verification_uri_complete, utloper: new Date(k.expires_at).toISOString(), tilstand: k.state, feil: k.feil || '' });
+
+export async function status({ env = process.env } = {}) {
+  const s = les();
+  const adresser = await alleAdresser({ env });
+  const servere = Object.keys(TJENESTER).map((hvem) => {
+    const k = s.servere[hvem], m = s.meldt[hvem];
+    return {
+      hvem, kind: TJENESTER[hvem].kind, navn: TJENESTER[hvem].navn,
+      onsket: onsket(s).includes(hvem),
+      koblet: !!kobling(s, hvem),
+      ulesbar: ulesbar(s, hvem),
+      serverId: k?.serverId ?? null,
+      kobletAt: k?.kobletAt ? new Date(k.kobletAt).toISOString() : null,
+      med: k ? (k.auto ? 'nøkkel' : 'kode') : null,
+      konto: k?.konto ?? null,
+      skjoldAdresseAv: k?.skjoldAdresseAv ?? null,
+      adresser: adresser[hvem],
+      sistMeldt: m ? { at: new Date(m.at).toISOString(), ok: !!m.ok, feil: m.feil || '' } : null,
+    };
+  });
+  const lab = servere[0];
+  return {
+    koblet: lab.koblet,
+    kalender: s.kalender,
+    cloudUrl: cloudUrl(s, env),
+    cloudUrlFraMiljo: !!trim(env.SKJOLD_CLOUD_URL),
+    standardCloudUrl: STANDARD_CLOUD_URL,
+    servere,
+    koder: Object.entries(M.koder).map(([h, k]) => KODE_UT(h, k)),
+    nokkel: {
+      lagret: !!openSecret(s.nokkel ?? ''),
+      fraMiljo: !!miljoNokkel(env),
+      tilstand: servere.every((x) => !x.onsket || x.koblet) && lab.koblet ? 'koblet' : M.auto,
+      nesteForsok: M.nesteForsok ? new Date(M.nesteForsok).toISOString() : null,
+    },
+    melding: servere.some((x) => x.ulesbar) ? 'Koblingen kan ikke leses fordi serverhemmeligheten er endret. Koble fra og koble til på nytt.' : M.melding,
+  };
+}
