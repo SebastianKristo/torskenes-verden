@@ -578,3 +578,58 @@ struct FasteBetalingerDTO: Codable, Sendable {
     let chargeDays: [ChargeDay]
     let planned: Planlagte
 }
+
+/// GET /api/admin/cloud/status (og POST /api/admin/cloud/status/report): Skjold Cloud-koblingen for Innstillinger → Konto og
+/// sikkerhet. Bare admin. Tekstene (label, sistSendtTekst, kobletTekst, feil) er ferdige fra serveren i Oslo-tid og vises som de er.
+/// Ingen hemmeligheter: serveren sender aldri server_secret, koblingsnøkkelen, serverId eller kodene.
+struct SkjoldCloudStatusDTO: Codable, Sendable {
+    struct Konto: Codable, Sendable, Equatable {
+        let navn: String
+        let epost: String
+    }
+
+    struct Adresse: Codable, Sendable, Hashable {
+        /// «ute», «hjemme» eller «tailscale».
+        let type: String
+        let label: String
+        let url: String
+    }
+
+    struct Tjeneste: Codable, Sendable, Identifiable {
+        var id: String { hvem }
+        /// «lab» eller «kalender».
+        let hvem: String
+        let kind: String?
+        let navn: String
+        let onsket: Bool?
+        let koblet: Bool
+        /// koblet | feil | ikke-koblet | av | ulesbar
+        let tilstand: String
+        let label: String
+        /// ok | feil | av | venter
+        let ikon: String
+        let kobletAt: String?
+        let kobletTekst: String?
+        let konto: Konto?
+        let adresser: [Adresse]
+        let sistSendt: String?
+        let sistSendtTekst: String
+        let feil: String
+    }
+
+    let koblet: Bool
+    let kalender: Bool
+    let label: String
+    let ikon: String
+    let beskrivelse: String?
+    let cloudUrl: String?
+    let konto: Konto?
+    let kontoTekst: String?
+    let tjenester: [Tjeneste]
+    let sistSendt: String?
+    let sistSendtTekst: String
+    let melding: String
+    let kanSende: Bool
+    let webSti: String
+    let oppdatert: String?
+}

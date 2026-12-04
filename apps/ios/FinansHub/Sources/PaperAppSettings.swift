@@ -856,6 +856,7 @@ struct PaperSettingsSub: View {
                 // Prompt 41: SERVER (lokal, ekstern, bytt automatisk) øverst i Konto (ServerLogin.swift).
                 // Prompt 47: med status, Test og «Tilbakestill til standard» (ServerDefaults.swift).
                 Server47Group()
+                SkjoldCloudStatus()
                 SettingsSubpage(page: "accounts")
                 // Prompt 44: FAMILIE · LOGG INN SOM og SERVER · EIER (Konto44.swift) ligger fra prompt 68 på Brukere og familie.
                 PaperLinkList(rows: [Users68.kontoRow(store)]).padding(.top, 6)
@@ -863,6 +864,8 @@ struct PaperSettingsSub: View {
             // Fase 6 (Q12): Konto og sikkerhet som én side (konto, server og kontoer, så sikkerhet: 2FA, Face ID og økter).
             case "kontosik":
                 Server47Group()
+                // Skjold Cloud: koblingen og adressene (bare admin, SkjoldCloudStatus.swift).
+                SkjoldCloudStatus()
                 SettingsSubpage(page: "accounts")
                 PaperLinkList(rows: [Users68.kontoRow(store)]).padding(.top, 6)
                 SettingsSubpage(page: "security")
