@@ -8,6 +8,12 @@ Alle merkbare endringer i Homelab OS, FinansHub og mobilappene. Nyeste øverst. 
   - Bare ren chat med lokale modeller: ingen verktøy, ingen sky-modeller og ingen data fra Skjoldlab. Ollama selv er fortsatt ikke synlig på nettet.
   - Mens et kall venter i køen, får tjenesten beskjed om det, så Glimt kan vise «Venter på tur hos Skjoldlab …». Se `docs/ollama-inngang.md`.
 
+## [5.2.5] – 04.12.2026 · Skjold Kalender som egen nettside
+- **Skjold Kalender:** kalenderen finnes nå også som egen nettside på `/kalender/`. Den viser bare kalenderen i hele vinduet, med eget navn og ikon, og kan legges på hjemskjermen som en app (web).
+  - Verktøylinja har filtrene Familie og Bursdager og et tannhjul for Innstillinger.
+  - Kalender inne i Skjoldlab er som før.
+- **Verksted – 3D-print:** nytt skap for kjøpte Raaco-skuffer (124 plasser og 10 store printede skuffer), med flatt gulv og spor til LED-stripa over hver rad. Filene passer både Creality K2 og Bambu Lab (256 mm), og LED-skapet printer flatere og raskere på K2 i PETG. Se `tools/skjoldlab3d/README.md`.
+
 ## [5.2.4] – 02.12.2026 · Apple Helse og raskere AI-svar
 - **Helse:** data fra Apple Helse kommer fram på Helse-siden på iPhone og web. Før ble ingenting sendt når «Bruk Apple Helse» var av, selv om du hadde gitt tilgang (iPhone).
   - «Be om tilgang» og delingsbryterne slår nå også på Apple Helse og sender dataene med en gang.
