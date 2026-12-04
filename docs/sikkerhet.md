@@ -88,6 +88,14 @@ IP-en leses fra tilkoblingen, eller fra `CF-Connecting-IP` bak Cloudflare. Den l
 - **Tailscale:** bare admin ser tailnetet (`/api/tailscale/*` svarer 403 for andre). OAuth-klienten eller API-nøkkelen lagres kryptert og sendes aldri ut. Socketen `/var/run/tailscale` monteres bare lesende (`:ro`), og Skjoldlab sender bare status og ping til tailscaled (alle andre LocalAPI-kall avvises i koden). Ingen kall endrer tailnetet.
 - **Skjold Cloud:** bare admin (økt) kan koble Skjoldlab og Kalender til Skjold Cloud. Serverens hemmelighet og koblingsnøkkelen lagres kryptert og sendes aldri ut. Skjold Cloud får bare navn, versjon og adressene. «Logg inn med Skjold» og Skjold-adressen (tunnel) brukes ikke, så innloggingsreglene over gjelder uendret. Se [skjold-cloud.md](skjold-cloud.md).
 - **Skjold-konto per bruker:** en innlogget bruker kan koble Skjold-kontoen sin (OIDC med PKCE). Det er bare identitet: flyten krever en økt fra før, callback-en godtas bare i samme økt, og den lager aldri en økt eller pålitelig enhet. Fra internett kreves fortsatt passord og 2FA. OIDC-klientens hemmelighet lagres kryptert og sendes aldri ut. Se [skjold-cloud.md](skjold-cloud.md#skjold-kontoen-per-bruker).
+  - **Appene (app-token):** `GET /api/admin/cloud/status` er et eget, skrivebeskyttet endepunkt for appene, i stedet for å åpne
+    `GET /api/admin/cloud` for token. Den fulle statusen spør også Skjold Cloud om kodene som venter og sender koder, lenker og
+    nøkkeltilstand; statusen for appene sender ingenting til Skjold Cloud og har bare det appene viser (ingen `serverId`, koder
+    eller nøkkel). Bare admin, aldri under «Logg inn som». Alt som endrer koblingen (kode, nøkkel, koble fra, Kalender av/på,
+    Cloud-adressen) krever fortsatt økt, så et token på avveie kan ikke koble serveren til en annen konto eller fra.
+  - `POST /api/admin/cloud/status/report` («Send adressene nå») godtar app-token: den sender bare adressene Skjold Cloud allerede
+    får hver 6. time, til den Skjold Cloud serveren er koblet til, og hemmeligheten blir på serveren. Høyst én gang i minuttet
+    (ellers 429).
 - **Tredjeparts-JS:** CSP-en (`script-src 'self'`) blokkerer inline-skript og tredjeparts-JS.
 - **Serverens hemmelighet:** `SESSION_SECRET` i `.env`. Er den ikke satt på en ny installasjon, lager serveren 48 tilfeldige byte og lagrer dem i `data/session-secret` (0600). En eldre installasjon uten `SESSION_SECRET` bruker fortsatt en fast reservenøkkel fra kildekoden og gir et varsel til administrator under **Innstillinger → Konto og sikkerhet**: sett `SESSION_SECRET` i `.env` (`openssl rand -hex 32`) og start på nytt. Da blir alle logget ut, og lagrede integrasjonsnøkler må legges inn på nytt.
 

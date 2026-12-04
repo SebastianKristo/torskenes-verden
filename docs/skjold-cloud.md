@@ -122,7 +122,8 @@ Koden ligger i `server/cloud/konto.js`, testene i `test/skjold-konto.test.js`.
 
 ## Sikkerhet
 
-- Bare administrator med økt (ikke app-token, og ikke under «Logg inn som») kan se eller endre koblingen.
+- Bare administrator med økt (ikke app-token, og ikke under «Logg inn som») kan endre koblingen. Appene kan lese statusen og
+  sende adressene med app-token (`/api/admin/cloud/status`, bare admin, aldri under «Logg inn som»).
 - `server_secret` og koblingsnøkkelen lagres kryptert (AES-256-GCM, `enc1:`, samme nøkkel som integrasjonsinnstillingene) og
   følger med når `npm run rekey-secrets` krypterer på nytt. De sendes aldri til nettleseren, står aldri i feilmeldinger og logges
   aldri. `device_code` blir på serveren; nettleseren får bare koden som skal vises.
@@ -138,9 +139,10 @@ Koden ligger i `server/cloud/konto.js`, testene i `test/skjold-konto.test.js`.
 | `SKJOLD_TAILSCALE_URL` | – | Tailscale-adressen, hvis den ikke skal hentes fra tailscaled |
 | `KALENDER_HOST` | – | Vertsnavn for Skjold Kalender (kommaliste). `/` sender videre til `/kalender/` på disse |
 
-## API (bare admin, økt)
+## API
 
-Stiene følger Skjold Drive. Ingen svar inneholder hemmeligheter.
+Stiene følger Skjold Drive. Ingen svar inneholder hemmeligheter. Alt under `/api/admin/cloud` krever admin med økt, unntatt
+`/status`, som også godtar app-token.
 
 | Metode | Sti | Hva |
 |---|---|---|
@@ -153,6 +155,13 @@ Stiene følger Skjold Drive. Ingen svar inneholder hemmeligheter.
 | PUT | `/api/admin/cloud/settings` | `{kalender?: bool, cloudUrl?: string}` |
 | DELETE | `/api/admin/cloud` | Koble fra begge |
 
+**For appene (økt eller app-token, bare admin):**
+
+| Metode | Sti | Hva |
+|---|---|---|
+| GET | `/api/admin/cloud/status` | Sammendraget appene viser: `label` og `ikon` samlet, `kontoTekst`, `sistSendtTekst`, `tjenester[]` (navn, `tilstand`, `label`, `ikon`, `kobletTekst`, `adresser[]` med type Ute/Hjemme/Tailscale, `sistSendtTekst`, `feil`), `kanSende` og `webSti`. Skjema: `shared/schemas/api/skjold-cloud-status.schema.json` |
+| POST | `/api/admin/cloud/status/report` | Send adressene nå → samme svar. Høyst én gang i minuttet, ellers 429 `RATE_LIMITED` |
+
 Mot Skjold Cloud brukes `POST /api/cloud/pair/start`, `POST /api/cloud/pair/poll`, `POST /api/cloud/pair/auto` (Bearer
 `skk_…`) og `PUT`/`DELETE /api/cloud/servers/<id>` (Basic `server_id:server_secret`). Start og auto sender `servers: [...]`
 med begge tjenestene, og feltene til Skjoldlab øverst i tillegg (det er det en eldre Skjold Cloud leser). Svaret har `servers`
@@ -161,8 +170,18 @@ når lista ble forstått; poll gir da id og hemmelighet per server. Koden ligger
 
 ## Appene
 
-iOS og Android viser ikke Skjold Cloud ennå. Innstillingene der har ingen admin-side for serveren som er enkel å utvide, så
-koblingen gjøres på web.
+iOS og Android viser Skjold Cloud under Innstillinger → **Konto og sikkerhet** (bare for admin): status per tjeneste med ikon,
+adressene som sendes, «Sist sendt» og siste feil, fra `GET /api/admin/cloud/status`. Under står **Send adressene nå** og
+**Åpne i nettleseren**, som åpner siden på web (`webSti`). Koden ligger i `apps/ios/FinansHub/Sources/SkjoldCloudStatus.swift` og
+`apps/android/app/src/main/java/no/kristo/finanshub/ui/SkjoldCloudStatus.kt` (modellen i `:felles`, `kontrakt/SkjoldCloud.kt`).
+
+**Hvorfor et eget endepunkt, og ikke app-token på `GET /api/admin/cloud`:** den fulle statusen spør Skjold Cloud om kodene som
+venter, og sender koder, lenker og nøkkeltilstand som appene ikke trenger. `/status` leser bare det som er lagret, sender aldri
+noe til Skjold Cloud og har ingen `serverId`, koder eller nøkkel. Tekstene lages på serveren i Oslo-tid, så appene er tynne.
+Koble til, koble fra, nøkkelen, Kalender av/på og Cloud-adressen krever fortsatt økt på web: et app-token på avveie skal ikke
+kunne koble serveren til en annen Skjold Cloud-konto eller fra. **Send adressene nå** er trygg med token fordi den bare sender
+adressene Skjold Cloud allerede får hver 6. time, til den Skjold Cloud serveren er koblet til, og grensen på ett minutt hindrer
+at den brukes til å hamre på Skjold Cloud. Se også [sikkerhet.md](sikkerhet.md).
 
 ## Åpne spørsmål
 

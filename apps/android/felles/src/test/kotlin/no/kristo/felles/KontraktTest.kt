@@ -4,6 +4,7 @@ import no.kristo.felles.kontrakt.Bruker
 import no.kristo.felles.kontrakt.FasteBetalinger
 import no.kristo.felles.kontrakt.Innlogging
 import no.kristo.felles.kontrakt.Serverversjon
+import no.kristo.felles.kontrakt.SkjoldCloudStatus
 import no.kristo.felles.nett.Feilsvar
 import org.json.JSONArray
 import org.json.JSONObject
@@ -130,5 +131,26 @@ class KontraktTest {
         assertTrue(f.planlagte.isNotEmpty())
         assertEquals(f.filter("planlagte")?.sum ?: 0.0, f.planlagtSum, 0.001)
         assertEquals(null, FasteBetalinger.fra("<html>"))
+    }
+
+    /** Skjold Cloud (Innstillinger → Konto og sikkerhet, bare admin): tekstene og ikonene kommer ferdige fra serveren. */
+    @Test fun skjoldCloudStatus() {
+        val s = SkjoldCloudStatus.fra(Repo.fil("shared/schemas/eksempler/skjold-cloud-status.json").readText())
+        assertNotNull(s)
+        assertTrue(s!!.koblet)
+        assertEquals(listOf("lab", "kalender"), s.tjenester.map { it.hvem })
+        assertEquals(listOf("Skjoldlab", "Skjold Kalender"), s.tjenester.map { it.navn })
+        assertEquals("Koblet", s.tjenester[0].label)
+        assertEquals("ok", s.tjenester[0].ikon)
+        assertEquals("feil", s.tjenester[1].tilstand)
+        assertTrue(s.tjenester[1].feil.isNotBlank())
+        assertEquals(listOf("ute", "hjemme", "tailscale"), s.tjenester[0].adresser.map { it.type })
+        assertEquals("I dag kl. 07:00", s.sistSendtTekst)
+        assertEquals("Eier · eier@eksempel.no", s.kontoTekst)
+        assertTrue(s.kanSende)
+        assertTrue(s.ikon in SkjoldCloudStatus.IKONER && s.tjenester.all { it.ikon in SkjoldCloudStatus.IKONER })
+        assertEquals("https://lab.eksempel.no/#/innstillinger/konto", s.webUrl("https://lab.eksempel.no/"))
+        assertEquals(null, SkjoldCloudStatus.fra("<html>"))
+        assertEquals(null, SkjoldCloudStatus.fra("""{"error":"Bare administratorer kan se Skjold Cloud-koblingen","code":"FORBIDDEN"}"""))
     }
 }

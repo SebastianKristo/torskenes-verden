@@ -616,7 +616,7 @@ startMem63();
 mountGlimt(app);
 mountChat(app); // server/ai/: Claude-importen (/api/chat/import) og Chat (/api/chat), sesjon eller app-token
 mountTailscale(app); // server/tailscale/: /api/tailscale/* (bare admin, økt eller app-token)
-mountCloud(app); // server/cloud/: /api/admin/cloud/* (bare admin, økt) og /api/me/skjold-konto (per bruker, økt)
+mountCloud(app); // server/cloud/: /api/admin/cloud/* (bare admin, økt; /status også med app-token) og /api/me/skjold-konto (per bruker, økt)
 mountDomener(app); // server/domener/: domene-pillen, /api/domains (Glimt, Search Console), /api/gsc og /domains/api (bare admin)
 app.route('/api', dashboardLayoutApi); // /dashboard/layout (før mobileApi); /weather/places/summary ligger i mountVaer
 mountBibel(app); // server/bibel/: /api/bible – dagens bibelvers (bare med modulen)

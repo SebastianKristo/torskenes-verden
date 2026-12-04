@@ -13,6 +13,12 @@ Alle merkbare endringer i Homelab OS, FinansHub og mobilappene. Nyeste øverst. 
   - Økonomi, helse og hemmeligheter forlater aldri Skjoldlab: de holdes tilbake fra minnet og samtalene, og svarene lages uten verktøy med en lokal modell.
 - **AI – Tjenester:** admin gir en tjenestenøkkel rettigheten «Glimt for brukere». Uten den gir nøkkelen bare Ollama-inngangen.
 
+## [5.4.2] – 04.12.2026 · Skjold Cloud i appene
+- **Skjold Cloud:** admin ser koblingen til Skjold Cloud i appen under Innstillinger → Konto og sikkerhet (iPhone, iPad og Android).
+  - Status for Skjoldlab og Skjold Kalender med ikon, kontoen i Skjold Cloud, adressene som sendes (ute, hjemme og Tailscale), når de sist ble sendt og siste feil.
+  - «Send adressene nå» sender adressene med en gang. «Åpne i nettleseren» åpner siden på web, der du kobler til, kobler fra og legger inn koblingsnøkkel.
+  - Bare for administrator. Endringene krever fortsatt innlogging i nettleseren. Se `docs/skjold-cloud.md`.
+
 ## [5.4.1] – 04.12.2026 · Én kode for Skjoldlab og Kalender i Skjold Cloud
 - **Skjold Cloud:** «Koble til» gir nå én kode med QR for både Skjoldlab og Skjold Kalender, og du godkjenner begge med ett trykk i Skjold Cloud (web).
   - Med koblingsnøkkel kobles begge i ett kall. Mot en eldre Skjold Cloud er det som før, med en kode per tjeneste.

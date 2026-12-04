@@ -69,6 +69,22 @@ final class ContractDecodingTests: XCTestCase {
         _ = try decode(LiveAktiviteterDTO.self, "live-aktiviteter.json")
     }
 
+    /// Skjold Cloud-statusen (Innstillinger → Konto og sikkerhet, bare admin): tekstene kommer ferdige fra serveren.
+    func testSkjoldCloudStatus() throws {
+        let s: SkjoldCloudStatusDTO = try decode(SkjoldCloudStatusDTO.self, "skjold-cloud-status.json")
+        XCTAssertTrue(s.koblet)
+        XCTAssertEqual(s.tjenester.map { (t: SkjoldCloudStatusDTO.Tjeneste) -> String in t.hvem }, ["lab", "kalender"])
+        XCTAssertEqual(s.tjenester[0].label, "Koblet")
+        XCTAssertEqual(s.tjenester[0].ikon, "ok")
+        XCTAssertEqual(s.tjenester[1].tilstand, "feil")
+        XCTAssertFalse(s.tjenester[1].feil.isEmpty)
+        XCTAssertEqual(s.tjenester[0].adresser.map { (a: SkjoldCloudStatusDTO.Adresse) -> String in a.type }, ["ute", "hjemme", "tailscale"])
+        XCTAssertEqual(s.sistSendtTekst, "I dag kl. 07:00")
+        XCTAssertEqual(s.kontoTekst, "Eier · eier@eksempel.no")
+        XCTAssertEqual(s.webSti, "/#/innstillinger/konto")
+        XCTAssertTrue(s.kanSende)
+    }
+
     func testFeilformen() throws {
         let e: APIErrorDTO = try decode(APIErrorDTO.self, "error.json")
         XCTAssertEqual(e.code, "HOMELAB_AUTH")
