@@ -17,6 +17,7 @@
 //                       /api/admin/dal53/*, /api/emo53/suggest, /api/voice53/* og Moderator foran /api/chat/files og /api/img
 //   ollama-inngang.js – Ollama-inngangen for andre Skjold-tjenester (/api/ai/ollama/api/{chat,tags,show,version}), køprioritet «ekstern»
 //   tjenestenokler.js – tjenestenøklene til inngangen (/api/ai/tjenester, bare admin), hash og hastighetsgrense
+//   ../glimt/tjeneste/ – Glimt-tjenesten for Skjold Glimt (/api/ai/glimt-tjeneste) og /api/me/skjold-glimt
 //   ollama-options.js – felles Ollama-valg for korte oppgaver (think:false, lite kontekstvindu)
 //   tool-router.js    – rutingssteget før hovedmodellen (web, vær, tid, strøm, Mine data)
 //   chat/             – Chat: routes.js (ruter og motorer), auto-model.js (✦ Auto), attachments.js (vedlegg og miniatyr),
@@ -36,6 +37,7 @@ import { mountOmlx58 } from './omlx/index.js';
 import { mountDal53 } from './desertant/index.js';
 import { ollamaInngangApi } from './ollama-inngang.js';
 import { tjenesterApi } from './tjenestenokler.js';
+import { mountGlimtTjeneste } from '../glimt/tjeneste/index.js';
 
 /** Motorene på Mac mini-en: /api/admin/{fermion53,whisper54,voxcpm57,omlx58}/* (bare admin) og /api/voices57 (per bruker), så Desert Ant-modellene. */
 export function mountAiEngines(app) {
@@ -51,6 +53,7 @@ export function mountAi(app) {
   // Ollama-inngangen har egen tilgang (tjenestenøkkel), så den står før AI-kontrollen (som krever økt eller app-token).
   app.route('/api/ai/ollama', ollamaInngangApi);
   app.route('/api/ai/tjenester', tjenesterApi); // tjenestenøklene (bare admin)
+  mountGlimtTjeneste(app); // Skjold Glimt bruker Glimt i Skjoldlab (/api/ai/glimt-tjeneste) og brukerens valg (/api/me/skjold-glimt)
   app.route('/api/ai/memory', aiMemory43Api); // AI-minne per bruker
   app.route('/api/ai', rec39Api); // ✦ Glimt anbefaler modeller (før AI-kontrollen)
   app.route('/api/ai', aiApi); // AI-kontroll
