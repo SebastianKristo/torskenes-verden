@@ -149,6 +149,13 @@
       "path": "/api/helse",
       "schema": "api/helse.schema.json",
       "auth": "session|token"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/cloud/status",
+      "schema": "api/skjold-cloud-status.schema.json",
+      "auth": "session|token",
+      "admin": true
     }
   ]
 }
