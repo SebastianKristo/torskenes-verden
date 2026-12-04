@@ -304,7 +304,7 @@ glimtTjenesteApi.post('/samtaler/:id/svar', async (c) => {
       try {
         await gateChat({ model: modell, body, priority: 'ekstern', backend: 'ollama', short: false, allowThink: false, signal: ac.signal, label: `Skjold Glimt · ${k.navn}`,
           onQueue: ({ position }) => skriv({ t: 'ko', status: 'venter', plass: position }),
-          onStart: () => skriv({ t: 'ko', status: 'i_gang' }),
+          onStart: ({ cold }) => skriv({ t: 'ko', status: 'i_gang', kald: !!cold }),
           onChunk: (j) => { const d = j?.message?.content; if (d) { innhold += d; skriv({ t: 'tekst', d }); } } });
       } catch (e) {
         if (e?.kind === 'cancelled' || ac.signal.aborted) stoppet = true;

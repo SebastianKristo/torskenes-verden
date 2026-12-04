@@ -77,7 +77,7 @@ Svaret strømmer som NDJSON med de samme hendelsene som Skjold Glimt bruker selv
 {"t":"bruker","melding":{…}}          brukerens melding (handling «ny»)
 {"t":"start","melding":{…},"modell":"…"}
 {"t":"ko","status":"venter","plass":2} mens kallet venter i køen
-{"t":"ko","status":"i_gang"}
+{"t":"ko","status":"i_gang","kald":true}   kald = modellen lastes inn («Laster inn modellen …»)
 {"t":"tekst","d":"…"}                  biter av svaret
 {"t":"ferdig","melding":{…}}           eller {"t":"feil","feil":"…","melding":{…}}
 {"t":"tittel","tittel":"…"}            første melding i en ny samtale
