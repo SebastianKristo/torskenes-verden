@@ -2,6 +2,12 @@
 
 Alle merkbare endringer i Homelab OS, FinansHub og mobilappene. Nyeste øverst. Versjonene med APK og IPA ligger under [Releases](https://github.com/SebastianKristo/torskenes-verden/releases).
 
+## [5.3.0] – 04.12.2026 · Skjold Glimt bruker Skjoldlabs Ollama
+- **AI – Ollama-inngangen:** andre Skjold-tjenester, som Skjold Glimt, kan bruke husets Ollama gjennom Skjoldlab. Kallene står i samme kø som resten, og Skjoldlabs egne kall går alltid foran. Før snakket Glimt rett med Ollama og kunne laste inn en annen modell midt i en brief eller en kvittering.
+  - Admin lager en nøkkel per tjeneste under Innstillinger → Glimt og AI → AI → Tjenester → Skjold-tjenester. Nøkkelen vises bare én gang, og du kan velge hvilke modeller tjenesten får bruke og en grense per minutt.
+  - Bare ren chat med lokale modeller: ingen verktøy, ingen sky-modeller og ingen data fra Skjoldlab. Ollama selv er fortsatt ikke synlig på nettet.
+  - Mens et kall venter i køen, får tjenesten beskjed om det, så Glimt kan vise «Venter på tur hos Skjoldlab …». Se `docs/ollama-inngang.md`.
+
 ## [5.2.4] – 02.12.2026 · Apple Helse og raskere AI-svar
 - **Helse:** data fra Apple Helse kommer fram på Helse-siden på iPhone og web. Før ble ingenting sendt når «Bruk Apple Helse» var av, selv om du hadde gitt tilgang (iPhone).
   - «Be om tilgang» og delingsbryterne slår nå også på Apple Helse og sender dataene med en gang.

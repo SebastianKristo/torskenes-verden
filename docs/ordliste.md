@@ -89,6 +89,7 @@ Når du finner et begrep som mangler eller brukes ulikt, legg det til her i samm
 | **Totrinnsbekreftelse (2FA)** | Tofaktor, Tofaktor (2FA) | |
 | **API-nøkkel** | api-nøkkel | |
 | **Mangler API-nøkkel for Mybring** | Mangler posten/bring: mybring api-nøkkel | Samme mønster for andre tjenester |
+| **Tjenestenøkkel** (nøkkel en annen Skjold-tjeneste bruker mot Skjoldlab) og raden **Skjold-tjenester** i AI → Tjenester | servicenøkkel, service-token, API-nøkkel (om disse) | Ollama-inngangen, se [ollama-inngang.md](ollama-inngang.md). «Ekstern» er køprioriteten i AI → Jobber |
 
 ## Helse
 

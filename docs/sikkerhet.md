@@ -91,6 +91,9 @@ IP-en leses fra tilkoblingen, eller fra `CF-Connecting-IP` bak Cloudflare. Den l
 
 - Alle AI-kall går via `server/ai/gate.js` / `server/ai/run.js` (én kø med tidsgrenser). Ollama (port 11434) og de andre lokale
   tjenestene eksponeres aldri; bare serveren snakker med dem.
+- **Ollama-inngangen** (`/api/ai/ollama`, [ollama-inngang.md](ollama-inngang.md)) lar andre Skjold-tjenester bruke Ollama gjennom
+  køen. Den krever en tjenestenøkkel (`Bearer skl_…`) som bare admin lager; bare en SHA-256-hash lagres, og nøkkelen logges aldri.
+  Bare ren chat med lokale modeller: ingen verktøy, ingen sky-modeller og ingen data fra Skjoldlab. Grense per nøkkel per minutt.
 - **Finansdata forlater aldri huset:** kvitteringer og finansdata sendes aldri til sky-motorer.
 
 ## Helsedata (prompt 57)

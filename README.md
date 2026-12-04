@@ -143,7 +143,7 @@ Et dashboard per bolig med budsjett, prosjekter, avdrag, regninger og utgifter t
 <td valign="top">
 
 ### <img src="docs/assets/icons/ai.svg" width="26" align="top"> ✦ AI og tidsgrenser
-Lokalt først: Ollama på en maskin i huset, med oMLX som valgfritt alternativ. Under Innstillinger → Glimt og AI velger du modell per oppgave, tester tjenestene og ser jobber og forbruk. Gemini og Groq er valgfrie sky-motorer, men aldri for kvitteringer, og med «Finansdata forlater aldri huset» sendes ingen finansdata ut. Alle kall går gjennom én kø med tidsgrenser. Lange AI-søk kjøres som jobb med fremdrift og Avbryt, og svarene strømmer.
+Lokalt først: Ollama på en maskin i huset, med oMLX som valgfritt alternativ. Under Innstillinger → Glimt og AI velger du modell per oppgave, tester tjenestene og ser jobber og forbruk. Gemini og Groq er valgfrie sky-motorer, men aldri for kvitteringer, og med «Finansdata forlater aldri huset» sendes ingen finansdata ut. Alle kall går gjennom én kø med tidsgrenser, også fra andre Skjold-tjenester: Skjold Glimt bruker Skjoldlab som Ollama ([Ollama-inngangen](docs/ollama-inngang.md)), og Skjoldlabs egne kall går alltid foran. Lange AI-søk kjøres som jobb med fremdrift og Avbryt, og svarene strømmer.
 
 </td>
 </tr>
@@ -335,7 +335,7 @@ Gjenoppretting, SMB-backup og migreringer står i [Oppdatering og backup](https:
 
 **Referanse i repoet:** [installasjon](docs/installasjon.md) · [konfigurasjon (alle miljøvariabler)](docs/konfigurasjon.md) · [homelab](docs/homelab.md) · [økonomi](docs/finanshub.md) · [sikkerhet](docs/sikkerhet.md) · [backup](docs/backup.md) · [designsystem](docs/designsystem.md) · [ordliste](docs/ordliste.md) · [api](docs/api.md) · [utvikling](docs/utvikling.md) · [apps](apps/README.md) · [beslutninger](DECISIONS.md) · [endringslogg](CHANGELOG.md)
 
-**Verksted og lokale tjenester:** [3D-modellen](tools/skjoldlab3d/README.md) · [LED over skuffen](tools/skjoldlab-led/README.md) · [mediekontroll](docs/mediekontroll-51.md) · [tale til tekst](docs/nb-whisper-54.md) · [egne stemmer](docs/voxcpm-57.md) · [oMLX](docs/omlx-58.md) · [Mac-OCR](tools/vision-ocr/README.md)
+**Verksted og lokale tjenester:** [3D-modellen](tools/skjoldlab3d/README.md) · [LED over skuffen](tools/skjoldlab-led/README.md) · [mediekontroll](docs/mediekontroll-51.md) · [tale til tekst](docs/nb-whisper-54.md) · [egne stemmer](docs/voxcpm-57.md) · [oMLX](docs/omlx-58.md) · [Ollama-inngangen](docs/ollama-inngang.md) · [Mac-OCR](tools/vision-ocr/README.md)
 
 ## 🧱 Teknologi
 

@@ -91,6 +91,20 @@ Klientene viser det serveren sender og regner ikke selv (fasit i `shared/testvek
 - **Bolig «brukt»** (`GET /finans/api/folders/:id`): `spent`, `pending: {count, amount, text:'venter: X kr'}`, `months[].spent`/`.pending`, `kpi.spentByMonth[]`, `kpi.budgetLeft` (fra `spent`) og `kpi.over`. Poster til gjennomgang og kvitteringer som leses, er ikke «brukt» (Q21).
 - **Helligdager og merkedager:** `GET /api/dates/holidays` og kalenderen «Helligdager» (`type` på hendelsen).
 
+## Ollama-inngangen (`/api/ai/ollama`, tjenestenøkkel)
+
+For andre Skjold-tjenester (Skjold Glimt). Svarer som Ollama, og kallene går i AI-køen etter Skjoldlabs egne. Se
+[ollama-inngang.md](ollama-inngang.md).
+
+| Metode | Sti | Beskrivelse |
+|---|---|---|
+| GET | `/api/ai/ollama/api/version` | Ollama-versjonen og `skjoldlab:{inngang:true}` |
+| GET | `/api/ai/ollama/api/tags` | Lokale modeller (ingen sky) |
+| POST | `/api/ai/ollama/api/show` | Som Ollama |
+| POST | `/api/ai/ollama/api/chat` | Som Ollama (NDJSON), med køstatus `skjoldlab:{ko:'venter'|'i_gang'}` |
+| GET / POST | `/api/ai/tjenester` | Tjenestenøklene (admin). POST `{navn, modeller?, perMin?}` → nøkkelen én gang |
+| PATCH / DELETE | `/api/ai/tjenester/:id` | Endre eller trekke tilbake (admin) |
+
 ## Helse (`/api/helse`, sesjon eller app-token)
 
 Brukerens egne helsedata fra Apple Helse til Helse-siden, Glimt og Brief. Bare for brukeren selv; andre i husstanden ser bare
