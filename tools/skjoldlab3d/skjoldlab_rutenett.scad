@@ -105,7 +105,7 @@ side_t = 1.6;
 // Bunnen i hver modul (skinnene), her sitter bolthodene til etasjeskjøten
 bunn_t = 3.2;
 // Tynn hel hud i bunnen og toppen av modulen (lukker ramma)
-hud_t = 1.0;
+hud_t = 0.8;
 // Bakvegg (første lag på plata)
 bak_t = 1.6;
 // Lettende vindu i bakveggen bak hver skuff (kanten er skuffstopp)
@@ -192,7 +192,9 @@ z_d = bak_t + luft_d + skuff_l;                     // fronten av skuffkroppen =
 led_d = led_b + 1 + (led_lepp ? lepp_t + lomme_h : 0) + 0.6; // LED-sporet med kant og lepp, fremst i båndet
 z_led = z_d - led_d;                                // bakkant av LED-sporet
 dybde = z_d;                                        // printhøyde: skuffronten flukter, håndtaket stikker ut
-zf = min(z_d - front_t, z_led - (band_t - hylle_t)); // frontramma er hel herfra (LED-sporet ligger i den)
+// Frontramma er hel herfra (LED-sporet ligger i den). 0,3 mm under skråkanten bak sporet, så spissen på
+// vinduene i båndet ikke treffer den kanten nøyaktig (to kanter som berører hverandre får CGAL til å krasje).
+zf = min(z_d - front_t, z_led - (band_t - hylle_t) - 0.3);
 rom2_b = 2 * rom_b + vegg_t;                        // stort rom 2 x 1
 led_p = 1000 / led_per_m;
 
@@ -463,7 +465,8 @@ module modul(k, r, stor_rom = [], u_skjot = false, o_skjot = false, v_ytre = tru
     for (rr = [0:r - 1]) {
       ya = yf(rr) + rom_h - e;
       yp = bt(rr) - led_plate_t;
-      zl = dybde - lepp_t - (band_t - led_plate_t);
+      // 0,3 mm under skråkanten på leppa: to nesten like skråflater får CGAL til å krasje.
+      zl = dybde - lepp_t - (band_t - led_plate_t) - 0.3;
       translate([-e, 0, 0]) rotate([90, 0, 90]) linear_extrude(W + 2 * e)
         polygon([[ya, z_led + spor_t], [yp, z_led + spor_t], [yp, zl], [ya, zl + (yp - ya)]]);
     }
