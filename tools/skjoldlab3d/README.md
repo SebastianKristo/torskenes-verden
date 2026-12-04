@@ -460,18 +460,19 @@ lag, ingen øyer og ingen support.
 | Del | Tykkelse | Merknad |
 | --- | --- | --- |
 | Bakvegg | `bak_t` 1,6 mm | Med vinduer (`bak_vindu`, kant `bak_kant` 7 mm) mot vridning |
-| Frontramme | `front_t` 6 mm dyp | Hele vegger, går over i kryssene med 45° gavler |
+| Frontramme | ca. 17 mm dyp (minst `front_t` 6 mm) | Hele vegger, går over i kryssene med 45° gavler. LED-sporet ligger i den |
 | Skillevegg mellom kolonner | `vegg_t` 3,2 mm i frontrammen, stag `stag_t` 2,0 mm i dybden | |
 | Sidevegg i modul | `side_t` 1,6 mm | Halv skillevegg, så to moduler side om side gir én hel. Samme kolonneavstand over skjøten |
-| Hylle (bånd) over hver rad | `band_t` 3,4 mm | LED-plate 1,2 mm + lomme 2,2 mm til stripa |
+| Hylle (bånd) over hver rad | `band_t` 3,4 mm | Fremst: tak 1,2 mm + spor 2,2 mm til stripa |
 | Gulv i modulen | `bunn_t` 3,2 mm | Senkede bolthoder |
 | Hud øverst i hvert gulv | `hylle_hud` 0,8 mm | Flat flate for skinnene under Raaco-skuffene, se under |
 
 **Rommet** er `rom_b` 57 × `rom_h` 43 mm (skuffen 55 × 40, 42 med leppa bak, pluss `luft_b`/`luft_h` 1 mm).
-Leppa bak går fri under LED-skjermen. Klar høyde der er 43,2 mm, og 44,8 mm i frontrammen.
+Leppa bak går fri under LED-sporet. Klar høyde under kantene på sporet er 43 mm, og 44,8 mm ellers.
 
 **Flatt gulv:** Raaco-skuffene har to smale skinner (1–2 mm) under bunnen, og de er med i høyden foran (40 mm). Uten hud står skuffen bare på 6 mm brede skinner langs veggene, med et stort vindu med 45° spiss mellom dem. Der kan skinnene under skuffen falle ned og hekte seg i spissen og frontrammen når du trekker ut skuffen. Derfor har hvert gulv en hel, flat hud på 0,8 mm (`hylle_hud`, to linjer med 0,4 mm dyse). Den koster ca. 0,8 kg PETG og 25–30 timer. Står skinnene under skuffen mindre enn 5 mm fra kanten, glir de på veggskinnene, og da kan `hylle_hud = 0` brukes.
-Dybden er `z_d` 148,6 mm innvendig + skjerm = **163,6 mm** (krav 155–165), med lukket bakvegg.
+**Skuffene flukter med fronten:** skuffronten står i flukt med fronten på modulene, og bare håndtaket stikker ut (`raaco_grep`, ca. 7 mm). LED-sporet ligger derfor i båndet over hver rad, fremst i frontramma, og ikke foran skuffene.
+Dybden er `z_d` **148,6 mm** med lukket bakvegg, og **155,6 mm** med håndtaket (krav 155–165).
 
 ### Oppsett og antall
 
@@ -479,7 +480,7 @@ Dybden er `z_d` 148,6 mm innvendig + skjerm = **163,6 mm** (krav 155–165), med
 - **124 plasser for Raaco** (120 skuffer fra to skap + 4 ledige) og **10 store printede skuffer 2 × 1** nederst:
   - rad 16, 15 og 14: kolonne 1, 4 og 7,
   - rad 13: kolonne 1.
-- **Utvendig 541,8 × 755,2 × 163,6 mm.**
+- **Utvendig 541,8 × 755,2 × 148,6 mm** (155,6 mm med håndtakene).
   - Hylla har 554 × 754 innenfor `klaring` 3 mm.
   - Høyden er 755,2 av 757 mulige. Det er trangt, så **mål hylla**.
 - **Spalte til ledningene:** 12,2 mm på venstre side (`kabel_side`). Skapet står inntil høyre side.
@@ -495,16 +496,16 @@ så sidene trenger ingen bolter.
 
 - Bolten er M3 × 4 linsehode (ISO 7380), senket i gulvet på modulen over.
 - Mutteren er en M3-mutter presset inn i en sekskantlomme (s 5,8, 2,6 dyp) i båndet på modulen under.
-- Det er to bolter per kolonne: én 12 mm fra fronten og én 70 mm fra bakveggen.
+- Det er to bolter per kolonne: én 26 mm fra fronten (bak LED-sporet) og én 70 mm fra bakveggen.
 - Det gir 18 per etasjeskjøt og **54 i alt**.
 
 ### LED
 
-Stripa (WS2812B, 60/m, 10 mm, ca. 2 mm tykk) limes under en skjerm foran hver rad.
+Stripa (WS2812B, 60/m, 10 mm, ca. 2 mm tykk) limes i et spor i båndet over hver rad, fremst ved fronten.
 
-- Stripa ligger i et **spor** foran hver rad, 10,4 mm bredt og 2,2 mm dypt (`led_b` + 0,4). Taket i sporet er skjermen (1,2 mm), og stripa limes opp under den med LED-ene ned. Foran er leppa, bak er en kant på 1,2 mm (`spor_t`). Begge har 45° under, så de printes uten support.
+- Stripa ligger i et **spor** over hver rad, 10,4 mm bredt og 2,2 mm dypt (`led_b` + 0,4), rett over skuffronten. Taket i sporet er 1,2 mm, og stripa limes opp under det med LED-ene ned mot skuffen. Foran er leppa, bak er en kant på 1,2 mm (`spor_t`). Begge har 45° under, så de printes uten support.
 - Leppa skjuler LED-ene forfra. Du ser derfor ikke sporet rett forfra, bare nedenfra.
-- Sideveggene har spor i lommehøyde, så stripa går gjennom hele raden.
+- Sporet går gjennom sideveggene og skilleveggene, så stripa går gjennom hele raden.
 - Ledningene går ned i spalten til venstre. `kabelklemme` holder dem.
 - **32 LED per rad, 512 i alt.** Skuffavstanden (60,2) er ikke låst til LED-avstanden (16,667). Nærmeste LED er maks 8,2 mm fra skuffmidten, og det tar kalibreringen i Skjold Lab.
 - Elboksen er den samme som i LED-skapet (`skjoldlab_ledvegg.scad`).

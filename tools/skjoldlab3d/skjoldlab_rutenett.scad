@@ -13,9 +13,10 @@
 //     modulskjøtene og etasjene kan forskyves som murstein,
 //   - inni: bare korte «kryss» der veggene møtes. Den vannrette armen er
 //     skinna skuffen glir på, den loddrette styrer skuffen i siden,
-//   - en hel frontramme ytterst (hele vegger, 6 mm), som går over i
-//     kryssene med 45° (ingen broer, ingen overheng over 45°),
-//   - foran den: en LED-skjerm over hver rad med stripa limt under.
+//   - en hel frontramme ytterst, som går over i kryssene med 45°
+//     (ingen broer, ingen overheng over 45°),
+//   - i frontramma: et spor for LED-stripa i båndet over hver rad.
+// Skuffronten står i flukt med fronten på modulene, og bare håndtaket stikker ut.
 // Ingen øyer, ingen support, få og store sammenhengende flater per lag.
 //
 // Koordinater i hver modul (= printretning):
@@ -63,7 +64,7 @@ raaco_l = 153;
 raaco_grep = 7;
 // Luft på hver side av skuffen
 luft_b = 1.0;
-// Luft over leppa (under LED-stripa og frontramma)
+// Luft over leppa (under LED-stripa)
 luft_h = 1.0;
 // Luft bak skuffen
 luft_d = 1.0;
@@ -100,7 +101,7 @@ bak_t = 1.6;
 // Lettende vindu i bakveggen bak hver skuff (kanten er skuffstopp)
 bak_vindu = true;
 bak_kant = 7;
-// Hel frontramme ytterst
+// Hel frontramme ytterst (minst; den blir dypere så LED-sporet ligger i den)
 front_t = 6;
 // Skinne under skuffkanten, målt fra veggen
 skinne_b = 6;
@@ -121,9 +122,9 @@ led_per_m = 60;
 led_b = 10; // [10, 12]
 // Tykkelse med LED (bar IP30-stripe ca. 2 mm)
 led_tykk = 2.0;
-// Skjermen stripa limes under
+// Taket i sporet, stripa limes under det
 led_plate_t = 1.2;
-// Lepp foran som skjermer LED-ene mot øynene
+// Lepp foran som skjermer LED-ene mot øynene (i flukt med fronten)
 led_lepp = true;
 lepp_t = 1.2;
 // Bakkanten på LED-sporet (sporet er led_b + 0,4 mm bredt mellom denne og leppa)
@@ -136,9 +137,9 @@ hode_dybde = 2.0;
 // Mutter M3: 5,5 mm nøkkelvidde + toleranse (presses inn)
 mutter_s = 5.8;
 mutter_dybde = 2.6;
-// Bolter i hver kolonne: én midt i dybden (så langt fra bakveggen) og én foran (så langt inn fra skuffronten)
+// Bolter i hver kolonne: én midt i dybden (så langt fra bakveggen) og én foran (så langt inn fra fronten, bak LED-sporet)
 bolt_z_bak = 70;
-bolt_z_front = 12;
+bolt_z_front = 26;
 
 /* [Printer] */
 // Hvilken printer delene skal passe på. «felles» = 256 x 256 x 256, som passer både Creality K2 (260)
@@ -177,9 +178,11 @@ lomme_h = led_tykk + 0.2;                           // plass til stripa under sk
 band_t = max(hylle_t, led_plate_t + lomme_h);       // båndet over hver rad (3,4)
 rad_p = rom_h + band_t;                             // radavstand (46,4)
 skuff_l = raaco_l - raaco_grep;                     // skuffkroppen
-z_d = bak_t + luft_d + skuff_l;                     // fronten av skuffkroppen
-led_d = led_b + 1 + (led_lepp ? lepp_t + lomme_h : 0) + 0.6; // LED-skjermen foran
-dybde = z_d + led_d;                                // printhøyde
+z_d = bak_t + luft_d + skuff_l;                     // fronten av skuffkroppen = fronten av modulen
+led_d = led_b + 1 + (led_lepp ? lepp_t + lomme_h : 0) + 0.6; // LED-sporet med kant og lepp, fremst i båndet
+z_led = z_d - led_d;                                // bakkant av LED-sporet
+dybde = z_d;                                        // printhøyde: skuffronten flukter, håndtaket stikker ut
+zf = min(z_d - front_t, z_led - (band_t - hylle_t)); // frontramma er hel herfra (LED-sporet ligger i den)
 rom2_b = 2 * rom_b + vegg_t;                        // stort rom 2 x 1
 led_p = 1000 / led_per_m;
 
@@ -240,6 +243,7 @@ assert(mb(maks_k) <= modul_b_maks && max(mhv) <= modul_b_maks,
        str("En modul (", mb(maks_k), " x ", max(mhv), ") er større enn byggeplaten minus margin (", modul_b_maks, "). Sett forskyv_kol = 0 eller færre kolonner per modul."));
 assert(min(nk_b) >= 1, "forskyv_kol er for stor: en modul i de forskjøvne etasjene blir tom.");
 assert(z_d - bolt_z_front > bolt_z_bak + 20, "Boltene foran havner bak de midterste.");
+assert(z_d - bolt_z_front + 6 <= z_led - (band_t - hylle_t), "Boltene foran treffer LED-sporet. Øk bolt_z_front.");
 assert(bolt_skinne_b >= mutter_s / sqrt(3) * 2 + 1, "bolt_skinne_b er for smal til mutteren.");
 assert(stag_t <= vegg_t, "stag_t kan ikke være tykkere enn vegg_t (2 x side_t).");
 
@@ -336,7 +340,6 @@ module modul(k, r, stor_rom = [], u_skjot = false, o_skjot = false, v_ytre = tru
   function yf(rr) = bunn_t + rr * rad_p;                 // gulvet i rad rr (overkant skinne)
   function bt(rr) = yf(rr) + rad_p;                      // overkant båndet over rad rr
   function er_stor(rr, lc) = len([for (s = stor_rom) if (s[0] == rr && s[1] == lc) 1]) > 0;
-  zf = z_d - front_t;                                    // frontramma er hel herfra
   bz = [bolt_z_bak, z_d - bolt_z_front];                 // bolter i etasjeskjøten
   bx = [for (lc = [0:k - 1]) cx(lc) + bolt_skinne_b / 2]; // én per kolonne, i venstre skinne
 
@@ -359,7 +362,7 @@ module modul(k, r, stor_rom = [], u_skjot = false, o_skjot = false, v_ytre = tru
       // Mot en nabomodul: vindu mellom armene, som i skilleveggene (de to sidene blir til sammen én skillevegg).
       for (x = [0, W - side_t]) difference() {
         translate([x, 0, 0]) cube([side_t, H, dybde]);
-        for (rr = [0:r - 1]) translate([x - e, yf(rr) + rom_h - e, z_d]) cube([side_t + 2 * e, lomme_h + e, dybde]);
+        for (rr = [0:r - 1]) translate([x - e, yf(rr) + rom_h - e, z_led]) cube([side_t + 2 * e, lomme_h + e, dybde]);
         if (!(x == 0 ? v_ytre : h_ytre))
           for (rr = [0:r - 1]) vindu_yz(yf(rr) + stag_h, bt(rr) - hylle_t - stag_h, bak_t, zf, x, x + side_t);
       }
@@ -370,7 +373,6 @@ module modul(k, r, stor_rom = [], u_skjot = false, o_skjot = false, v_ytre = tru
         cube([W, bunn_t, z_d]);
         for (lc = [0:k - 1]) vindu_xz(cx(lc) + bolt_skinne_b, cx(lc) + rom_b - bolt_skinne_b, -1, zf, hud_t, bunn_t + e);
       }
-      translate([0, 0, z_d - e]) cube([W, bunn_t, dybde - z_d + e]);   // terskel under LED-skjermen
       // Gulvet i nederste rad får samme flate hud som båndene (hylle_hud)
       if (hylle_hud > 0) translate([0, bunn_t - hylle_hud, 0]) cube([W, hylle_hud, z_d]);
       // Bånd over hver rad: skinner (kryss) bak, hel frontramme, LED-skjerm foran
@@ -385,12 +387,11 @@ module modul(k, r, stor_rom = [], u_skjot = false, o_skjot = false, v_ytre = tru
         // Toppen av øverste etasje er lukket med en tynn hud (de andre lukkes av gulvet i etasjen over)
         // Gulvet i raden over får en flat hud (hylle_hud). Øverst i en modul med en annen oppå er gulvet i den modulen nok.
         if ((!topp && hylle_hud > 0) || (topp && !o_skjot)) translate([side_t - e, y1 - (topp ? hud_t : hylle_hud), 0]) cube([W - 2 * side_t + 2 * e, topp ? hud_t : hylle_hud, z_d]);
-        // LED-skjerm: plate under overkanten, stripa limes under den
-        translate([side_t - e, y1 - led_plate_t, z_d - e]) cube([W - 2 * side_t + 2 * e, led_plate_t, led_d + e]);
-        // Bakkant på LED-sporet: stripa ligger i et spor mellom denne og leppa foran (45° under, uten support)
+        // Bakkant på LED-sporet: stripa ligger i et spor mellom denne og leppa foran (45° under, uten support).
+        // Sporet ligger i båndet over raden, fremst i frontramma, så skuffen kan stå helt fram.
         translate([side_t - e, 0, 0]) rotate([90, 0, 90]) linear_extrude(W - 2 * side_t + 2 * e)
-          polygon([[y1 - led_plate_t + e, z_d - (band_t - hylle_t)], [y1 - hylle_t, z_d - (band_t - hylle_t)], [y1 - band_t, z_d],
-                   [y1 - band_t, z_d + spor_t], [y1 - led_plate_t + e, z_d + spor_t]]);
+          polygon([[y1 - led_plate_t + e, z_led - (band_t - hylle_t)], [y1 - hylle_t, z_led - (band_t - hylle_t)], [y1 - band_t, z_led],
+                   [y1 - band_t, z_led + spor_t], [y1 - led_plate_t + e, z_led + spor_t]]);
         // Lepp foran som skjermer LED-ene, 45° under
         if (led_lepp) {
           translate([side_t - e, y1 - band_t, dybde - lepp_t]) cube([W - 2 * side_t + 2 * e, band_t, lepp_t]);
@@ -418,6 +419,15 @@ module modul(k, r, stor_rom = [], u_skjot = false, o_skjot = false, v_ytre = tru
           vindu_yz(y0 + stag_h, y1 - stag_h, bak_t, zf, x0, x0 + vegg_t);
         }
       }
+    }
+    // LED-sporet: lomme_h dypt under taket (led_plate_t), gjennom skilleveggene, så stripa går hele raden.
+    // Fremst følger det 45° undersiden av leppa, så det blir ingen flate tak i printen.
+    for (rr = [0:r - 1]) {
+      ya = yf(rr) + rom_h - e;
+      yp = bt(rr) - led_plate_t;
+      zl = dybde - lepp_t - (band_t - led_plate_t);
+      translate([-e, 0, 0]) rotate([90, 0, 90]) linear_extrude(W + 2 * e)
+        polygon([[ya, z_led + spor_t], [yp, z_led + spor_t], [yp, zl], [ya, zl + (yp - ya)]]);
     }
     // Etasjeskjøt: bolthoder forsenket i gulvet, mutre presset inn i taket på modulen under
     if (u_skjot) for (x = bx, z = bz) {
@@ -492,8 +502,9 @@ module oversikt() {
     x = skap_x + (kol0(j, i) + lc) * kol_p + side_t + luft_b;
     z = sum_til(mhv, j) + bunn_t + rr * rad_p;
     yd = dybde - z_d;
-    if (stor(j, i, u, lc)) color([0.85, 0.45, 0.15]) translate([x, yd, z]) cube([sb, sl, sh]);
-    else if (!(lc > 0 && stor(j, i, u, lc - 1))) color([0.2, 0.45, 0.85]) translate([x, yd, z]) cube([raaco_b, sl, raaco_h]);
+    // Skuffronten flukter med skapet (yd = 0), håndtaket stikker raaco_grep ut foran
+    if (stor(j, i, u, lc)) color([0.85, 0.45, 0.15]) { translate([x, yd, z]) cube([sb, sl, sh]); translate([x + (sb - grep_b) / 2, yd - raaco_grep, z + sh - 2.4]) cube([grep_b, raaco_grep, 2.4]); }
+    else if (!(lc > 0 && stor(j, i, u, lc - 1))) color([0.2, 0.45, 0.85]) { translate([x, yd, z]) cube([raaco_b, sl, raaco_h]); translate([x + raaco_b * 0.2, yd - raaco_grep, z + raaco_h * 0.35]) cube([raaco_b * 0.6, raaco_grep, 3]); }
   }
   // LED-stripe under hver skjerm
   for (j = [0:nmy - 1], rr = [0:nr[j] - 1])
