@@ -10,6 +10,7 @@
 import { bodyLimit } from 'hono/body-limit';
 import { sessionUser } from '../auth/session.js';
 import { tokenAccessOf } from '../finans/routes.js';
+import { tjenesteNokkelFra } from '../ai/tjenestenokler.js';
 
 export const ANON_BODY_MAX85 = 1024 * 1024;
 const cap = bodyLimit({ maxSize: ANON_BODY_MAX85, onError: (c) => c.json({ error: 'Forespørselen er for stor. Logg inn først.' }, 413) });
@@ -21,7 +22,8 @@ export async function anonBodyCap85(c, next) {
   const len = c.req.header('content-length');
   if (!chunked && (len === undefined || Number(len) <= ANON_BODY_MAX85)) return next(); // ingen eller liten kropp
   let known = false;
-  try { known = !!c.get('impersonation')?.target || !!sessionUser(c) || !!tokenAccessOf(c); } catch { /* ukjent klient */ }
+  try { known = !!c.get('impersonation')?.target || !!sessionUser(c) || !!tokenAccessOf(c) || !!tjenesteNokkelFra(c); } catch { /* ukjent klient */ }
+  // (tjenestenøkkel: Skjold Glimt sender bilder til Ollama-inngangen, server/ai/ollama-inngang.js)
   if (known) return next();
   return cap(c, next);
 }

@@ -15,6 +15,8 @@
 //   job-times.js      – klokkeslett og «… siden» i Jobber (run.js)
 //   desertant/        – de lokale modellene fra Desert Ant Labs (Eye, Redact, Gist, Tongue, Emo, Moderator, Clear, Voz):
 //                       /api/admin/dal53/*, /api/emo53/suggest, /api/voice53/* og Moderator foran /api/chat/files og /api/img
+//   ollama-inngang.js – Ollama-inngangen for andre Skjold-tjenester (/api/ai/ollama/api/{chat,tags,show,version}), køprioritet «ekstern»
+//   tjenestenokler.js – tjenestenøklene til inngangen (/api/ai/tjenester, bare admin), hash og hastighetsgrense
 //   ollama-options.js – felles Ollama-valg for korte oppgaver (think:false, lite kontekstvindu)
 //   tool-router.js    – rutingssteget før hovedmodellen (web, vær, tid, strøm, Mine data)
 //   chat/             – Chat: routes.js (ruter og motorer), auto-model.js (✦ Auto), attachments.js (vedlegg og miniatyr),
@@ -32,6 +34,8 @@ import { mountWhisper54 } from './whisper/index.js';
 import { mountVoxcpm57 } from './voxcpm/index.js';
 import { mountOmlx58 } from './omlx/index.js';
 import { mountDal53 } from './desertant/index.js';
+import { ollamaInngangApi } from './ollama-inngang.js';
+import { tjenesterApi } from './tjenestenokler.js';
 
 /** Motorene på Mac mini-en: /api/admin/{fermion53,whisper54,voxcpm57,omlx58}/* (bare admin) og /api/voices57 (per bruker), så Desert Ant-modellene. */
 export function mountAiEngines(app) {
@@ -42,8 +46,11 @@ export function mountAiEngines(app) {
   mountDal53(app); // Desert Ant Labs: /api/admin/dal53/{health,preload} (bare admin), /api/emo53/suggest, /api/voice53/*; Moderator foran /api/chat/files og /api/img
 }
 
-/** /api/ai: AI-minnet, modellanbefalingene og AI-kontrollen (sesjon eller app-token; serveroppsettet bare admin). */
+/** /api/ai: Ollama-inngangen og tjenestenøklene, AI-minnet, modellanbefalingene og AI-kontrollen (sesjon eller app-token; serveroppsettet bare admin). */
 export function mountAi(app) {
+  // Ollama-inngangen har egen tilgang (tjenestenøkkel), så den står før AI-kontrollen (som krever økt eller app-token).
+  app.route('/api/ai/ollama', ollamaInngangApi);
+  app.route('/api/ai/tjenester', tjenesterApi); // tjenestenøklene (bare admin)
   app.route('/api/ai/memory', aiMemory43Api); // AI-minne per bruker
   app.route('/api/ai', rec39Api); // ✦ Glimt anbefaler modeller (før AI-kontrollen)
   app.route('/api/ai', aiApi); // AI-kontroll
