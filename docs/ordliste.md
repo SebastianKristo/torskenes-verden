@@ -89,6 +89,8 @@ Når du finner et begrep som mangler eller brukes ulikt, legg det til her i samm
 | **Totrinnsbekreftelse (2FA)** | Tofaktor, Tofaktor (2FA) | |
 | **API-nøkkel** | api-nøkkel | |
 | **Mangler API-nøkkel for Mybring** | Mangler posten/bring: mybring api-nøkkel | Samme mønster for andre tjenester |
+| **Skjold Cloud** (Skjold-kontoen og tjenestene der) og **Koble til Skjold Cloud** / **Koble fra Skjold Cloud** | Skjold-hjem, skyen, Cloud (alene) | Raden står under Konto og sikkerhet, se [skjold-cloud.md](skjold-cloud.md) |
+| **Koblingsnøkkel** (`skk_…`, kobler serveren til Skjold Cloud uten kode) | Paringsnøkkel, Cloud-nøkkel, auto-nøkkel | Ikke det samme som en tjenestenøkkel |
 | **Tjenestenøkkel** (nøkkel en annen Skjold-tjeneste bruker mot Skjoldlab) og raden **Skjold-tjenester** i AI → Tjenester | servicenøkkel, service-token, API-nøkkel (om disse) | Ollama-inngangen, se [ollama-inngang.md](ollama-inngang.md). «Ekstern» er køprioriteten i AI → Jobber |
 
 ## Helse

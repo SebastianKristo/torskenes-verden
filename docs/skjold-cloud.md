@@ -1,0 +1,117 @@
+# Skjold Cloud
+
+[← Til README](../README.md)
+
+Skjoldlab og Skjold Kalender kan kobles til Skjold Cloud, på samme måte som Skjold Drive, Skjold Bilder og Skjold Glimt. Da vises
+de som tjenester i Skjold Cloud, med adressene hjemme og ute. Koblingen er bare for administrator.
+
+## Hva som kobles
+
+| Tjeneste i Skjold Cloud | Type (`kind`) | Adressen som sendes |
+|---|---|---|
+| **Skjoldlab** | `skjold-lab` | Skjoldlab selv |
+| **Skjold Kalender** | `skjold-kalender` | De samme adressene med `/kalender/` til slutt |
+
+**Valg: én knapp kobler begge.** Kalender er på som standard og kan slås av med bryteren «Skjold Kalender som egen tjeneste».
+Slås den av, fjernes Kalender fra Skjold Cloud. Slås den på igjen, kobles Kalender med koblingsnøkkelen hvis den finnes,
+ellers med en egen kode. Grunnen er at Kalender og Skjoldlab er samme server, men brukes som to ting: Kalender har egen
+nettside og egne apper, og bør ha sin egen flis.
+
+Hver tjeneste får sin egen instans-id (lagret i databasen). Med samme id kjenner Skjold Cloud igjen serveren når den kobles på
+nytt med nøkkel.
+
+## Slik kobler eieren
+
+Innstillinger → **Konto og sikkerhet** → **Skjold Cloud** (under Server-adressene).
+
+**Med kode (anbefalt første gang):**
+1. Trykk **Koble til**. Skjoldlab ber Skjold Cloud om én kode per tjeneste (to når Kalender er på).
+2. Skann QR-koden med telefonen, eller trykk **Åpne Skjold Cloud** og skriv inn koden. Logg inn med Skjold-kontoen og godkjenn.
+3. Godkjenn begge kodene. Siden oppdaterer seg selv, og raden viser **Koblet**.
+
+Kodene varer i 10 minutter. En utløpt eller avvist kode gir knappen **Ny kode**.
+
+**Med koblingsnøkkel (ett klikk for begge):**
+1. Lag en nøkkel i Skjold Cloud under «Koble servere automatisk» (`skk_…`).
+2. Trykk **Legg inn** ved **Koblingsnøkkel**, lim inn nøkkelen og trykk **Koble til**. Begge kobles med en gang.
+
+Nøkkelen kan også settes som `SKJOLD_CLOUD_KEY` i `.env`. Da kobler serveren seg til selv ved oppstart (planleggeren prøver
+igjen etter 30 s, 1 min, 2 min … høyst 30 min hvis Skjold Cloud ikke svarer). En nøkkel Skjold Cloud avviser (401), prøves ikke
+igjen før den byttes.
+
+**Koble fra:** **Koble fra Skjold Cloud** fjerner begge tjenestene i Skjold Cloud og glemmer koblingen her. Er `SKJOLD_CLOUD_KEY`
+satt, brukes den ikke igjen før du bytter den eller legger inn en nøkkel i Innstillinger.
+
+## Adressene
+
+| Adresse | Hvor den kommer fra |
+|---|---|
+| Offentlig (`urls.remote`) | `PUBLIC_URL`, ellers standarddomenet (samme som appene bruker som ekstern adresse) |
+| Lokal (`urls.local`) | `LOCAL_URL`, ellers LAN-adressen serveren finner selv. Aldri en Docker- eller loopback-adresse |
+| Tailscale (`urls.local`) | `SKJOLD_TAILSCALE_URL`, ellers MagicDNS-navnet til denne maskinen fra tailscaled (LocalAPI), med porten fra den lokale adressen |
+
+Planleggeren (`cloud.adresser`, hvert 5. minutt) sender adressene med `PUT /api/cloud/servers/<id>` når de har endret seg, når
+forrige sending feilet, og ellers hver 6. time. **Send adressene nå** sender med en gang. Raden for hver tjeneste viser adressene
+og når de sist ble sendt.
+
+Skjold Cloud får navn, versjon, port og adressene. Ingen data fra Skjoldlab.
+
+## Det Skjoldlab ikke bruker
+
+- **«Logg inn med Skjold»** er ikke med. Skjoldlab sender ingen `redirect_uris`, så Skjold Cloud lager ingen innloggingsapp.
+  Innlogging med Skjold-kontoen ville sluppet brukeren inn fra internett uten Skjoldlab-passordet og 2FA, og det bryter
+  innloggingsreglene i [sikkerhet.md](sikkerhet.md). Se åpne spørsmål.
+- **Skjold-adressen (tunnel)** brukes ikke. Skjoldlab har allerede sin egen adresse bak Cloudflare Tunnel, og containeren har
+  ikke `cloudflared`. Kobling med nøkkel ber om `remote.enabled=false`. Krysser eieren av for Skjold-adresse ved kobling med kode,
+  slår Skjoldlab den av igjen med en gang (`PUT /api/cloud/servers/<id>/remote`), og tunnel-tokenet lagres aldri.
+- **Medlemmer** fra Skjold Cloud synkes ikke. Brukerne lages fortsatt under Husstand.
+
+## Sikkerhet
+
+- Bare administrator med økt (ikke app-token, og ikke under «Logg inn som») kan se eller endre koblingen.
+- `server_secret` og koblingsnøkkelen lagres kryptert (AES-256-GCM, `enc1:`, samme nøkkel som integrasjonsinnstillingene) og
+  følger med når `npm run rekey-secrets` krypterer på nytt. De sendes aldri til nettleseren, står aldri i feilmeldinger og logges
+  aldri. `device_code` blir på serveren; nettleseren får bare koden som skal vises.
+- Er serverhemmeligheten byttet (backup fra en annen server), kan koblingen ikke leses. Siden sier det, og eieren kobler fra
+  og til på nytt.
+
+## Innstillinger
+
+| Variabel | Standard | Hva |
+|---|---|---|
+| `SKJOLD_CLOUD_URL` | `https://hjem.skjold-lab.com` | Adressen til Skjold Cloud (som i Skjold Drive). Kan også settes med API-et når ingenting er koblet |
+| `SKJOLD_CLOUD_KEY` | – | Koblingsnøkkel (`skk_…`). Kobler begge ved oppstart |
+| `SKJOLD_TAILSCALE_URL` | – | Tailscale-adressen, hvis den ikke skal hentes fra tailscaled |
+
+## API (bare admin, økt)
+
+Stiene følger Skjold Drive. Ingen svar inneholder hemmeligheter.
+
+| Metode | Sti | Hva |
+|---|---|---|
+| GET | `/api/admin/cloud` | Status: `koblet`, `kalender`, `cloudUrl`, `servere[]` (type, koblet, `serverId`, konto, adressene, sist sendt), `koder[]` (kode, lenke, tilstand), `nokkel` (lagret, fra miljøet, tilstand), `melding` |
+| POST | `/api/admin/cloud/pair` | Start kobling med kode (én per tjeneste som mangler) |
+| POST | `/api/admin/cloud/pair/poll` | Spør Skjold Cloud om kodene nå |
+| DELETE | `/api/admin/cloud/pair` | Avbryt kodene |
+| PUT | `/api/admin/cloud/key` | `{key}`: lagre koblingsnøkkelen og koble begge |
+| POST | `/api/admin/cloud/report` | Send adressene nå → `{resultat, status}` |
+| PUT | `/api/admin/cloud/settings` | `{kalender?: bool, cloudUrl?: string}` |
+| DELETE | `/api/admin/cloud` | Koble fra begge |
+
+Mot Skjold Cloud brukes `POST /api/cloud/pair/start`, `POST /api/cloud/pair/poll`, `POST /api/cloud/pair/auto` (Bearer
+`skk_…`) og `PUT`/`DELETE /api/cloud/servers/<id>` (Basic `server_id:server_secret`). Koden ligger i `server/cloud/`, testene i
+`test/skjold-cloud.test.js` (falsk Skjold Cloud).
+
+## Appene
+
+iOS og Android viser ikke Skjold Cloud ennå. Innstillingene der har ingen admin-side for serveren som er enkel å utvide, så
+koblingen gjøres på web.
+
+## Åpne spørsmål
+
+- **«Logg inn med Skjold»:** skal Skjoldlab ha det? Det må i så fall kreve Skjoldlab-passordet eller 2FA i tillegg når forespørselen
+  kommer fra internett, og aldri gi pålitelig enhet. Til det er avklart, er det ikke bygget (heller ikke bak en bryter).
+- **Én kode for begge:** Skjold Cloud gir én kode per server, så kobling med kode krever to godkjenninger. Med koblingsnøkkel er
+  det ett klikk.
+- **Skjold-adresse for Kalender:** en tunnel sender trafikken til roten av serveren, ikke til `/kalender/`. Skal Kalender få
+  `kalender.skjold-lab.com`, må enten tunnelen kunne ha en sti, eller Skjoldlab sende roten til `/kalender/` for den vertsnavnet.
