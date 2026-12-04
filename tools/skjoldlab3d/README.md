@@ -483,7 +483,7 @@ Dybden er `z_d` **148,6 mm** med lukket bakvegg, og **155,6 mm** med håndtaket 
 - **Utvendig 541,8 × 755,2 × 148,6 mm** (155,6 mm med håndtakene).
   - Hylla har 554 × 754 innenfor `klaring` 3 mm.
   - Høyden er 755,2 av 757 mulige. Det er trangt, så **mål hylla**.
-- **Spalte til ledningene:** 12,2 mm på venstre side (`kabel_side`). Skapet står inntil høyre side.
+- **Spalte til ledningene:** 6,1 mm på hver side (`kabel_side = "begge"`). Skapet står midt i hylla. Med `"venstre"` eller `"hoyre"` står det inntil den andre siden, og hele spalten (12,2 mm) blir på den ene siden.
 - **12 moduler, 3 × 4 etasjer, 4 rader hver.**
   - Bredde 180,6, 240,8 eller 120,4 mm og høyde 188,8 mm. Alle passer på K2 (260³).
   - Etasje 2 og 4 er forskjøvet én kolonne (murforband: 3+3+3 og 4+3+2). Ingen skuff deles av en skjøt.
@@ -506,7 +506,9 @@ Stripa (WS2812B, 60/m, 10 mm, ca. 2 mm tykk) limes i et spor i båndet over hver
 - Stripa ligger i et **spor** over hver rad, 10,4 mm bredt og 2,2 mm dypt (`led_b` + 0,4), rett over skuffronten. Taket i sporet er 1,2 mm, og stripa limes opp under det med LED-ene ned mot skuffen. Foran er leppa, bak er en kant på 1,2 mm (`spor_t`). Begge har 45° under, så de printes uten support.
 - Leppa skjuler LED-ene forfra. Du ser derfor ikke sporet rett forfra, bare nedenfra.
 - Sporet går gjennom sideveggene og skilleveggene, så stripa går gjennom hele raden.
-- Ledningene går ned i spalten til venstre. `kabelklemme` holder dem.
+- **Kobling som slange:** rad 1 går fra venstre mot høyre, rad 2 fra høyre mot venstre osv. Der en rad slutter, går et kort datahopp (5–8 cm) ned i spalten til starten av neste rad. 5 V og GND går ned i begge spaltene og mates inn ved hvert hopp. `kabelklemme` holder ledningene.
+- **Legg alle stripene inntil venstre sidevegg**, også radene som går baklengs. Stripa (533 mm) er ca. 5 mm kortere enn raden (538,6 mm), og Skjold Lab regner LED-plassene fra venstre i hver rad.
+- **Stripe:** 16 biter à 32 LED-er = ca. 8,5 m. Kjøp 2 ruller à 5 m (600 LED-er, 18 biter).
 - **32 LED per rad, 512 i alt.** Skuffavstanden (60,2) er ikke låst til LED-avstanden (16,667). Nærmeste LED er maks 8,2 mm fra skuffmidten, og det tar kalibreringen i Skjold Lab.
 - Elboksen er den samme som i LED-skapet (`skjoldlab_ledvegg.scad`).
 
@@ -552,7 +554,7 @@ Det finnes ikke noe ferdig oppsett for rutenettet ennå. Forhåndsoppsettet «Ve
    - rad 16, 15 og 14: kolonne 1, 4 og 7,
    - rad 13: kolonne 1.
 3. Sett opp LED med disse verdiene:
-   - layout «Samme retning», start 0, 32 per rad,
+   - layout «Serpentine» (slange), start 0, 32 per rad,
    - `drawerPitchMm` 60,2, `firstDrawerXmm` 28,5, `offsetMm` 8,333,
    - WLED Length 512.
 

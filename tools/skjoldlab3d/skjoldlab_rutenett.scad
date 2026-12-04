@@ -82,9 +82,10 @@ store_skuffer = 10;
 // Kolonner og rader per modul (0 = så mange som får plass på printeren)
 modul_kolonner = 3;
 modul_rader = 4;
-// Siden der ledningene går mellom radene (spalten mot hylleveggen)
-kabel_side = "venstre"; // [venstre, hoyre]
-// Minste spalte for ledninger mellom skapet og hylleveggen
+// Hvor ledningene går (spalten mot hylleveggen). «begge»: skapet står midt i hylla med en spalte på hver side,
+// og LED-radene kobles som en slange (annenhver rad baklengs), så hvert datahopp mellom radene blir bare noen cm.
+kabel_side = "begge"; // [begge, venstre, hoyre]
+// Minste spalte for ledninger mellom skapet og hylleveggen (per side med spalte)
 kabelrom_min = 6;
 
 /* [Rutenettet] */
@@ -212,9 +213,11 @@ mhv = [for (j = [0:nmy - 1]) mh(nr[j])];
 total_b = kolonner * kol_p;
 total_h = sum_til(mhv, nmy);
 maks_k = max(concat(nk_a, nk_b));
-kabelrom = hylle_bredde - 2 * klaring - total_b;
-// Skapet skyves mot siden uten kabler; spalten til ledningene blir på kabelsiden
-skap_x = kabel_side == "venstre" ? hylle_bredde - klaring - total_b : klaring;
+begge = kabel_side == "begge";
+// Spalten til ledningene, per side med spalte
+kabelrom = (hylle_bredde - 2 * klaring - total_b) / (begge ? 2 : 1);
+// «begge»: skapet står midt i hylla. Ellers skyves det mot siden uten kabler, og spalten blir på kabelsiden.
+skap_x = begge ? (hylle_bredde - total_b) / 2 : kabel_side == "venstre" ? hylle_bredde - klaring - total_b : klaring;
 
 // Store skuffer: par av kolonner (0-1, 2-3 …) i hver modul, fylles nedenfra og fra venstre
 function par_v(j) = [for (k = nkv(j)) floor(k / 2)];
@@ -233,8 +236,9 @@ assert(band_t >= led_plate_t + led_tykk, "Båndet over raden er for tynt til LED
 assert(2 * skinne_b < rom_b - 10, "skinne_b er for bred for rommet.");
 assert(hylle_hud <= hylle_t && hylle_hud <= bunn_t - hud_t, "hylle_hud må være tynnere enn båndet og gulvet.");
 assert(store_skuffer <= store_maks, str("For mange store skuffer: maks ", store_maks, " med dette oppsettet."));
-assert(total_b + kabelrom_min <= hylle_bredde - 2 * klaring,
-       str("Skapet er for bredt: ", total_b, " mm + kabelrom ", kabelrom_min, " > ", hylle_bredde - 2 * klaring, " mm. Færre kolonner, tynnere vegger eller mindre luft_b."));
+assert(begge || kabel_side == "venstre" || kabel_side == "hoyre", "kabel_side må være \"begge\", \"venstre\" eller \"hoyre\".");
+assert(total_b + (begge ? 2 : 1) * kabelrom_min <= hylle_bredde - 2 * klaring,
+       str("Skapet er for bredt: ", total_b, " mm + kabelrom ", (begge ? 2 : 1) * kabelrom_min, " > ", hylle_bredde - 2 * klaring, " mm. Færre kolonner, tynnere vegger eller mindre luft_b."));
 assert(total_h <= hylle_hoyde - klaring,
        str("Skapet er for høyt: ", total_h, " mm > ", hylle_hoyde - klaring, " mm. Færre rader eller mindre luft_h/band."));
 assert(dybde <= hylle_dybde - klaring, "Skapet er dypere enn hylla.");
@@ -250,7 +254,8 @@ assert(stag_t <= vegg_t, "stag_t kan ikke være tykkere enn vegg_t (2 x side_t).
 // ---------------------------------------------------------------------
 // Konsoll: plan for eksport og pakke
 // ---------------------------------------------------------------------
-// LED: stripa starter ved innsiden av ytterveggen på kabelsiden og går hele raden.
+// LED: stripa går hele raden, fra innsiden av den ene ytterveggen til den andre. Med «begge» er
+// koblingen en slange: rad 1 fra venstre, rad 2 fra høyre osv., og datahoppet tas i spalten der raden slutter.
 // Kolonnene står med lik avstand (kol_p) over hele skapet, også over modulskjøtene.
 stripe_start = skap_x + side_t;
 stripe_len = total_b - 2 * side_t;
@@ -262,12 +267,12 @@ leds_avvik = max([for (c = [0:kolonner - 1]) let(x = kol_midt(c) - stripe_start,
 
 echo(str("SKJOLDLAB-RUTENETT: rader=", rader, " kolonner=", kolonner, " rom=", kolonner * rader,
          " raaco=", raaco_plasser, " store=", store_n, " moduler=", nmx * nmy, " (", nmx, " x ", nmy, ")",
-         " skap=", total_b, "x", total_h, "x", dybde, " kabelrom=", kabelrom,
+         " skap=", total_b, "x", total_h, "x", dybde, " kabelrom=", kabelrom, " kabel_side=", kabel_side,
          " rom_b=", rom_b, " rom_h=", rom_h, " kolonneavstand=", kol_p, " radavstand=", rad_p,
          " etasjeskjot_ekstra=", bunn_t, " moduler_a=", nk_a, " moduler_b=", nk_b));
 echo(str("SKJOLDLAB-NETT: rader=", rader, " kolonner=", kolonner, " skuffavstand=", kol_p, " radavstand=", rad_p,
          " x0=", kol_midt(0), " leds=", leds_per_rad * rader, " seksjon=rutenett"));
-echo(str("SKJOLDLAB-LED: Skjold Lab: ", rader, " rader x ", kolonner, " kolonner, layout Samme retning, start 0, ", leds_per_rad,
+echo(str("SKJOLDLAB-LED: Skjold Lab: ", rader, " rader x ", kolonner, " kolonner, layout ", begge ? "Serpentine" : "Samme retning", ", start 0, ", leds_per_rad,
          " per rad, drawerPitchMm ", kol_p, ", firstDrawerXmm ", forste_x,
          ", offsetMm ", round(led_p / 2 * 1000) / 1000, ", maks avvik LED-skuffmidte ", round(leds_avvik * 10) / 10, " mm, WLED Length ", leds_per_rad * rader));
 for (j = [0:nmy - 1], i = [0:nmx - 1])

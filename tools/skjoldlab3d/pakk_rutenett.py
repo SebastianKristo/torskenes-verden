@@ -21,6 +21,15 @@ from stl2_3mf import read_stl  # noqa: E402
 FAKTOR = 0.95
 
 
+def spalte_tekst(r, desimaler=0):
+    """Hvor ledningsspalten er, fra kabel_side og kabelrom (per side) i SKJOLDLAB-RUTENETT."""
+    mm = f'{float(r.get("kabelrom", 0)):.{desimaler}f}'.replace('.', ',')
+    side = r.get('kabel_side', 'begge')
+    if side == 'begge':
+        return f'på begge sider (ca. {mm} mm hver)'
+    return f'på {"høyre" if side == "hoyre" else "venstre"} side ({mm} mm)'
+
+
 def kv(tekst):
     return dict(re.findall(r'(\w+)=("[^"]*"|\[[^\]]*\]|\S+)', tekst))
 
@@ -104,7 +113,7 @@ def svg(plan, ut):
     o.append(f'<text x="{m}" y="{H + m + 26}" font-size="13" fill="#1b1a17">M01 … = printrekkefølge (nederst først). Blått = Raaco-skuff, oransje = stor printet skuff 2 × 1. '
              'Gul linje = LED-stripe.</text>')
     o.append(f'<text x="{m}" y="{H + m + 46}" font-size="13" fill="#1b1a17">Kolonne 1 til venstre, rad 1 øverst (som i Skjold Lab). Ledningene går i spalten '
-             f'mot hylleveggen på venstre side ({float(r["kabelrom"]):.0f} mm).</text>')
+             f'mot hylleveggen {spalte_tekst(r)}.</text>')
     o.append('</svg>')
     (ut / 'oversikt.svg').write_text('\n'.join(o), encoding='utf-8')
 
@@ -182,7 +191,7 @@ def main():
     w(f'  {r.get("raaco")} plasser for Raaco-skuffer + {store_n} store printede skuffer (2 × 1) nederst.')
     w(f'  Utvendig {r.get("skap", "").replace("x", " × ")} mm (B × H × D). Rom {r.get("rom_b")} × {r.get("rom_h")} mm '
       f'(skuff 55 × 40/42), kolonneavstand {r.get("kolonneavstand")} mm, radavstand {r.get("radavstand")} mm.')
-    w(f'  {r.get("moduler")} moduler. Spalte til ledninger på venstre side: {float(r.get("kabelrom", 0)):.1f} mm.')
+    w(f'  {r.get("moduler")} moduler. Spalte til ledninger {spalte_tekst(r, 1)}.')
     w('  Se oversikt.png og oversikt.svg.')
     w('')
     w('MÅL FØRST! Skuffmålene er fra beskrivelsen, ikke målt på en ekte skuff. Mål bredde, høyde')
@@ -257,14 +266,27 @@ def main():
     w('MONTERING')
     w('---------')
     w('1. Press en M3-mutter inn i hver lomme i toppen av modulene (taket i øverste rad).')
-    w('2. Sett M01–M03 i hylla, inntil høyre side. Venstre side får spalten til ledningene.')
+    if r.get('kabel_side', 'begge') == 'begge':
+        w(f'2. Sett M01–M03 midt i hylla, med en spalte på ca. {float(r.get("kabelrom", 0)):.0f} mm mot hylleveggen på hver side.')
+    else:
+        w(f'2. Sett M01–M03 i hylla, inntil den andre siden. Spalten til ledningene blir {spalte_tekst(r)}.')
     w('3. Sett modulene i etasje 2 oppå. Stikk en M3 × 4 linsehode ned i hver forsenkning i gulvet')
     w('   (to per kolonne: én foran og én midt i dybden) og skru den i mutteren under.')
     w('4. Fortsett etasje for etasje.')
-    w('5. LED: lim stripa i sporet over hver rad (rett over skuffronten), med LED-ene ned, fra venstre mot høyre. Stripa går gjennom')
-    w('   sporene i sideveggene. I venstre ende går 5 V, GND og data ut i spalten mot hylleveggen.')
-    w('   Fra høyre ende går en tynn dataledning tilbake i lomma bak stripa til venstre side og ned')
-    w('   til neste rad. Gi hver rad 5 V og GND fra spalten. Kabelklemmene holder ledningene.')
+    w('5. LED: lim en stripe på 32 LED-er i sporet over hver rad (rett over skuffronten), med LED-ene ned.')
+    w('   Stripa går gjennom skilleveggene og ut gjennom sideveggene i begge ender.')
+    w('   Stripa (533 mm) er ca. 5 mm kortere enn raden. Legg ALLE stripene helt inntil venstre sidevegg,')
+    w('   også radene som går baklengs, så LED-ene står likt over skuffene i hver rad.')
+    if r.get('kabel_side', 'begge') == 'begge':
+        w('   Slange: rad 1 (øverst) går fra venstre mot høyre, rad 2 fra høyre mot venstre, rad 3 fra venstre')
+        w('   igjen osv. (pila på stripa peker dit dataen går). ESP32-en kobles til starten av rad 1 i')
+        w('   venstre spalte. Der en rad slutter, går et kort hopp (5–8 cm tynn 3-leder) ned i spalten til')
+        w('   starten av neste rad. 5 V og GND går som to tykkere ledere (0,75–1 mm²) ned i begge spaltene,')
+        w('   og hver rad får 5 V og GND ved hoppet. I Skjold Lab: huk av «Serpentine» under «Fyll ut».')
+    else:
+        w(f'   Alle radene går samme vei, og data, 5 V og GND går ut i spalten {spalte_tekst(r)}. Fra den andre enden')
+        w('   må en tynn dataledning tilbake til spalten (rundt baksiden av skapet) og ned til neste rad.')
+    w('   Kabelklemmene holder ledningene i spaltene.')
     w('6. Sett i skuffene. De store skuffene står nederst.')
     w('')
     w('SKJOLD LAB')
