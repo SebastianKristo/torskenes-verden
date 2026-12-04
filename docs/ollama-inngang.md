@@ -61,8 +61,9 @@ eller er en sky-modell, 404 modellen finnes ikke, 429 over grensen (med `Retry-A
   {"model":"llama3.2","created_at":"…","message":{"role":"assistant","content":""},"done":false,"skjoldlab":{"ko":"venter","plass":2}}
   ```
 
-  Når kallet starter, kommer `"skjoldlab":{"ko":"i_gang","kald":true}` (kald = modellen lastes inn). Vanlige Ollama-klienter ser
-  bare tomme biter. Skjold Glimt viser «Venter på tur hos Skjoldlab …».
+  Når kallet starter, kommer `"skjoldlab":{"ko":"i_gang","kald":true}` (kald = modellen lastes inn). Er modellen kald, kommer
+  den linja også når kallet ikke ventet i køen. Vanlige Ollama-klienter ser bare tomme biter. Skjold Glimt viser
+  «Venter på tur hos Skjoldlab …» og «Laster inn modellen …».
 - Svaret har headeren `X-Skjoldlab-Inngang: 1`.
 
 ## Grenser

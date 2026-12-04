@@ -15,7 +15,8 @@
 //        styres av køen. Tenking (message.thinking) sendes videre, unntatt når klienten sendte think:false.
 //        Køstatus: mens kallet venter i køen, kommer linjer med tomt innhold og feltet skjoldlab:
 //          {"model":…,"message":{"role":"assistant","content":""},"done":false,"skjoldlab":{"ko":"venter","plass":2}}
-//        hvert 5. sekund, og {"skjoldlab":{"ko":"i_gang"}} når kallet starter. Vanlige Ollama-klienter ser bare tomme biter.
+//        hvert 5. sekund, og {"skjoldlab":{"ko":"i_gang","kald":…}} når kallet starter. Kald modell (må lastes inn): den linja
+//        kommer alltid, også uten kø. Vanlige Ollama-klienter ser bare tomme biter.
 //        Klienten lukker forbindelsen → kallet tas ut av køen, eller avbrytes hos Ollama.
 // Feil har Ollamas form: {error:"…"} med HTTP-status (401 nøkkel, 403 modell, 429 grense, 502/504 Ollama).
 import { Hono } from 'hono';
@@ -174,7 +175,8 @@ ollamaInngangApi.post('/api/chat', async (c) => {
       ping = setInterval(() => skriv(koLinje('venter', { plass: position })), KO_PING_MS.ms);
       ping.unref?.();
     },
-    onStart: ({ cold }) => { stoppPing(); if (ventet) skriv(koLinje('i_gang', { kald: !!cold })); },
+    // Kald modell: si fra også når kallet ikke ventet, så klienten kan vise «Laster inn modellen …» i stedet for å se ut som den henger.
+    onStart: ({ cold }) => { stoppPing(); if (ventet || cold) skriv(koLinje('i_gang', { kald: !!cold })); },
     onChunk: async (j) => {
       if (j.error) return;
       const ut = linje(j);

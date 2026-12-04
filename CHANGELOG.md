@@ -2,6 +2,10 @@
 
 Alle merkbare endringer i Homelab OS, FinansHub og mobilappene. Nyeste øverst. Versjonene med APK og IPA ligger under [Releases](https://github.com/SebastianKristo/torskenes-verden/releases).
 
+## [5.5.1] – 04.12.2026 · Glimt sier fra når modellen lastes inn
+- **Ollama-inngangen:** sier fra når modellen må lastes inn, også når kallet ikke står i kø.
+  - Skjold Glimt viser da «Laster inn modellen …» i stedet for å se ut som den henger. Se `docs/ollama-inngang.md`.
+
 ## [5.5.0] – 04.12.2026 · Samme Glimt i Skjold Glimt og Skjoldlab
 - **Skjold-konto:** hver bruker kan koble brukeren sin til Skjold-kontoen sin under Konto og sikkerhet → Skjold-konto (web).
   - Koblingen sier bare hvem du er. Den logger deg aldri inn: fra internett kreves fortsatt passord, og kode hvis totrinnsbekreftelse er på.

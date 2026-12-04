@@ -139,6 +139,14 @@ test('prioritet: Skjoldlabs interaktive kall og bakgrunnsjobber går foran ekste
   assert.equal(sim.maxActiveModels, 1, 'aldri to modeller samtidig');
 });
 
+test('kald modell: «i_gang» med kald:true også uten kø, varm modell uten kø gir ingen statuslinje', async () => {
+  const kald = await linjer(await O('/api/chat', { method: 'POST', body: { model: 'llama3.2:3b', messages: [{ role: 'user', content: 'Svar bare: ok' }] } }));
+  assert.deepEqual(kald[0].skjoldlab, { ko: 'i_gang', kald: true });
+  assert.ok(!kald.some((x) => x.skjoldlab?.ko === 'venter'));
+  const varm = await linjer(await O('/api/chat', { method: 'POST', body: { model: 'llama3.2:3b', messages: [{ role: 'user', content: 'Svar bare: ok' }] } }));
+  assert.ok(!varm.some((x) => x.skjoldlab), 'varm modell: bare vanlige Ollama-linjer');
+});
+
 test('avbrudd: klienten lukker mens kallet venter i køen → det når aldri Ollama; midt i svaret → Ollama-kallet avbrytes', async () => {
   sim.tokenMs = 20;
   const forst = skjoldlabJobb('qwen3:8b', 'background');
@@ -161,7 +169,8 @@ test('avbrudd: klienten lukker mens kallet venter i køen → det når aldri Oll
   const ac2 = new AbortController();
   const r2 = await O('/api/chat', { method: 'POST', signal: ac2.signal, body: { model: 'llama3.2:3b', messages: [{ role: 'user', content: 'Fortell en lang historie' }] } });
   const rd2 = r2.body.getReader();
-  await rd2.read(); // første bit er kommet
+  // Første tekstbit er kommet (kald modell: statuslinja «i_gang» kommer først).
+  for (let t = ''; !/"content":"[^"]/.test(t);) t += new TextDecoder().decode((await rd2.read()).value);
   ac2.abort();
   await rd2.cancel().catch(() => {});
   await new Promise((res) => setTimeout(res, 80));
