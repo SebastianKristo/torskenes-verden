@@ -190,6 +190,18 @@ app.get('/kalender', async (c) => {
   if (!sessionUser(c)) return c.redirect(`/login?next=${encodeURIComponent(appQ ? `/kalender?app=${encodeURIComponent(appQ)}` : '/kalender')}`);
   return appQ && /^[a-z]{2,12}$/.test(appQ) ? html(c, withTheme(await page('app.html'), sessionUser(c))) : c.redirect('/#/kalender');
 });
+// Skjold Kalender som egen nettside (/kalender/): samme kalender som i Skjoldlab og Mac-appen, alene i vinduet, med eget navn,
+// ikon og manifest så den kan legges på hjemskjermen. hl-boot.js setter html[data-kal-app="web"]; serveren setter det også
+// på <html>, så første bilde er riktig.
+const skjoldKalender = (body) => body
+  .replace('<html lang="nb"', '<html lang="nb" data-kal-app="web"')
+  .replace('<title>Skjoldlab</title>', '<title>Skjold Kalender</title>')
+  .replace('<meta name="apple-mobile-web-app-title" content="Skjoldlab">', '<meta name="apple-mobile-web-app-title" content="Skjold Kalender">')
+  .replace('<link rel="manifest" href="/manifest.webmanifest">', '<link rel="manifest" href="/kalender/manifest.webmanifest">')
+  .replace('<link rel="apple-touch-icon" href="/assets/icons/app-icon-180.png">', '<link rel="apple-touch-icon" href="/assets/kalender/icons/apple-touch-icon.png">');
+app.get('/kalender/', async (c) => (sessionUser(c)
+  ? html(c, skjoldKalender(withTheme(await page('app.html'), sessionUser(c)))) : c.redirect(`/login?next=${encodeURIComponent('/kalender/')}`)));
+app.get('/kalender/manifest.webmanifest', async (c) => c.body(await page('kalender/manifest.webmanifest'), 200, { 'Content-Type': 'application/manifest+json' }));
 // FinansHub: egen fullskjerm-app (desktop og mobil/PWA). API-et har egen tilgangskontroll (sesjon eller token).
 app.get('/finans', (c) => c.redirect('/finans/'));
 // Mobil uten innlogging får appskallet, som viser sin egen Papir-innlogging (mobile-gate.js). Desktop og en tom server går til /login.

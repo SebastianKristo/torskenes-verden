@@ -16,6 +16,8 @@
     var q = new URLSearchParams(location.search), app = q.get('app');
     // Kalender.app setter også window.kalMac og html.kal-app-mac før skriptene (KAL38).
     if (!app && (document.documentElement.classList.contains('kal-app-mac') || window.kalMac)) app = 'mac';
+    // Skjold Kalender som egen nettside: /kalender/ er kalenderen alene, som appen (serveren setter også data-kal-app="web").
+    if (!app && /^\/kalender\/$/.test(location.pathname)) app = 'web';
     if (/^\/kalender\/?$/.test(location.pathname) && app && /^[a-z]{2,12}$/.test(app)) {
       document.documentElement.setAttribute('data-kal-app', app);
       t = '2c';

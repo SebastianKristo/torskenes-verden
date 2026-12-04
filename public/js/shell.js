@@ -101,7 +101,9 @@ function bindVaerBack() {
 /* ---------- Kalender.app for Mac ---------- */
 function kalAppShell() {
   document.body.classList.add('kal-app');
-  const t = () => { if (document.title !== 'Kalender') document.title = 'Kalender'; };
+  // Skjold Kalender på /kalender/ (data-kal-app="web") er nettsiden; 'mac' er Mac-appen.
+  const web = document.documentElement.dataset.kalApp === 'web', name = web ? 'Skjold Kalender' : 'Kalender';
+  const t = () => { if (document.title !== name) document.title = name; };
   t(); window.addEventListener('hashchange', () => setTimeout(t, 0));
   // Bare kalenderen og Innstillinger hører hjemme i vinduet; alt annet åpnes i nettleseren.
   document.addEventListener('click', (e) => {
@@ -123,7 +125,7 @@ function kalAppShell() {
     const r = await f0(...args);
     if (r.status === 401 && !told) {
       const url = String(args[0]?.url ?? args[0] ?? '');
-      if (/\/api\/(state|me|kalender)/.test(url)) { told = true; toNative({ type: 'logout' }); }
+      if (/\/api\/(state|me|kalender)/.test(url)) { told = true; if (!toNative({ type: 'logout' }) && web) location.href = '/login?next=%2Fkalender%2F'; }
     }
     return r;
   };

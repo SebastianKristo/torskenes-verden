@@ -173,7 +173,7 @@ function swapView(html) {
 function setTitle() {
   if (document.body.classList.contains('set-open')) return;
   const t = route === 'mer' ? 'Mer' : route === 'dash' ? null : tittel(location.hash);
-  document.title = KAL_APP ? 'Kalender' : t ? `${t} · ${appName()}` : appName();
+  document.title = KAL_APP ? (document.documentElement.dataset.kalApp === 'web' ? 'Skjold Kalender' : 'Kalender') : t ? `${t} · ${appName()}` : appName();
 }
 
 // Nyhetsbaren ligger under topplinjen, men i Vindu og papir under søkefeltet på papiret.

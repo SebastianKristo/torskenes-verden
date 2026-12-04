@@ -778,7 +778,7 @@ function body() {
   ensureRange(key(add(vis.st, -7)), key(add(vis.end, 7)));
   // Prompt 39: verktøylinje, linje (prompt 70: uten «NESTE»-banner), sidemeny (252 px) + visning – samme oppsett som MacRoot.
   const side = K.noSide && !nar ? '' : k39.sidebar(nar);
-  return `${K.toast ? `<div class="k39-toast" role="status"><span>${esc(K.toast)}</span></div>` : k39.migrationNote()}${k39.toolbar(!!k38.appMode())}<div class="k39-line"></div>
+  return `${K.toast ? `<div class="k39-toast" role="status"><span>${esc(K.toast)}</span></div>` : k39.migrationNote()}${k39.toolbar(k38.appMode())}<div class="k39-line"></div>
     <div class="k39-main">${side}<div class="k39-vw"><div class="k39-view k2-view k39-v-${V}" data-k-swipe>${vis.html}</div></div></div>
     ${k38.glimtPanel()}${k38.gotoSheet(today)}${detailSheet()}${formSheet()}${searchSheet()}${qaSheet()}${learnSheet()}`;
 }
@@ -913,7 +913,7 @@ function readForm(f) {
 async function call(path, method, json) {
   const r = await fetch('/api' + path, { method, headers: json ? { 'Content-Type': 'application/json' } : {}, body: json ? JSON.stringify(json) : undefined });
   const d = r.headers.get('content-type')?.includes('json') ? await r.json().catch(() => ({})) : {};
-  if (r.status === 401) { if (!k38.appMode() || !k38.toNative({ type: 'logout' })) location.href = '/login'; }
+  if (r.status === 401) { if (!k38.appMode() || !k38.toNative({ type: 'logout' })) location.href = k38.appMode() === 'web' ? '/login?next=%2Fkalender%2F' : '/login'; }
   return { ok: r.ok, status: r.status, d };
 }
 async function saveForm(f) {
@@ -1107,6 +1107,7 @@ function bind(h) {
     if ('kRetry' in d) { ensureKal(true); return; }
     // Prompt 35: farger, vis/skjul, skjul fra menyen, + iCal og + Home Assistant (kalender-kalendere.js).
     if ('kSet' in d) { import('./kalender-kalendere.js').then((m) => m.openCalManager({ onChange: () => ensureKal(true).then(paint) })).catch(() => openSettings('kal')); return; }
+    if ('kAppset' in d) { closeSheets(); openSettings('kal'); return; } // Skjold Kalender på /kalender/
     if ('kReconnect' in d) { K.form = null; paint(); openSettings('kal'); return; }
     if (d.kView) return setView(d.kView, d.kView === 'liste' ? key(d0(new Date())) : undefined, e);
     if (d.kNav) return shift(+d.kNav);

@@ -199,6 +199,7 @@ const IC = {
   left: svg('<path d="M15 4.5L7.5 12l7.5 7.5"/>', 13, 2.6),
   right: svg('<path d="M9 4.5l7.5 7.5L9 19.5"/>', 13, 2.6),
   search: svg('<circle cx="10.5" cy="10.5" r="6.6"/><path d="M15.4 15.4l5 5"/>', 15, 2.3),
+  gear: svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>', 17, 1.8),
   cal: svg('<rect x="3" y="4.6" width="18" height="16" rx="3.4"/><path d="M3 9.4h18M7.8 2.8v3.4M16.2 2.8v3.4"/>', 21, 1.6),
 };
 /** Glimt-stjernen med regnbuering (MacSpark). */
@@ -229,6 +230,7 @@ const VIEWS = () => {
 // Q5: filtrene Familie og Bursdager er egne visninger under Kalender (#/kalender/familie, #/kalender/bursdager).
 const FILTERS = () => (modul('kalender')?.undersider ?? []).filter((u) => u.type === 'filter' && u.rute !== '#/kalender');
 const filterLinks = () => { const f = FILTERS(); return f.length ? `<nav class="k39-tabs k6-filt" aria-label="Filtre">${f.map((u) => `<a href="${esc(u.rute)}" data-k6-filter="${esc(u.id)}">${esc(u.navn)}</a>`).join('')}</nav>` : ''; };
+/** app: '' i Skjoldlab, 'mac' i Mac-appen (filtre og tema i appens menyer), 'web' i Skjold Kalender på /kalender/ (filtre og Innstillinger her). */
 export function toolbar(app) {
   const K = C.K, V = K.view, tt = titles(), today = new Date(), isToday = isTodayVisible();
   // Prompt 43: × står helt til høyre (etter «+ Ny hendelse»), rund 40 px i ink med bg-kryss.
@@ -239,7 +241,7 @@ export function toolbar(app) {
     <span class="k39-sp"></span>
     <span class="k39-navs"><button type="button" class="k39-ib bd" data-k-nav="-1" aria-label="Forrige" title="Forrige (←)">${IC.left}</button><button type="button" class="k39-ib bd" data-k-nav="1" aria-label="Neste" title="Neste (→)">${IC.right}</button></span>
     <div class="k39-tabs" role="tablist">${VIEWS().map(([k, n, h]) => `<button type="button" role="tab" aria-selected="${V === k}" class="${V === k ? 'on' : ''}" data-k-view="${k}" title="${n} (${h})">${n}</button>`).join('')}</div>
-    ${app ? '' : filterLinks()}${app ? '' : themeBtn()}<button type="button" class="k39-ib" data-k-search aria-label="Søk" title="Søk (/)">${IC.search}</button>
+    ${app === 'mac' ? '' : filterLinks()}${app ? '' : themeBtn()}${app === 'web' ? `<button type="button" class="k39-ib" data-k-appset aria-label="Innstillinger" title="Innstillinger">${IC.gear}</button>` : ''}<button type="button" class="k39-ib" data-k-search aria-label="Søk" title="Søk (/)">${IC.search}</button>
     <button type="button" class="k39-today k44-td" data-k-today aria-label="I dag" title="I dag (T)">${todayIcon(today.getDate())}${isToday ? '' : '<i></i>'}</button>
     <button type="button" class="k39-quick k43-quick" data-k-qa title="Skriv en hendelse med vanlige ord – Glimt fyller ut">${orb43(20)}<span class="k39-lg">Skriv time</span></button>
     <button type="button" class="k39-new k43-new" data-k-new title="Ny hendelse (N)"><span class="k39-lg">+ Ny hendelse</span><span class="k39-sm">+</span></button>
