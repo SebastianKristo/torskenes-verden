@@ -21,10 +21,16 @@ from stl2_3mf import read_stl  # noqa: E402
 FAKTOR = 0.95
 
 
+def har_elskuff(plan):
+    return any(d.get('navn') == 'elskuff' and int(float(d.get('antall', 0))) > 0 for d in plan['deler'])
+
+
 def spalte_tekst(r, desimaler=0):
     """Hvor ledningsspalten er, fra kabel_side og kabelrom (per side) i SKJOLDLAB-RUTENETT."""
     mm = f'{float(r.get("kabelrom", 0)):.{desimaler}f}'.replace('.', ',')
     side = r.get('kabel_side', 'begge')
+    if side == 'kanal':
+        return 'i kabelkanalene inni ytterveggene på begge sider (lukket mot hylla og forfra)'
     if side == 'begge':
         return f'på begge sider (ca. {mm} mm hver)'
     return f'på {"høyre" if side == "hoyre" else "venstre"} side ({mm} mm)'
@@ -159,9 +165,13 @@ def main():
         legg('3-store-skuffer', 'stor_skuff_x2', 'stor_skuff_x2', antall['stor_skuff_x2'], 'to store skuffer per plate')
     if antall.get('stor_skuff', 0):
         legg('3-store-skuffer', 'stor_skuff', 'stor_skuff', antall['stor_skuff'], 'én stor skuff')
-    legg('4-led', 'elboks', 'elboks', 1, 'ESP32 + nivåskifter + sikring (fra skjoldlab_ledvegg.scad)')
-    legg('4-led', 'elboks_lokk', 'elboks_lokk', 1, 'lokk til elboksen')
-    legg('5-beslag', 'kabelklemme_x6', 'kabelklemme_x6', antall.get('kabelklemme_x6', 3), '6 klemmer per plate, holder ledningene i spalten')
+    if antall.get('elskuff', 0):
+        legg('4-led', 'elskuff', 'elskuff', 1, 'ESP32 + nivåskifter i den store plassen nederst til venstre, DC-inntak bak')
+    else:
+        legg('4-led', 'elboks', 'elboks', 1, 'ESP32 + nivåskifter + sikring (fra skjoldlab_ledvegg.scad)')
+        legg('4-led', 'elboks_lokk', 'elboks_lokk', 1, 'lokk til elboksen')
+    if antall.get('kabelklemme_x6', 0):
+        legg('5-beslag', 'kabelklemme_x6', 'kabelklemme_x6', antall['kabelklemme_x6'], '6 klemmer per plate, holder ledningene i spalten')
     for f in ('oversikt.png',):
         if (src / f).exists():
             shutil.copy2(src / f, ut / f)
@@ -188,10 +198,12 @@ def main():
     w('stikker ut. Ingen support, ingen øyer, ingen lange broer.')
     w('')
     w(f'Skapet: {r.get("rader")} rader × {r.get("kolonner")} kolonner = {r.get("rom")} rom')
-    w(f'  {r.get("raaco")} plasser for Raaco-skuffer + {store_n} store printede skuffer (2 × 1) nederst.')
+    el = har_elskuff(plan)
+    w(f'  {r.get("raaco")} plasser for Raaco-skuffer + {store_n} store plasser (2 × 1) nederst'
+      + (f': {store_n - 1} store printede skuffer og elskuffen med elektronikken (rad {r.get("rader")}, kolonne 1).' if el else ' til store printede skuffer.'))
     w(f'  Utvendig {r.get("skap", "").replace("x", " × ")} mm (B × H × D). Rom {r.get("rom_b")} × {r.get("rom_h")} mm '
       f'(skuff 55 × 40/42), kolonneavstand {r.get("kolonneavstand")} mm, radavstand {r.get("radavstand")} mm.')
-    w(f'  {r.get("moduler")} moduler. Spalte til ledninger {spalte_tekst(r, 1)}.')
+    w(f'  {r.get("moduler")} moduler. Ledningene går {spalte_tekst(r, 1)}.')
     w('  Se oversikt.png og oversikt.svg.')
     w('')
     w('MÅL FØRST! Skuffmålene er fra beskrivelsen, ikke målt på en ekte skuff. Mål bredde, høyde')
@@ -207,7 +219,10 @@ def main():
     w('- LED: WS2812B, 5 V, 60 LED/m, 10 mm, IP30 (uten silikon, ca. 2 mm tykk): 2 × 5 m.')
     w(f'  {plan["led"]}')
     w('  Resten (ESP32, 74AHCT125, 5 V-forsyning, sikring, kondensator, ledning): se')
-    w('  tools/skjoldlab-led/README.md. Elboksen ligger i 4-led.')
+    w('  tools/skjoldlab-led/README.md. ' + ('Elskuffen (ESP32 + nivåskifter på hullkort 70 × 50) ligger i 4-led.' if el else 'Elboksen ligger i 4-led.'))
+    if el:
+        w('- DC-kontakt for panel 5,5/2,1 mm (sitter bak i elskuffen) og en 5 V / 4 A-adapter med samme plugg.')
+        w('  Sikring T3,15 A i en sikringsholder på ledningen inni elskuffen.')
     w('- PETG (sort), ca. %.1f kg med prøvene (se tabellen), limstift til PEI-plata.' % (sum_g / 1000 + 0.3))
     w('')
     w('PRINTREKKEFØLGE')
@@ -235,7 +250,10 @@ def main():
     w('2. Moduler: M01, M02, … (nederst først, fra venstre). Etasje 2 og 4 er forskjøvet én kolonne')
     w('   (murforband), så hver modul boltes fast i to moduler under. Da trengs ingen bolter mellom')
     w('   moduler side om side.')
-    w('3. Store skuffer: 5 plater med 2 = 10. Prøveskuffen blir reserve (eller print bare 4 plater og bruk den).')
+    if el:
+        w(f'3. Store skuffer og elskuffen (elskuffen tar én av de {store_n} store plassene). Prøveskuffen blir reserve.')
+    else:
+        w('3. Store skuffer: 5 plater med 2 = 10. Prøveskuffen blir reserve (eller print bare 4 plater og bruk den).')
     w('4. LED og beslag.')
     w('')
     w('CREALITY PRINT (K2, 0,4-dyse, PETG) – innstillingene som virket')
@@ -266,7 +284,10 @@ def main():
     w('MONTERING')
     w('---------')
     w('1. Press en M3-mutter inn i hver lomme i toppen av modulene (taket i øverste rad).')
-    if r.get('kabel_side', 'begge') == 'begge':
+    if r.get('kabel_side') == 'kanal':
+        w('2. Sett M01–M03 midt i hylla. Kabelkanalene i ytterveggene står i flukt fra etasje til etasje.')
+        w('   Legg ledningene i kanalene etter hvert som du bygger (kanalen er åpen oppover til neste etasje settes på).')
+    elif r.get('kabel_side', 'begge') == 'begge':
         w(f'2. Sett M01–M03 midt i hylla, med en spalte på ca. {float(r.get("kabelrom", 0)):.0f} mm mot hylleveggen på hver side.')
     else:
         w(f'2. Sett M01–M03 i hylla, inntil den andre siden. Spalten til ledningene blir {spalte_tekst(r)}.')
@@ -277,7 +298,19 @@ def main():
     w('   Stripa går gjennom skilleveggene og ut gjennom sideveggene i begge ender.')
     w('   Stripa (533 mm) er ca. 5 mm kortere enn raden. Legg ALLE stripene helt inntil venstre sidevegg,')
     w('   også radene som går baklengs, så LED-ene står likt over skuffene i hver rad.')
-    if r.get('kabel_side', 'begge') == 'begge':
+    if r.get('kabel_side') == 'kanal':
+        w('   Slange: rad 1 (øverst) går fra venstre mot høyre, rad 2 fra høyre mot venstre, rad 3 fra venstre')
+        w('   igjen osv. (pila på stripa peker dit dataen går). Alle ledningene ligger i kanalene inni ytterveggene:')
+        w('   - Venstre kanal: 5 V og GND (0,5–0,75 mm²) fra elskuffen og opp til rad 1, med en grein til')
+        w('     venstre ende av hver rad (strømmen tas i venstre ende, også i radene som går baklengs).')
+        w('     Data fra elskuffen opp til starten av rad 1, og de korte hoppene for radene som snur til venstre.')
+        w('   - Høyre kanal: bare de korte datahoppene (5–8 cm) for radene som snur til høyre.')
+        w('   Elskuffen står i den store plassen nederst til venstre. Ledningene går fra hakket bak i elskuffen,')
+        w('   gjennom vinduet i sideveggen og inn i venstre kanal. Strømledningen går ut bak, gjennom vinduet i')
+        w('   bakveggen, og videre bak skapet ut av hylla (ingen hull i hylla). WLED oppdateres over WiFi,')
+        w('   så ESP32-en flashes før elskuffen settes inn.')
+        w('   I Skjold Lab: huk av «Serpentine» under «Fyll ut», og ikke legg deler i elskuffens plass.')
+    elif r.get('kabel_side', 'begge') == 'begge':
         w('   Slange: rad 1 (øverst) går fra venstre mot høyre, rad 2 fra høyre mot venstre, rad 3 fra venstre')
         w('   igjen osv. (pila på stripa peker dit dataen går). ESP32-en kobles til starten av rad 1 i')
         w('   venstre spalte. Der en rad slutter, går et kort hopp (5–8 cm tynn 3-leder) ned i spalten til')
@@ -286,7 +319,8 @@ def main():
     else:
         w(f'   Alle radene går samme vei, og data, 5 V og GND går ut i spalten {spalte_tekst(r)}. Fra den andre enden')
         w('   må en tynn dataledning tilbake til spalten (rundt baksiden av skapet) og ned til neste rad.')
-    w('   Kabelklemmene holder ledningene i spaltene.')
+    if r.get('kabel_side') != 'kanal':
+        w('   Kabelklemmene holder ledningene i spaltene.')
     w('6. Sett i skuffene. De store skuffene står nederst.')
     w('')
     w('SKJOLD LAB')
