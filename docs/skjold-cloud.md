@@ -62,7 +62,7 @@ Skjold Cloud får navn, versjon, port og adressene. Ingen data fra Skjoldlab.
 
 ## Det Skjoldlab ikke bruker
 
-- **«Logg inn med Skjold»** er ikke med. Skjoldlab sender ingen `redirect_uris`, så Skjold Cloud lager ingen innloggingsapp.
+- **«Logg inn med Skjold»** er ikke med. Skjoldlab sender `redirect_uris`, men bare for å koble Skjold-kontoen per bruker (under).
   Innlogging med Skjold-kontoen ville sluppet brukeren inn fra internett uten Skjoldlab-passordet og 2FA, og det bryter
   innloggingsreglene i [sikkerhet.md](sikkerhet.md). Se åpne spørsmål.
 - **Skjold-adressen (tunnel)** brukes ikke. Skjoldlab har allerede sin egen adresse bak Cloudflare Tunnel, og containeren har
@@ -89,6 +89,36 @@ omdirigeringen, til en side alle kan åpne. Innlogging, pålitelig enhet og tilg
 
 Skjoldlab bruker ikke Skjold-tunnelen i dag. Med en egen tunnel (f.eks. i Cloudflare Zero Trust) som peker
 `kalender.eksempel.no` på Skjoldlab, settes `KALENDER_HOST=kalender.eksempel.no`.
+
+## Skjold-kontoen per bruker
+
+Hver bruker kan koble brukeren sin til Skjold-kontoen sin under Innstillinger → Konto og sikkerhet → **Skjold-konto**, som i Skjold
+Drive og Skjold Bilder. Da vet Skjoldlab hvilken Skjold-konto (`sub`) brukeren har. Skjold Glimt bruker det til å kjenne igjen
+brukeren ([glimt-tjeneste.md](glimt-tjeneste.md)).
+
+**Valget: bare identitet, aldri innlogging.** Koblingen er det tryggeste av alternativene:
+
+- Flyten starter bare fra en innlogget økt (passord og 2FA etter de vanlige reglene). Ikke med app-token, og ikke under «Logg inn som».
+- Den er OIDC med kode, PKCE (S256) og klienthemmelighet. `state` er bundet til brukeren og økten, gjelder i 10 minutter og
+  brukes én gang. Callback-en godtas bare i den samme økten.
+- Callback-en lager aldri en økt og setter aldri pålitelig enhet. Uten økt gir den bare en feilside. Pålitelig enhet avgjøres
+  fortsatt bare av IP fra tilkoblingen eller `CF-Connecting-IP`.
+- Én Skjold-konto kan bare kobles til én Skjoldlab-bruker. `sub` sendes aldri til nettleseren.
+- Tilbake-adressen er adressen brukeren har åpnet Skjoldlab på (offentlig, lokal eller Tailscale), og den må stå i listen som er
+  registrert i Skjold Cloud. En falsk `Host` kan derfor ikke sende koden et annet sted.
+
+**OIDC-klienten** lages av Skjold Cloud når Skjoldlab kobles og sender `redirect_uris` (`<adresse>/api/me/skjold-konto/callback`
+for hver adresse). Klient-id og klienthemmelighet lagres kryptert som `server_secret`, og sendes aldri ut. Var Skjoldlab koblet
+før dette fantes, har den ingen klient: raden sier «Ikke klar», og admin kobler fra og til Skjold Cloud igjen.
+
+| Metode | Sti | Hva |
+|---|---|---|
+| GET | `/api/me/skjold-konto` | `{klar, grunn?, koblet, konto:{email, name, kobletAt}}` |
+| GET | `/api/me/skjold-konto/start` | 302 til Skjold Cloud |
+| GET | `/api/me/skjold-konto/callback` | Tilbake fra Skjold Cloud, så til Konto og sikkerhet |
+| DELETE | `/api/me/skjold-konto` | Glemmer koblingen |
+
+Koden ligger i `server/cloud/konto.js`, testene i `test/skjold-konto.test.js`.
 
 ## Sikkerhet
 
@@ -137,4 +167,5 @@ koblingen gjøres på web.
 ## Åpne spørsmål
 
 - **«Logg inn med Skjold»:** skal Skjoldlab ha det? Det må i så fall kreve Skjoldlab-passordet eller 2FA i tillegg når forespørselen
-  kommer fra internett, og aldri gi pålitelig enhet. Til det er avklart, er det ikke bygget (heller ikke bak en bryter).
+  kommer fra internett, og aldri gi pålitelig enhet. Til det er avklart, er det ikke bygget (heller ikke bak en bryter). Koblingen
+  av Skjold-kontoen per bruker er bare identitet og endrer ikke dette.

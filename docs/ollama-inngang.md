@@ -29,6 +29,9 @@ Tjenesten må nå Skjoldlab. Står Skjoldlab bak `BIND_ADDR=127.0.0.1` (standard
 
 Trekk tilbake nøkkelen i samme rad. Tjenesten mister tilgangen med en gang.
 
+Med rettigheten **Glimt for brukere** på nøkkelen kan Skjold Glimt også bruke Glimt-minnet og samtalene i Skjoldlab for brukere
+som selv har slått det på. Se [glimt-tjeneste.md](glimt-tjeneste.md).
+
 ## Endepunktene
 
 Alle under `/api/ai/ollama`, med `Authorization: Bearer skl_…`. En vanlig innlogging (økt eller app-token) gir ikke tilgang.

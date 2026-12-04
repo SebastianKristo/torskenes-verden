@@ -2,6 +2,17 @@
 
 Alle merkbare endringer i Homelab OS, FinansHub og mobilappene. Nyeste øverst. Versjonene med APK og IPA ligger under [Releases](https://github.com/SebastianKristo/torskenes-verden/releases).
 
+## [5.5.0] – 04.12.2026 · Samme Glimt i Skjold Glimt og Skjoldlab
+- **Skjold-konto:** hver bruker kan koble brukeren sin til Skjold-kontoen sin under Konto og sikkerhet → Skjold-konto (web).
+  - Koblingen sier bare hvem du er. Den logger deg aldri inn: fra internett kreves fortsatt passord, og kode hvis totrinnsbekreftelse er på.
+  - Var Skjoldlab koblet til Skjold Cloud før denne versjonen, må admin koble fra og til igjen før brukerne kan koble Skjold-kontoen.
+- **Skjold Glimt:** Skjold Glimt kan bruke Glimt i Skjoldlab, med samme minne, samme samtaler og samme personlighet (web).
+  - Slå på «La Skjold Glimt bruke Glimt-minnet og samtalene mine» under Konto og sikkerhet → Skjold Glimt. Det er av som standard.
+  - Skjold Glimt kjenner deg igjen på Skjold-kontoen, eller med en kode du lager samme sted.
+  - Samtaler fra Skjold Glimt havner i mappen «Skjold Glimt» i Chat, og «husk at …» havner i minnet.
+  - Økonomi, helse og hemmeligheter forlater aldri Skjoldlab: de holdes tilbake fra minnet og samtalene, og svarene lages uten verktøy med en lokal modell.
+- **AI – Tjenester:** admin gir en tjenestenøkkel rettigheten «Glimt for brukere». Uten den gir nøkkelen bare Ollama-inngangen.
+
 ## [5.4.1] – 04.12.2026 · Én kode for Skjoldlab og Kalender i Skjold Cloud
 - **Skjold Cloud:** «Koble til» gir nå én kode med QR for både Skjoldlab og Skjold Kalender, og du godkjenner begge med ett trykk i Skjold Cloud (web).
   - Med koblingsnøkkel kobles begge i ett kall. Mot en eldre Skjold Cloud er det som før, med en kode per tjeneste.
