@@ -13,6 +13,7 @@
 //   GET  /api/ai/usage?days=       → {totals, byDay, byProvider, byTask, budget}
 //   PUT  /api/ai/keys/:provider, POST /api/ai/keys/:provider/test, GET/POST/DELETE /api/ai/tokens
 //   POST /api/ai/selftest          → SSE per rute {task, model, ok, ms, error, fix}
+//   GET/POST/DELETE /api/ai/tjenester (tjenestenøkler for Ollama-inngangen, ai-tjenester.js)
 //   Prompt 44: GET/PUT /api/ai/backend (Open WebUI / Ollama, adresser, nettsøkkilder; nøkler bare som satt/ikke satt),
 //              POST /api/ai/backend/test {which}, DELETE /api/ai/backend/think-leak, POST /api/ai/websearch/test {q}
 // Nøkler, modeller og serverstandarden kan bare endres av admin; alle ser status, jobber og forbruk og kan velge egne
@@ -617,7 +618,7 @@ function mountImp43(p) {
 /* ---------------- Moduler som tegnes inni AI-siden (lastes ved behov) ---------------- */
 
 const MOD = {};
-const MOD_SRC = { g65: './ai-glimt.js', r48: './receipts-settings.js', o58: './omlx.js', v54: './tale.js', v57: './stemmer.js' };
+const MOD_SRC = { g65: './ai-glimt.js', r48: './receipts-settings.js', o58: './omlx.js', v54: './tale.js', v57: './stemmer.js', tjn: './ai-tjenester.js' };
 function need(k) {
   if (MOD[k] !== undefined) return MOD[k];
   MOD[k] = null;
@@ -628,6 +629,7 @@ function need(k) {
     if (k === 'o58') m.load58();
     if (k === 'v54') m.loadVoice54();
     if (k === 'v57') m.loadVox57();
+    if (k === 'tjn') m.loadTjenester();
     redraw();
   }).catch(() => { MOD[k] = false; });
   return null;
@@ -887,7 +889,7 @@ function rcptTab() {
 
 /* ---------------- Tjenester ---------------- */
 
-const SVC_IC = { ollama: 'chip', omlx: 'bolt', owui: 'globe', openwebui: 'globe', macocr: 'eye', nbwhisper: 'mic', phonon: 'mic', voz: 'mic', voxcpm: 'speaker', searxng: 'search', brave: 'search', gemini: 'spark', groq: 'bolt', openrouter: 'link', roboflow: 'image', neutrino: 'chip', glimtapi: 'key', import: 'down' };
+const SVC_IC = { ollama: 'chip', omlx: 'bolt', owui: 'globe', openwebui: 'globe', macocr: 'eye', nbwhisper: 'mic', phonon: 'mic', voz: 'mic', voxcpm: 'speaker', searxng: 'search', brave: 'search', gemini: 'spark', groq: 'bolt', openrouter: 'link', roboflow: 'image', neutrino: 'chip', glimtapi: 'key', tjenester: 'key', import: 'down' };
 const SVC_FROM_PROV = { openwebui: 'owui' };
 const keysOf = (k) => (Array.isArray(G.keys) ? G.keys : []).find((x) => x.id === k) ?? {};
 function stLine(dot, text) { return `<span class="ac-st65 ${dot || 'off'}"><i></i>${esc(text)}</span>`; }
@@ -965,13 +967,16 @@ function svcList(o) {
       panel: () => `${G.fresh ? `<div class="ac-fresh"><span>Kopier nå. Nøkkelen vises bare én gang.</span><b class="ac-mono">${esc(G.fresh)}</b></div>` : ''}
         ${!G.tokens && G.err.tokens ? errNote(G.err.tokens) : (G.tokens ?? []).map((t) => row({ ic: 'key', t: t.name ?? 'Nøkkel', s: `hl_••••${t.tail ?? t.last4 ?? ''} · opprettet ${t.createdAt ?? t.created ? new Date(t.createdAt ?? t.created).toLocaleDateString('nb-NO', { day: 'numeric', month: 'short' }) : '–'} · ${t.lastUsed ? `brukt ${ago(t.lastUsed)}` : 'aldri brukt'}`, right: btn('Trekk tilbake', `data-ac-deltok="${esc(t.id)}"`, 'red') })).join('') || '<p class="ac-note">Ingen nøkler ennå.</p>'}
         <div class="ac-btns">${btn('+ Ny nøkkel', 'data-ac-newtok', 'ink')}</div>` });
+    // Ollama-inngangen for andre Skjold-tjenester (Skjold Glimt): nøklene fylles av ai-tjenester.js (bare admin).
+    const tj = MOD.tjn?.statusTjenester?.() ?? { dot: 'off', text: 'Laster …' };
+    if (tj.admin !== false) L.push({ id: 'tjenester', group: 'ANDRE', name: 'Skjold-tjenester', s: `${location.origin}/api/ai/ollama · Ollama gjennom køen, etter Skjoldlabs egne kall`, dot: tj.dot, text: tj.text, panel: () => '<div data-ai-tjn></div>' });
     L.push({ id: 'import', group: 'ANDRE', name: 'Importer fra Claude', s: 'Minne og samtaler fra en Claude-eksport', dot: '', text: '', panel: () => '<div class="ac-imp43" data-ac-imp43></div>' });
   }
   return L;
 }
 function svcTab(o) {
   const fin = o.scope === 'finans', admin = G.admin, B = G.backend;
-  if (!fin) { need('r48'); need('o58'); need('v54'); need('v57'); } else need('r48');
+  if (!fin) { need('r48'); need('o58'); need('v54'); need('v57'); need('tjn'); } else need('r48');
   const L = svcList(o);
   const be = !fin && B ? sec('BACKEND', row({ ic: 'branch', t: 'Hvor AI-kallene går', s: B.note || 'Automatisk = Open WebUI når adresse og nøkkel er satt, ellers Ollama direkte. Køen er felles.', sc: B.note ? 'warn' : '',
     right: seg(BE_SEG, B.mode ?? 'auto', (v) => `data-ac-bemode="${v}"`, 'Backend', !admin) + vtxt(beName(B.effective)) })) : '';
@@ -1136,7 +1141,7 @@ function paint(p) {
   if (p.last.top !== P.top) { T.innerHTML = P.top; T.hidden = !P.top; p.last.top = P.top; changed = true; }
   if (p.last.main !== P.main) {
     // Ikke tegn over et felt brukeren skriver i inni en utvidet rad (modulskjemaer): vent til feltet mister fokus.
-    if (inside && M.contains(ae) && ae.matches?.('input:not([type=checkbox]):not([type=radio]),textarea') && !focusSel?.includes('data-ac-q') && ae.closest('[data-omlx58-ai],[data-v54-ai],[data-v57-ai],[data-ent60],[data-learn61],[data-mem63],form')) {
+    if (inside && M.contains(ae) && ae.matches?.('input:not([type=checkbox]):not([type=radio]),textarea') && !focusSel?.includes('data-ac-q') && ae.closest('[data-omlx58-ai],[data-ai-tjn],[data-v54-ai],[data-v57-ai],[data-ent60],[data-learn61],[data-mem63],form')) {
       p.pending = true;
     } else {
       M.innerHTML = P.main; p.last.main = P.main; changed = true; p.pending = false;
@@ -1180,7 +1185,7 @@ function enterTab(p) {
   if (t === 'rcpt') { need('r48'); need('g65'); }
   if (t === 'job') { loadJobs(); loadRouting(); }
   if (t === 'use') { loadUsage(); loadRouting(); }
-  if (t === 'svc') { loadStatus(); loadKeys(); need('r48'); if (p.o.scope !== 'finans') { loadTokens(); loadBackend(); need('o58'); need('v54'); need('v57'); } }
+  if (t === 'svc') { loadStatus(); loadKeys(); need('r48'); if (p.o.scope !== 'finans') { loadTokens(); loadBackend(); need('o58'); need('v54'); need('v57'); need('tjn'); } }
   if (t === 'glimt') { need('g65'); loadPers45(); loadBackend(); }
   if (!p.o.only && t !== 'job') { loadJobs(); if (!G.status) loadStatus(); }
 }
