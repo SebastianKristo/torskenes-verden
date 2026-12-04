@@ -1,6 +1,7 @@
 // Skjold Cloud (server/cloud/) mot en falsk Skjold Cloud: kobling med kode (én kode for begge, start og poll), kobling med nøkkel
 // (auto, ett kall for begge), reserve mot en eldre Skjold Cloud uten `servers`, adressene (PUT), Kalender av/på, koble fra,
-// admin-krav, at ingen hemmelighet når frontend, og at «/» går til /kalender/ på Kalenders vertsnavn (KALENDER_HOST).
+// admin-krav, at ingen hemmelighet når frontend, at «/» går til /kalender/ på Kalenders vertsnavn (KALENDER_HOST), og statusen for appene
+// (GET /api/admin/cloud/status med app-token, «Send adressene nå» med grense).
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync } from 'node:fs';
@@ -23,6 +24,7 @@ process.env.APP_PASSWORD_HASH = hashPassword('testpassord1');
 
 const { default: app } = await import('../server/index.js');
 const cloud = await import('../server/cloud/kobling.js');
+const appStatus = await import('../server/cloud/status.js');
 const { kv, OWNER } = await import('../server/db.js');
 const { createUser } = await import('../server/auth/session.js');
 
@@ -103,6 +105,7 @@ const utenHemmeligheter = (text) => {
 
 beforeEach(async () => {
   cloud._nullstillCloud();
+  appStatus._nullstillAppStatus();
   kv.del(OWNER, 'skjold_cloud');
   Object.assign(F, { kall: [], koder: new Map(), godkjent: new Set(), auto5xx: 0, tunnel: false, gammel: false });
   F.servere.clear();
@@ -350,4 +353,109 @@ test('KALENDER_HOST: «/» går til /kalender/ på Kalenders vertsnavn, ellers s
     assert.match((await hent('kalender.eksempel.no', '/kalender/')).headers.get('location'), /^\/login\?next=/);
   } finally { delete process.env.KALENDER_HOST; }
   assert.equal((await hent('kalender.eksempel.no')).headers.get('location'), '/login', 'uten KALENDER_HOST');
+});
+
+/* ---------------- Statusen for appene (app-token) ---------------- */
+const appToken = async (username, password) => {
+  const r = await app.request('/finans/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username, password, deviceName: 'Cloud-test' }) });
+  assert.equal(r.status, 200);
+  return (await r.json()).token;
+};
+const adminToken = await appToken('sebastian', 'testpassord1');
+const brukerToken = await appToken('kari', 'karipassord1');
+const T = async (path, method = 'GET', token = adminToken) => {
+  const r = await app.request(`/api/admin/cloud${path}`, { method, headers: token ? { authorization: `Bearer ${token}` } : {} });
+  const text = await r.text();
+  return { status: r.status, text, headers: r.headers, body: (() => { try { return JSON.parse(text); } catch { return null; } })() };
+};
+
+test('appene: /status godtar app-token bare for admin, aldri under «Logg inn som»; resten av /api/admin/cloud krever fortsatt økt', async () => {
+  assert.equal((await T('/status', 'GET', '')).status, 401);
+  assert.equal((await T('/status', 'GET', brukerToken)).status, 403);
+  assert.equal((await T('/status/report', 'POST', brukerToken)).status, 403);
+  assert.equal((await T('/status')).status, 200);
+  assert.equal((await A('/status')).status, 200, 'økt på web virker også');
+  // Endringene og den fulle statusen godtar ikke app-token.
+  for (const [sti, metode] of [['', 'GET'], ['/pair', 'POST'], ['/key', 'PUT'], ['', 'DELETE'], ['/report', 'POST'], ['/settings', 'PUT'], ['/pair/poll', 'POST']]) {
+    assert.equal((await T(sti, metode)).status, 401, `${metode} ${sti} med app-token`);
+  }
+  // «Logg inn som»: tokenet gjelder brukeren admin er logget inn som, og den slipper ikke inn.
+  const kariId = (await (await app.request('/api/me', { headers: { cookie: brukerCookie } })).json()).id;
+  const imp = await app.request('/api/admin/impersonate', { method: 'POST', headers: { cookie: adminCookie, 'content-type': 'application/json' }, body: JSON.stringify({ userId: kariId }) });
+  assert.equal(imp.status, 201);
+  assert.equal((await T('/status', 'GET', (await imp.json()).token)).status, 403);
+  assert.equal(F.kall.length, 0, 'statusen spør aldri Skjold Cloud');
+});
+
+test('appene: status før kobling har ferdige tekster og adressene med type, uten hemmeligheter', async () => {
+  const r = await T('/status');
+  assert.equal(r.headers.get('cache-control'), 'no-store');
+  assert.equal(r.body.koblet, false);
+  assert.equal(r.body.label, 'Ikke koblet til Skjold Cloud');
+  assert.equal(r.body.ikon, 'venter');
+  assert.equal(r.body.kanSende, false);
+  assert.equal(r.body.webSti, '/#/innstillinger/konto');
+  assert.equal(r.body.kalender, true);
+  const [lab, kal] = r.body.tjenester;
+  assert.deepEqual([lab.navn, lab.tilstand, lab.label, lab.ikon], ['Skjoldlab', 'ikke-koblet', 'Ikke koblet', 'venter']);
+  assert.deepEqual(lab.adresser, [
+    { type: 'ute', label: 'Ute', url: 'https://lab.eksempel.no' },
+    { type: 'hjemme', label: 'Hjemme', url: 'http://192.168.1.20:3000' },
+    { type: 'tailscale', label: 'Tailscale', url: 'http://homelab.tailnet-eksempel.ts.net:3000' },
+  ]);
+  assert.equal(kal.adresser[0].url, 'https://lab.eksempel.no/kalender/');
+  assert.equal(lab.sistSendtTekst, '');
+  assert.ok(!('serverId' in lab) && !('koder' in r.body) && !('nokkel' in r.body), 'ingen serverId, koder eller nøkkeltilstand');
+});
+
+test('appene: koblet status med konto, «Sist sendt» i Oslo-tid og feil per tjeneste; ingen hemmeligheter', async () => {
+  await A('/key', 'PUT', { key: NOKKEL });
+  const r = await T('/status');
+  utenHemmeligheter(r.text);
+  assert.ok(!/srv_/.test(r.text), 'serverId sendes ikke til appene');
+  assert.equal(r.body.koblet, true);
+  assert.equal(r.body.label, 'Koblet til Skjold Cloud');
+  assert.equal(r.body.ikon, 'ok');
+  assert.equal(r.body.kontoTekst, 'Eier · eier@eksempel.no');
+  assert.equal(r.body.kanSende, true);
+  assert.ok(r.body.tjenester.every((t) => t.tilstand === 'koblet' && t.ikon === 'ok' && t.feil === ''));
+  assert.match(r.body.sistSendtTekst, /^I dag kl\. \d{2}:\d{2}$/);
+  assert.match(r.body.tjenester[0].kobletTekst, /^Koblet i dag kl\. \d{2}:\d{2} med koblingsnøkkel$/);
+  // Siste sending for Kalender feilet: raden og sammendraget sier det.
+  const s = kv.get(OWNER, 'skjold_cloud');
+  s.meldt.kalender = { ...s.meldt.kalender, ok: false, status: 503, feil: 'Skjold Cloud svarte ikke (HTTP 503)' };
+  kv.set(OWNER, 'skjold_cloud', s);
+  const f = await T('/status');
+  assert.equal(f.body.ikon, 'feil');
+  assert.equal(f.body.label, 'Koblet, men noe må sjekkes');
+  assert.deepEqual([f.body.tjenester[1].tilstand, f.body.tjenester[1].feil], ['feil', 'Skjold Cloud svarte ikke (HTTP 503)']);
+  // Kalender av: raden sier «Av».
+  await A('/settings', 'PUT', { kalender: false });
+  const av = await T('/status');
+  assert.deepEqual([av.body.kalender, av.body.tjenester[1].tilstand, av.body.tjenester[1].label], [false, 'av', 'Av']);
+});
+
+test('appene: tidTekst er Oslo-tid (i dag, i går, ellers dd.mm.åååå)', () => {
+  const naa = Date.parse('2026-12-04T10:00:00Z'); // 11:00 i Oslo
+  assert.equal(appStatus.tidTekst('2026-12-04T08:05:00.000Z', naa), 'I dag kl. 09:05');
+  assert.equal(appStatus.tidTekst('2026-12-03T23:30:00.000Z', naa), 'I dag kl. 00:30', 'etter midnatt i Oslo, men i går i UTC');
+  assert.equal(appStatus.tidTekst('2026-12-03T12:00:00.000Z', naa), 'I går kl. 13:00');
+  assert.equal(appStatus.tidTekst('2026-07-01T06:00:00.000Z', naa), '01.07.2026 kl. 08:00', 'sommertid');
+  assert.equal(appStatus.tidTekst(null, naa), '');
+});
+
+test('appene: «Send adressene nå» sender med app-token, høyst én gang i minuttet', async () => {
+  await A('/key', 'PUT', { key: NOKKEL });
+  const puts = () => F.kall.filter((k) => k.metode === 'PUT' && /^\/api\/cloud\/servers\/srv_[a-z0-9]+$/.test(k.sti)).length;
+  const n0 = puts();
+  const r = await T('/status/report', 'POST');
+  assert.equal(r.status, 200);
+  utenHemmeligheter(r.text);
+  assert.equal(puts(), n0 + 2);
+  assert.equal(r.body.koblet, true);
+  const igjen = await T('/status/report', 'POST');
+  assert.equal(igjen.status, 429);
+  assert.equal(igjen.body.code, 'RATE_LIMITED');
+  assert.ok(Number(igjen.headers.get('retry-after')) > 0);
+  assert.equal(puts(), n0 + 2, 'ikke sendt på nytt');
 });

@@ -105,7 +105,7 @@ For andre Skjold-tjenester (Skjold Glimt). Svarer som Ollama, og kallene går i 
 | GET / POST | `/api/ai/tjenester` | Tjenestenøklene (admin). POST `{navn, modeller?, perMin?}` → nøkkelen én gang |
 | PATCH / DELETE | `/api/ai/tjenester/:id` | Endre eller trekke tilbake (admin) |
 
-## Skjold Cloud (`/api/admin/cloud`, bare admin med økt)
+## Skjold Cloud (`/api/admin/cloud`, bare admin med økt; `/status` også med app-token)
 
 Kobler Skjoldlab (`skjold-lab`) og Skjold Kalender (`skjold-kalender`) til Skjold Cloud. Ingen svar inneholder hemmeligheter. Se
 [skjold-cloud.md](skjold-cloud.md).
@@ -119,6 +119,8 @@ Kobler Skjoldlab (`skjold-lab`) og Skjold Kalender (`skjold-kalender`) til Skjol
 | POST | `/api/admin/cloud/report` | Send adressene nå |
 | PUT | `/api/admin/cloud/settings` | `{kalender?, cloudUrl?}` |
 | DELETE | `/api/admin/cloud` | Koble fra begge |
+| GET | `/api/admin/cloud/status` | Status for appene, **også med app-token** (bare admin): tekstene ferdige i Oslo-tid, ingen hemmeligheter. Kontrakt: `shared/schemas/api/skjold-cloud-status.schema.json` |
+| POST | `/api/admin/cloud/status/report` | Send adressene nå, **også med app-token** (bare admin, høyst én gang i minuttet) → samme svar som over |
 
 ## Helse (`/api/helse`, sesjon eller app-token)
 

@@ -103,7 +103,7 @@ private fun PaperSettings17Body(vm: AppViewModel, navBottom: Dp, onPrivacyChange
             "notify" -> { item { NotifySub(vm) }; item { Live89Section(vm) }; item { Ntfy51Section(vm) } } // prompt 51: ntfy
             "profil" -> profilPage39(vm) // Prompt 39: Appprofil som egen underside
             // Q12: Konto og sikkerhet er én side (det som lå på Konto og Sikkerhet). De gamle sidene virker fortsatt fra søk og lenker.
-            "konto" -> { item { AccountsPage(vm) }; item { SecurityPage(vm, onPrivacyChanged) }; item { Sec51Section(vm) } }
+            "konto" -> { item { AccountsPage(vm) }; item { SkjoldCloudSection(vm) } /* bare admin */; item { SecurityPage(vm, onPrivacyChanged) }; item { Sec51Section(vm) } }
             // O4: Enheter og widgets (widgets, logg inn på en annen enhet, API-tokens og appen på telefonen).
             "enheter" -> { item { Enheter67Page(vm) }; item { TokensPage(vm) }; item { App67Page(vm) } }
             "accounts" -> item { AccountsPage(vm) }

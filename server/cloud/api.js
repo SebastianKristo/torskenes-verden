@@ -1,5 +1,5 @@
-// Skjold Cloud: API-et for Innstillinger → Konto og sikkerhet → Skjold Cloud. Bare administrator, bare med økt (ikke app-token),
-// og ikke under «Logg inn som». Svarene har aldri hemmeligheter (server_secret, koblingsnøkkelen) og caches ikke.
+// Skjold Cloud: API-et for Innstillinger → Konto og sikkerhet → Skjold Cloud på web. Bare administrator, bare med økt (ikke app-token),
+// og ikke under «Logg inn som». Appene bruker /api/admin/cloud/status (status.js), som godtar app-token og bare leser. Svarene har aldri hemmeligheter (server_secret, koblingsnøkkelen) og caches ikke.
 // Stiene følger Skjold Drive (/api/admin/cloud …), så klientene kan behandle Skjold-tjenestene likt.
 //
 //   GET    /api/admin/cloud                  → status (spør også Skjold Cloud om kodene som venter, når det er på tide)

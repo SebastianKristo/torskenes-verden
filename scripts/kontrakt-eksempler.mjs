@@ -76,10 +76,36 @@ const write = (schema, body) => {
   console.log(`${name}`);
 };
 
+// Skjold Cloud (GET /api/admin/cloud/status): en lagret kobling, så eksempelet viser begge tjenestene koblet, kontoen, «Sist sendt»
+// og en feil for Kalender. Ingenting sendes til Skjold Cloud (statusen leser bare det som er lagret), og hemmeligheten er en fast tekst.
+{
+  const { kv, OWNER } = await import('../server/db.js');
+  const { sealSecret } = await import('../server/settings.js');
+  const konto = { email: 'eier@eksempel.no', name: 'Eier' };
+  const kobling = (serverId) => ({ serverId, hemmelighet: sealSecret('eksempel-ikke-en-hemmelighet'), konto, kobletAt: FIXED_NOW - 3 * 864e5, auto: true });
+  kv.set(OWNER, 'skjold_cloud', {
+    instanser: {}, kalender: true, servere: { lab: kobling('srv_eksempel1'), kalender: kobling('srv_eksempel2') },
+    meldt: {
+      lab: { at: FIXED_NOW - 2 * 3600e3, ok: true, status: 200, fp: 'eksempel', feil: '' },
+      kalender: { at: FIXED_NOW - 2 * 3600e3, ok: false, status: 503, fp: 'eksempel', feil: 'Skjold Cloud svarte ikke (HTTP 503)' },
+    },
+  });
+}
+
+// Adressene i Skjold Cloud-eksempelet er faste eksempeladresser (ikke maskinens egne), bare for det ene kallet.
+const CLOUD_ENV = { PUBLIC_URL: 'https://lab.eksempel.no', LOCAL_URL: 'http://192.168.1.20:3000', SKJOLD_TAILSCALE_URL: 'http://skjoldlab.tailnet-eksempel.ts.net:3000' };
+async function medEnv(env, fn) {
+  const gml = Object.fromEntries(Object.keys(env).map((k) => [k, process.env[k]]));
+  Object.assign(process.env, env);
+  try { return await fn(); } finally { for (const [k, v] of Object.entries(gml)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } }
+}
+
 for (const e of INDEX.endpoints) {
   const r = e.path === '/finans/api/login'
     ? await req(e.path, { method: 'POST', body: { ...CREDS, deviceName: 'Kontrakteksempel 2' } })
-    : await req(e.path, { method: e.method, token: e.auth === 'none' ? undefined : token });
+    : e.path === '/api/admin/cloud/status'
+      ? await medEnv(CLOUD_ENV, () => req(e.path, { token }))
+      : await req(e.path, { method: e.method, token: e.auth === 'none' ? undefined : token });
   if (r.status !== 200) throw new Error(`${e.path}: ${r.status} ${JSON.stringify(r.body).slice(0, 200)}`);
   if (r.body && typeof r.body.token === 'string') r.body.token = 'fh_EKSEMPEL-ikke-et-ekte-token';
   write(e.schema, r.body);
