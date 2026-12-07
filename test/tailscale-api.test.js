@@ -25,6 +25,8 @@ globalThis.fetch = async () => { throw new TypeError('fetch failed'); };
 
 // Falsk tailscaled: statusen kan endres underveis (hytta kommer online, unraid går offline).
 const STATUS = JSON.parse(readFileSync(new URL('./fixtures/tailscale/localapi-status.json', import.meta.url), 'utf8'));
+// unraid-nøkkelen utløper alltid om 10 dager, ellers blir testen rød når fasitdatoen passeres.
+Object.values(STATUS.Peer).find((p) => p.HostName === 'unraid').KeyExpiry = new Date(Date.now() + 10 * 86400e3).toISOString();
 const seen = [];
 const srv = createServer((req, res) => {
   seen.push(`${req.method} ${req.url}`);

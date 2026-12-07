@@ -684,7 +684,7 @@ api.get('/summary', need('read:summary', 'read:budget'), (c) => {
     inn: cur.inn / 100, ut: cur.ut / 100, prevInn: prev.inn / 100, prevUt: prev.ut / 100,
     budgetTotal: budTotal / 100, budgetUsed: budUsed / 100, left: (budTotal - budUsed) / 100,
     savedYear: (ySum.inn - ySum.ut) / 100, yearGoal: +settings().yearGoal || 0,
-    balance: saldo[saldo.length - 1], balanceSeries: saldo, series, lastIncome,
+    balance: saldo[saldo.length - 1], balanceSeries: saldo, series, lastIncome: lastIncome ?? null,
     byCategory: Object.entries(cur.byCat).map(([id, v]) => ({ categoryId: +id || null, category: cats.get(+id)?.name ?? 'Ukategorisert', color: cats.get(+id)?.color ?? '#A0A0AA', amount: v / 100, budget: (bud[id] ?? 0) / 100 })).sort((a, b) => b.amount - a.amount),
     budgets: Object.entries(bud).map(([id, v]) => {
       const st = q("SELECT COUNT(*) n FROM fh_transactions WHERE user_id=? AND category_id=? AND amount<0 AND date>=? AND date<?").get(u, +id, from, to);
