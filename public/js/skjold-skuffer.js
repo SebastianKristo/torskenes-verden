@@ -37,23 +37,37 @@ export function spanFieldsHtml81(d) {
   return `<div class="sk81-span" role="group" aria-label="Størrelse"><label>Bredde<select name="spanC" data-sk81-span>${opt(sc)}</select></label><span aria-hidden="true">·</span><label>Høyde<select name="spanR" data-sk81-span>${opt(sr)}</select></label></div>`;
 }
 
-/* ---------------- Forhåndsoppsettet ---------------- */
+/* ---------------- Forhåndsoppsettene ---------------- */
 
+// Valget i oppsettet: 'rutenett' (Raaco-rutenettet, 16 × 9) eller 4/5 etasjer av LED-veggen (11 kolonner).
 export const PRESET81 = { id: 'skjoldlab3d', name: 'Verksted-hylla (3D-print)', short: 'Verksted-hylla (3D)', etasjer: [4, 5] };
-/** Tallene for bekreftelsen (samme som serveren: 4 etasjer = 11 rader, 5 = 13). */
-export const PRESET_SIZES81 = { 4: { rows: 11, cols: 11, big: 8, wide: 10, single: 69 }, 5: { rows: 13, cols: 11, big: 10, wide: 10, single: 83 } };
-/** «Skapet blir 11 × 11 med 8 store og 10 brede skuffer». */
-export function presetConfirm81(etasjer) {
-  const s = PRESET_SIZES81[etasjer] ?? PRESET_SIZES81[4];
+export const RUTENETT81 = { id: 'rutenett', name: 'Rutenett-hylla (3D-print)', short: 'Rutenett-hylla (3D)' };
+export const PRESET_VALG81 = ['rutenett', 4, 5];
+/** Tallene for bekreftelsen (samme som serveren: rutenett 16 × 9, LED-veggen 4 etasjer = 11 rader, 5 = 13). */
+export const PRESET_SIZES81 = { rutenett: { rows: 16, cols: 9, big: 0, wide: 10, single: 124 },
+  4: { rows: 11, cols: 11, big: 8, wide: 10, single: 69 }, 5: { rows: 13, cols: 11, big: 10, wide: 10, single: 83 } };
+const valg81 = (v) => (PRESET_SIZES81[v] ? (v === 'rutenett' ? v : +v) : 'rutenett');
+/** Valget som passer skapet (16 × 9 = rutenett, 13 rader = 5 etasjer, 11 = 4), ellers rutenettet. */
+export const presetFor81 = (c) => (c?.rows === 13 && c?.cols === 11 ? 5 : c?.rows === 11 && c?.cols === 11 ? 4 : 'rutenett');
+/** Kroppen til POST /cabinets/:id/preset (og «preset» ved oppretting). */
+export const presetBody81 = (v) => (valg81(v) === 'rutenett' ? { id: RUTENETT81.id } : { id: PRESET81.id, etasjer: valg81(v) });
+export const presetName81 = (v) => (valg81(v) === 'rutenett' ? RUTENETT81 : PRESET81);
+/** «Skapet blir 16 × 9 med 10 store skuffer (2 × 1), der én er elskuffen» / «Skapet blir 11 × 11 med 8 store og 10 brede skuffer». */
+export function presetConfirm81(v) {
+  const k = valg81(v), s = PRESET_SIZES81[k];
+  if (k === 'rutenett') return `Skapet blir ${s.rows} × ${s.cols} med ${s.wide} store skuffer (2 × 1), der én er elskuffen`;
   return `Skapet blir ${s.rows} × ${s.cols} med ${s.big} store og ${s.wide} brede skuffer`;
 }
-/** Boksen i skap-oppsettet: «Bruk Skjold Lab-hylla (3D-print)» med valget 4 eller 5 etasjer. */
-export function presetBoxHtml81(etasjer = 4, { isNew = false } = {}) {
-  const e = PRESET_SIZES81[etasjer] ? etasjer : 4;
+const VALG_TXT81 = { rutenett: 'Rutenett', 4: 'LED-vegg, 4 etasjer', 5: 'LED-vegg, 5 etasjer' };
+/** Boksen i skap-oppsettet: valget (rutenett, 4 eller 5 etasjer) og «Bruk …». */
+export function presetBoxHtml81(v = 'rutenett', { isNew = false } = {}) {
+  const k = valg81(v), n = presetName81(k);
+  const mer = k === 'rutenett' ? 'Store skuffer (2 × 1) nederst og LED-stripe i slange (32 LED-er per rad), som i 3D-modellen.'
+    : 'Store skuffer (2 × 2) og brede (2 × 1) som i 3D-modellen, LED-avstand 50 mm.';
   return `<div class="sk81-preset wide" data-sk81-preset>
     <span class="sk76-kick">${isNew ? 'FORHÅNDSVALG' : 'FORHÅNDSOPPSETT'}</span>
-    <div class="sk81-prow"><span class="sk76-seg" role="group" aria-label="Etasjer">${PRESET81.etasjer.map((n) => `<button type="button" aria-pressed="${n === e}" data-sk81-et="${n}">${n} etasjer</button>`).join('')}</span>
-    <button type="button" class="sk76-btn" data-sk81="preset">${isNew ? `Legg til ${esc(PRESET81.short)}` : `Bruk ${esc(PRESET81.name)}`}</button></div>
-    <small class="sk76-mut">${esc(presetConfirm81(e))}. Store skuffer (2 × 2) og brede (2 × 1) som i 3D-modellen, LED-avstand 50 mm.</small>
+    <div class="sk81-prow"><span class="sk76-seg" role="group" aria-label="Hylle">${PRESET_VALG81.map((x) => `<button type="button" aria-pressed="${x === k}" data-sk81-et="${x}">${VALG_TXT81[x]}</button>`).join('')}</span>
+    <button type="button" class="sk76-btn" data-sk81="preset">${isNew ? `Legg til ${esc(n.short)}` : `Bruk ${esc(n.name)}`}</button></div>
+    <small class="sk76-mut">${esc(presetConfirm81(k))}. ${mer}</small>
   </div>`;
 }

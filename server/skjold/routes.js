@@ -79,7 +79,7 @@ skjoldApi76.post('/cabinets', async (c) => {
   if (r.error) return c.json({ error: r.error }, 400);
   if (cabinetRows76(u).length >= 50) return c.json({ error: 'Maks 50 skap' }, 409);
   // Prompt 81: {name, preset:{id, etasjer}} – skapet får forhåndsoppsettet med en gang.
-  if (b.preset != null) { const pl = typeof b.preset === 'object' ? presetLayout81(b.preset.id, b.preset.etasjer) : { error: 'preset må være {id, etasjer}' }; if (pl.error) return c.json({ error: pl.error }, 400); }
+  if (b.preset != null) { const pl = typeof b.preset === 'object' ? presetLayout81(b.preset.id, b.preset.etasjer) : { error: 'preset må være {id, etasjer?}' }; if (pl.error) return c.json({ error: pl.error }, 400); }
   let cab = insertCabinet76(u, r.f);
   if (b.preset != null) cab = applyPreset81(u, cab, b.preset).cab ?? cab;
   return c.json(cabinetOut(cab, u), 201);

@@ -12,13 +12,16 @@ import org.json.JSONObject
  *    alle ruter; dekkede ruter har coveredBy = «r-c» (ankeret). Tegningen tegner ankeret som ett felt og hopper over dekkede ruter.
  *  - Trykk på en dekket rute = ankeret. Etikett/antall/lavt lager vises på ankeret. Uthevingen dekker hele feltet.
  *  - PUT /cabinets/:id/drawers/:row/:col {spanR, spanC} (1–4): slå sammen / del. 409 = overlapp (serverens forklaring vises).
- *  - POST /cabinets/:id/preset {id:'skjoldlab3d', etasjer:4|5} og POST /cabinets {name, preset:{id, etasjer}}.
+ *  - POST /cabinets/:id/preset {id:'rutenett'} eller {id:'skjoldlab3d', etasjer:4|5}, og POST /cabinets {name, preset:{…}}.
+ *    Valget er et tall: 0 = Rutenett-hylla (16 × 9, skjoldlab_rutenett.scad), 4 eller 5 = Verksted-hylla (LED-veggen).
  *  - Plassering i tekst: «Rad 4–5 · Skuff 1–2» (stor), «Rad 3 · Skuff 1–2» (bred), ellers som før. Kort form er ankerets «r-c».
  *  - UI: ui/SkjoldSpanViews.kt (spenn-valg i skuffkortet, forhåndsoppsettet i Skap-oppsett og «Ny Skjold Lab-hylla»).
  */
 
 internal const val PRESET_ID81 = "skjoldlab3d"
 internal const val PRESET_NAME81 = "Verksted-hylla (3D-print)"
+internal const val RUTENETT_ID81 = "rutenett"
+internal const val RUTENETT_NAME81 = "Rutenett-hylla (3D-print)"
 
 /** Ett felt i tegningen: anker (rad, kol) og spenn (rader, kolonner), klippet til skapet. */
 data class SkjCell81(val row: Int, val col: Int, val spanR: Int, val spanC: Int) {
@@ -26,14 +29,14 @@ data class SkjCell81(val row: Int, val col: Int, val spanR: Int, val spanC: Int)
 }
 
 object Skjold81 {
-    /** «Ny Skjold Lab-hylla»-arket (oversikten): åpent eller ikke, og valgt antall etasjer. */
+    /** «Ny 3D-hylle»-arket (oversikten): åpent eller ikke, og valget (0 = rutenettet, 4 eller 5 etasjer). */
     var newAsk by mutableStateOf(false)
-    var etasjer by mutableStateOf(4)
+    var etasjer by mutableStateOf(0)
     /** Forhåndsoppsett fra GET /presets: (id, navn, etasjer-valg). Tomt = standardverdiene under. */
     var presets by mutableStateOf<List<Triple<String, String, List<Int>>>>(emptyList())
     var busy by mutableStateOf(false)
 
-    fun reset() { newAsk = false; etasjer = 4; busy = false }
+    fun reset() { newAsk = false; etasjer = 0; busy = false }
 }
 
 /* ======================= Rene regler (speilet i test/android-skjold-store-skuffer.test.js) ======================= */
@@ -111,8 +114,22 @@ internal fun spanProblem81(m: SkjMap76, r: Int, c: Int, spanR: Int, spanC: Int):
 /** (rader, store, brede) for Skjold Lab-hylla med 4 eller 5 etasjer (samme fasit som serveren). */
 internal fun presetInfo81(etasjer: Int): Triple<Int, Int, Int> = if (etasjer >= 5) Triple(13, 10, 10) else Triple(11, 8, 10)
 
-/** «Skapet blir 11 × 11 med 8 store og 10 brede skuffer». */
-internal fun presetSummary81(etasjer: Int): String = presetInfo81(etasjer).let { (r, st, br) -> "Skapet blir $r × 11 med $st store og $br brede skuffer" }
+/** «Skapet blir 11 × 11 med 8 store og 10 brede skuffer», rutenettet (0): «Skapet blir 16 × 9 med 10 store skuffer (2 × 1), der én er elskuffen». */
+internal fun presetSummary81(etasjer: Int): String = if (etasjer == 0) "Skapet blir 16 × 9 med 10 store skuffer (2 × 1), der én er elskuffen"
+    else presetInfo81(etasjer).let { (r, st, br) -> "Skapet blir $r × 11 med $st store og $br brede skuffer" }
+
+/** Navnet på valget (0 = rutenettet). */
+internal fun presetName81(etasjer: Int): String = if (etasjer == 0) RUTENETT_NAME81 else PRESET_NAME81
+
+/** Kortnavn på valget i knappene: «Rutenett», «LED-vegg 4». */
+internal fun presetChip81(etasjer: Int): String = if (etasjer == 0) "Rutenett" else "LED-vegg $etasjer"
+
+/** Valget som passer skapet: 13 × 11 = 5 etasjer, 11 × 11 = 4, ellers rutenettet. */
+internal fun presetFor81(rows: Int, cols: Int): Int = if (cols == 11 && rows == 13) 5 else if (cols == 11 && rows == 11) 4 else 0
+
+/** Kroppen til POST /cabinets/:id/preset (og «preset» ved oppretting). */
+internal fun presetBody81(etasjer: Int): JSONObject = if (etasjer == 0) JSONObject().put("id", RUTENETT_ID81)
+    else JSONObject().put("id", PRESET_ID81).put("etasjer", if (etasjer >= 5) 5 else 4)
 
 /** Plassering i tekst for skuffen i skapet [cabId] (med spenn fra kartet): «Rad 4–5 · Skuff 1–2 · Rom 1». */
 internal fun drawerText81(cabId: String?, row: Int, col: Int, comp: Int? = null): String {
@@ -153,6 +170,9 @@ fun AppViewModel.loadPresets81() = launch46 {
 
 internal fun presetEtasjer81(): List<Int> = Skjold81.presets.firstOrNull { it.first == PRESET_ID81 }?.third ?: listOf(4, 5)
 
+/** Alle valgene: rutenettet (0) og LED-veggens etasjer. Eldre server uten rutenettet: bare etasjene. */
+internal fun presetValg81(): List<Int> = (if (Skjold81.presets.isEmpty() || Skjold81.presets.any { it.first == RUTENETT_ID81 }) listOf(0) else emptyList()) + presetEtasjer81()
+
 /** Etter endring av skapet: skapene, kartet og LED-oppsettet hentes på nytt. */
 private fun AppViewModel.reloadCab81(cabId: String) {
     Skjold76.maps = Skjold76.maps - cabId
@@ -173,23 +193,23 @@ fun AppViewModel.putSpan81(cabId: String, row: Int, col: Int, spanR: Int, spanC:
     }
 }
 
-/** «Bruk Skjold Lab-hylla (3D-print)» på et skap: POST /cabinets/:id/preset. 409 = deler utenfor nye grenser (ingenting endres). */
+/** «Bruk Rutenett-hylla / Verksted-hylla (3D-print)» på et skap: POST /cabinets/:id/preset. 409 = deler utenfor nye grenser (ingenting endres). */
 fun AppViewModel.applyPreset81(cabId: String, etasjer: Int, done: () -> Unit = {}) = act81 {
-    post81("/cabinets/$cabId/preset", JSONObject().put("id", PRESET_ID81).put("etasjer", if (etasjer >= 5) 5 else 4))
+    post81("/cabinets/$cabId/preset", presetBody81(etasjer))
     Haptics.success()
-    flash("Skapet er satt opp som $PRESET_NAME81")
+    flash("Skapet er satt opp som ${presetName81(etasjer)}")
     Skjold76.drawer = null
     reloadCab81(cabId)
     done()
 }
 
-/** Nytt skap med forhåndsoppsettet: POST /cabinets {name, preset:{id, etasjer}}. */
+/** Nytt skap med forhåndsoppsettet: POST /cabinets {name, preset:{…}}. */
 fun AppViewModel.newPresetCab81(name: String, etasjer: Int) = act81 {
-    val raw = post81("/cabinets", JSONObject().put("name", name.trim().ifEmpty { "Verksted-hylla" })
-        .put("preset", JSONObject().put("id", PRESET_ID81).put("etasjer", if (etasjer >= 5) 5 else 4)))
+    val navn = presetName81(etasjer).removeSuffix(" (3D-print)")
+    val raw = post81("/cabinets", JSONObject().put("name", name.trim().ifEmpty { navn }).put("preset", presetBody81(etasjer)))
     val c = runCatching { JSONObject(raw).let { it.optJSONObject("cabinet") ?: it } }.getOrNull()?.let { parseCab76(it) }
     Haptics.success()
-    flash("Verksted-hylla er lagt til")
+    flash("$navn er lagt til")
     Skjold81.newAsk = false
     c?.id?.let { id ->
         Skjold76.cabId = id; Skjold76.drawer = null

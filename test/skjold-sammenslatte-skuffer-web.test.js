@@ -1,11 +1,11 @@
 // Prompt 81 (SPANWEB): Skjold Lab på web – tegningen med store/brede skuffer (ett felt over spanC × spanR ruter, dekkede ruter hoppes over,
 // trykk på dekket rute = ankeret, uthevingen dekker hele feltet), plassering i tekst, skuffdetaljer «Bredde 1/2 · Høyde 1/2» og
-// knappen «Bruk Skjold Lab-hylla (3D-print)» med 4/5 etasjer og bekreftelse.
+// forhåndsoppsettene (Rutenett-hylla og Verksted-hylla med 4/5 etasjer) med bekreftelse.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { drawCabinet76, overlayGrid76, CELL_W, CELL_H } from '../public/js/skjold-tegning.js';
-import { anchor81, longSpan81, longAt81, normSel81, anchors81, spanFieldsHtml81, presetConfirm81, presetBoxHtml81, PRESET_SIZES81 } from '../public/js/skjold-skuffer.js';
+import { anchor81, longSpan81, longAt81, normSel81, anchors81, spanFieldsHtml81, presetConfirm81, presetBoxHtml81, PRESET_SIZES81, presetBody81, presetFor81 } from '../public/js/skjold-skuffer.js';
 
 // Fasiten fra kontrakten (4 etasjer). Serveren regner den ut (test/skjold-sammenslatte-skuffer.test.js); her holder vi web-testen fri for databasen.
 const FASIT4 = {
@@ -92,8 +92,17 @@ test('skuffdetaljer og forhåndsoppsett', () => {
   assert.deepEqual([PRESET_SIZES81[5].big, PRESET_SIZES81[5].wide, PRESET_SIZES81[5].single], [10, 10, 83]);
   const box = presetBoxHtml81(5);
   assert.match(box, /Bruk Verksted-hylla \(3D-print\)/);
-  assert.match(box, /aria-pressed="true" data-sk81-et="5">5 etasjer/);
+  assert.match(box, /aria-pressed="true" data-sk81-et="5">LED-vegg, 5 etasjer/);
   assert.match(presetBoxHtml81(4, { isNew: true }), /Legg til Verksted-hylla \(3D\)/);
+  // Rutenett-hylla er standard og har de samme tallene som serveren
+  const rn = presetBoxHtml81();
+  assert.match(rn, /aria-pressed="true" data-sk81-et="rutenett">Rutenett/);
+  assert.match(rn, /Bruk Rutenett-hylla \(3D-print\)/);
+  assert.equal(presetConfirm81('rutenett'), 'Skapet blir 16 × 9 med 10 store skuffer (2 × 1), der én er elskuffen');
+  // Samme tall som serveren (fasiten i test/skjold-sammenslatte-skuffer.test.js): 10 brede, 16 × 9 − 20 = 124 enkle
+  assert.deepEqual([PRESET_SIZES81.rutenett.big, PRESET_SIZES81.rutenett.wide, PRESET_SIZES81.rutenett.single], [0, 10, 124]);
+  assert.deepEqual([presetBody81('rutenett'), presetBody81(5)], [{ id: 'rutenett' }, { id: 'skjoldlab3d', etasjer: 5 }]);
+  assert.deepEqual([presetFor81({ rows: 16, cols: 9 }), presetFor81({ rows: 13, cols: 11 }), presetFor81({ rows: 11, cols: 11 }), presetFor81(null)], ['rutenett', 5, 4, 'rutenett']);
 });
 
 test('koblingen i appen: tegning, valg, skuffdetaljer, oppsett og CSS', () => {
@@ -104,9 +113,13 @@ test('koblingen i appen: tegning, valg, skuffdetaljer, oppsett og CSS', () => {
   assert.match(app, /anchor81\(S\.maps\[cab\.id\], r0, c0\)/); // trykk på dekket rute = ankeret
   assert.match(app, /spanFieldsHtml81\(d\)/);
   assert.match(app, /body\.spanC = sc; body\.spanR = sr/);
-  assert.match(ed, /presetBoxHtml81\(U\.etasjer, \{ isNew \}\)/);
-  assert.match(ed, /\/preset`, \{ method: 'POST', json: \{ id: PRESET81\.id, etasjer: e \} \}/);
-  assert.match(ed, /preset: \{ id: PRESET81\.id, etasjer: e \}/);
+  assert.match(ed, /presetBoxHtml81\(U\.hylle, \{ isNew \}\)/);
+  assert.match(ed, /body = presetBody81\(e\)/);
+  // Alle …81-navn redigeringen bruker, er importert (en glemt import gir ReferenceError først når oppsettet åpnes)
+  const imp = new Set((/import \{([^}]*)\} from '\.\/skjold-skuffer\.js'/.exec(ed)?.[1] ?? '').split(',').map((x) => x.trim()));
+  for (const n of new Set(ed.match(/\b[A-Za-z_]+81\b/g))) if (!/^(sk81|data-sk81)/.test(n) && !ed.includes(`function ${n}`)) assert.ok(imp.has(n), `${n} er ikke importert`);
+  assert.match(ed, /\/preset`, \{ method: 'POST', json: body \}/);
+  assert.match(ed, /preset: body \}/);
   assert.match(ed, /confirm\(`\$\{presetConfirm81\(e\)\}/);
   assert.match(css, /\.sk81-preset\{/);
   assert.match(css, /\.sk76-dform \.sk81-span\{/);

@@ -20,7 +20,7 @@ import androidx.compose.ui.semantics.Role
 /*
  * Prompt 81 (SPANAND): store skuffer og «Skjold Lab-hylla (3D-print)» i Skjold Lab på Android.
  *  - SpanRow81: «Bredde 1/2 · Høyde 1/2» i skuffkortet (slå sammen / del én skuff – enkelt, ikke mer).
- *  - PresetCard81: «Bruk Skjold Lab-hylla (3D-print)» i Skap-oppsett med 4 eller 5 etasjer og bekreftelse.
+ *  - PresetCard81: «Bruk Rutenett-hylla / Verksted-hylla (3D-print)» i Skap-oppsett med valget (rutenett, 4 eller 5 etasjer) og bekreftelse.
  *  - NewPresetCard81 / NewPresetAsk81: «Skjold Lab-hylla (3D)» som forhåndsvalg for nytt skap (ved siden av egne rader × kolonner).
  * Tegningen (felt over flere ruter, trykk på dekket rute = ankeret, utheving over hele feltet) ligger i SkjoldPage.kt via cells81/cellOf81.
  */
@@ -47,20 +47,21 @@ internal fun SpanRow81(vm: AppViewModel, cab: SkjCab76, d: SkjDrawer76?, r: Int,
     }
 }
 
-/** «Bruk Skjold Lab-hylla (3D-print)»: velg 4 eller 5 etasjer, bekreft («Skapet blir 11 × 11 med 8 store og 10 brede skuffer»). */
+/** «Bruk …-hylla (3D-print)»: velg rutenettet eller 4/5 etasjer, bekreft («Skapet blir 16 × 9 med 10 store skuffer …»). */
 @Composable
 internal fun PresetCard81(vm: AppViewModel, cab: SkjCab76) {
     val p = HomelabTheme.colors
     var open by remember(cab.id) { mutableStateOf(false) }
-    var et by remember(cab.id) { mutableStateOf(if (cab.rows >= 13) 5 else 4) }
-    if (!open) { PButton("Bruk $PRESET_NAME81", Modifier.fillMaxWidth(), kind = "line") { open = true }; return }
+    var et by remember(cab.id) { mutableStateOf(presetFor81(cab.rows, cab.cols)) }
+    if (!open) { PButton("Bruk ${presetName81(et)}", Modifier.fillMaxWidth(), kind = "line") { open = true }; return }
     PCard(shadow = true) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            PLabel(PRESET_NAME81)
-            Text("Samme oppsett som 3D-modellen: store skuffer (2 × 2) og brede (2 × 1) i venstre del, LED-geometrien settes også.", color = p.textTertiary, fontSize = HomelabType.subheadline.fontSize)
+            PLabel(presetName81(et))
+            Text(if (et == 0) "Samme oppsett som 3D-modellen: store skuffer (2 × 1) nederst og LED-stripa i slange, 32 LED-er per rad."
+                else "Samme oppsett som 3D-modellen: store skuffer (2 × 2) og brede (2 × 1) i venstre del, LED-geometrien settes også.", color = p.textTertiary, fontSize = HomelabType.subheadline.fontSize)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Etasjer", color = p.textTertiary, fontSize = HomelabType.subheadline.fontSize)
-                presetEtasjer81().forEach { n -> PChip("$n", et == n) { et = n } }
+                Text("Hylle", color = p.textTertiary, fontSize = HomelabType.subheadline.fontSize)
+                presetValg81().forEach { n -> PChip(presetChip81(n), et == n) { et = n } }
             }
             Text(presetSummary81(et) + ".", color = p.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = HomelabType.callout.fontSize)
             if (cab.parts > 0) Text("Delene blir liggende. Deler i ruter som blir en del av en stor skuff, flyttes til skuffen. Ligger noen utenfor det nye skapet, endres ingenting.", color = p.textTertiary, fontSize = HomelabType.footnote.fontSize)
@@ -72,33 +73,33 @@ internal fun PresetCard81(vm: AppViewModel, cab: SkjCab76) {
     }
 }
 
-/** Kortet i oversikten: «Skjold Lab-hylla (3D)» → arket med 4/5 etasjer. */
+/** Kortet i oversikten: «3D-hylle» → arket med rutenettet eller 4/5 etasjer. */
 @Composable
 internal fun NewPresetCard81() {
     val p = HomelabTheme.colors
     PCard(Modifier.width(150.dp), onClick = { Haptics.tap(); Skjold81.newAsk = true }) {
         Column(Modifier.height(186.dp).fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
             Text("▦", color = p.accent, fontSize = HomelabType.title2.fontSize)
-            Text("Verksted-hylla (3D)", color = p.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = HomelabType.callout.fontSize, textAlign = TextAlign.Center)
+            Text("3D-hylle", color = p.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = HomelabType.callout.fontSize, textAlign = TextAlign.Center)
             Text("ferdig oppsett med store skuffer", color = p.textTertiary, fontSize = HomelabType.footnote.fontSize, textAlign = TextAlign.Center)
         }
     }
 }
 
-/** Nytt skap med forhåndsoppsettet (navn + 4/5 etasjer). Egne rader × kolonner: «Legg til skap» ved siden av. */
+/** Nytt skap med forhåndsoppsettet (navn + rutenettet eller 4/5 etasjer). Egne rader × kolonner: «Legg til skap» ved siden av. */
 @Composable
 internal fun NewPresetAsk81(vm: AppViewModel) {
     val p = HomelabTheme.colors
     val a = Skjold81
-    var name by remember { mutableStateOf("Verksted-hylla") }
+    var name by remember { mutableStateOf("") }
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = .4f)).clickable(role = Role.Button, onClickLabel = "Lukk") { a.newAsk = false }, contentAlignment = Alignment.Center) {
         PCard(Modifier.padding(24.dp).widthIn(max = 420.dp), shadow = true) {
             Column(Modifier.clickable(enabled = false) {}.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                PSerif("Nytt skap: Verksted-hylla (3D)", 20.sp)
+                PSerif("Nytt skap: ${presetName81(a.etasjer).replace("(3D-print)", "(3D)")}", 20.sp)
                 PField("Navn", name, { name = it })
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Etasjer", color = p.textTertiary, fontSize = HomelabType.subheadline.fontSize)
-                    presetEtasjer81().forEach { n -> PChip("$n", a.etasjer == n) { a.etasjer = n } }
+                    Text("Hylle", color = p.textTertiary, fontSize = HomelabType.subheadline.fontSize)
+                    presetValg81().forEach { n -> PChip(presetChip81(n), a.etasjer == n) { a.etasjer = n } }
                 }
                 Text(presetSummary81(a.etasjer) + ".", color = p.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = HomelabType.callout.fontSize)
                 PButton(if (a.busy) "Lagrer …" else "Legg til skapet", Modifier.fillMaxWidth()) { if (!a.busy) vm.newPresetCab81(name, a.etasjer) }

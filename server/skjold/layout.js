@@ -1,8 +1,10 @@
-// Prompt 81 (SPANSRV): Skjold Lab – sammenslåtte skuffer (store 2 × 2 og brede 2 × 1) og forhåndsoppsettet «Skjold Lab-hylla (3D-print)».
-// Oppsettet regnes ut med samme algoritme som OpenSCAD-modellen (tools/skjoldlab3d/skjoldlab_ledvegg.scad, variant "hele_hylla":
-// et_u, nb, venstre_rader, brede_h). Modellen teller rader nedenfra (enhet u = 0 nederst); her er rad 1 øverst.
-//   GET  /presets                       → [{id, name, options:{etasjer:[4,5]}, description}]
-//   POST /cabinets/:id/preset {id, etasjer} → oppdatert skap (409 med deler utenfor nye grenser)
+// Prompt 81 (SPANSRV): Skjold Lab – sammenslåtte skuffer (store 2 × 2 og brede 2 × 1) og forhåndsoppsettene for de 3D-printede hyllene.
+// «rutenett» er Raaco-rutenettet (tools/skjoldlab3d/skjoldlab_rutenett.scad): 16 rader × 9 kolonner, 10 store skuffer (2 × 1) nederst og
+// elskuffen i rad 16, skuff 1–2. LED-stripa går i slange med 32 LED-er per rad (linjene SKJOLDLAB-STOR og SKJOLDLAB-LED i modellen).
+// «skjoldlab3d» er LED-veggen (skjoldlab_ledvegg.scad, variant "hele_hylla": et_u, nb, venstre_rader, brede_h), regnet ut med samme
+// algoritme som modellen. Modellene teller rader nedenfra (enhet u = 0 nederst); her er rad 1 øverst.
+//   GET  /presets                       → [{id, name, options:{etasjer:[4,5]}?, description}]
+//   POST /cabinets/:id/preset {id, etasjer?} → oppdatert skap (409 med deler utenfor nye grenser)
 //   PUT  /cabinets/:id/drawers/:row/:col {spanR, spanC} (håndteres i routes.js, logikken er her: setSpan81)
 import { db, q } from '../db.js';
 import { cabinetRow76, drawerRows76, setDrawer76, updatePart76, addHistory76, locSnap76, partRow76, reindexDrawer76, updateCabinet76, coverMap81, drawerRow76, now76 } from './store.js';
@@ -57,12 +59,33 @@ export function shelfLayout81({ U, K = 11, venstreKolonner = 4, store = 10, bred
 }
 
 export const ETASJER81 = { 4: 11, 5: 13 };
+
+// Rutenettet: samme tall som 3D-modellen skriver ut (SKJOLDLAB-RUTENETT, -STOR, -ELSKUFF og -LED). Endres modellen, endres dette.
+export const RUTENETT81 = {
+  rows: 16, cols: 9,
+  // Store skuffer (1 rad × 2 kolonner, ankeret til venstre): etasje 1 er rad 13–16, modulene starter i kolonne 1, 4 og 7.
+  wide: [[13, 1], [14, 1], [15, 1], [16, 1], [14, 4], [15, 4], [16, 4], [14, 7], [15, 7], [16, 7]],
+  elskuff: { row: 16, col: 1, label: 'Elskuff (LED-styring)' },
+  // 32 LED-er per rad (533 mm stripe, 60/m), rad 1 øverst fra venstre, så annenhver rad baklengs. Alle stripene ligger inntil venstre sidevegg.
+  leds: { layout: 'serpentine', ledPitchMm: 16.667, drawerPitchMm: 60.2, firstDrawerXmm: 28.5, startIndex: 0, perRow: 32, offsetMm: 8.333 },
+};
+/** LED-radene for rutenettet: {row, start, count, reverse, pitchMm, offsetMm} (samme som WLED Length 512). */
+export const rutenettLedRows81 = () => Array.from({ length: RUTENETT81.rows }, (_, i) => ({ row: i + 1, start: RUTENETT81.leds.startIndex + i * RUTENETT81.leds.perRow,
+  count: RUTENETT81.leds.perRow, reverse: i % 2 === 1, pitchMm: RUTENETT81.leds.ledPitchMm, offsetMm: RUTENETT81.leds.offsetMm }));
+
 export const PRESETS81 = [{
+  id: 'rutenett', name: 'Rutenett-hylla (3D-print)',
+  description: 'Rutenettet for Raaco-skuffer (skjoldlab_rutenett.scad): 16 rader × 9 kolonner, 10 store skuffer (2 × 1) nederst, der den nederst til venstre er elskuffen, og LED-stripe over hver rad i slange (32 LED-er per rad).',
+}, {
   id: 'skjoldlab3d', name: 'Verksted-hylla (3D-print)', options: { etasjer: [4, 5] },
   description: 'Hylla fra 3D-modellen (skjoldlab_ledvegg.scad): 11 skuffer i bredden, store skuffer (2 × 2) og brede (2 × 1) til venstre og øverst til høyre, LED-stripe over hver rad. 4 etasjer = 11 rader, 5 etasjer = 13 rader.',
 }];
 /** Oppsettet for forhåndsvalget (id, etasjer) → {rows, cols, spans} | {error}. */
 export function presetLayout81(id, etasjer) {
+  if (id === 'rutenett') {
+    const spans = RUTENETT81.wide.map(([row, col]) => ({ row, col, spanR: 1, spanC: 2 })).sort((a, b) => a.row - b.row || a.col - b.col);
+    return { rows: RUTENETT81.rows, cols: RUTENETT81.cols, spans };
+  }
   if (id !== 'skjoldlab3d') return { error: `Ukjent forhåndsoppsett «${String(id ?? '').slice(0, 40)}»` };
   const e = Number(etasjer ?? 4);
   if (!ETASJER81[e]) return { error: 'etasjer må være 4 eller 5' };
@@ -132,8 +155,10 @@ export function applyPreset81(user, cab, { id, etasjer }) {
   db.transaction(() => {
     q('DELETE FROM skj_drawers WHERE cabinet_id=? AND (row>? OR col>?)').run(cab.id, lay.rows, lay.cols);
     for (const d of drawerRows76(cab.id)) if (d.span_r > 1 || d.span_c > 1) setDrawer76(cab.id, d.row, d.col, { spanR: 1, spanC: 1 });
-    const cfg = ledsOf78(cab);
-    const leds = { ...cfg, layout: 'same', ledPitchMm: 16.667, drawerPitchMm: 50, firstDrawerXmm: 25, rows: [], overrides: {} };
+    const cfg = ledsOf78(cab), L = RUTENETT81.leds;
+    const leds = id === 'rutenett'
+      ? { ...cfg, layout: L.layout, ledPitchMm: L.ledPitchMm, drawerPitchMm: L.drawerPitchMm, firstDrawerXmm: L.firstDrawerXmm, startIndex: L.startIndex, rows: rutenettLedRows81(), overrides: {} }
+      : { ...cfg, layout: 'same', ledPitchMm: 16.667, drawerPitchMm: 50, firstDrawerXmm: 25, rows: [], overrides: {} };
     q('UPDATE skj_cabinets SET leds=? WHERE id=?').run(JSON.stringify(leds), cab.id);
     updateCabinet76(user, cab.id, { rows: lay.rows, cols: lay.cols, kind: '3d' });
     const cab2 = cabinetRow76(user, cab.id);
@@ -141,6 +166,8 @@ export function applyPreset81(user, cab, { id, etasjer }) {
       setDrawer76(cab.id, s.row, s.col, { spanR: s.spanR, spanC: s.spanC });
       moved += moveIntoAnchor(user, cab2, drawerRow76(cab.id, s.row, s.col));
     }
+    // Elskuffen får en etikett, så den ikke ser ledig ut (egen etikett beholdes)
+    if (id === 'rutenett') { const e = RUTENETT81.elskuff; if (!drawerRow76(cab.id, e.row, e.col)?.label) setDrawer76(cab.id, e.row, e.col, { label: e.label }); }
   })();
   return { cab: cabinetRow76(user, cab.id), moved, layout: summary81(lay) };
 }
@@ -157,7 +184,7 @@ export function presetsMount81(app, { cabinetOut, NOCAB, body }) {
   app.post('/cabinets/:id{[0-9]+}/preset', async (c) => {
     const u = c.get('user'), cab = cabinetRow76(u, c.req.param('id')), b = await body(c);
     if (!cab) return c.json(NOCAB, 404);
-    if (!b) return c.json({ error: "Forventet {id:'skjoldlab3d', etasjer:4|5}" }, 400);
+    if (!b) return c.json({ error: "Forventet {id:'rutenett'} eller {id:'skjoldlab3d', etasjer:4|5}" }, 400);
     const r = applyPreset81(u, cab, b);
     if (r.error) return c.json({ error: r.error, ...(r.parts ? { parts: r.parts } : {}) }, r.status);
     return c.json({ ...cabinetOut(r.cab, u), moved: r.moved, layout: r.layout });

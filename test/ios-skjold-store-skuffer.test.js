@@ -144,12 +144,20 @@ test('forhåndsoppsett: knapp, 4/5 etasjer, bekreftelse og riktige kall', () => 
   const confirm = (e) => `Skapet blir ${e >= 5 ? 13 : 11} × 11 med ${e >= 5 ? 10 : 8} store og 10 brede skuffer`;
   assert.equal(confirm(4), 'Skapet blir 11 × 11 med 8 store og 10 brede skuffer');
   assert.equal(confirm(5), 'Skapet blir 13 × 11 med 10 store og 10 brede skuffer');
-  assert.match(pre, /"Bruk Verksted-hylla \(3D-print\)"/);
+  assert.match(pre, /static let presetName: String = "Verksted-hylla \(3D-print\)"/);
+  assert.match(pre, /"Bruk " \+ Skjold81\.name\(etasjer\)/);
   assert.match(pre, /\.confirmationDialog\(/);
   assert.match(pre, /"POST", Skjold76\.root \+ "\/cabinets\/\\\(id\)\/preset", json: body/);
   assert.match(pre, /\["id": presetId, "etasjer": etasjer >= 5 \? 5 : 4\]/);
+  // Rutenett-hylla (valg 0) er standard
+  assert.match(pre, /static let rutenettId: String = "rutenett"/);
+  assert.match(pre, /if etasjer == 0 \{ return \["id": rutenettId\] \}/);
+  assert.match(pre, /"Skapet blir 16 × 9 med 10 store skuffer \(2 × 1\), der én er elskuffen"/);
+  assert.match(pre, /valg == 0 \? \(16, 9\)/);
+  assert.match(pre, /Text\("Rutenett"\)\.tag\(0\)/);
+  assert.match(pre, /@State private var etasjer: Int = 0/);
   assert.match(pre, /"GET", Skjold76\.root \+ "\/presets"/);
-  assert.match(pre, /Text\("Verksted-hylla \(3D\)"\)\.tag\(true\)/);
+  assert.match(pre, /Text\("3D-hylle"\)\.tag\(true\)/);
   const s = code('SkjoldSetup.swift');
   assert.match(s, /Skj81PresetNew\(etasjer: \$preset81/);
   assert.match(s, /Skj81PresetApply\(cab: c\)/);

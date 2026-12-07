@@ -121,18 +121,24 @@ test('API-kallene følger CONTRACT81', () => {
   assert.match(k, /PRESET_ID81 = "skjoldlab3d"/);
   assert.match(k, /PRESET_NAME81 = "Verksted-hylla \(3D-print\)"/);
   assert.match(k, /put81\("\/cabinets\/\$cabId\/drawers\/\$row\/\$col", JSONObject\(\)\.put\("spanR", spanR\.coerceIn\(1, 4\)\)\.put\("spanC", spanC\.coerceIn\(1, 4\)\)\)/);
-  assert.match(k, /post81\("\/cabinets\/\$cabId\/preset", JSONObject\(\)\.put\("id", PRESET_ID81\)\.put\("etasjer", if \(etasjer >= 5\) 5 else 4\)\)/);
-  assert.match(k, /post81\("\/cabinets", JSONObject\(\)\.put\("name"[\s\S]*?\.put\("preset", JSONObject\(\)\.put\("id", PRESET_ID81\)\.put\("etasjer"/);
+  assert.match(k, /post81\("\/cabinets\/\$cabId\/preset", presetBody81\(etasjer\)\)/);
+  assert.match(k, /post81\("\/cabinets", JSONObject\(\)\.put\("name"[\s\S]*?\.put\("preset", presetBody81\(etasjer\)\)/);
+  assert.match(k, /JSONObject\(\)\.put\("id", PRESET_ID81\)\.put\("etasjer", if \(etasjer >= 5\) 5 else 4\)/);
+  assert.match(k, /if \(etasjer == 0\) JSONObject\(\)\.put\("id", RUTENETT_ID81\)/, 'rutenettet');
+  assert.match(k, /RUTENETT_NAME81 = "Rutenett-hylla \(3D-print\)"/);
+  assert.match(k, /"Skapet blir 16 × 9 med 10 store skuffer \(2 × 1\), der én er elskuffen"/);
+  assert.match(k, /var etasjer by mutableStateOf\(0\)/, 'rutenettet er standard');
   assert.match(k, /get81\("\/presets"\)/);
   assert.match(k, /optJSONArray\("etasjer"\)/, 'options.etasjer');
   assert.match(k, /Kunne ikke lagre: \$\{e\.message/, '409 viser serverens forklaring');
   const u = code('ui/SkjoldSpanViews.kt');
-  assert.match(u, /"Bruk \$PRESET_NAME81"/, 'knappen «Bruk Verksted-hylla (3D-print)»');
+  assert.match(u, /"Bruk \$\{presetName81\(et\)\}"/, 'knappen «Bruk …-hylla (3D-print)»');
+  assert.match(u, /presetValg81\(\)\.forEach \{ n -> PChip\(presetChip81\(n\)/);
   assert.match(u, /presetSummary81\(et\)/, 'bekreftelse');
   assert.match(u, /Text\("Bredde"/);
   assert.match(u, /Text\("Høyde"/);
   assert.match(u, /listOf\(1, 2\)\.forEach/, 'enkelt: 1 eller 2');
-  assert.match(u, /Verksted-hylla \(3D\)/);
+  assert.match(u, /"3D-hylle"/);
   assert.match(u, /Egne rader × kolonner/);
 });
 

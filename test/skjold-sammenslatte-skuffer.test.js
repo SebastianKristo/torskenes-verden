@@ -84,6 +84,37 @@ test('fasit: 4 etasjer (11 rader)', () => {
   assert.ok(LAY.presetLayout81('ukjent', 4).error);
 });
 
+test('fasit: rutenett-hylla (16 × 9) – samme som SKJOLDLAB-STOR i skjoldlab_rutenett.scad', () => {
+  const lay = LAY.presetLayout81('rutenett');
+  assert.equal(lay.rows, 16); assert.equal(lay.cols, 9);
+  assert.deepEqual(pick(lay, 1, 2), ['13-1', '14-1', '15-1', '16-1', '14-4', '15-4', '16-4', '14-7', '15-7', '16-7'].sort());
+  assert.deepEqual(LAY.summary81(lay), { big: 0, wide: 10, single: 124 });
+  // LED: 32 per rad i slange, WLED Length 512, og hver skuff treffer en LED i sin egen rad
+  const rows = LAY.rutenettLedRows81();
+  assert.equal(rows.length, 16);
+  assert.deepEqual([rows[0].start, rows[0].count, rows[0].reverse, rows[1].start, rows[1].reverse, rows[15].start + rows[15].count], [0, 32, false, 32, true, 512]);
+});
+
+test('rutenett-hylla: LED i slange, elskuffen har etikett, og eksisterende skap kan bruke den', async () => {
+  const r = await A('/cabinets', 'POST', { name: 'Rutenett', preset: { id: 'rutenett' } });
+  assert.equal(r.status, 201);
+  assert.deepEqual([r.body.rows, r.body.cols, r.body.kind, r.body.counts.drawers], [16, 9, '3d', 134]);
+  const leds = (await A(`/cabinets/${r.body.id}/leds`)).body;
+  assert.deepEqual([leds.layout, leds.drawerPitchMm, leds.firstDrawerXmm, leds.rowsAuto, leds.ledCount], ['serpentine', 60.2, 28.5, false, 512]);
+  const idx = (row, col) => leds.map.find((d) => d.row === row && d.col === col).index;
+  assert.deepEqual([idx(1, 1), idx(1, 9), idx(2, 1), idx(2, 9)], [1, 30, 62, 33]); // rad 2 går baklengs
+  const map = (await A(`/cabinets/${r.body.id}/map`)).body;
+  const at = (row, col) => map.drawers.find((d) => d.row === row && d.col === col);
+  assert.equal(at(16, 1).customLabel, 'Elskuff (LED-styring)');
+  assert.deepEqual([at(16, 1).spanC, at(16, 2).coveredBy, at(13, 4).spanC], [2, '16-1', 1]);
+  // Eksisterende skap: deler i ruter som blir dekket flyttes til ankeret
+  const cab = (await A('/cabinets', 'POST', { name: 'Gammel', rows: 16, cols: 9, kind: 'kjøpt' })).body;
+  const p = (await A('/parts', 'POST', { name: 'Motstander', cabinetId: cab.id, row: 15, col: 2 })).body;
+  const ok = await A(`/cabinets/${cab.id}/preset`, 'POST', { id: 'rutenett' });
+  assert.equal(ok.status, 200); assert.equal(ok.body.moved, 1);
+  assert.equal((await A(`/parts/${p.id}`)).body.location.short, '15-1');
+});
+
 test('migrering: span_r/span_c finnes med standard 1, eldre rader virker', () => {
   const cols = db.prepare('PRAGMA table_info(skj_drawers)').all();
   for (const n of ['span_r', 'span_c']) { const c = cols.find((x) => x.name === n); assert.ok(c, n); assert.equal(c.notnull, 1); assert.equal(String(c.dflt_value), '1'); }
@@ -92,8 +123,9 @@ test('migrering: span_r/span_c finnes med standard 1, eldre rader virker', () =>
 test('GET /presets og POST /cabinets/:id/preset (409 med deler utenfor, ingenting endres)', async () => {
   const p = await A('/presets');
   assert.equal(p.status, 200);
-  assert.deepEqual(p.body.map((x) => [x.id, x.name, x.options.etasjer]), [['skjoldlab3d', 'Verksted-hylla (3D-print)', [4, 5]]]);
-  assert.ok(p.body[0].description);
+  assert.deepEqual(p.body.map((x) => [x.id, x.name, x.options?.etasjer ?? null]),
+    [['rutenett', 'Rutenett-hylla (3D-print)', null], ['skjoldlab3d', 'Verksted-hylla (3D-print)', [4, 5]]]);
+  assert.ok(p.body.every((x) => x.description));
 
   const cab = (await A('/cabinets', 'POST', { name: 'Hylla', rows: 14, cols: 12, kind: 'kjøpt' })).body;
   const far = (await A('/parts', 'POST', { name: 'Langt unna', cabinetId: cab.id, row: 14, col: 2 })).body;
