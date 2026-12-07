@@ -116,6 +116,8 @@ Modulen het «Skjold Lab» til 27.11.2026 (Q43). Id-er og adresser er `skjold`.
 | Bruk | Ikke bruk | Merknad |
 |---|---|---|
 | **Verksted** (modulen med skuffene, delene, LED-skapet og plukklista) | Skjold Lab, Skjoldlab (om modulen) | «Skjold Lab» er alias i modullisten og forstås fortsatt av Glimt (Q43) |
+| **Rutenett-hylla** (den 3D-printede hylla, 16 × 9) og **Forhåndsoppsett** (valget som gir skapet riktig mål og LED-oppsett) | Rutenett-skap, mal, preset | Valgene heter «Rutenett», «LED-vegg, 4 etasjer» og «LED-vegg, 5 etasjer» |
+| **Søkeskjermen** (fullskjermsøket på `/verksted/sok`, f.eks. på en Raspberry Pi ved hylla) | Kiosk (i UI), terminal | «Kiosk» brukes bare i teknisk tekst om nettlesermodusen |
 
 ### Kategorier
 

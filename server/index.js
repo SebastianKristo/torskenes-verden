@@ -209,6 +209,13 @@ const skjoldKalender = (body) => body
 app.get('/kalender/', async (c) => (sessionUser(c)
   ? html(c, skjoldKalender(withTheme(await page('app.html'), sessionUser(c)))) : c.redirect(`/login?next=${encodeURIComponent('/kalender/')}`)));
 app.get('/kalender/manifest.webmanifest', async (c) => c.body(await page('kalender/manifest.webmanifest'), 200, { 'Content-Type': 'application/manifest+json' }));
+// Søkeskjermen for Verksted (/verksted/sok): én side for en Raspberry Pi med tastatur og skjerm ved hylla (deploy/raspberry-pi/).
+// Samme innlogging som ellers; «Husk enheten» på lokalt nett holder den innlogget. ?tema=lys gir lyst tema (standard er mørkt).
+app.get('/verksted/sok', async (c) => {
+  if (!sessionUser(c)) return c.redirect(`/login?next=${encodeURIComponent('/verksted/sok')}`);
+  const body = await page('verksted-sok.html');
+  return html(c, c.req.query('tema') === 'lys' ? body.replace('data-theme="mork"', 'data-theme="lys" data-hl="2c" data-mode="light"') : body);
+});
 // FinansHub: egen fullskjerm-app (desktop og mobil/PWA). API-et har egen tilgangskontroll (sesjon eller token).
 app.get('/finans', (c) => c.redirect('/finans/'));
 // Mobil uten innlogging får appskallet, som viser sin egen Papir-innlogging (mobile-gate.js). Desktop og en tom server går til /login.
