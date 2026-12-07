@@ -2,6 +2,18 @@
 
 Alle merkbare endringer i Homelab OS, FinansHub og mobilappene. Nyeste øverst. Versjonene med APK og IPA ligger under [Releases](https://github.com/SebastianKristo/torskenes-verden/releases).
 
+## [5.6.0] – 07.12.2026 · Søkeskjerm for Verksted og oppsett for Rutenett-hylla
+- **Verksted – oppsett:** nytt forhåndsoppsett for den 3D-printede Rutenett-hylla (web, iOS, Android).
+  - Velg «Rutenett» under Forhåndsoppsett, så blir skapet 16 × 9 med de 10 store skuffene (2 × 1) nederst og LED-stripa i slange, som i 3D-modellen.
+  - Elskuffen får navnet «Elskuff (LED-styring)» hvis den ikke har et navn fra før.
+  - LED-veggen med 4 eller 5 etasjer finnes fortsatt som før.
+- **Verksted – søkeskjerm:** ny fullskjermside på `/verksted/sok` for en skjerm med tastatur ved hylla (web).
+  - Skriv for å søke i delene. Piltastene velger, Enter lyser opp skuffen og Esc tømmer søket og slukker lyset.
+  - Viser hvor delen ligger, antall, verdier og bilde, og tegner skapet med skuffen markert.
+  - Søket tømmes selv etter 5 minutter uten bruk.
+  - `deploy/raspberry-pi/` har et installasjonsskript som gjør en Raspberry Pi 3 til en søkeskjerm som starter av seg selv. Se README-en der.
+- **Økonomi:** oversikten sender alltid «siste inntekt», også i måneder uten inntekt.
+
 ## [5.5.1] – 04.12.2026 · Glimt sier fra når modellen lastes inn
 - **Ollama-inngangen:** sier fra når modellen må lastes inn, også når kallet ikke står i kø.
   - Skjold Glimt viser da «Laster inn modellen …» i stedet for å se ut som den henger. Se `docs/ollama-inngang.md`.
