@@ -92,6 +92,8 @@ final class Wx52Bg {
                 let w: [String: Any]? = JS.dict(o, "weather")
                 store.photoWindow = PhotoWindow(["kind": "weather", "url": info.imageUrl, "credit": info.creditText, "gradient": info.gradient,
                                                  "symbol": JS.str(w, "symbol") ?? ""], kind: "weather")
+                // Levende video når serveren har den (WeatherVideo.swift); lastes ned i bakgrunnen mens bildet vises.
+                Task { await WeatherVideo.shared.update(store, o) }
             }
         }
         let ok: Bool = await show(store, Date(), force: true)
@@ -136,8 +138,10 @@ final class Wx52Bg {
                 try? await Task.sleep(nanoseconds: 600_000_000_000)
                 if store.photo != "weather" { break }
                 await show(store, Date(), force: false)
+                await WeatherVideo.shared.refresh(store)
             }
             ticking = false
+            WeatherVideo.shared.stop()
         }
     }
 }

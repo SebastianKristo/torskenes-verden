@@ -229,9 +229,14 @@ struct BgPhotoLayer: View {
     var body: some View {
         ZStack {
             Color.clear.overlay {
-                Image(uiImage: image).resizable().scaledToFill()
-                    .saturation(0.75)
-                    .blur(radius: CGFloat(store.bgPrefs.blur), opaque: true)
+                ZStack {
+                    Image(uiImage: image).resizable().scaledToFill()
+                    // «Vær nå»: levende video over bildet når den er lastet ned (WeatherVideo.swift). Bildet er reserven.
+                    if let url = videoURL { LoopingVideoView(url: url).transition(.opacity) }
+                }
+                .saturation(0.75)
+                .blur(radius: CGFloat(store.bgPrefs.blur), opaque: true)
+                .animation(.easeInOut(duration: 0.7), value: videoURL)
             }
             .clipped()
             Color.black.opacity(store.bgPrefs.dim / 100)
@@ -240,8 +245,16 @@ struct BgPhotoLayer: View {
         }
     }
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var videoURL: URL? {
+        guard store.photo == "weather", store.bgPrefs.animate, !reduceMotion else { return nil }
+        return WeatherVideo.shared.fileURL
+    }
+
     private var particleKind: String? {
-        guard store.bgPrefs.animate else { return nil }
+        // Videoen viser selv regn og snø.
+        guard store.bgPrefs.animate, videoURL == nil else { return nil }
         let k = store.bgInfo?.particles ?? ""
         return k == "rain" || k == "snow" ? k : nil
     }
@@ -342,7 +355,7 @@ struct BgTuning: View {
             Toggle(isOn: animateBinding) {
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Animasjon").font(PF.ui(14.5, .semibold)).foregroundStyle(p.ink)
-                    Text("Regn og snø når det er vær for det").font(PF.ui(12)).foregroundStyle(p.mut)
+                    Text("Levende værvideo bak «Vær nå», og regn og snø når det er vær for det").font(PF.ui(12)).foregroundStyle(p.mut)
                 }
             }
             // Prompt 41: kreditering for bakgrunnsbildet (lenke til filsiden). Vises bare her, ikke på Hjem.
