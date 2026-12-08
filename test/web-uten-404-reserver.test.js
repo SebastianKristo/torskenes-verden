@@ -101,7 +101,7 @@ const GRUPPER = {
       ['/api/bg/gphoto'], ['/api/background?type=weather&w=400&h=300&dpr=1'], ['/api/ai/import/sources'], ['/api/ai/import', 'POST', { sample: 'claude' }],
       ['/api/hjemlys'], ['/api/hjemlys/route'], ['/api/hjemlys/suggest'], ['/api/family/zone-alerts'], ['/api/geo/address?q=Karl%20Johans%20gate'],
       ['/api/tasks/glimt/cards'], ['/api/tasks/lists/x/leave', 'POST', {}], ['/api/tasks/ha'], ['/api/tasks/brief'], ['/api/brief-cards'], ['/api/brief52'],
-      ['/api/skjold/picklist'], ['/api/skjold/picklist/take', 'POST', { items: [] }], ['/api/skjold/picklist/undo', 'POST', { undo: [] }], ['/api/skjold/leds/settings'],
+      ['/api/skjold/picklist'], ['/api/skjold/picklist/take', 'POST', { items: [] }], ['/api/skjold/picklist/return', 'POST', { items: [] }], ['/api/skjold/picklist/undo', 'POST', { undo: [] }], ['/api/skjold/leds/settings'],
       ['/api/domains/*/summary'], ['/api/domains/x/gsc/refresh', 'POST', {}], ['/api/domains/x/gsc?period=28'],
       ['/api/icons/sets'], ['/api/icons/search?q=home'], ['/api/icons/suggest', 'POST', { label: 'Nyheter' }],
       ['/api/weather/here?lat=59.9&lon=10.7'], ['/api/study/documents'], ['/api/me/avatar', 'PUT', {}],

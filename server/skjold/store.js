@@ -57,7 +57,10 @@ export function stem76(w) {
   for (const suf of ['ene', 'ane', 'ere', 'er', 'en', 'et', 'ar', 'a', 'e']) if (w.endsWith(suf) && w.length - suf.length >= 3) return w.slice(0, -suf.length);
   return w;
 }
-const ftsExpr = (ws) => ws.map((w) => `"${w.replace(/"/g, '""')}"*`).join(' ');
+/** Ord som betyr det samme i delelista («rød led» finner «Lysdiode rød 5 mm»). Ordene er foldet (fold76). */
+export const SYN76 = { led: ['lysdiode'], leds: ['lysdiode'], lysdiode: ['led'], motstand: ['resistor'], resistor: ['motstand'], kondensator: ['capacitor'], capacitor: ['kondensator'] };
+const alts76 = (w) => [w, ...(SYN76[w] ?? [])];
+const ftsExpr = (ws) => ws.map((w) => { const a = alts76(w).map((x) => `"${x.replace(/"/g, '""')}"*`); return a.length > 1 ? `(${a.join(' OR ')})` : a[0]; }).join(' AND '); // FTS5 krever AND når et ledd har parentes
 
 /* ---------------- Skap ---------------- */
 
@@ -273,7 +276,7 @@ export function searchParts76(user, { q: text = '', category = null, cabinet = n
     if (!rows.length && ws.some((w) => w.length >= 3)) {
       const st = ws.map((w) => (stem ? stem76(w) : w));
       rows = q(`SELECT p.*, f.name AS fn, f.body AS fb, 0 AS r FROM skj_parts_fts f JOIN skj_parts p ON p.id=f.part_id WHERE f.user_id=@user AND ${where.join(' AND ')}`).all(P)
-        .filter((x) => st.every((w) => `${x.fn} ${x.fb}`.includes(w)));
+        .filter((x) => st.every((w) => alts76(w).some((a) => `${x.fn} ${x.fb}`.includes(a))));
     }
     const qf = normSpec76(text).replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
     const tier = (x) => { const n = normSpec76(x.name).replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim(); return n === qf ? 0 : n.startsWith(qf) ? 1 : 2; };

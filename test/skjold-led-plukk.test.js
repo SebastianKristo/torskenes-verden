@@ -260,6 +260,14 @@ test('plukkliste: GET/PUT per bruker, take og undo', async () => {
   assert.deepEqual(undo.body.parts.map((x) => x.after), [10, 10]);
   assert.equal((await A('/picklist/take', 'POST', { items: [{ partId: p1.id, qty: 50 }] })).body.parts[0].after, 0); // aldri under 0
   assert.equal((await A('/picklist')).body.items.length, 2); // take tømmer ikke lista
+  // Legge tilbake: øker antallet, krever items, kan angres, og andres deler hoppes over.
+  assert.equal((await A('/picklist/return', 'POST', {})).status, 400);
+  assert.equal((await A('/picklist/return', 'POST', { items: [] })).status, 400);
+  const ret = await A('/picklist/return', 'POST', { items: [{ partId: p1.id, qty: 4 }, { partId: p2.id }] });
+  assert.equal(ret.status, 200, ret.text);
+  assert.deepEqual(ret.body.parts.map((x) => [x.partId, x.before, x.after]), [[p1.id, 0, 4], [p2.id, 10, 11]]);
+  assert.deepEqual((await A('/picklist/undo', 'POST', { undo: ret.body.undo })).body.parts.map((x) => x.after), [0, 10]);
+  assert.deepEqual((await B('/picklist/return', 'POST', { items: [{ partId: p1.id }] })).body.skipped.map((x) => x.partId), [p1.id]);
   await A(`/parts/${p1.id}`, 'DELETE');
   assert.deepEqual((await A('/picklist')).body.items.map((x) => x.partId), [p2.id]); // slettet del filtreres bort
 });

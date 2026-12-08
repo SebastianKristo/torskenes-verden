@@ -146,6 +146,12 @@ test('FTS-søk: «10k» treffer «10kΩ» og «10 k», store/små bokstaver, æ�
   assert.deepEqual(await names('q=mikro'), ['ESP32 DevKitC'], 'prefiks i kategori');
   assert.deepEqual(await names('q=esp'), ['ESP32 DevKitC']);
   assert.deepEqual(await names('q=m3x10'), ['M3 × 10 skruer']);
+  // Synonymer: «lysdiode» finner LED, og «rød led» finner en lysdiode (søkeskjermen ved hylla).
+  assert.deepEqual(await names('q=lysdiode%20r%C3%B8d'), ['LED rød 5 mm']);
+  const ld = await mk({ name: 'Lysdiode grønn 3 mm', category: 'Dioder og LED', qty: 9 });
+  assert.deepEqual(await names('q=gr%C3%B8nn%20led'), ['Lysdiode grønn 3 mm']);
+  assert.deepEqual((await names('q=led')).sort(), ['LED rød 5 mm', 'Lysdiode grønn 3 mm']);
+  assert.equal((await A(`/api/skjold/parts/${ld.id}`, 'DELETE')).status, 200);
   // Rangering: eksakt navn → navn-prefiks → resten.
   assert.deepEqual(await names('q=m3'), ['M3', 'M3 × 10 skruer']);
   assert.deepEqual((await names('q=motstand')).sort(), ['Motstand 1 kΩ', 'Motstand 10 kΩ', 'Motstand 10 Ω'].sort());

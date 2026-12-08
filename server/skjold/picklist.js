@@ -6,6 +6,7 @@
 //   PUT  /picklist {items:[{partId, qty?|take?}]} → samme  (maks 200, qty 1–9999, standard 1, rekkefølgen bevares, samme del én gang)
 //   POST /picklist/take {items?:[{partId, qty}]} → {ok, parts:[{partId, name, before, after, low}], undo:[{partId, set}], skipped?}
 //        uten items: hele den lagrede lista. Trekker fra (aldri under 0) med historikk. Tømmer ikke lista.
+//   POST /picklist/return {items:[{partId, qty}]} → samme svar som take, men legger til (deler som legges tilbake). Maks 1 000 000 per del.
 //   POST /picklist/undo {undo:[{partId, set}]} → {ok, parts:[…]}
 //   Prompt 82: take med {projectId|projectName} sjekker ut til et produkt (projects.js) → også {project, usages, undoToken};
 //        undo med {undoToken} angrer utsjekkingen (legger tilbake og sletter usage-radene).
@@ -45,6 +46,21 @@ function parseItems(list) {
 }
 const partOut = (r, before) => ({ partId: r.id, name: r.name, before, after: r.qty, unit: r.unit ?? null, low: r.min_qty != null && r.qty <= r.min_qty });
 
+/** Trekker fra (sign −1, aldri under 0) eller legger til (sign 1) med historikk. → {ok, parts, undo, skipped?} */
+function change(u, items, sign) {
+  const parts = [], undo = [], skipped = [];
+  for (const it of items) {
+    const cur = partRow76(u, it.partId);
+    if (!cur) { skipped.push({ partId: it.partId, reason: 'Fant ikke delen' }); continue; }
+    const next = Math.round(Math.min(1e6, Math.max(0, cur.qty + sign * it.qty)) * 1000) / 1000;
+    const row = updatePart76(u, cur.id, { qty: next });
+    if (next !== cur.qty) addHistory76(u, cur.id, 'antall', { qty: cur.qty }, { qty: next });
+    parts.push(partOut(row, cur.qty));
+    undo.push({ partId: cur.id, set: cur.qty });
+  }
+  return { ok: true, parts, undo, ...(skipped.length ? { skipped } : {}) };
+}
+
 export function mountPicklist79(app) {
   app.get('/picklist', (c) => c.json(picklist79(c.get('user')), 200, NS));
   app.put('/picklist', async (c) => {
@@ -71,17 +87,16 @@ export function mountPicklist79(app) {
       if (r.status !== 200) return c.json(r.body, r.status);
       return c.json({ ...r.body, undo: r.body.parts.map((x) => ({ partId: x.partId, set: x.before })) });
     }
-    const parts = [], undo = [], skipped = [];
-    for (const it of p.items) {
-      const cur = partRow76(u, it.partId);
-      if (!cur) { skipped.push({ partId: it.partId, reason: 'Fant ikke delen' }); continue; }
-      const next = Math.round(Math.max(0, cur.qty - it.qty) * 1000) / 1000;
-      const row = updatePart76(u, cur.id, { qty: next });
-      if (next !== cur.qty) addHistory76(u, cur.id, 'antall', { qty: cur.qty }, { qty: next });
-      parts.push(partOut(row, cur.qty));
-      undo.push({ partId: cur.id, set: cur.qty });
-    }
-    return c.json({ ok: true, parts, undo, ...(skipped.length ? { skipped } : {}) });
+    return c.json(change(u, p.items, -1));
+  });
+  // Legge tilbake (søkeskjermen ved hylla): samme som take, men antallet øker. Krever items, så en tom kropp aldri legger tilbake hele plukklista.
+  app.post('/picklist/return', async (c) => {
+    const u = c.get('user'), b = (await body(c)) ?? {};
+    if (b.items == null) return c.json({ error: 'Forventet {items:[{partId, qty}]}' }, 400);
+    const p = parseItems(b.items);
+    if (p.error) return c.json({ error: p.error }, 400);
+    if (!p.items.length) return c.json({ error: 'Ingen deler å legge tilbake' }, 400);
+    return c.json(change(u, p.items, 1));
   });
   app.post('/picklist/undo', async (c) => {
     const u = c.get('user'), b = await body(c);
