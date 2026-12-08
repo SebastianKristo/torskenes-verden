@@ -32,12 +32,24 @@ Første oppstart tar et halvt minutt. Etterpå starter skjermen av seg selv hver
 
 | Tast | Hva |
 |---|---|
-| Skriv | Søker mens du skriver (navn, verdi, kategori, etikett) |
-| Pil opp/ned, Page Up/Down | Velg i trefflista |
-| Enter | Lys opp skuffen til den valgte delen |
+| Skriv | Søker mens du skriver (navn, verdi, kategori, etikett). Deler av ord virker også: «esp» finner «ESP32-C3» |
+| `+` | Flere deler på én gang: `esp32 + rød led + motor` gir én linje per del |
+| `2x`, `x2`, `2 stk` | Antall på en linje: `2x esp32 + motor x3` |
+| Pil opp/ned | Velg i lista |
+| Page Up/Down | Bytt til neste eller forrige treff på den valgte linjen (når søket ga flere treff) |
+| Enter | Lys opp skuffen. Med flere linjer lyser alle skuffene, hver i sin farge |
+| Tab (eller F1, F2, F3) | Bytt modus: **Finn**, **Ta ut** eller **Legg tilbake** |
+| Enter igjen | I Ta ut og Legg tilbake: trekker fra eller legger til i lageret |
+| Ctrl + Z | Angre det siste du tok ut eller la tilbake |
 | Esc | Tøm søket og slå av lyset |
 
-Klikk på et treff velger det, og et klikk til lyser opp skuffen. Til høyre ser du plasseringen i stor skrift, antall, bildet og tegningen av skapet med skuffen uthevet. Står skjermen urørt i 5 minutter, tømmes søket.
+Til høyre ser du plasseringen i stor skrift, antall, bildet og tegningen av skapet. Med flere linjer får skuffene i tegningen samme nummer som i lista, og etter Enter også samme farge som lyset i hylla. På en bred skjerm (24", 1920 × 1080) blir bildet og tegningen ekstra store.
+
+**Ta ut:** trykk Tab, skriv f.eks. `2x esp32 + rød led + motor` og trykk Enter. Skuffene lyser, og du henter delene. Trykk Enter igjen, så trekkes delene fra lageret. Skjermen viser antallet før og etter.
+
+**Legg tilbake:** trykk Tab to ganger (eller F3), skriv det du legger tilbake og gjør det samme. Antallet øker.
+
+Klikk på en linje for å velge den, og klikk igjen for å lyse opp (eller bytte treff i lista). Står skjermen urørt i 5 minutter, tømmes søket og modusen går tilbake til Finn.
 
 Siden er `/verksted/sok` på serveren, så den virker også i en vanlig nettleser.
 

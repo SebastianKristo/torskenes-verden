@@ -59,7 +59,7 @@ test('reglene: piltaster og taster', () => {
   assert.equal(R.keyAction({ key: 'ArrowDown' }), 'next');
   assert.equal(R.keyAction({ key: 'a' }), null);
   assert.equal(R.keyAction({ key: 'Enter', ctrlKey: true }), null);
-  assert.match(R.statusText({ q: '' }), /Enter lyser opp skuffen/);
+  assert.match(R.statusText({ q: '' }), /Bruk \+ for flere deler/);
   assert.equal(R.statusText({ q: 'xyz', total: 0 }), 'Ingen treff på «xyz»');
   assert.equal(R.statusText({ q: 'r', total: 1234 }), '1 234 treff');
   assert.match(R.statusText({ q: 'r', offline: true }), /Ingen kontakt/);
@@ -67,6 +67,44 @@ test('reglene: piltaster og taster', () => {
   assert.match(row, /class="vs-row on" aria-selected="true"/);
   assert.match(row, /<mark>Mot<\/mark>stand/);
   assert.match(row, /3 stk · lavt/);
+});
+
+test('reglene: flere deler med «+», antall, moduser og taster', () => {
+  assert.deepEqual(R.parseTerms('2x esp32 + rød led +motor x3 + 220 ohm + 3 stk bc547 ++'),
+    [{ text: 'esp32', qty: 2 }, { text: 'rød led', qty: 1 }, { text: 'motor', qty: 3 }, { text: '220 ohm', qty: 1 }, { text: 'bc547', qty: 3 }]);
+  assert.deepEqual(R.parseTerms('  '), []);
+  assert.equal(R.parseTerms(Array(30).fill('a').join('+')).length, R.MAX_LINES);
+  assert.equal(R.isMulti('esp', 'finn'), false);
+  assert.equal(R.isMulti('esp + led', 'finn'), true);
+  assert.equal(R.isMulti('esp', 'ut'), true, 'Ta ut og Legg tilbake bruker alltid linjer');
+  assert.equal(R.isMulti('', 'inn'), false);
+  const P = (id) => ({ id, name: `Del ${id}` });
+  assert.deepEqual(R.itemsOf([{ qty: 2, hits: [P(1)], pick: 0 }, { qty: 1, hits: [], pick: 0 }, { qty: 3, hits: [P(2), P(1)], pick: 1 }, { qty: 1, hits: [P(5)] }]),
+    [{ partId: 1, qty: 5 }, { partId: 5, qty: 1 }], 'samme del slås sammen, linjer uten treff hoppes over');
+  assert.equal(R.nextMode('finn'), 'ut');
+  assert.equal(R.nextMode('inn'), 'finn');
+  assert.equal(R.nextMode('finn', -1), 'inn');
+  assert.equal(R.keyAction({ key: 'Tab' }), 'mode');
+  assert.equal(R.keyAction({ key: 'Tab', shiftKey: true }), 'modePrev');
+  assert.equal(R.keyAction({ key: 'F2' }), 'mode:ut');
+  assert.equal(R.keyAction({ key: 'z', ctrlKey: true }), 'undo');
+  assert.equal(R.keyAction({ key: '+' }), null, '+ skrives i søkefeltet');
+  const lines = [{ text: 'esp32', qty: 2, hits: [P(1), P(2)], pick: 0 }, { text: 'rød led', qty: 1, hits: [P(3)], pick: 0 }];
+  assert.equal(R.statusText({ q: 'x', mode: 'ut', lines, armed: true }), 'Trykk Enter igjen for å ta ut 2 deler (3 stk) · Esc avbryter');
+  assert.match(R.statusText({ q: 'x', mode: 'inn', lines, armed: true }), /legge tilbake 2 deler/);
+  assert.match(R.statusText({ q: 'x', mode: 'finn', lines: [...lines, { text: 'zz', qty: 1, hits: [] }] }), /^2 av 3 deler funnet · 1 uten treff/);
+  assert.match(R.statusText({ q: '', mode: 'ut' }), /trekker fra lageret/);
+  // Linjene: nummer i LED-fargen bare når den er gyldig hex, og annet blir ikke HTML.
+  const on = R.lineHtml(lines[0], 0, 0, '#2F6BFF');
+  assert.match(on, /class="vs-n farget" style="--mk:#2F6BFF"/);
+  assert.match(on, /<small class="vs-alt">1\/2<\/small>/);
+  assert.match(on, /2×/);
+  assert.doesNotMatch(R.lineHtml(lines[0], 0, 0, 'red;background:url(x)'), /style=/);
+  assert.match(R.lineHtml({ text: '<b>', qty: 1, hits: [] }, 1, 0), /Ingen treff<\/b><small class="vs-spec">«&lt;b&gt;»/);
+  const res = R.resultHtml('inn', { parts: [{ name: '<i>ESP</i>', before: 1, after: 1200, low: false }] });
+  assert.match(res, /Lagt tilbake/);
+  assert.match(res, /&lt;i&gt;ESP/);
+  assert.match(res, /1 → 1 200 stk/);
 });
 
 test('/verksted/sok krever innlogging og sender mørkt tema (lyst med ?tema=lys)', async () => {
@@ -96,7 +134,12 @@ test('siden: tastene, tegningen og at «i dag»-klokka er Oslo-tid', () => {
   assert.match(js, /api\(`\/parts\?q=\$\{encodeURIComponent\(q\)\}&limit=\$\{LIMIT\}`\)/);
   assert.match(js, /api\('\/locate', \{ method: 'POST', json: \{ partId: p\.id \} \}\)/);
   assert.match(js, /api\('\/locate\/off', \{ method: 'POST' \}\)/);
-  assert.match(js, /drawCabinet76\(cab, map, \{ sel:/);
+  assert.match(js, /drawCabinet76\(cab, map, opt\)/);
+  assert.match(js, /\{ marks \} : \{ sel:/, 'listevisning merker alle linjene, ellers den valgte skuffen');
+  assert.match(js, /api\('\/locate', \{ method: 'POST', json: \{ partIds: ids, colors: true \} \}\)/);
+  assert.match(js, /api\(mode === 'inn' \? '\/picklist\/return' : '\/picklist\/take'/);
+  assert.match(js, /api\('\/picklist\/undo'/);
+  assert.match(read('public/verksted-sok.html'), /id="vs-modes"/);
   assert.match(js, /timeZone: 'Europe\/Oslo'/);
   assert.match(js, /\/login\?next=\$\{encodeURIComponent\('\/verksted\/sok'\)\}/);
   assert.doesNotMatch(js, /localStorage/, 'ingenting lagres på Pi-en');
