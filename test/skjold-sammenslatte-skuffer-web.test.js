@@ -69,6 +69,12 @@ test('tegningen: ett felt per sammenslått skuff, dekkede ruter hoppes over, uth
   // Vanlig skuff som før
   assert.match(svg, /data-sk76-dr="5-5"[^>]*aria-label="Rad 5 · Skuff 5 · tom"/);
   // Uten spenn i kartet (eldre server): rutenett som før
+  // Merker (søkeskjermen): nummer på ankeret til sammenslåtte skuffer, LED-fargen bare som gyldig hex, ugyldige ruter hoppes over.
+  const mk = drawCabinet76(cab, m, { marks: [{ row: 5, col: 2, n: 1, color: '#FFD000' }, { row: 1, col: 1, n: 2, color: 'url(x)' }, { row: 99, col: 1, n: 3 }] });
+  assert.equal((mk.match(/<g class="sk76-mk/g) ?? []).length, 2);
+  assert.match(mk, /class="sk76-mk farget" style="--mk:#FFD000"><rect class="sk76-mkb" x="\d+(\.\d+)?" y="\d+(\.\d+)?" width="\d+(\.\d+)?" height="\d+(\.\d+)?"/);
+  assert.match(mk, /<g class="sk76-mk"><rect/);
+  assert.doesNotMatch(mk, /url\(x\)/);
   const plain = drawCabinet76({ rows: 3, cols: 3 }, { drawers: [] }, {});
   assert.equal(plain.match(/data-sk76-dr=/g).length, 9);
 });

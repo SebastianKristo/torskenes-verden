@@ -578,6 +578,11 @@ html[data-mode="dark"] .sk76,html:not([data-hl="2c"]) .sk76{--s-frame:#0d0e10;--
 .sk76-lbl{font-size:7.5px;font-weight:600;fill:var(--s-mut)}
 .sk76-hl{fill:var(--s-acc);opacity:.6}
 .sk76-hlb{fill:none;stroke:var(--s-acc);stroke-width:3}
+/* Merker for flere skuffer (søkeskjermen): LED-fargen i --mk, ellers aksentfargen */
+.sk76-mk{--mk:var(--s-acc)}
+.sk76-mkb{fill:var(--mk);fill-opacity:.45;stroke:var(--mk);stroke-width:3}
+.sk76-mkc{fill:var(--mk);stroke:var(--s-ink);stroke-width:1.5}
+.sk76-mkn{font-size:11px;font-weight:800;fill:var(--s-on-ink);stroke:var(--s-ink);stroke-width:2.5px;paint-order:stroke}
 .sk76-dr.sel .sk76-dotn{fill:#fff}
 .sk76-hl.pulse,.sk76-ov i.on b.pulse{animation:sk76pulse .5s ease-in-out 4 alternate}
 .sk76-draw.nopulse .sk76-hl{animation:none}

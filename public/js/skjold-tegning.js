@@ -61,7 +61,8 @@ export function cornersOk76(c) {
 
 /**
  * Tegner skapet. cab: {rows, cols, kind, name}; map: {drawers:[{row,col,label,compartments,count,color}]};
- * opt: {sel:{row,col,compartment}, pick:boolean, pulse:boolean, compact:boolean}
+ * opt: {sel:{row,col,compartment}, pick:boolean, pulse:boolean, compact:boolean,
+ *       marks:[{row,col,n,color?}]} – marks: flere skuffer merket med nummer (og LED-fargen fra POST /locate), brukt av søkeskjermen.
  */
 export function drawCabinet76(cab, map, opt = {}) {
   const rows = Math.max(1, +cab.rows || 1), cols = Math.max(1, +cab.cols || 1);
@@ -100,6 +101,15 @@ export function drawCabinet76(cab, map, opt = {}) {
       }
       s += '</g>';
     }
+  }
+  // Merkene ligger over skuffene. Fargen kommer fra serveren (LED-fargen) og brukes bare når den er en gyldig hex-farge.
+  for (const m of opt.marks ?? []) {
+    const a = normSel81(by, m), sr = Math.max(1, +a.spanR || 1), sc = Math.max(1, +a.spanC || 1);
+    if (!(a.row >= 1 && a.row <= rows && a.col >= 1 && a.col <= cols)) continue;
+    const x = x0 + (a.col - 1) * CELL_W, y = y0 + (a.row - 1) * CELL_H, W1 = sc * CELL_W, H1 = sr * CELL_H;
+    const col = /^#[0-9a-f]{6}$/i.test(m.color ?? '') ? m.color : null;
+    s += `<g class="sk76-mk${col ? ' farget' : ''}"${col ? ` style="--mk:${col}"` : ''}><rect class="sk76-mkb" x="${x + 1}" y="${y + 2}" width="${W1 - 2}" height="${H1 - 3}" rx="3"/>`;
+    s += `<circle class="sk76-mkc" cx="${x + W1 / 2}" cy="${y + H1 / 2 - 2}" r="9"/><text class="sk76-mkn" x="${x + W1 / 2}" y="${y + H1 / 2 + 2}" text-anchor="middle">${esc(String(m.n ?? ''))}</text></g>`;
   }
   return `${s}</svg>`;
 }
