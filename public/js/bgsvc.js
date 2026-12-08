@@ -224,6 +224,38 @@ export function creditOf(ent) {
   return { text, url: c.url ?? null };
 }
 
+/* ---------- Værvideo («Vær nå» som levende bakgrunn) ---------- */
+// Serveren velger videoen (værtype × tid på døgnet i Oslo) og sender video {url, poster_url} når den er lastet ned. Her
+// spilles den bare av: dempet, i løkke, over bildet, som står som reserve til videoen faktisk spiller. Ingen video når
+// brukeren har slått av animasjon, ber om redusert bevegelse eller sparer data.
+const saveData = () => !!navigator.connection?.saveData;
+export const videoAllowed = () => bg.animate && !reduced() && !saveData();
+
+/** Legger (eller fjerner) videoen i host. host har position:absolute/relative; videoen fyller den. */
+export function bgVideo(host, video) {
+  if (!host) return;
+  let v = host.querySelector(':scope > video.bg-video');
+  const url = video?.url && videoAllowed() ? video.url : null;
+  if (!url) { if (v) { v.pause(); v.remove(); } host.classList.remove('has-video'); return; }
+  if (v?.dataset.src === url) { if (v.paused && !document.hidden) v.play().catch(() => {}); return; }
+  const nv = document.createElement('video');
+  nv.className = 'bg-video';
+  Object.assign(nv, { muted: true, defaultMuted: true, loop: true, playsInline: true, autoplay: true, preload: 'auto', disablePictureInPicture: true });
+  nv.setAttribute('aria-hidden', 'true'); nv.setAttribute('playsinline', ''); nv.setAttribute('muted', '');
+  if (video.poster_url) nv.poster = video.poster_url;
+  nv.dataset.src = url;
+  // Tones inn når den spiller; den gamle videoen står til da, så det aldri blinker.
+  nv.addEventListener('playing', () => { nv.classList.add('on'); host.classList.add('has-video'); if (v && v !== nv) setTimeout(() => v.remove(), 700); }, { once: true });
+  nv.addEventListener('error', () => { nv.remove(); if (!host.querySelector('video.bg-video')) host.classList.remove('has-video'); }, { once: true });
+  nv.src = url;
+  host.appendChild(nv);
+  nv.play().catch(() => {}); // autoplay kan nektes; da står bildet
+}
+// Spar batteri: pause når fanen er skjult.
+document.addEventListener('visibilitychange', () => {
+  document.querySelectorAll('video.bg-video').forEach((v) => { if (document.hidden) v.pause(); else v.play().catch(() => {}); });
+});
+
 /* ---------- Partikler (regn og snø) ---------- */
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;

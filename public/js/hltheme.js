@@ -4,7 +4,7 @@ import { appName } from './appicon.js';
 import { api, esc } from './util.js';
 import { store } from './store.js';
 import { tittel } from './moduler.js'; // Fase 6: sidetitlene fra modullisten
-import { BG_TYPES, FALLBACK_GRAD, bgState, setBgFromLayout, saveBg, resolveBg, cachedBg, forgetBg, creditOf, particles, gphotoAlbum, loadGphoto } from './bgsvc.js';
+import { BG_TYPES, FALLBACK_GRAD, bgState, setBgFromLayout, saveBg, resolveBg, cachedBg, forgetBg, creditOf, particles, gphotoAlbum, loadGphoto, bgVideo, videoAllowed } from './bgsvc.js';
 
 const KEY = 'hl_theme';
 const FONTS = 'https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap';
@@ -91,7 +91,10 @@ export async function paintPhoto(force) {
   const hr = new Date().getHours(), tod = hr >= 5 && hr < 9 ? 'morgen' : hr >= 9 && hr < 17 ? 'dag' : hr >= 17 && hr < 21 ? 'kveld' : 'natt';
   document.querySelectorAll('.pw').forEach((el) => { if (t === 'weather') el.dataset.wx52 = tod; else delete el.dataset.wx52; });
   // Prompt 27: «Planeter» vises som hele kloden (~62 % bredde) sentrert på svart på Dashboard, ikke beskåret med cover.
-  document.querySelectorAll('.pw').forEach((el) => { el.classList.toggle('pw-light', !!light); el.classList.toggle('pw-planet', t === 'planets' && !!e.url); particles(el, e.url || t === 'weather' ? e.r?.particles ?? null : null); });
+  // Værvideo: spilles i .pw-img over bildet. Den viser selv regn og snø og har egen tid på døgnet, så da droppes partikler og toning.
+  const video = t === 'weather' ? e.r?.video ?? null : null;
+  document.querySelectorAll('.pw-img').forEach((el) => bgVideo(el, video));
+  document.querySelectorAll('.pw').forEach((el) => { el.classList.toggle('pw-video', !!video && videoAllowed()); el.classList.toggle('pw-light', !!light); el.classList.toggle('pw-planet', t === 'planets' && !!e.url); particles(el, (e.url || t === 'weather') && !(video && videoAllowed()) ? e.r?.particles ?? null : null); });
   const cr = creditOf(e);
   document.querySelectorAll('.pw-credit').forEach((el) => {
     el.innerHTML = cr.url ? `<a href="${esc(cr.url)}" target="_blank" rel="noopener noreferrer">${esc(cr.text)}</a>` : esc(cr.text);

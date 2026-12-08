@@ -264,7 +264,7 @@ function bgView() {
       ${planet}
       ${gphotoBox46()}
       ${box('Visning', `${slider('blur', 'Uskarphet', 20, 'px', b.blur)}${slider('dim', 'Mørklegging', 60, '%', b.dim)}
-        ${row({ t: 'Animasjon', s: 'Diskret regn og snø når været tilsier det. Slås av når «Reduser bevegelse» er på.', tog: b.animate, act: 'data-bg-anim' }).html}`)}
+        ${row({ t: 'Animasjon', s: 'Levende værvideo bak «Vær nå», og regn og snø når været tilsier det. Slås av når «Reduser bevegelse» er på.', tog: b.animate, act: 'data-bg-anim' }).html}`)}
       ${own}` };
 }
 const SRN = Object.fromEntries(SEARCH_STYLES);

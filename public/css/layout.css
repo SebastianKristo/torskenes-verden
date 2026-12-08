@@ -520,3 +520,13 @@ html[data-hl] .top .pillnav.nav-edit{flex-wrap:wrap;overflow:visible;max-width:n
 @media (prefers-reduced-motion:reduce){
   .pillnav.nav-edit>a[data-r]{animation:none;outline:1.5px dashed var(--ds-line);outline-offset:-2px}
 }
+
+/* Værvideo («Vær nå»): fyller bakgrunnen over bildet, under mørklegging og toning. Tones inn når den spiller (bgsvc.js bgVideo). */
+.bg-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%;opacity:0;transition:opacity .7s ease;pointer-events:none}
+.bg-video.on{opacity:1}
+.bg>.bg-video{filter:blur(var(--bg-blur));transform:scale(calc(1 + var(--bg-blur) / 400px))}
+html[data-hl="2c"] .pw-img::before,html[data-hl="2c"] .pw-img::after{z-index:1}
+/* Videoen har egen tid på døgnet; tidstoningen av bildet (data-wx52) gjelder ikke da. */
+.pw.pw-video[data-wx52] .pw-img{filter:saturate(.9) blur(var(--bg-blur,0px))}
+@media (prefers-reduced-motion:reduce){.bg-video{display:none}}
+body.not-dash .bg>.bg-video{display:none}
