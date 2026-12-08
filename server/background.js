@@ -28,6 +28,7 @@ import { authOrToken, designOf, layoutOf } from './mobile.js';
 import { albumOut46 } from './bilder/gphoto.js'; // prompt 46 (DATA46)
 import { CATALOG, PLANETS, PLANET_NAME, PLANET_FILES, KNOWN_CREDITS, bundledPath, filePathUrl, infoUrl, pageUrl, creditFromInfo } from './backgrounds/catalog.js';
 import { osloDate } from './dates/oslo.js';
+import { videoFor, serveVideo } from './backgrounds/video.js';
 
 const isMock = () => process.env.MOCK_DATA === '1';
 const ROOT = join(config.dataDir, 'backgrounds');
@@ -373,7 +374,7 @@ export function bgSettings(userId) {
 
 const CUR_GRADIENT = 'linear-gradient(160deg, #1d2a44 0%, #3a3f6b 45%, #c9826b 100%)';
 const out = (type, o) => {
-  const r = { type, image_url: null, fallbacks: [], credit: null, theme_hint: 'dark', gradient: CUR_GRADIENT, scrim: SCRIM, particles: null, next: null, ...o };
+  const r = { type, image_url: null, video: null, fallbacks: [], credit: null, theme_hint: 'dark', gradient: CUR_GRADIENT, scrim: SCRIM, particles: null, next: null, ...o };
   return { ...r, url: r.image_url, colors: gradColors(r.gradient) };
 };
 const themeOf = (id, d = 'dark') => metaGet(id)?.theme ?? d;
@@ -410,8 +411,10 @@ export async function backgroundFor(userId, { type, lat, lon, w = 1440, now = Da
     const img = stock ? { image_url: imgUrl(stock.id, width), fallbacks: wiki ? [wiki.image_url, ...wiki.fallbacks] : [], credit: { ...stock.credit, text: `${text} · ${stock.credit.text}` }, theme_hint: themeOf(stock.id) } : wiki
       ? { ...wiki, credit: { ...wiki.credit, text: `${text} · ${wiki.credit.text}` } } : { credit: { text: `${text} · MET Norge`, author: null, license: null, url: 'https://www.yr.no', source: 'MET Norge' } };
     delete img.file;
+    // Levende bakgrunn (9 s løkke) når videoen er lastet ned. Bildet over er reserven og vises til videoen spiller.
+    const video = await videoFor({ symbol: code != null && code !== '' && !/^\d+$/.test(String(code)) ? String(code) : wx.symbol, kind, now }).catch(() => null);
     return out('weather', {
-      ...base, ...img, key, gradient: FALLBACK_GRADIENT, weather: { symbol: wx.symbol, kind, isDay: wx.isDay, temp: wx.temp },
+      ...base, ...img, key, video, gradient: FALLBACK_GRADIENT, weather: { symbol: wx.symbol, kind, isDay: wx.isDay, temp: wx.temp },
       particles: kind === 'rain' || kind === 'thunder' ? 'rain' : kind === 'snow' ? 'snow' : null,
       next: new Date(Math.max(now, (wx.at ?? now)) + 30 * 60_000).toISOString(),
     });
@@ -552,6 +555,9 @@ async function serveFile(c, path, id, w) {
     return c.body(r.body, 200, { 'Content-Type': r.type, 'Cache-Control': 'private, max-age=604800', ETag: r.etag, 'X-Content-Type-Options': 'nosniff' });
   } catch { return c.json({ error: 'Fant ikke bildet' }, 404); }
 }
+
+// Værvideoene (server/backgrounds/video.js): løkke og plakatbilde, med Range.
+api.get('/video/:file', serveVideo);
 
 // Egne Oslo-bilder: alle innloggede ser listen, bare admin laster opp og sletter.
 api.get('/oslo', async (c) => c.json({ items: (await osloUploads()).map((o) => ({ id: o.id, url: imgUrl(o.id, 720), size: o.size, created: o.created })) }));
