@@ -111,10 +111,11 @@ function avgang() {
   const trip = r?.trips?.find((t) => t.deps?.some((d) => new Date(d.time) - now > -60_000));
   const deps = (trip?.deps ?? []).filter((d) => new Date(d.time) - now > -60_000);
   const d = deps[0];
-  if (!d) return tile('w52av', 't52-av', '#/oversikt', `${lab('AVGANG')}<b class="t52-mid">${r ? 'Ingen avganger' : 'Henter …'}</b>`);
+  // Flisen åpner Reise (avgangene i appen, med sideovergangen), som på iOS og Android. «Åpne i Ruter» ligger der.
+  if (!d) return tile('w52av', 't52-av', '#/reise', `${lab('AVGANG')}<b class="t52-mid">${r ? 'Ingen avganger' : 'Henter …'}</b>`);
   const m = Math.max(0, Math.round((new Date(d.time) - now) / 60000)), lc = ruterColorA11y(d);
   const more = deps.slice(1, 3).map((x) => `${Math.max(0, Math.round((new Date(x.time) - now) / 60000))}`).join(', ');
-  return `<a class="t52 t52-av" href="${esc(trip.url || 'https://reise.ruter.no/')}" target="_blank" rel="noopener" draggable="false" data-t52-go="w52av">${lab('AVGANG')}<span class="t52-line" style="background:${esc(lc[0])};color:${esc(lc[1])}">${esc(d.line)}</span><span class="t52-dest">${esc(d.to ?? trip.to)}</span><span class="t52-mn"><b>${m === 0 ? 'nå' : m}</b>${m === 0 ? '' : '<span>min</span>'}</span><span class="t52-sub">${esc(`fra ${trip.from}${more ? ` · så ${more} min` : ''}`)}</span></a>`;
+  return `<a class="t52 t52-av" href="#/reise" draggable="false" data-t52-go="w52av">${lab('AVGANG')}<span class="t52-line" style="background:${esc(lc[0])};color:${esc(lc[1])}">${esc(d.line)}</span><span class="t52-dest">${esc(d.to ?? trip.to)}</span><span class="t52-mn"><b>${m === 0 ? 'nå' : m}</b>${m === 0 ? '' : '<span>min</span>'}</span><span class="t52-sub">${esc(`fra ${trip.from}${more ? ` · så ${more} min` : ''}`)}</span></a>`;
 }
 function finans() {
   const f = store.data.finans;

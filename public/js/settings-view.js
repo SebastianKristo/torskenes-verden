@@ -5,6 +5,7 @@
 import { applyTop, noteUrlBack } from './settings.js';
 import { esc, api, cssUrl, logoImg, initials, backdropClick } from './util.js';
 import { store, emit, load } from './store.js';
+import { animateIn, fadeOutCopy } from './ui/sheet.js';
 import { applyBackground } from './background.js';
 import { logout } from './usercache.js';
 import { BG_TYPES, PLANETS, FALLBACK_GRAD, bgState, saveBg, resolveBg, cachedBg, creditOf, typeToLegacy, gphotoAlbum } from './bgsvc.js';
@@ -931,6 +932,7 @@ export function openSettings(which = 'konto', subPage = null) {
   const wasOpen = !modal().hidden;
   if (!wasOpen) NAV41.first = true;
   render(); modal().hidden = false; modal().querySelector('[data-close]').focus();
+  if (!wasOpen) animateIn(modal(), modal().firstElementChild);
   document.body.classList.add('set-open');
   if (!wasOpen) pushUrl();
   loadCfg(); loadMail(); enter(); loadIndex(() => { if (!modal().hidden && q.trim()) render(); });
@@ -939,6 +941,7 @@ export function openSettings(which = 'konto', subPage = null) {
 export function closeSettings() {
   if (modal().hidden) return;
   modal().hidden = true;
+  fadeOutCopy(modal());
   document.body.classList.remove('set-open');
   resetAsk();
   // E-B10: siden under setter fanetittelen tilbake (etter at adressen er tilbake på den).
@@ -982,7 +985,7 @@ function openFromHash() {
   const mm = location.hash.match(/^#\/innstillinger(?:\/([\w-]+))?(?:\/([\w:-]+))?\/?$/);
   if (!mm) {
     // Tilbake (nettleserknapp eller sveip) fra #/innstillinger/…: lukk innstillingene.
-    if (!modal().hidden && !history.state?.hlSet) { modal().hidden = true; document.body.classList.remove('set-open'); document.dispatchEvent(new Event('hl:title')); resetAsk(); }
+    if (!modal().hidden && !history.state?.hlSet) { modal().hidden = true; fadeOutCopy(modal()); document.body.classList.remove('set-open'); document.dispatchEvent(new Event('hl:title')); resetAsk(); }
     return;
   }
   if (history.state?.hlSet && !modal().hidden) return; // vår egen adresse

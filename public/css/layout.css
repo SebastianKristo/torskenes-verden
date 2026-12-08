@@ -158,7 +158,7 @@ body.not-dash .bottomnav{background:rgba(25,25,27,.92);border-color:#262628}
 /* Prompt 21: utvidet avgang med holdeplasser (dash.js depPanel). Begge temaene; Papir-verdiene under. */
 .dx{--dx-ink:var(--text);--dx-mut:var(--text-2);--dx-lab:#f59a8f;--dx-card:#141a26;--dx-line:var(--line);display:grid;grid-template-rows:1fr;margin-top:10px}
 html[data-hl="2c"] .dx{--dx-ink:var(--ds-text-primary);--dx-mut:var(--ds-text-secondary);--dx-lab:#b23a2a;--dx-card:var(--ds-surface-raised);--dx-line:#e3ddcf;border-bottom:1px solid var(--dx-line);padding-bottom:12px}
-.dx.dx-in{animation:dx-open .2s ease-out}
+.dx.dx-in{animation:dx-open var(--ds-motion-page,260ms) var(--ds-ease-emphasized,cubic-bezier(.2,.8,.2,1))}
 @keyframes dx-open{from{grid-template-rows:0fr;opacity:0}to{grid-template-rows:1fr;opacity:1}}
 .dx-in-w{min-height:0;overflow:hidden;display:flex;flex-direction:column;color:var(--dx-ink)}
 .dx-top{display:flex;align-items:flex-start;gap:12px}

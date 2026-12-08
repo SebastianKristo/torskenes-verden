@@ -4,6 +4,7 @@
 import { api, esc, backdropClick } from './util.js';
 import { ICON_LIBS, iconHtml, searchIcons, suggestIcon, keywordFor, preloadIcons } from './icons.js';
 import { clearBtn, bindSearchFields } from './searchfield.js';
+import { slideIn, slideOut } from './ui/sheet.js';
 import { glimt } from './glimt.js';
 import { speak57, stop57, aiTag57 } from './stemmer.js'; // prompt 57: «Les opp» med valgt stemme (POST /api/tts), nettleseren som reserve
 // Prompt 73 (NEWS73): fanen «Lagret», bokmerke på kort og i artikkelvisningen, lagret artikkel offline (news-lagret.js).
@@ -92,11 +93,12 @@ function reader(opts = {}) {
     el.tabIndex = -1;
     document.body.append(el);
     document.body.classList.add('nw-open');
+    slideIn(el);
   }
 
   const close = () => {
     if (SO) return;
-    el.remove();
+    slideOut(el, () => el.remove());
     document.body.classList.remove('nw-open');
     document.removeEventListener('keydown', onKey);
     open = null;

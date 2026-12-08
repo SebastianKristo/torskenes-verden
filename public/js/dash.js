@@ -150,6 +150,19 @@ export function renderTrips() {
 }
 
 function toggleDep(k) {
+  // Lukking: avgangen foldes sammen igjen (samme bevegelse som åpningen, baklengs) før listen tegnes på nytt.
+  const closing = depUi.open === k && document.querySelector('#trips .dx');
+  if (closing && !matchMedia('(prefers-reduced-motion: reduce)').matches && closing.animate) {
+    if (closing.dataset.closing) return;
+    closing.dataset.closing = '1';
+    const a = closing.animate([{ gridTemplateRows: '1fr', opacity: 1 }, { gridTemplateRows: '0fr', opacity: 0, marginTop: '0px', paddingBottom: '0px' }], { duration: 180, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
+    const done = () => { if (closing.dataset.closing === '1') { closing.dataset.closing = '2'; applyDep(k); } };
+    a.onfinish = done; setTimeout(done, 300);
+    return;
+  }
+  applyDep(k);
+}
+function applyDep(k) {
   depUi.fresh = depUi.open !== k;
   depUi.open = depUi.open === k ? null : k;
   depUi.all = false;

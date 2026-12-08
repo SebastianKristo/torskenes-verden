@@ -1,7 +1,7 @@
 // Oppstart og fanebytte på web og i PWA-en. Kalles fra app.js: initWeb52 ved oppstart, after52 etter hver tegning av en side.
 //  - Oppstart (claude-code-web-oppstart-animasjon.md): faneoppsettet og logo-teksten caches i localStorage (hl_tabs52) hver gang
 //    topplinjen er tegnet, så nav-boot.js kan vise riktig faneliste fra første frame. Skjelettet fjernes når appen har lest oppsettet.
-//    Innholdet glir inn (pgIn, 10 px nedenfra, 280 ms) ved første visning og ved hvert fanebytte; headeren står i ro.
+//    Innholdet glir inn (18 px fra høyre, tilbake 12 px fra venstre, 220 ms) ved første visning og ved hvert fanebytte; headeren står i ro.
 //  - Ruter (claude-code-ruter-avganger-umiddelbart.md): siste svar lagres (papir_av_cache) og vises straks ved oppstart, før
 //    nettverkskallet. Gamle avganger filtreres bort når de tegnes (dash.js regner minuttene fra klokka). Feil beholder gamle data.
 import { store, on, emit } from './store.js';
@@ -47,15 +47,30 @@ function pageEnter(route, view) {
   // Prompt 87 (claude-code-web-navigasjon-uten-reload.md): bare innholdet tones og skyves inn – fotovinduet (.pw) hører til skallet og
   // står i ro. Før ble hele visningen animert fra opacity 0, så bildet øverst blinket ved hvert fanebytte. Maks 220 ms, og helt av
   // ved «Reduser bevegelse».
+  // Samme bevegelse som appene (mal: Hjem → Ruter på Android): glir inn fra høyre, tilbake fra venstre. Avstand og kurve er
+  // bevegelses-tokenene (--ds-motion-distance-*, --ds-ease-emphasized i tokens.css).
   if (reduced()) return;
+  const back = backNav;
+  backNav = false;
+  const dx = back ? -tokenNum('--ds-motion-distance-back', 12) : tokenNum('--ds-motion-distance-page', 18);
+  const easing = tokenStr('--ds-ease-emphasized', 'cubic-bezier(.2,.8,.2,1)');
   try {
     for (const el of pageParts87(view)) {
       el.getAnimations?.().forEach((a) => { if (a.id === 'pg71') a.cancel(); });
-      const a = el.animate([{ opacity: 0, transform: 'translate3d(0,10px,0)' }, { opacity: 1, transform: 'none' }], { duration: PAGE_MS87, easing: 'cubic-bezier(.22,.9,.28,1)' });
+      const a = el.animate([{ opacity: 0, transform: `translate3d(${dx}px,0,0)` }, { opacity: 1, transform: 'none' }], { duration: PAGE_MS87, easing });
       a.id = 'pg71';
     }
   } catch { /* eldre nettleser: ingen animasjon */ }
 }
+const tokenStr = (name, d) => { try { return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || d; } catch { return d; } };
+const tokenNum = (name, d) => { const v = parseFloat(tokenStr(name, '')); return Number.isFinite(v) ? v : d; };
+// Tilbake i nettleseren (eller sveip tilbake i PWA-en): Navigation API der den finnes, ellers alltid «fram».
+let backNav = false;
+try {
+  globalThis.navigation?.addEventListener('navigate', (e) => {
+    backNav = e.navigationType === 'traverse' && (e.destination?.index ?? 0) < (globalThis.navigation.currentEntry?.index ?? 0);
+  });
+} catch { /* ikke støttet */ }
 /** Delene av visningen som er innhold: alt unntatt fotovinduet (på Dashboard ligger det ett nivå ned, i .p-dash). */
 function pageParts87(root, out = []) {
   for (const el of root.children) {
@@ -64,6 +79,7 @@ function pageParts87(root, out = []) {
   }
   return out;
 }
+// Maks 220 ms på web (prompt 87): samme som tokenet --ds-motion-back, litt raskere enn appenes 260 ms.
 export const PAGE_MS87 = 220;
 
 /* ---------------- Ruter: buffer ---------------- */

@@ -1011,3 +1011,8 @@ html[data-hl="cur"] .dg40{--c40-card:var(--ds-surface);--c40-ink:var(--ds-text-p
    :where() gir samme spesifisitet som .lg, så egne varianter (.logo-lg, .sg-lg …) beholder fargene sine. */
 :where(html[data-hl="2c"]) .lg:where(:not(.has)){background:var(--ds-surface-sunken);color:var(--ds-text-secondary)}
 html[data-hl="cur"] .dg40 .tile .lg:not(.has){color:var(--ds-text-primary)}
+
+/* Trykkrespons på flisene: krymper litt mens fingeren ligger på, som kortene i appene (KortTrykkStil / Modifier.press). */
+.t52{transition:transform var(--ds-motion-fast,150ms) var(--ds-ease-standard,ease)}
+.t52:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){.t52:active{transform:none;opacity:.85}}
