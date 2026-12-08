@@ -1861,6 +1861,7 @@ class AppViewModel(app: Application, private val lagret: SavedStateHandle) : And
 
     private suspend fun loadPhotoNow() {
         val kind = photoKind
+        oppdaterVaervideo() // «Vær nå»: levende video over bildet (Vaervideo.kt); nullstilles for andre bakgrunner
         if (kind == "cur" || kind == "none") { photo = null; photoGradient = emptyList(); photoCredit = null; photoError = null; bgInfo = null; return }
         // Prompt 46: delt Google Photos-album (GET /api/bg/gphoto → current.mobile), nytt bilde hver hele time (P46b.kt).
         if (kind == "gphoto") {

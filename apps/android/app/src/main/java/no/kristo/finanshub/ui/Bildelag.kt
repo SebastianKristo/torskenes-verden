@@ -67,6 +67,11 @@ internal fun BoxScope.BgLayer(vm: AppViewModel, bmp: Bitmap?) {
                 modifier = Modifier.fillMaxSize().then(if (blur > 0) Modifier.blur(blur.dp) else Modifier),
             )
         }
+        // «Vær nå»: levende video over bildet når den er lastet ned (Vaervideo.kt). Bildet er reserven.
+        val video = no.kristo.finanshub.Vaervideo.fil
+        if (video != null && vm.photoKind == "weather" && vm.bgAnimate && !vm.bgReduceMotion()) {
+            VideoLoop(video, Modifier.matchParentSize().then(if (blur > 0) Modifier.blur(blur.dp) else Modifier))
+        }
         val dim = vm.bgDim
         if (dim > 0) Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = dim / 100f)))
     }
@@ -74,7 +79,8 @@ internal fun BoxScope.BgLayer(vm: AppViewModel, bmp: Bitmap?) {
     val s = if (light) Color.White else Color.Black
     Box(Modifier.matchParentSize().background(Brush.verticalGradient(0f to s.copy(alpha = if (light) .35f else .25f), .35f to Color.Transparent, 1f to s.copy(alpha = if (light) .55f else .45f))))
     if (bmp != null) PaperGrain(Modifier.matchParentSize())
-    val kind = vm.bgInfo?.particles
+    // Videoen viser selv regn og snø.
+    val kind = vm.bgInfo?.particles?.takeIf { no.kristo.finanshub.Vaervideo.fil == null || vm.photoKind != "weather" }
     if (kind != null && vm.bgAnimate && !vm.bgReduceMotion()) BgParticles(kind, Modifier.matchParentSize())
 }
 
@@ -175,7 +181,7 @@ internal fun PaperBgSettings(vm: AppViewModel, pickOwn: () -> Unit) {
         BgSlider("Uskarphet", vm.bgBlur, 20, "px") { vm.updateBgSetting(AppPrefs.BG_BLUR, it) }
         BgSlider("Mørklegging", vm.bgDim, 60, "%") { vm.updateBgSetting(AppPrefs.BG_DIM, it) }
         PToggle("Kun på Wi-Fi", "Nye bilder lastes bare ned på Wi-Fi. Ellers vises det siste lagrede bildet.", vm.bgWifiOnly, top = true) { vm.updateBgSetting(AppPrefs.BG_WIFI, it) }
-        PToggle("Animasjon", "Diskret regn og snø. Slås av ved batterisparing.", vm.bgAnimate, top = true) { vm.updateBgSetting(AppPrefs.BG_ANIMATE, it) }
+        PToggle("Animasjon", "Levende værvideo bak «Vær nå», og regn og snø. Slås av ved batterisparing.", vm.bgAnimate, top = true) { vm.updateBgSetting(AppPrefs.BG_ANIMATE, it) }
         vm.bgInfo?.credit?.line?.let { Text(it, color = p.mut, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(14.dp, 0.dp, 14.dp, 12.dp)) }
     }
 }
