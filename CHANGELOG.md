@@ -2,6 +2,12 @@
 
 Alle merkbare endringer i Homelab OS, FinansHub og mobilappene. Nyeste øverst. Versjonene med APK og IPA ligger under [Releases](https://github.com/SebastianKristo/torskenes-verden/releases).
 
+## [5.8.0] – 08.12.2026 · Levende værbakgrunn
+- **Bakgrunn – Vær nå:** bakgrunnen er nå en rolig video som følger været og tiden på døgnet (alle).
+  - 14 videoer: klart, skyet, regn, snø, tåke og torden, morgen, dag, kveld og natt. Byttes når været eller tiden på døgnet endrer seg.
+  - Serveren laster ned videoene én gang (ca. 13 MB) og sender dem til web og appene. Til de er klare, vises bildet som før.
+  - Videoen spiller uten lyd. Den stopper når appen eller fanen ikke vises, og står av når «Animasjon» er slått av, ved redusert bevegelse eller sparing av data. Med «Kun på Wi-Fi» lastes nye videoer bare ned på Wi-Fi (iOS, Android).
+
 ## [5.7.0] – 08.12.2026 · Flere deler på søkeskjermen, og datoer i Kalender
 - **Verksted – søkeskjerm:** søk etter flere deler på én gang med `+`, f.eks. «esp32 + rød led + motor» (web).
   - Hver del får sin egen linje og sitt eget nummer. Enter lyser opp alle skuffene, hver i sin farge, og tegningen viser samme nummer og farge.
