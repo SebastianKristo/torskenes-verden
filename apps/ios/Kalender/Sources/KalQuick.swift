@@ -184,8 +184,12 @@ enum KalQuick {
             if classes[i] == "d" { applyDate(tokens[i]) }
             if classes[i] == "t" { applyTime(tokens[i]) }
         }
+        // «16.12» uten kolon eller «kl» er en dato (felles fasit d24 i shared/testvektorer/datoer.json, som serveren).
+        // Bare når måneden ikke kan stemme (12.00) eller datoen alt er funnet, blir tallet et klokkeslett.
         for i in 0..<tokens.count where classes[i].isEmpty {
-            if time == nil { applyTime(tokens[i]) } else { applyDate(tokens[i]) }
+            let hadDate: Bool = date != nil
+            if !hadDate { applyDate(tokens[i]) }
+            if hadDate || date == nil { applyTime(tokens[i]) }
         }
         // i dag / i morgen / overmorgen / i kveld
         let words: [(String, Int)] = [("i overmorgen", 2), ("overimorgen", 2), ("overmorgen", 2), ("i morgen", 1), ("imorgen", 1), ("i morra", 1),
@@ -220,6 +224,8 @@ enum KalQuick {
     /// Fjerner «legg til», «time hos» og løse småord.
     static func cleanTitle(_ raw: String) -> String {
         var t: String = raw
+        // «Jeg skal på …», «vi skal til …»: hvem som skal, er ikke en del av tittelen (som SELF_LEAD i quick-time.js).
+        t = KalRx.replace("^\\s*(jeg|vi|dere)\\s+skal(\\s+(på|til|i))?\\s+", t, with: " ")
         t = KalRx.replace("^\\s*(legg\\s+(til|inn)|lag|ny|opprett|sett\\s+opp|book|booke)\\s+", t, with: " ")
         t = KalRx.replace("^\\s*(en\\s+|et\\s+)?(time|avtale|hendelse)\\s+(hos|på|til|med)\\s+", t, with: " ")
         t = KalRx.replace("^\\s*(en\\s+|et\\s+)?(time|avtale|hendelse)\\s+", t, with: " ")

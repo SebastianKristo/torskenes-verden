@@ -74,7 +74,7 @@ fun parseQuick(txt: String, defRem: Int?, T: LocalDate = today(), nm: Int = nowM
             s = s.replaceFirst(m.value, " ")
         }
     }
-    // Tall som «14.30» og «25.10(.27)»: klassifiser først de sikre, så de tvetydige (tid først, så dato).
+    // Tall som «14.30» og «25.10(.27)»: klassifiser først de sikre, så de tvetydige (dato først, så tid).
     val tk = Regex("(?<!\\d)(\\d{1,2})[.:/](\\d{1,2})(?:[./](\\d{2,4}))?(?!\\d)").findAll(s).toList()
     val cls = tk.map { t ->
         val a = t.groupValues[1].toInt(); val b = t.groupValues[2].toInt()
@@ -103,7 +103,14 @@ fun parseQuick(txt: String, defRem: Int?, T: LocalDate = today(), nm: Int = nowM
         s = s.replaceFirst(t.value, " ")
     }
     tk.forEachIndexed { i, t -> if (cls[i] == 'd') applyD(t); if (cls[i] == 't') applyT(t) }
-    tk.forEachIndexed { i, t -> if (cls[i] != ' ') return@forEachIndexed; if (time == null) applyT(t) else applyD(t) }
+    // «16.12» uten kolon eller «kl» er en dato (felles fasit d24 i shared/testvektorer/datoer.json, som serveren).
+    // Bare når måneden ikke kan stemme («12.00») eller datoen alt er funnet, blir tallet et klokkeslett.
+    tk.forEachIndexed { i, t ->
+        if (cls[i] != ' ') return@forEachIndexed
+        val hadDate = date != null
+        if (!hadDate) applyD(t)
+        if (hadDate || date == null) applyT(t)
+    }
 
     // Prompt 35: samme dag-ord som parseDay35 (i morra, imorgo, tomorrow, overimorgen).
     for ((w, n) in listOf("i overmorgen" to 2, "overmorgen" to 2, "overimorgen" to 2, "i morgen" to 1, "imorgen" to 1, "i morra" to 1, "imorra" to 1, "imorgo" to 1, "tomorrow" to 1, "i dag" to 0, "idag" to 0, "i kveld" to 0)) {
@@ -123,7 +130,9 @@ fun parseQuick(txt: String, defRem: Int?, T: LocalDate = today(), nm: Int = nowM
         }
     }
     val cal = guessCal(txt.lowercase())
-    var t = s.replace(Regex("^\\s*(legg\\s+(til|inn)|lag|ny|opprett|sett\\s+opp|book|booke)\\s+"), " ")
+    // «Jeg skal på …», «vi skal til …»: hvem som skal, er ikke en del av tittelen (som SELF_LEAD i quick-time.js).
+    var t = s.replace(Regex("^\\s*(jeg|vi|dere)\\s+skal(\\s+(på|til|i))?\\s+"), " ")
+    t = t.replace(Regex("^\\s*(legg\\s+(til|inn)|lag|ny|opprett|sett\\s+opp|book|booke)\\s+"), " ")
         .replace(Regex("^\\s*(en\\s+|et\\s+)?(time|avtale|hendelse)\\s+(hos|på|til|med)\\s+"), " ")
         .replace(Regex("^\\s*(en\\s+|et\\s+)?(time|avtale|hendelse)\\s+"), " ")
     repeat(3) {

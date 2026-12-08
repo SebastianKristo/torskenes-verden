@@ -174,6 +174,8 @@ export function normTimes44(s) {
   out = out.replace(/(^|\s)(\d{1,2})\s*(?:-|–)\s*(\d{1,2})(?=$|[\s,;!?)])/g, (m, pre, a, b) => (+a <= 23 && +b <= 23 && +a < +b ? `${pre}${a.padStart(2, '0')}:00-${b.padStart(2, '0')}:00` : m));
   return out;
 }
+/** «Jeg skal på …», «vi skal til …»: hvem som skal, er ikke en del av tittelen. */
+const SELF_LEAD = /^(?:jeg|vi|dere)\s+skal(?:\s+(?:på|til|i))?\s+/i;
 const LEAD44 = /^(?:legg til|sett opp|time|avtale|book|bestill|ny|lag)(?![a-zæøå])/i;
 /** Tittel = det som er igjen når dato, tid, «kl», ukedager, «i morgen» og innledningsord er fjernet (uansett hvor tittelen står). */
 export function restTitle44(raw) {
@@ -281,7 +283,7 @@ export function parseQuick(text, todayISO, memory) {
     const pre = raw.slice(0, at).split(/[.!?:;,\n]/).pop().trim();
     if (pre && !/\d/.test(pre) && pre.length <= 30 && !PRE_SKIP.test(pre)) ti = pre + ' hos ' + ti;
   } else if (kind) ti = kind[2];
-  else ti = cleanText.replace(/^(legg til|lag|sett opp|book|bestill|ny)\s+/i, '').replace(/\b(time|avtale)\b/i, '').split(/(?:^|\s+)(?:kl\.?|klokka|den|i dag|i kveld|i morgen|i overmorgen|neste|mandag|tirsdag|onsdag|torsdag|fredag|lørdag|søndag|\d)(?![a-zæøå])/i)[0].trim();
+  else ti = cleanText.replace(SELF_LEAD, '').replace(/^(legg til|lag|sett opp|book|bestill|ny)\s+/i, '').replace(/\b(time|avtale)\b/i, '').split(/(?:^|\s+)(?:kl\.?|klokka|den|i dag|i kveld|i morgen|i overmorgen|neste|mandag|tirsdag|onsdag|torsdag|fredag|lørdag|søndag|\d)(?![a-zæøå])/i)[0].trim();
   ti = ti.replace(/^(legg til\s+)?(time|avtale)\s+/i, '').replace(/[\s,.:;–-]+$/, '').trim();
   // Prompt 44: tittelen står etter dato og tid («time 12.5 16:30 kino dune.» → «Kino dune»).
   if (!hos && !kind && (!ti || /^(time|avtale)$/i.test(ti)) && (LEAD44.test(raw) || /^\d/.test(raw))) { const rest = restTitle44(raw.replace(/(^|\s)\d{1,2}(?=\s|$)/g, (m) => (s && m.trim() === String(+s.slice(0, 2)) ? ' ' : m))); if (rest && !/^\d+$/.test(rest)) ti = rest; }

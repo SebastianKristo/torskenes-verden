@@ -82,6 +82,9 @@
     { "id": "d60", "naa": "2026-12-30T12:00:00+01:00", "tekst": "2. jan", "dato": "2027-01-02", "tid": null, "regel": "dato-uten-aar" },
     { "id": "d61", "naa": "2026-12-30T12:00:00+01:00", "tekst": "mandag", "dato": "2027-01-04", "tid": null, "regel": "ukedag" },
     { "id": "d62", "naa": "2026-12-30T12:00:00+01:00", "tekst": "fredag neste uke", "dato": "2027-01-08", "tid": null, "regel": "ukedag-neste-uke" },
-    { "id": "d63", "naa": "2026-12-30T12:00:00+01:00", "tekst": "om to uker", "dato": "2027-01-13", "tid": null, "regel": "relativ" }
+    { "id": "d63", "naa": "2026-12-30T12:00:00+01:00", "tekst": "om to uker", "dato": "2027-01-13", "tid": null, "regel": "relativ" },
+    { "id": "d64", "naa": "2026-12-08T17:00:00+01:00", "tekst": "Jeg skal på Nationaltheatret julekonsert 16.12", "dato": "2026-12-16", "tid": null, "regel": "dato-uten-aar" },
+    { "id": "d65", "naa": "2026-12-08T10:00:00+01:00", "tekst": "middag 16.12 18.30", "dato": "2026-12-16", "tid": "18:30", "regel": "klokkeslett" },
+    { "id": "d66", "naa": "2026-12-08T10:00:00+01:00", "tekst": "lunsj 12.00", "dato": "2026-12-08", "tid": "12:00", "regel": "klokkeslett" }
   ]
 }
