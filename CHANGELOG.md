@@ -2,6 +2,16 @@
 
 Alle merkbare endringer i Homelab OS, FinansHub og mobilappene. Nyeste øverst. Versjonene med APK og IPA ligger under [Releases](https://github.com/SebastianKristo/torskenes-verden/releases).
 
+## [5.7.0] – 08.12.2026 · Flere deler på søkeskjermen, og datoer i Kalender
+- **Verksted – søkeskjerm:** søk etter flere deler på én gang med `+`, f.eks. «esp32 + rød led + motor» (web).
+  - Hver del får sin egen linje og sitt eget nummer. Enter lyser opp alle skuffene, hver i sin farge, og tegningen viser samme nummer og farge.
+  - Antall skrives som «2x esp32» eller «motor x3». Page Up/Down bytter treff når et ord passer flere deler.
+  - Nye moduser: **Ta ut** og **Legg tilbake** (Tab eller F1–F3). Enter lyser opp, og Enter én gang til trekker fra eller legger til i lageret. Ctrl+Z angrer.
+  - På bred skjerm (24") er bildet av delen og tegningen av hylla mye større.
+- **Verksted – søk:** «led» finner også lysdioder, og omvendt (også motstand/resistor og kondensator/capacitor). «rød led» finner da «Lysdiode rød 5 mm».
+- **Kalender:** «julekonsert 16.12» blir nå 16. desember, ikke klokka 16:12 dagen etter (iOS, Android). «12.00» er fortsatt et klokkeslett.
+  - «Jeg skal på …» og «vi skal til …» blir ikke lenger med i tittelen (alle).
+
 ## [5.6.0] – 07.12.2026 · Søkeskjerm for Verksted og oppsett for Rutenett-hylla
 - **Verksted – oppsett:** nytt forhåndsoppsett for den 3D-printede Rutenett-hylla (web, iOS, Android).
   - Velg «Rutenett» under Forhåndsoppsett, så blir skapet 16 × 9 med de 10 store skuffene (2 × 1) nederst og LED-stripa i slange, som i 3D-modellen.
