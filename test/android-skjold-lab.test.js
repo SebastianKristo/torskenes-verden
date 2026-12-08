@@ -51,7 +51,7 @@ function homography(src, dst) {
 test('filene finnes, og Skjold Lab er koblet inn i Mer, sidene, tilbake, dyplenker, snarveier, felles søk og Glimt', () => {
   assert.ok(existsSync(join(SRC, 'SkjoldModel.kt')));
   assert.ok(existsSync(join(SRC, 'ui/SkjoldPage.kt')));
-  assert.match(code('ui/Paper.kt'), /if \(Skjold76\.open\) PgIn52 \{ SkjoldPage76\(vm\) \}/);
+  assert.match(code('ui/Paper.kt'), /Fullskjermlag\(Skjold76\.open\) \{ SkjoldPage76\(vm\) \}/);
   assert.match(code('ui/Effekter.kt'), /no\.kristo\.finanshub\.Skjold76\.open,\s*\)\.count \{ it \}/);
   // Fase 6: navnet kommer fra modullisten (shared/schemas/moduler.json), der Skjold Lab har id «skjold».
   assert.match(code('ui/Mer.kt'), /"skjold" -> row\("skjold", m\.navn, "Deler, skuffer og skap"\) \{ vm\.openSkjold76\(\) \}/);

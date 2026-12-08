@@ -419,35 +419,38 @@ private fun PaperApp45(
             }
             // Meldinger ligger over fanelinja, ikke midt i innholdet.
             SnackbarHost(snack, Modifier.align(Alignment.BottomCenter).padding(bottom = if (wide) navInset + 24.dp else barBottom + 70.dp))
-            if (vm.busy) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = p.ink) }
+            // Ventesymbolet tones inn og ut i stedet for å blinke.
+            androidx.compose.animation.AnimatedVisibility(vm.busy, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut()) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = p.ink) }
+            }
             // Prompt 38: trykk utenfor Glimt-boblen lukker den. Prompt 70 (claude-code-hjem-scroll-mens-ai.md): ikke lenger et lag som
             // fanger berøringen (AnsScrim38) – Modifier.ansTapOutside70 på roten under, så Hjem kan scrolles mens Glimt svarer.
-            if (vm.newsOpen) PgIn52 { NewsReader(vm) } // prompt 52: pgIn – alle fullskjermsider glir inn (ui/Ui52B.kt)
+            Fullskjermlag(vm.newsOpen) { NewsReader(vm) } // alle fullskjermsider glir inn og ut (Fullskjermlag, ui/Effekter.kt)
             // Prompt 37: Vær åpnet fra briefen legger seg over briefen (lenger ned); ✕ går tilbake til briefen.
-            if (vm.weatherOpen && !vm.p34.briefOpen) PgIn52 { WeatherApp(vm) }
-            if (vm.ruterOpen) PgIn52 { RuterScreen24(vm) }
-            if (vm.familyOpen) PgIn52 { FamilyScreen(vm) }
-            if (vm.tasksOpen) PgIn52 { TasksScreen37(vm) } // Prompt 37: Gjøremål (ui/Tasks37.kt)
-            if (vm.bd24.open) PgIn52 { BirthdaysScreen24(vm) }
-            if (vm.kal26.open) PgIn52 { KalenderScreen27(vm) }
-            if (vm.chat27.open) PgIn52 { ChatScreen27(vm) }
-            if (vm.p43.mediaOpen) PgIn52 { MediaScreen43(vm) } // Prompt 43: Media (ui/Media43.kt)
-            if (vm.p46.kart.open) PgIn52 { KartPage46(vm) } // Prompt 46: Kart (ui/Kart46Ui.kt)
-            if (Skjold76.open) PgIn52 { SkjoldPage76(vm) } // Prompt 76: Skjold Lab (ui/Skjold76Ui.kt)
+            Fullskjermlag(vm.weatherOpen && !vm.p34.briefOpen) { WeatherApp(vm) }
+            Fullskjermlag(vm.ruterOpen) { RuterScreen24(vm) }
+            Fullskjermlag(vm.familyOpen) { FamilyScreen(vm) }
+            Fullskjermlag(vm.tasksOpen) { TasksScreen37(vm) } // Prompt 37: Gjøremål (ui/Tasks37.kt)
+            Fullskjermlag(vm.bd24.open) { BirthdaysScreen24(vm) }
+            Fullskjermlag(vm.kal26.open) { KalenderScreen27(vm) }
+            Fullskjermlag(vm.chat27.open) { ChatScreen27(vm) }
+            Fullskjermlag(vm.p43.mediaOpen) { MediaScreen43(vm) } // Prompt 43: Media (ui/Media43.kt)
+            Fullskjermlag(vm.p46.kart.open) { KartPage46(vm) } // Prompt 46: Kart (ui/Kart46Ui.kt)
+            Fullskjermlag(Skjold76.open) { SkjoldPage76(vm) } // Prompt 76: Skjold Lab (ui/Skjold76Ui.kt)
             if (vm.p46.gpSheet) GphotoSheet46(vm) // Prompt 46: Google Photos-album som bakgrunn (ui/Ui46b.kt)
-            if (vm.p43.galleryOpen) WidgetGallery43(vm) // Prompt 43: Widgets-galleri (ui/WidgetGalleri.kt)
-            if (vm.compareOpen) CompareScreen(vm)
+            Fullskjermlag(vm.p43.galleryOpen) { WidgetGallery43(vm) } // Prompt 43: Widgets-galleri (ui/WidgetGalleri.kt)
+            Fullskjermlag(vm.compareOpen) { CompareScreen(vm) }
             Pages51(vm) // prompt 51 (ANDFEAT51): Planlegging, familiekalender, Media-sidene, felles søk og tema (ui/Funksjonssider.kt)
             // Prompt 23 (MOD): Finn-annonsen i fullskjerm (egen BackHandler, så tilbake lukker den uten forhåndsvisning).
-            if (vm.m23.finnAdFor != null) FinnAdScreen23(vm)
+            Fullskjermlag(vm.m23.finnAdFor != null) { FinnAdScreen23(vm) }
             // Prompt 31: System-siden «Nordlys OS» i fullskjerm (uten bakgrunnsbilde, fanelinje og skann).
-            if (vm.p31.nordOpen) PgIn52 { NordlysPage31(vm) }
+            Fullskjermlag(vm.p31.nordOpen) { NordlysPage31(vm) }
             // Prompt 34: Glimt-brief og AI-kontroll i fullskjerm (over Chat, så «Full AI-kontroll ›» i Chat legger seg over).
-            if (vm.p34.briefOpen) PgIn52 { BriefPage35(vm) }
-            if (vm.p34.briefOpen && vm.weatherOpen) PgIn52 { WeatherApp(vm) }
+            Fullskjermlag(vm.p34.briefOpen) { BriefPage35(vm) }
+            Fullskjermlag(vm.p34.briefOpen && vm.weatherOpen) { WeatherApp(vm) }
             // Prompt 50: fra Innstillinger på brett sentrert med maks 820 dp (ui/Settings50.kt).
-            if (vm.p35.glimtOpen) PgIn52 { Centered50(wide && setHere) { GlimtPage35(vm) } }
-            if (vm.p34.aiOpen) PgIn52 { Centered50(wide && setHere) { AiControl34(vm) } }
+            Fullskjermlag(vm.p35.glimtOpen) { Centered50(wide && setHere) { GlimtPage35(vm) } }
+            Fullskjermlag(vm.p34.aiOpen) { Centered50(wide && setHere) { AiControl34(vm) } }
             // Prompt 29: «Legg til time»-arket, pillen og banneret over alt (Kalender og Hjem). Prompt 31: Glimt-toasten ligger her.
             Quick29Overlay(vm)
             // Prompt 45: banneret ved retur er fjernet – Glimt-svar mens appen var lukket kommer bare som systemvarsel.

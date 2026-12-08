@@ -1,7 +1,11 @@
 package no.kristo.finanshub.ui
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
@@ -30,8 +34,10 @@ import no.kristo.finanshub.prefetchRuter52
 import no.kristo.finanshub.seedHome52
 import no.kristo.finanshub.seedRuter52
 import no.kristo.finanshub.vaerKey52
+import no.kristo.finanshub.ui.designsystem.DsMotion
 
-private val EASE52 = CubicBezierEasing(.2f, .8f, .2f, 1f)
+// Sidebytte-bevegelsen er tokens (shared/design/tokens.json → DsMotion): samme verdier som iOS og web.
+private val EASE52 = DsMotion.EmphasizedEasing
 
 /**
  * Periodisk henting fra en composable (B2): [blokk] kjører bare mens skjermen er startet. Ved ON_STOP avbrytes den,
@@ -85,14 +91,20 @@ private fun vaerCheck52(vm: AppViewModel) {
 
 /* ======================= Sideanimasjon ======================= */
 
-/** Fullskjermsider (Vær, Brief, Kalender, Kart, Familie, Chat, AI-kontroll …): inn fra høyre 18 dp + fade, 260 ms. */
+/**
+ * Fullskjermlag med både inn og ut: inn fra høyre (18 dp, 260 ms), ut mot høyre med fade (220 ms) i stedet for å
+ * forsvinne brått. Siden under glir samtidig inn fra venstre ([PgBase52]), så lukking føles som systemets tilbake.
+ * «Fjern animasjoner»: bare en kort fade.
+ */
 @Composable
-internal fun PgIn52(content: @Composable () -> Unit) {
+internal fun Fullskjermlag(visible: Boolean, content: @Composable () -> Unit) {
     val reduce = reduceMotion45()
-    val a = remember { Animatable(if (reduce) 1f else 0f) }
-    LaunchedEffect(Unit) { if (!reduce) a.animateTo(1f, tween(260, easing = EASE52)) else a.snapTo(1f) }
-    val dx = with(LocalDensity.current) { 18.dp.toPx() }
-    Box(Modifier.graphicsLayer { alpha = a.value; translationX = (1f - a.value) * dx }) { content() }
+    val dx = with(LocalDensity.current) { DsMotion.DISTANCE_PAGE.dp.roundToPx() }
+    AnimatedVisibility(
+        visible = visible,
+        enter = if (reduce) fadeIn(tween(DsMotion.FAST)) else fadeIn(tween(DsMotion.PAGE, easing = EASE52)) + slideInHorizontally(tween(DsMotion.PAGE, easing = EASE52)) { dx },
+        exit = if (reduce) fadeOut(tween(DsMotion.FAST)) else fadeOut(tween(DsMotion.BACK, easing = DsMotion.ExitEasing)) + slideOutHorizontally(tween(DsMotion.BACK, easing = DsMotion.ExitEasing)) { dx * 2 },
+    ) { content() }
 }
 
 /** Antall fullskjermsider som ligger over innholdet (tilbake = tallet går ned). */
@@ -108,15 +120,15 @@ internal fun PgBase52(vm: AppViewModel, content: @Composable () -> Unit) {
     val dens = LocalDensity.current
     val a = remember { Animatable(if (reduce) 1f else 0f) }
     var fromLeft by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { if (!reduce) a.animateTo(1f, tween(260, easing = EASE52)) else a.snapTo(1f) }
+    LaunchedEffect(Unit) { if (!reduce) a.animateTo(1f, tween(DsMotion.PAGE, easing = EASE52)) else a.snapTo(1f) }
     val n = overlays52(vm)
     var prev by remember { mutableIntStateOf(n) }
     LaunchedEffect(n) {
         val back = n < prev
         prev = n
-        if (back && !reduce) { fromLeft = true; a.snapTo(0f); a.animateTo(1f, tween(220, easing = EASE52)); fromLeft = false }
+        if (back && !reduce) { fromLeft = true; a.snapTo(0f); a.animateTo(1f, tween(DsMotion.BACK, easing = EASE52)); fromLeft = false }
     }
-    val r = with(dens) { 18.dp.toPx() }
-    val l = with(dens) { 12.dp.toPx() }
+    val r = with(dens) { DsMotion.DISTANCE_PAGE.dp.toPx() }
+    val l = with(dens) { DsMotion.DISTANCE_BACK.dp.toPx() }
     Box(Modifier.graphicsLayer { alpha = a.value; translationX = (1f - a.value) * (if (fromLeft) -l else r) }) { content() }
 }

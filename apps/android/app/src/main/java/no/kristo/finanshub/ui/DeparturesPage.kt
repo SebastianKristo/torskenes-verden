@@ -97,7 +97,10 @@ internal fun RuterScreen24(vm: AppViewModel) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding())) {
             item {
                 Box(Modifier.fillMaxWidth().background(Brush.verticalGradient(*HERO_FALLBACK))) {
-                    vm.ruterPhoto?.let { Image(it.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize()) }
+                    // Fotoet tones inn over gradienten (som Hjem-bildet) i stedet for å sprette inn.
+                    androidx.compose.animation.Crossfade(vm.ruterPhoto, Modifier.matchParentSize(), tween(no.kristo.finanshub.ui.designsystem.DsMotion.SLOW), label = "ruterFoto") { b ->
+                        if (b != null) Image(b.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                    }
                     Box(Modifier.matchParentSize().background(Brush.verticalGradient(0f to Color.Black.copy(alpha = .30f), .45f to Color.Black.copy(alpha = .08f), 1f to Color.Black.copy(alpha = .50f))))
                     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = maxOf(52.dp, top + 8.dp), bottom = 40.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -115,7 +118,10 @@ internal fun RuterScreen24(vm: AppViewModel) {
             }
             item {
                 Column(Modifier.fillMaxWidth().offset(y = (-34).dp).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    if (!vm.stopEdit) StopPills24(vm, sel?.id) else MyStops24(vm)
+                    // Bytte mellom stoppene og «Mine stopp» tones (som iOS, 0,2 s) i stedet for å hoppe.
+                    androidx.compose.animation.Crossfade(vm.stopEdit, Modifier.animateContentSize(tween(no.kristo.finanshub.ui.designsystem.DsMotion.NORMAL)), tween(no.kristo.finanshub.ui.designsystem.DsMotion.FAST + 50), label = "mineStopp") { edit ->
+                        if (!edit) StopPills24(vm, sel?.id) else MyStops24(vm)
+                    }
                     MinReise41(vm, home = false) // Prompt 41: MIN REISE · SEBASTIAN over transportfilteret (bare med forhåndsruter)
                     when {
                         vm.stopsError != null -> Text(vm.stopsError ?: "", color = p.accent, fontSize = HomelabType.subheadline.fontSize, modifier = Modifier.padding(horizontal = 4.dp))
