@@ -316,6 +316,9 @@ struct ShellPageView<Page: View>: View {
                 p.bg.ignoresSafeArea()
             }
         }
+        // Fanebytter og nye rotsider (Hjem → Ruter) glir inn som på Android; sider på stakken får systemets push (PageAnimation.swift).
+        // Nøkkelen endres ikke når en side over lukkes (pop), så tilbake får bare systemets bevegelse, ikke to.
+        .pg52Enter(key)
         // Luft under innholdet for Papir-pillen; innholdet scroller fortsatt under den (som før, prompt 34).
         .safeAreaInset(edge: .bottom, spacing: 0) {
             Color.clear.frame(height: klassiskHoyde).allowsHitTesting(false)

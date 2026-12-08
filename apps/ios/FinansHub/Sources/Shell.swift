@@ -49,6 +49,7 @@ struct ScanActions {
 struct RootView: View {
     @Environment(Store.self) private var store
     @Environment(\.scenePhase) private var phase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showCamera = false
     @State private var showPhotos = false
     @State private var showFiles = false
@@ -100,11 +101,18 @@ struct RootView: View {
                 PaperShell(scan: scan, photos: $photoItems, files: $showFiles)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            if store.busy { ProgressView().controlSize(.large).padding(30).glass(20) }
-            if let msg = toast {
-                VStack { Spacer(); Text(msg).font(.subheadline.weight(.semibold)).padding(.horizontal, 18).padding(.vertical, 12).glass(16).padding(.bottom, 96) }
-                    .transition(.opacity).onTapGesture { store.message = nil }
+            // Ventesymbolet og toasten kommer og går mykt. Animasjonen gjelder bare disse lagene, ikke sidene under.
+            ZStack {
+                if store.busy { ProgressView().controlSize(.large).padding(30).glass(20).transition(.opacity.combined(with: .scale(scale: 0.94))) }
             }
+            .animation(reduceMotion ? nil : DS.Motion.animation(DS.Motion.fast), value: store.busy)
+            ZStack {
+                if let msg = toast {
+                    VStack { Spacer(); Text(msg).font(.subheadline.weight(.semibold)).padding(.horizontal, 18).padding(.vertical, 12).glass(16).padding(.bottom, 96) }
+                        .transition(.opacity.combined(with: .move(edge: .bottom))).onTapGesture { store.message = nil }
+                }
+            }
+            .animation(reduceMotion ? nil : DS.Motion.animation(DS.Motion.normal, easing: .emphasized), value: toast)
             // «Skjul beløp i appveksleren»: dekker innholdet når appen ikke er aktiv.
             if store.hideSwitcher && phase != .active && store.loggedIn {
                 ZStack { Rectangle().fill(.ultraThinMaterial); Image(systemName: "lock.fill").font(.largeTitle).foregroundStyle(Color.skinFg.opacity(0.8)) }.ignoresSafeArea()

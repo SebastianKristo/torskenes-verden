@@ -191,7 +191,7 @@ struct Home50AvTile: View {
     var body: some View {
         let deps: [Home50Dep] = Home50AvData.rows(store)
         Button { open() } label: { content(deps) }
-            .buttonStyle(.plain)
+            .buttonStyle(KortTrykkStil())
             .frame(maxWidth: .infinity)
             .accessibilityLabel(accLabel(deps))
             .accessibilityHint("Åpner avgangene")
@@ -296,7 +296,7 @@ struct Home50FinTile: View {
             }
             .modifier(Home50TileFrame(fill: p.card, ink: p.ink, border: nil))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(KortTrykkStil())
         .accessibilityHint("Åpner Finans")
     }
 }
@@ -313,7 +313,7 @@ struct Home50MatTile: View {
             }
             .modifier(Home50TileFrame(fill: look.mat, ink: look.matInk, border: look.border))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(KortTrykkStil())
         .accessibilityHint("Åpner Mat")
     }
 }
@@ -333,7 +333,7 @@ struct Home50FamTile: View {
             }
             .modifier(Home50TileFrame(fill: look.fam, ink: look.famInk, border: look.border))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(KortTrykkStil())
         .accessibilityHint("Åpner Familie")
     }
 }
@@ -408,7 +408,7 @@ struct Home50TilesToggle: View {
             .glass50Card(p)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(KortTrykkStil())
         .accessibilityLabel("Oversikt som fliser")
         .accessibilityValue(on ? "På" : "Av")
     }

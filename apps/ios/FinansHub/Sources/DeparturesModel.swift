@@ -453,6 +453,7 @@ struct RuterSearchSheet: View {
 /// Prompt 21: ingen tegnede linjer eller ikoner.
 struct RuterHeroArt: View {
     @Environment(Store.self) private var store
+    @Environment(\.accessibilityReduceMotion) private var reduce
 
     var body: some View {
         ZStack {
@@ -462,8 +463,11 @@ struct RuterHeroArt: View {
                     Image(uiImage: img).resizable().scaledToFill()
                 }
                 .clipped()
+                .transition(.opacity)
             }
         }
+        // Fotoet tones inn over gradienten, som Hjem-bildet, i stedet for å sprette inn.
+        .animation(reduce ? nil : .easeOut(duration: DS.Motion.slow), value: store.ruterImage != nil)
         .task { await store.loadRuterBackground() }
     }
 }

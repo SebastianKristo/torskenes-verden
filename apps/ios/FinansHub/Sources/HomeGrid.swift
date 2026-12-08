@@ -216,7 +216,7 @@ struct Home52CalTile: View {
             }
             .modifier(Home50TileFrame(fill: p.card, ink: p.ink, border: nil, minHeight: 150))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(KortTrykkStil())
         .accessibilityHint("Åpner kalenderen")
     }
 }
@@ -246,7 +246,7 @@ struct Home52BdTile: View {
             }
             .modifier(Home50TileFrame(fill: look.mat, ink: look.matInk, border: look.border, minHeight: 150))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(KortTrykkStil())
         .task(id: store.account?.id ?? "") { await m.load(store) }
         .accessibilityHint("Åpner Bursdager")
     }
@@ -276,7 +276,7 @@ struct Home52BoligTile: View {
             }
             .modifier(Home50TileFrame(fill: p.card, ink: p.ink, border: nil, minHeight: 150))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(KortTrykkStil())
         .task { if store.folders == nil { await store.loadBoligerList() } }
         .accessibilityHint("Åpner Boliger")
     }
@@ -313,7 +313,7 @@ struct Home52TrialTile: View {
             }
             .modifier(Home50TileFrame(fill: look.av, ink: look.avInk, border: look.border, minHeight: 150))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(KortTrykkStil())
         .task(id: store.account?.id ?? "") { if !m.loaded { await m.load(store.api) } }
         .accessibilityHint("Åpner prøveperiodene")
     }
@@ -359,7 +359,7 @@ struct Home52NewsTile: View {
             }
             .modifier(Home50TileFrame(fill: p.card, ink: p.ink, border: nil, pad: EdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 16)))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(KortTrykkStil())
         .accessibilityLabel("Siste nytt" + (top.map { ": " + $0.title } ?? ""))
         .accessibilityHint("Åpner nyhetsleseren")
     }

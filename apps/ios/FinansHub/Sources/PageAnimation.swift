@@ -5,6 +5,9 @@ import SwiftUI
 // tilbake gir 12 pt fra venstre (220 ms). Myk utkurve, ingen animasjon med «Reduser bevegelse».
 // Retningen: Haptic34.back() (alle tilbake-knapper og kantsveipet, NavRoute.swift) merker «tilbake» rett før navigeringen.
 // Ingen .id()/transition: visningene beholder tilstanden (scroll, felt); bare forskyvning og gjennomsiktighet animeres.
+// Verdiene er bevegelses-tokenene (DS.Motion.page/back, distancePage/Back, easing .emphasized i shared/design/tokens.json),
+// de samme som Android (PgIn52/PgBase52) og web (pageEnter). Brukes av ShellPageView (AppShell.swift): fanebytter og
+// rotsider (Hjem → Ruter, Mer → …) glir inn; sider som legges på stakken får systemets push i stedet.
 
 enum Pg52 {
     nonisolated(unsafe) private static var backAt: Date = .distantPast
@@ -46,12 +49,12 @@ struct Pg52Enter: ViewModifier {
                 var t: Transaction = Transaction()
                 t.disablesAnimations = true
                 withTransaction(t) {
-                    dx = back ? -12 : 18
+                    dx = back ? -DS.Motion.distanceBack : DS.Motion.distancePage
                     op = 0
                 }
-                let dur: Double = back ? 0.22 : 0.26
+                let dur: Double = back ? DS.Motion.back : DS.Motion.page
                 DispatchQueue.main.async {
-                    withAnimation(.timingCurve(0.2, 0.8, 0.2, 1, duration: dur)) {
+                    withAnimation(DS.Motion.animation(dur, easing: .emphasized)) {
                         dx = 0
                         op = 1
                     }

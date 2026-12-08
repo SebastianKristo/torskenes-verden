@@ -162,7 +162,7 @@ struct Tasks45GlimtButton: View {
                 .shadow(color: Color.black.opacity(0.4), radius: 14, y: 10)
                 .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
-        .buttonStyle(Press45Style())
+        .buttonStyle(KortTrykkStil(scale: 0.96))
         .accessibilityLabel("Glimt · skriv eller spør")
     }
 }
