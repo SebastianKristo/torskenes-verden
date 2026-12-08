@@ -245,12 +245,17 @@ enum DS {
         static let fast: Double = 0.15
         static let normal: Double = 0.25
         static let slow: Double = 0.4
+        static let page: Double = 0.26
+        static let back: Double = 0.22
         static let reduced: Double = 0
+        static let distancePage: Double = 18
+        static let distanceBack: Double = 12
 
         enum Easing: Sendable {
             case standard
             case enter
             case exit
+            case emphasized
         }
 
         static func animation(_ duration: Double, easing: Easing = .standard, reduce: Bool = false) -> Animation? {
@@ -259,6 +264,7 @@ enum DS {
             case .standard: return Animation.timingCurve(0.2, 0, 0, 1, duration: duration)
             case .enter: return Animation.timingCurve(0, 0, 0.2, 1, duration: duration)
             case .exit: return Animation.timingCurve(0.4, 0, 1, 1, duration: duration)
+            case .emphasized: return Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: duration)
             }
         }
     }

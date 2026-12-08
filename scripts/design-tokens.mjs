@@ -252,6 +252,7 @@ export function generateCss(tokens) {
   for (const [k, v] of Object.entries(plain(tokens.z))) L.push(`  --ds-z-${kebab(k)}: ${v};`);
   for (const [k, v] of Object.entries(plain(tokens.motion.duration))) L.push(`  --ds-motion-${kebab(k)}: ${v}ms;`);
   for (const [k, v] of Object.entries(plain(tokens.motion.easing))) L.push(`  --ds-ease-${kebab(k)}: cubic-bezier(${v.map(num).join(', ')});`);
+  for (const [k, v] of Object.entries(plain(tokens.motion.distance ?? {}))) L.push(`  --ds-motion-distance-${kebab(k)}: ${v}px;`);
   L.push('}');
   L.push('');
   const block = (sel, lines, indent = '') => {
@@ -454,6 +455,7 @@ export function generateSwift(tokens) {
   L.push('    enum Motion {');
   for (const [k, v] of Object.entries(plain(tokens.motion.duration))) L.push(`        static let ${k}: Double = ${swiftNum(v / 1000)}`);
   L.push(`        static let reduced: Double = ${swiftNum(tokens.motion.reduced / 1000)}`);
+  for (const [k, v] of Object.entries(plain(tokens.motion.distance ?? {}))) L.push(`        static let distance${cap(k)}: Double = ${swiftNum(v)}`);
   L.push('');
   L.push('        enum Easing: Sendable {');
   for (const k of Object.keys(plain(tokens.motion.easing))) L.push(`            case ${k}`);
@@ -603,6 +605,7 @@ function ktColorsBlocks(tokens, L) {
   L.push('object DsMotion {');
   for (const [k, v] of Object.entries(plain(tokens.motion.duration))) L.push(`    const val ${k.toUpperCase()}: Int = ${v}`);
   L.push(`    const val REDUCED: Int = ${tokens.motion.reduced}`);
+  for (const [k, v] of Object.entries(plain(tokens.motion.distance ?? {}))) L.push(`    const val DISTANCE_${k.toUpperCase()}: Int = ${v}`);
   for (const [k, v] of Object.entries(plain(tokens.motion.easing))) L.push(`    val ${cap(k)}Easing: Easing = CubicBezierEasing(${v.map(ktFloat).join(', ')})`);
   L.push('');
   L.push('    fun duration(ms: Int, reduced: Boolean): Int = if (reduced) REDUCED else ms');

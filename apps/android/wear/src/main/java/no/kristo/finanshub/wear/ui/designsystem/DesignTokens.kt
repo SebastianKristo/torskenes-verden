@@ -238,10 +238,15 @@ object DsMotion {
     const val FAST: Int = 150
     const val NORMAL: Int = 250
     const val SLOW: Int = 400
+    const val PAGE: Int = 260
+    const val BACK: Int = 220
     const val REDUCED: Int = 0
+    const val DISTANCE_PAGE: Int = 18
+    const val DISTANCE_BACK: Int = 12
     val StandardEasing: Easing = CubicBezierEasing(0.2f, 0.0f, 0.0f, 1.0f)
     val EnterEasing: Easing = CubicBezierEasing(0.0f, 0.0f, 0.2f, 1.0f)
     val ExitEasing: Easing = CubicBezierEasing(0.4f, 0.0f, 1.0f, 1.0f)
+    val EmphasizedEasing: Easing = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1.0f)
 
     fun duration(ms: Int, reduced: Boolean): Int = if (reduced) REDUCED else ms
 }

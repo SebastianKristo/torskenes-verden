@@ -67,9 +67,14 @@
   --ds-motion-fast: 150ms;
   --ds-motion-normal: 250ms;
   --ds-motion-slow: 400ms;
+  --ds-motion-page: 260ms;
+  --ds-motion-back: 220ms;
   --ds-ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ds-ease-enter: cubic-bezier(0, 0, 0.2, 1);
   --ds-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ds-ease-emphasized: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ds-motion-distance-page: 18px;
+  --ds-motion-distance-back: 12px;
 }
 
 /* Papir lys (standard) */
@@ -266,5 +271,7 @@
     --ds-motion-fast: 0ms;
     --ds-motion-normal: 0ms;
     --ds-motion-slow: 0ms;
+    --ds-motion-page: 0ms;
+    --ds-motion-back: 0ms;
   }
 }
