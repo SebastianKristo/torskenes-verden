@@ -2,7 +2,13 @@
 
 Alle merkbare endringer i Homelab OS, FinansHub og mobilappene. Nyeste øverst. Versjonene med APK og IPA ligger under [Releases](https://github.com/SebastianKristo/torskenes-verden/releases).
 
-## [5.8.0] – 08.12.2026 · Levende værbakgrunn
+## [5.8.0] – 08.12.2026 · Levende værbakgrunn og mykere overganger
+- **Overganger:** sidene beveger seg likt overalt, med overgangen fra Oversikt til Ruter som mal (alle).
+  - Nye sider glir inn fra høyre, og tilbake glir inn fra venstre. Fanebytter på iPhone gjør dette igjen (ble borte i en tidligere versjon).
+  - Fullskjermsider som Vær, Ruter, Kalender og Chat glir ut igjen når de lukkes, i stedet for å forsvinne (Android). Innstillinger og nyhetsleseren gjør det samme (web).
+  - Avgangsflisen på Oversikt åpner Reise i appen i stedet for ruter.no (web).
+  - Toppbildet på Ruter, meldinger og ventesymbolet tones inn. Flisene på Oversikt krymper litt når du trykker (iOS, web). En åpen avgang foldes sammen igjen (web).
+  - «Reduser bevegelse» slår fortsatt av bevegelsen.
 - **Bakgrunn – Vær nå:** bakgrunnen er nå en rolig video som følger været og tiden på døgnet (alle).
   - 14 videoer: klart, skyet, regn, snø, tåke og torden, morgen, dag, kveld og natt. Byttes når været eller tiden på døgnet endrer seg.
   - Serveren laster ned videoene én gang (ca. 13 MB) og sender dem til web og appene. Til de er klare, vises bildet som før.
