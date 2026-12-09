@@ -12,7 +12,7 @@
 import { esc } from './util.js';
 import { stiFra } from './settings-search.js'; // O10: stien fra modullisten (Server → System → Mer)
 import { store } from './store.js';
-import { U, UPD_CMD, onUpdate, loadUpdate, checkUpdate, openSheet, startUpdate, toggleLog, copyCmd, running, state, verTxt, ms, shortSha, stuck46, control46 } from './sysupdate.js';
+import { U, setupInfo, onUpdate, loadUpdate, checkUpdate, openSheet, startUpdate, toggleLog, copyCmd, running, state, verTxt, ms, shortSha, stuck46, control46 } from './sysupdate.js';
 import { progress, ackDone, doneRecent } from './upd-banner.js';
 import { carpOnBar, sherlockFly, setSherlockText } from './glimt-drakter.js'; // prompt 36: Sherlock- og snekker-Glimt
 import { versionsHtml44 } from './settings-utseende-logger.js'; // prompt 44: TIDLIGERE VERSJONER (tilbakerulling)
@@ -166,9 +166,10 @@ function buildLine(d) {
   return t ? `<p class="ac-note sys66-build"><span data-no-i18n>${esc(t)}</span><button type="button" class="ac-lnk" data-upd="copybuild">${copiedBuild ? 'Kopiert ✓' : 'Kopier'}</button></p>` : '';
 }
 
-const setupHtml = (lead) => `<section class="ny-sec ny-setup"><b>${esc(lead)}</b>
-    <span>Kjør update.sh én gang fra Proxmox for å slå dette på. Da startes også den lille updater-containeren som gjør selve oppdateringen.</span>
-    <div class="upd-cmd"><code data-no-i18n>${esc(UPD_CMD)}</code><button type="button" class="sg-btn" data-upd="copy">${U.copied ? 'Kopiert ✓' : 'Kopier'}</button></div></section>`;
+// Teksten og kommandoen kommer fra serveren (setup), så de passer oppsettet: Proxmox, Unraid eller Docker.
+const setupHtml = (lead) => { const s = setupInfo(); return `<section class="ny-sec ny-setup"><b>${esc(lead)}</b>
+    <span>${esc(s.text)}</span>${s.commandLabel ? `<span>${esc(s.commandLabel)}:</span>` : ''}
+    <div class="upd-cmd"><code data-no-i18n>${esc(s.command)}</code><button type="button" class="sg-btn" data-upd="copy">${U.copied ? 'Kopiert ✓' : 'Kopier'}</button></div></section>`; };
 
 function logHtml(ph) {
   if (ph !== 'run' && ph !== 'fail') return '';

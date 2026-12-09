@@ -4,7 +4,7 @@
 // PWA-en bruker økt i nettleseren, så den kan starte oppdateringen. Mangler API-et eller updateren, vises forklaring.
 import { esc } from './core.js';
 import { m, draw, flash } from './mobile.js';
-import { U, STEPS, UPD_CMD, onUpdate, loadUpdate, checkUpdate, openSheet, startUpdate, toggleLog, copyCmd, running, state, stepIndex, verTxt, waitMin, ms } from '/assets/js/sysupdate.js';
+import { U, STEPS, setupInfo, onUpdate, loadUpdate, checkUpdate, openSheet, startUpdate, toggleLog, copyCmd, running, state, stepIndex, verTxt, waitMin, ms } from '/assets/js/sysupdate.js';
 
 export const updAdmin = () => m.me?.role === 'admin';
 let subscribed = false, lastSum = '';
@@ -46,8 +46,9 @@ export function updSummary() {
 const day = (t) => { const v = ms(t); return v ? new Date(v).toLocaleDateString('nb-NO', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; };
 const line = (label, v, color = '', sub = '') => `<div class="opt-row"><span class="m-grow">${esc(label)}${sub ? `<br><span style="font-size:13px;opacity:.65">${esc(sub)}</span>` : ''}</span><span class="sval" style="${color ? `color:${color};opacity:1` : ''}">${esc(v)}</span></div>`;
 const act = (label, a, dis = false, color = 'var(--m-acc)') => `<button class="opt-row" data-sact="${a}" ${dis ? 'disabled' : ''}><span class="m-grow" style="color:${color};font-weight:600${dis ? ';opacity:.45' : ''}">${esc(label)}</span></button>`;
-const setup = (lead) => `<div class="opt-row col upd-m"><b>${esc(lead)}</b><span class="upd-mt">Kjør update.sh én gang fra Proxmox for å slå dette på. Da startes også den lille updater-containeren som gjør selve oppdateringen.</span>
-  <code class="upd-mcode">${esc(UPD_CMD)}</code><button class="pp-btn upd-mcopy" data-sact="updcopy">${U.copied ? 'Kopiert ✓' : 'Kopier kommandoen'}</button></div>`;
+// Teksten og kommandoen kommer fra serveren (setup), så de passer oppsettet: Proxmox, Unraid eller Docker.
+const setup = (lead) => { const s = setupInfo(); return `<div class="opt-row col upd-m"><b>${esc(lead)}</b><span class="upd-mt">${esc(s.text)}</span>
+  <code class="upd-mcode">${esc(s.command)}</code><button class="pp-btn upd-mcopy" data-sact="updcopy">${U.copied ? 'Kopiert ✓' : 'Kopier kommandoen'}</button></div>`; };
 
 function progress(G) {
   const s = U.d?.status ?? {}, i = stepIndex(), failed = state() === 'failed' && !U.waiting;

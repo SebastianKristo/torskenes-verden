@@ -35,6 +35,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certifi
 
 FROM node:22-bookworm-slim
 ENV NODE_ENV=production TZ=Europe/Oslo DATA_DIR=/data PORT=3000 OCR_FALLBACK=on
+# Det ferdige imaget fra GitHub får SKJOLDLAB_IMAGE=ghcr (.github/workflows/docker.yml). Da vet serveren at det ikke finnes
+# kildekode å bygge fra, og viser riktig vei til «Oppdater nå» (server/system/update.js, installMode). Tom når imaget bygges lokalt.
+ARG SKJOLDLAB_IMAGE=
+ENV SKJOLDLAB_IMAGE=${SKJOLDLAB_IMAGE}
 # smbclient: backup av FinansHub til SMB-share (Innstillinger → Backup og data).
 # tesseract-ocr (+ nor/eng): lokal OCR-reserve for kvitteringer når AI feiler (OCR_FALLBACK=on|off).
 # imagemagick: forbehandling (gråtoner, skjevhet, terskel) og beskjæring etter Roboflow. zbar-tools: strekkoder og QR.

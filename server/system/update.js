@@ -163,6 +163,50 @@ function heartbeatAge() {
 }
 export const updaterAvailable = () => heartbeatAge() < HEARTBEAT_MAX_MS;
 
+/* ---------------- Oppsettet: Proxmox, Unraid eller Docker ---------------- */
+
+// Når updateren mangler, skal meldingen passe oppsettet. INSTALL_MODE (unraid | docker | proxmox) settes i Unraid-malen og
+// vinner. Ellers: HOST_OS=Unraid (Unraid legger den på alle containere), eller SKJOLDLAB_IMAGE=ghcr (det ferdige imaget fra
+// GitHub, satt i .github/workflows/docker.yml) = Docker. Bygget fra kildekoden (Proxmox/compose) = proxmox, som før.
+// Bare tekst til brukeren: ingenting her sendes til updateren.
+export const APP_IMAGE = 'ghcr.io/sebastiankristo/torskenes-verden:latest';
+export const UPDATER_IMAGE = 'ghcr.io/sebastiankristo/torskenes-verden-oppdaterer:latest';
+export const PROXMOX_UPDATE_CMD = 'bash -c "$(curl -fsSL https://raw.githubusercontent.com/SebastianKristo/torskenes-verden/main/deploy/proxmox/update.sh)"';
+export function installMode(env = process.env) {
+  const m = String(env.INSTALL_MODE ?? '').trim().toLowerCase();
+  if (['unraid', 'docker', 'proxmox'].includes(m)) return m;
+  if (/unraid/i.test(String(env.HOST_OS ?? ''))) return 'unraid';
+  if (env.SKJOLDLAB_IMAGE === 'ghcr') return 'docker';
+  return 'proxmox';
+}
+/** docker run for Skjold Oppdaterer. Datamappen leses fra containeren selv, så den alltid er den samme som Skjoldlab bruker. */
+export function oppdatererCmd(name = 'skjoldlab') {
+  const n = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,62}$/.test(String(name ?? '')) ? name : 'skjoldlab';
+  return `docker run -d --name skjoldlab-oppdaterer --restart unless-stopped -v /var/run/docker.sock:/var/run/docker.sock `
+    + `-v "$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/data"}}{{.Source}}{{end}}{{end}}' ${n})":/data `
+    + `-e UPDATE_MODE=image -e TARGET_CONTAINER=${n} -e IMAGE=${APP_IMAGE} -e TZ=Europe/Oslo ${UPDATER_IMAGE}`;
+}
+/** → {mode, text, short, command, commandLabel, docs, restart}: hva brukeren gjør når «Oppdater nå» ikke er satt opp. */
+export function setupHint(mode = installMode(), env = process.env) {
+  if (mode === 'unraid') {
+    return { mode, short: 'Check for updates i Docker-fanen på Unraid',
+      text: 'Oppdatering fra appen er ikke satt opp på Unraid. Oppdater på Unraid: Docker-fanen → Check for updates → apply update. Eller sett opp Skjold Oppdaterer, så virker «Oppdater nå» (kommandoen under, eller malen skjoldlab-oppdaterer, se docs/flytt-til-unraid.md).',
+      command: oppdatererCmd(env.HOST_CONTAINERNAME || 'skjoldlab'), commandLabel: 'Kjør i terminalen på Unraid', docs: 'docs/flytt-til-unraid.md',
+      restart: 'Start skjoldlab-oppdaterer i Docker-fanen på Unraid.' };
+  }
+  if (mode === 'docker') {
+    return { mode, short: 'Hent nytt image med docker pull',
+      text: `Oppdatering fra appen er ikke satt opp. Hent nytt image (docker pull ${APP_IMAGE}) og lag containeren på nytt, eller sett opp Skjold Oppdaterer, så virker «Oppdater nå» (se docs/installasjon.md).`,
+      command: oppdatererCmd(env.HOST_CONTAINERNAME || 'skjoldlab'), commandLabel: 'Skjold Oppdaterer (bytt skjoldlab med navnet på containeren)', docs: 'docs/installasjon.md',
+      restart: 'Start containeren skjoldlab-oppdaterer (docker start skjoldlab-oppdaterer).' };
+  }
+  return { mode: 'proxmox', short: 'Kjør update.sh én gang fra Proxmox',
+    text: 'Oppdatering fra appen er ikke satt opp. Kjør update.sh én gang fra Proxmox for å slå det på.',
+    command: PROXMOX_UPDATE_CMD, commandLabel: 'Kjør på Proxmox-verten', docs: 'docs/installasjon.md',
+    restart: 'Hjelper ikke det: «docker compose up -d updater» i LXC-en.' };
+}
+export const notSetUpMessage = () => setupHint().text;
+
 export function readStatus() {
   const s = readJson('status.json');
   if (!s || typeof s !== 'object') return { state: 'idle' };
@@ -450,7 +494,8 @@ async function overview(c, force) {
   const running = isRunning(status);
   const updateAvailable = availability(inst, lv);
   let reason = null;
-  if (!available) reason = 'Oppdatering fra appen er ikke satt opp. Kjør update.sh én gang fra Proxmox for å slå det på.';
+  const setup = setupHint();
+  if (!available) reason = setup.text;
   else if (running) reason = 'En oppdatering pågår allerede.';
   else if (!canWrite(c)) reason = 'Tokenet mangler tilgangen finance:write. Logg inn på nytt i appen, eller oppdater fra nettleseren.';
   const rb = rollbackTarget();
@@ -467,6 +512,7 @@ async function overview(c, force) {
     name: OS_NAME, codename: OS_CODENAME, tagline: OS_TAGLINE, settingsLog: updateAudit().slice(0, 10),
     rollback: { available: !!rb && available && !running && canWrite(c), version: rb?.version ?? null },
     settings: updateSettings(), pause: updatePause44(), versionsUrl: '/api/update/versions',
+    installMode: setup.mode, setup: available ? null : setup,
   });
 }
 
@@ -593,7 +639,7 @@ async function startJob(c, action) {
     }
     loginSucceeded(ip);
   }
-  if (!updaterAvailable()) return c.json({ error: 'Oppdatering fra appen er ikke satt opp. Kjør update.sh én gang fra Proxmox for å slå det på.' }, 409);
+  if (!updaterAvailable()) return c.json({ error: notSetUpMessage(), setup: setupHint() }, 409);
   if (isRunning()) return c.json({ error: 'En oppdatering pågår allerede' }, 409);
   // Prompt 46: nok plass før start (updateren sjekker også minnet). For lite → 409 med «Rydd».
   const res = resources46();
@@ -780,7 +826,7 @@ api.post('/retry', async (c) => {
   if (!jsonOnly(c)) return c.json({ error: 'Forventet JSON' }, 415);
   const st = readStatus();
   if (RUNNING.has(st.state) && !pendingRequest(st)) {
-    if (!updaterAvailable()) return c.json({ error: 'Updateren svarer ikke. Den startes vanligvis på nytt av Docker innen ett minutt – prøv igjen da. Hjelper ikke det: «docker compose up -d updater» i LXC-en.', code: 'updater_down' }, 409);
+    if (!updaterAvailable()) return c.json({ error: `Updateren svarer ikke. Den startes vanligvis på nytt av Docker innen ett minutt – prøv igjen da. ${setupHint().restart}`, code: 'updater_down' }, 409);
     const id = writeControl(c.get('user'), 'retry');
     return c.json({ ok: true, id, mode: 'step', message: `Prøver ${STEP_LABEL[st.state]?.toLowerCase() ?? 'steget'} på nytt` }, 202);
   }
@@ -805,7 +851,7 @@ api.post('/abort', async (c) => {
 api.post('/prune', async (c) => {
   if (!canWrite(c)) return c.json({ error: 'Tokenet mangler tilgangen finance:write' }, 403);
   if (!jsonOnly(c)) return c.json({ error: 'Forventet JSON' }, 415);
-  if (!updaterAvailable()) return c.json({ error: 'Oppdatering fra appen er ikke satt opp. Kjør update.sh én gang fra Proxmox for å slå det på.' }, 409);
+  if (!updaterAvailable()) return c.json({ error: notSetUpMessage(), setup: setupHint() }, 409);
   if (isRunning()) return c.json({ error: 'En oppdatering pågår allerede' }, 409);
   const id = writeControl(c.get('user'), 'prune');
   return c.json({ ok: true, id, message: 'Rydder gamle bilder og byggcache …' }, 202);

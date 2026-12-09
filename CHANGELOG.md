@@ -11,6 +11,10 @@ Alle merkbare endringer i Homelab OS, FinansHub og mobilappene. Nyeste øverst. 
   - «Logg ut» stopper bare bruken i Skjoldlab. Koblingen og hvilke tjenester som får bruke den, styrer du under Skjold-konto › Google Kalender.
   - Fjerner du tilgangen i Skjold Cloud eller i Google, blir du bedt om å koble til på nytt. «Koble til Google Kalender» og egen Google-klient virker som før.
   - Knappen finnes også i Skjold Kalender (Kalendere-panelet på web, og Google Kalender under Konto i appene for iPhone, Mac og Android) og i Bursdager i Skjoldlab-appene for iPhone og Android. Første gang åpnes samtykkesiden i nettleseren.
+- **Oppdatering på Unraid:** «Oppdater nå» kan slås på når Skjoldlab kjører det ferdige imaget (Unraid og Docker). Se [Flytt til Unraid](docs/flytt-til-unraid.md#5-slå-på-oppdater-nå).
+  - Ny Skjold Oppdaterer (`ghcr.io/sebastiankristo/torskenes-verden-oppdaterer`, malen `skjoldlab-oppdaterer`): henter nytt image og lager containeren på nytt med samme oppsett. Svarer ikke den nye versjonen, går den tilbake av seg selv.
+  - «Gå tilbake» og «Tidligere versjoner» virker også her. Imaget får nå versjonen som tagg (f.eks. `:5.10.0`) i tillegg til `latest`.
+  - Uten oppdaterer sier appen hvordan du oppdaterer i ditt oppsett, i stedet for å be deg kjøre update.sh fra Proxmox. På Unraid: Docker-fanen → Check for updates (web, iOS).
 
 ## [5.9.0] – 09.12.2026 · Skjold-adresse, Google Kalender med ett klikk, Notat-synk og flytting til Unraid
 - **Skjold Cloud:** Skjoldlab og Skjold Kalender kan få Skjold-adressen (`lab.skjold-lab.com` og `kalender.skjold-lab.com`). Slås på under Innstillinger → Konto og sikkerhet → Skjold Cloud, eller med `SKJOLD_ADRESSE=1`. Tunnelen kjører i containeren, og fra internett kreves fortsatt passord.
