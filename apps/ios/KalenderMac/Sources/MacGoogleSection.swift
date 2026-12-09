@@ -4,6 +4,8 @@ import AppKit
 /* ---------------- Prompt 36: Kalender for Mac – Google Kalender (Konto-fanen og Innstillinger → Kontoer og synk) ---------------- */
 // Koblet til: e-posten, «Hovedkalender» (radioliste med skrivbare kalendere, primary først) og «Vis også»
 // (brytere for de andre, fargeprikk, «Bare lesing»). Ikke koblet: «Koble til Google» åpner innloggingen i nettleseren.
+// Er brukeren koblet til Skjold-kontoen, vises også «Bruk Google Kalender fra Skjold-kontoen» (ett klikk, eller samtykkesiden i
+// Skjold Cloud i nettleseren første gang).
 
 struct MacGoogle36Section: View {
     @Environment(\.mk) private var t
@@ -61,6 +63,11 @@ struct MacGoogle36Section: View {
                  ? "Logg inn med Google i Skjoldlab (åpnes i nettleseren). Deretter velger du hovedkalenderen her."
                  : "Google Kalender er ikke satt opp på serveren ennå (Skjoldlab → Innstillinger → Tilkoblinger).")
                 .font(MacFont.ui(11.5)).foregroundColor(t.mut).fixedSize(horizontal: false, vertical: true)
+            if g.skjoldKonto {
+                Button("Bruk Google Kalender fra Skjold-kontoen") { useKonto() }.disabled(busy)
+                Text("Koblet én gang på Skjold-kontoen, brukt i alle Skjold-tjenestene du velger.")
+                    .font(MacFont.ui(11.5)).foregroundColor(t.mut).fixedSize(horizontal: false, vertical: true)
+            }
             HStack(spacing: 8) {
                 Button("Koble til Google") { login() }
                 if waitingLogin {
@@ -111,6 +118,26 @@ struct MacGoogle36Section: View {
                 await MainActor.run { _ = NSWorkspace.shared.open(u) }
             } else {
                 error = "Fikk ikke åpnet innloggingen. Logg inn med Google i Skjoldlab → Innstillinger → Tilkoblinger."
+            }
+        }
+    }
+
+    private func useKonto() {
+        if busy { return }
+        busy = true
+        error = ""
+        Task {
+            let r: (Bool, URL?, String) = await KalGoogleAPI36.useSkjoldKonto()
+            busy = false
+            if let u = r.1 {
+                waitingLogin = true
+                await MainActor.run { _ = NSWorkspace.shared.open(u) }
+            } else if r.0 {
+                g = nil
+                reload()
+                await store.load(force: true)
+            } else {
+                error = r.2
             }
         }
     }

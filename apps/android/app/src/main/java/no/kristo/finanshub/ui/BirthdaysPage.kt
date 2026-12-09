@@ -417,6 +417,17 @@ internal fun BdCalendars(vm: AppViewModel, ctx: android.content.Context) {
             }
         }
         if (!g.connected) {
+            // Google Kalender fra Skjold-kontoen: koblet én gang i Skjold Cloud, brukt her med ett klikk.
+            if (g.skjoldKonto && !s.localOnly) {
+                Row(
+                    Modifier.fillMaxWidth().height(46.dp).clip(RoundedCornerShape(23.dp)).background(Color.White).border(1.dp, p.line, RoundedCornerShape(23.dp)).press24(enabled = s.busy.isEmpty()) { vm.googleKonto24(ctx) },
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+                ) {
+                    GoogleG(18)
+                    Text(if (s.busy == "gkonto") "Kobler til …" else "Bruk Google Kalender fra Skjold-kontoen", color = Color(0xFF1F1F1F), fontWeight = FontWeight.SemiBold, fontSize = HomelabType.callout.fontSize, maxLines = 1)
+                }
+                Text("Koblet én gang på Skjold-kontoen, brukt i alle Skjold-tjenestene du velger.", color = p.textTertiary, fontSize = HomelabType.footnote.fontSize)
+            }
             Row(
                 Modifier.fillMaxWidth().height(46.dp).clip(RoundedCornerShape(23.dp)).background(Color.White).border(1.dp, p.line, RoundedCornerShape(23.dp)).press24(enabled = !s.localOnly) { vm.googleLogin24(ctx) },
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),

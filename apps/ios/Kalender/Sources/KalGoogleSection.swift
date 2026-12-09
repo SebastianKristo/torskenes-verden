@@ -6,6 +6,8 @@ import UIKit
 // lagres her») og «Vis også» (brytere for de andre, fargeprikk, «Bare lesing»). Valgene lagres med PUT og kalenderne
 // lastes på nytt, så Google-kalenderne kommer i sidemenyen med merket «Google».
 // Ikke koblet: «Koble til Google» åpner innloggingen i Homelab (finanshub://integrasjoner eller weben).
+// Er brukeren koblet til Skjold-kontoen, vises også «Bruk Google Kalender fra Skjold-kontoen»: ett klikk, eller samtykkesiden
+// i Skjold Cloud i nettleseren første gang (samme retur som den vanlige innloggingen: appen laster på nytt når den blir aktiv).
 
 struct KalGoogle36Section: View {
     @Environment(\.kal) private var t
@@ -69,7 +71,12 @@ struct KalGoogle36Section: View {
                  ? "Logg inn med Google i Skjoldlab. Deretter velger du hovedkalenderen her."
                  : "Google Kalender er ikke satt opp på serveren ennå (Skjoldlab → Innstillinger → Tilkoblinger).")
                 .font(KalFont.ui(12)).foregroundStyle(t.mut).fixedSize(horizontal: false, vertical: true)
-            KalPill(title: "Koble til Google", height: 36) { login() }
+            if g.skjoldKonto {
+                KalPill(title: "Bruk Google Kalender fra Skjold-kontoen", enabled: !busy, height: 36) { useKonto() }
+                Text("Koblet én gang på Skjold-kontoen, brukt i alle Skjold-tjenestene du velger.")
+                    .font(KalFont.ui(12)).foregroundStyle(t.mut).fixedSize(horizontal: false, vertical: true)
+            }
+            KalPill(title: "Koble til Google", filled: !g.skjoldKonto, height: 36) { login() }
         }
     }
 
@@ -114,6 +121,28 @@ struct KalGoogle36Section: View {
                 await MainActor.run { UIApplication.shared.open(u) }
             } else {
                 error = "Fikk ikke åpnet innloggingen. Logg inn med Google i Skjoldlab → Innstillinger → Tilkoblinger."
+            }
+        }
+    }
+
+    private func useKonto() {
+        if busy { return }
+        KalHaptic.tap()
+        busy = true
+        error = ""
+        Task {
+            let r: (Bool, URL?, String) = await KalGoogleAPI36.useSkjoldKonto()
+            busy = false
+            if let u = r.1 {
+                waitingLogin = true
+                await MainActor.run { UIApplication.shared.open(u) }
+            } else if r.0 {
+                s.showToast("Bruker Google Kalender fra Skjold-kontoen", undo: "")
+                g = nil
+                reload()
+                await s.load(force: true)
+            } else {
+                error = r.2
             }
         }
     }
