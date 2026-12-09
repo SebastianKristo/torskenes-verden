@@ -65,7 +65,12 @@ targets:
         # Prompt 41: settes manuelt når appen signeres med egen Team ID (ikke her: CI signerer ad hoc, og AltStore/Sideloadly
         # avviser ukjente/uutvidede verdier). Uten dem virker homelab://app-auth og App Group-reserven for «Fortsett som».
         #   keychain-access-groups: [$(AppIdentifierPrefix)no.kristo.finanshub, $(AppIdentifierPrefix)no.kristo.shared]
-        #   com.apple.developer.associated-domains: [applinks:home.kristo.no]
+        # Universal links for QR-innlogging (https://<vert>/l/<kode>), invitasjoner og /app-auth. Ikke på her av samme grunn, og fordi
+        # domenene er eierens (andre servere har egne). TestFlight legger dem inn fra variabelen IOS_ASSOCIATED_DOMAINS
+        # (.github/workflows/testflight.yml, se docs/testflight.md). Eierens verdier, f.eks.:
+        #   com.apple.developer.associated-domains: [applinks:*.skjold-lab.com, applinks:home.kristo.no, webcredentials:*.skjold-lab.com]
+        # Serveren svarer på /.well-known/apple-app-site-association først når APPLE_TEAM_ID er satt. Med jokertegn henter iOS filen
+        # fra rotdomenet (skjold-lab.com); før den finnes der, åpner siden på /l/ appen med homelab://login?c= i stedet.
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: no.kristo.finanshub
@@ -245,6 +250,9 @@ targets:
         #   - $(AppIdentifierPrefix)no.kristo.kalender
         #   - $(AppIdentifierPrefix)no.kristo.shared
         # Uten dette brukes App Group-nøkkelen hl41.device (KalShared41) og egne URL-skjema (homelab:// ⇄ kalender://auth).
+        # Associated domains (samme som Homelab-appen over, fra IOS_ASSOCIATED_DOMAINS i TestFlight): webcredentials gir delt
+        # passordutfylling med Skjold Cloud-adressen. /l/-lenkene åpner Skjoldlab-appen, ikke Kalender (AASA, server/auth/qr-login.js).
+        #   com.apple.developer.associated-domains: [applinks:*.skjold-lab.com, webcredentials:*.skjold-lab.com]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: no.kristo.kalender

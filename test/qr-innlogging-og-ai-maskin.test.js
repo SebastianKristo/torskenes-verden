@@ -251,14 +251,95 @@ async function qr2fa(I, secret) {
   assert.equal((await req('/api/login', { method: 'POST', headers: { 'x-forwarded-for': ip2 }, body: { username: 'ingrid', password: 'ingridPassord123' } })).status, 429, '15 min sperre for IP-en');
 }
 
-test('GET /l/:code sender videre til appen, ugyldig kode til /login', async () => {
+const UA_ANDROID = 'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
+const hrefOf = (html, id) => (html.match(new RegExp(`<a[^>]*id="${id}"[^>]*href="([^"]*)"`)) ?? html.match(new RegExp(`<a[^>]*href="([^"]*)"[^>]*id="${id}"`)))?.[1]?.replace(/&amp;/g, '&');
+
+test('GET /l/:code på iPhone: side med «Åpne i Skjoldlab-appen» (homelab://login?c=) og «Fortsett i nettleseren», egen CSP', async () => {
   const q = await newQr();
-  const r = await app.request(`/l/${q.code}`, { headers: { 'user-agent': UA_PHONE } });
-  assert.equal(r.status, 302);
-  assert.equal(r.headers.get('location'), `/finans/#/l/${q.code}`);
-  assert.equal((await app.request(`/l/${q.code}`, { headers: { 'user-agent': UA_MAC } })).headers.get('location'), '/login', 'desktop → innlogging');
-  assert.equal((await app.request('/l/tull')).headers.get('location'), '/login');
+  const r = await app.request(`/l/${q.code}`, { headers: { 'user-agent': UA_PHONE, host: 'kalender-hjemme.eksempel.no' } });
+  assert.equal(r.status, 200);
+  assert.match(r.headers.get('content-type'), /text\/html/);
+  assert.equal(r.headers.get('cache-control'), 'no-store');
+  assert.equal(r.headers.get('referrer-policy'), 'no-referrer', 'koden i adressen sendes ikke videre');
+  assert.equal(r.headers.get('set-cookie'), null, 'siden lager ingen økt');
+  const csp = r.headers.get('content-security-policy');
+  assert.match(csp, /default-src 'none'/);
+  assert.match(csp, /script-src 'sha256-[A-Za-z0-9+/=]+'(;|$)/, 'bare det ene innebygde skriptet, ingen unsafe-inline');
+  assert.ok(!/unsafe-inline|unsafe-eval/.test(csp), csp);
+  assert.match(csp, /connect-src 'none'/);
+  assert.match(csp, /form-action 'none'/);
+  assert.match(csp, /frame-ancestors 'none'/);
+  const html = await r.text();
+  assert.match(html, /<html lang="nb">/);
+  assert.match(html, />Åpne i Skjoldlab-appen</);
+  assert.match(html, />Fortsett i nettleseren</);
+  assert.equal(hrefOf(html, 'ql-app'), `homelab://login?c=${q.code}`, 'iPhone: eget URL-skjema, ikke intent://');
+  assert.match(html, /data-auto="0"/, 'Safari åpner ikke appen uten et trykk');
+  assert.ok(html.includes(`href="/finans/#/l/${q.code}"`), 'nettleseren: PWA-en med godkjenn-arket');
+  assert.ok(html.includes('/assets/css/tokens.css') && html.includes('/assets/css/pages/qr-lenke.css'), 'tokens og egen sidefil');
+  // Hashen i CSP-en stemmer med skriptet på siden.
+  const { createHash } = await import('node:crypto');
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  assert.ok(csp.includes(`'sha256-${createHash('sha256').update(script).digest('base64')}'`));
+  // Ingen token eller hemmelighet på siden: bare koden som alt står i QR-en.
+  assert.ok(!html.includes(q.clientKey), 'clientKey lekker ikke');
+  assert.ok(!/fh_[A-Za-z0-9]|hl_sess|Bearer|\btoken\b/i.test(html), 'ingen token på siden');
   assert.equal(_qr38.qrs.get(q.sid).state, 'pending', 'GET godkjenner aldri');
+});
+
+test('GET /l/:code på Android: intent:// til no.kristo.finanshub med PWA-en som browser_fallback_url, prøves med en gang', async () => {
+  const q = await newQr();
+  const r = await app.request(`/l/${q.code}`, { headers: { 'user-agent': UA_ANDROID, host: 'lab.eksempel.no' } });
+  assert.equal(r.status, 200);
+  const html = await r.text();
+  const pwa = `https://lab.eksempel.no/finans/#/l/${q.code}`;
+  assert.equal(hrefOf(html, 'ql-app'), `intent://login?c=${q.code}#Intent;scheme=homelab;package=no.kristo.finanshub;S.browser_fallback_url=${encodeURIComponent(pwa)};end`);
+  assert.match(html, /data-auto="1"/);
+  assert.ok(html.includes(`href="/finans/#/l/${q.code}"`));
+  assert.ok(!html.includes(q.clientKey));
+  // ANDROID_PACKAGE (samme som assetlinks.json) styrer pakken; ugyldig verdi gir standardpakken.
+  process.env.ANDROID_PACKAGE = 'no.eksempel.app';
+  try { assert.match(await (await app.request(`/l/${q.code}`, { headers: { 'user-agent': UA_ANDROID } })).text(), /package=no\.eksempel\.app;/); }
+  finally { delete process.env.ANDROID_PACKAGE; }
+  process.env.ANDROID_PACKAGE = 'ugyldig;pakke';
+  try { assert.match(await (await app.request(`/l/${q.code}`, { headers: { 'user-agent': UA_ANDROID } })).text(), /package=no\.kristo\.finanshub;/); }
+  finally { delete process.env.ANDROID_PACKAGE; }
+  assert.equal(_qr38.qrs.get(q.sid).state, 'pending', 'GET godkjenner aldri');
+});
+
+test('GET /l/:code: datamaskin og ugyldig kode går til /login som før', async () => {
+  const q = await newQr();
+  const d = await app.request(`/l/${q.code}`, { headers: { 'user-agent': UA_MAC } });
+  assert.equal(d.status, 302);
+  assert.equal(d.headers.get('location'), '/login', 'desktop → innlogging');
+  assert.equal((await app.request('/l/tull')).headers.get('location'), '/login');
+  for (const bad of ['tull', `${q.sid}`, `${q.sid}.kort`, `${q.sid}.${q.nonce}%22%3E%3Cscript%3E`, `${q.sid}.${'a'.repeat(65)}`]) {
+    const r = await app.request(`/l/${bad}`, { headers: { 'user-agent': UA_PHONE } });
+    assert.equal(r.status, 302, bad);
+    assert.equal(r.headers.get('location'), '/login', bad);
+  }
+  assert.equal(_qr38.qrs.get(q.sid).state, 'pending', 'GET godkjenner aldri');
+});
+
+test('Skjold Cloud: App Links for *.skjold-lab.com (/l/, /join/), associated domains bare via IOS_ASSOCIATED_DOMAINS, sidens CSS uten hex', async () => {
+  const { readFileSync } = await import('node:fs');
+  const man = readFileSync('apps/android/app/src/main/AndroidManifest.xml', 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+  for (const p of ['/l/', '/join/']) assert.ok(man.includes(`android:host="*.skjold-lab.com" android:pathPrefix="${p}"`), p);
+  // Appen tar imot homelab://login (det siden på /l/ åpner).
+  assert.match(man, /<data android:scheme="homelab" android:host="login" \/>/);
+  // iOS: ingen aktive associated domains i project.yml (usignerte bygg), men TestFlight legger dem inn fra variabelen.
+  const yml = readFileSync('apps/ios/project.yml', 'utf8');
+  assert.ok(!/^\s*com\.apple\.developer\.associated-domains:/m.test(yml), 'bare som kommentar');
+  assert.match(yml, /#\s+com\.apple\.developer\.associated-domains: \[applinks:\*\.skjold-lab\.com/);
+  assert.match(yml, /CFBundleURLSchemes: \[finanshub, homelab, papir\]/);
+  const tf = readFileSync('.github/workflows/testflight.yml', 'utf8');
+  assert.match(tf, /vars\.IOS_ASSOCIATED_DOMAINS != ''/);
+  assert.ok(!tf.includes('skjold-lab.com\n') && !/DOMENER: [^$]/.test(tf), 'domenet står ikke fast i jobben');
+  // Team-ID-en står aldri i serverkoden.
+  assert.ok(!/[A-Z0-9]{10}\.no\.kristo/.test(readFileSync('server/auth/qr-login.js', 'utf8').replace(/\/\/.*$/gm, '')));
+  const css = readFileSync('public/css/pages/qr-lenke.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.ok(!/#[0-9a-f]{3,8}\b/i.test(css), 'bare tokens');
+  assert.ok(!/!important/.test(css));
 });
 
 /* ---------------- App-økt for Kalender på Mac ---------------- */

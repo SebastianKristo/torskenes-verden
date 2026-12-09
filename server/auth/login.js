@@ -5,7 +5,8 @@
 // POST /api/auth/totp | /api/auth/2fa {ticket|hl_pre-cookie, code}   → {ok, user} | 401/409/429 {error, expired}
 // /api/auth/2fa/*                                                    → two-factor.js
 // POST /api/auth/reauth {password}                                    → reauth.js
-// /api/auth/qr*, /api/auth/app-session, /api/auth/logout-all, GET /api/me/sessions, GET /l/:code, /.well-known/* → qr-login.js
+// /api/auth/qr*, /api/auth/app-session, /api/auth/logout-all, GET /api/me/sessions, /.well-known/* → qr-login.js
+// (GET /l/:code → qr-lenke-side.js, montert i server/index.js)
 // GET  /api/setup/status, POST /api/setup                             → førstegangsoppsettet (bare når det ikke finnes brukere)
 // POST /api/logout                                                    → økta slettes, enheten låses, og Kalender-tokenene som ble
 //                                                                       gitt fra denne økta trekkes tilbake
@@ -17,7 +18,7 @@ import { createSession, destroySession, sessionUser, rememberDevice, pauseDevice
   needsSetup, setupServer, loginBlocked, loginFailed } from './session.js';
 import { twofa40Api } from './two-factor.js';
 import { reauthHandler } from './reauth.js';
-import { qrAuthApi, meSessionsApi, qrLinkHandler, preAuthTicket, qrAfter2fa, assetLinksHandler, appleAssociationHandler } from './qr-login.js';
+import { qrAuthApi, meSessionsApi, preAuthTicket, qrAfter2fa, assetLinksHandler, appleAssociationHandler } from './qr-login.js';
 import { revokeCompanions41 } from './app-login.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -89,7 +90,7 @@ export function mountLogin(app) {
   // Prompt 38: QR-innlogging (/api/auth/qr*), app-økt for Kalender på Mac, logg ut av alle enheter, GET /api/me/sessions og /l/:code.
   app.route('/api/auth', qrAuthApi);
   app.route('/api', meSessionsApi);
-  app.get('/l/:code', qrLinkHandler);
+  // GET /l/:code registreres i server/index.js før secureHeaders, så siden som åpner appen beholder sin egen CSP.
   app.get('/.well-known/assetlinks.json', assetLinksHandler); // prompt 38: Android App Links for /l/*
   app.get('/.well-known/apple-app-site-association', appleAssociationHandler); // prompt 38: iOS universal links for /l/*
 

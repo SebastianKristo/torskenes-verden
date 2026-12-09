@@ -47,6 +47,7 @@ import dashboardLayoutApi from './system/dashboard-layout.js'; // widget-oppsett
 import profilesApi from './familie/profiles.js'; // profiler og onboarding
 import { mountBibel } from './bibel/index.js'; // Bibel: dagens bibelvers, leseplan og lagrede vers (/api/bible)
 import { bearerFallthrough46 } from './auth/bearer-fallthrough.js'; // prompt 46 (SERVER46)
+import { qrLinkHandler } from './auth/qr-lenke-side.js'; // GET /l/:code: siden som åpner Skjoldlab-appen fra QR-koden
 import { pages40Api } from './system/app-pages.js'; // alle sider i Mer (fanelinja)
 import { mai17Api } from './glimt/mai17.js'; // 17. mai (program, design-bryter, hurra)
 import { mountFamilie, startFamilie, hlPage41 } from './familie/index.js'; // Familie: /api/family, /api/kart, /api/famcal51, /api/hjemlys (+ /api/velfremme)
@@ -111,6 +112,9 @@ for (const p of ['/api/*', '/finans/api/*', '/mat/api/*', '/home/api/*']) app.us
 app.get('/starting.html', async (c) => c.body(await readFile(join(resolve('public'), 'starting.html'), 'utf8'), 200, {
   'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer',
   'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'" }));
+// QR-innlogging: GET /l/<sid>.<nonce> fra systemkameraet. Mobil får en liten side som åpner Skjoldlab-appen (intent:// på
+// Android, homelab://login?c= på iPhone) med egen streng CSP, så den registreres også før secureHeaders. server/auth/qr-lenke-side.js.
+app.get('/l/:code', qrLinkHandler);
 const UPLOADS = resolve(config.dataDir, 'uploads');
 const PUBLIC = resolve('public');
 
@@ -277,7 +281,7 @@ app.get('/api/ready', (c) => {
 
 /* ---------------- Innlogging ---------------- */
 
-// Passord, 2FA-steg og 2FA-oppsett i appen, reauth, QR-innlogging, /l/:code, /.well-known, førstegangsoppsett og utlogging (server/auth/login.js).
+// Passord, 2FA-steg og 2FA-oppsett i appen, reauth, QR-innlogging, /.well-known, førstegangsoppsett og utlogging (server/auth/login.js).
 mountAuth(app);
 
 /* ---------------- CV (offentlig lesing) ---------------- */

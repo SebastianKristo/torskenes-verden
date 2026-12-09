@@ -146,6 +146,30 @@ jobs:
             /usr/libexec/PlistBuddy -c "Add :aps-environment string development" FinansHub/FinansHub.entitlements
           fi
 
+      - name: Associated domains fra IOS_ASSOCIATED_DOMAINS (valgfritt, bare iPhone/iPad)
+        # Universal links (QR-innlogging på /l/, invitasjoner) og delt passordutfylling for serverens egne domener, f.eks.
+        # «applinks:*.skjold-lab.com webcredentials:*.skjold-lab.com». Variabelen (Settings → Variables, ikke en hemmelighet) er
+        # tom som standard, så ingen får eierens domener. App-ID-en må ha Associated Domains slått på i Apple Developer.
+        if: ${{ !matrix.mac && vars.IOS_ASSOCIATED_DOMAINS != '' }}
+        env:
+          DOMENER: ${{ vars.IOS_ASSOCIATED_DOMAINS }}
+          PRODUKT: ${{ matrix.produkt }}
+        run: |
+          set -f # jokertegnet i *.skjold-lab.com skal ikke tolkes som filnavn
+          E="$PRODUKT/$PRODUKT.entitlements"
+          /usr/libexec/PlistBuddy -c "Delete :com.apple.developer.associated-domains" "$E" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :com.apple.developer.associated-domains array" "$E"
+          i=0
+          for d in $(printf '%s' "$DOMENER" | tr ',' ' '); do
+            case "$d" in
+              applinks:*|webcredentials:*) ;;
+              *) echo "::error::Ugyldig verdi i IOS_ASSOCIATED_DOMAINS: $d (bruk applinks:<vert> eller webcredentials:<vert>)"; exit 1 ;;
+            esac
+            /usr/libexec/PlistBuddy -c "Add :com.apple.developer.associated-domains:$i string $d" "$E"
+            i=$((i + 1))
+          done
+          /usr/libexec/PlistBuddy -c "Print :com.apple.developer.associated-domains" "$E"
+
       - name: Kalender for Mac i App Store-form (bare TestFlight)
         # App Store godtar ikke de midlertidige unntakene i sandkassen (/Applications og /Volumes), som bare trengs av appens
         # egen oppdaterer. TestFlight oppdaterer appen selv, så oppdatereren slås av (KAL_APP_STORE=YES i arkiveringen).

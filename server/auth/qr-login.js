@@ -21,7 +21,8 @@
 // POST /api/auth/qr/approve {sid, approve, biometric:true | reauthToken, match?} (samme bruker som skannet) → {ok, state:'approved'|'denied', needs2fa}
 // POST /api/auth/qr/finish {sid}            (samme nettleser) → {ok:true, user, device, trusted:true} + økt-cookie
 //                                           eller {needs2fa:true, ticket} + pre-auth-cookie (hl_pre) → POST /api/auth/2fa {code}
-// GET  /l/:sid.:nonce                       → mobil: /finans/#/l/<sid>.<nonce> (PWA-en), ellers /login – godkjenner aldri noe selv.
+// GET  /l/:sid.:nonce                       → mobil: side som åpner appen (homelab://login?c=…, PWA-en som reserve), ellers /login –
+//                                             godkjenner aldri noe selv (qr-lenke-side.js).
 //
 // ── App-økt (Kalender på Mac) ───────────────────────────────────────────────────────────────────────────────────────────
 // POST /api/auth/app-session {token}        → {ok, user:{id, username, name}, expiresAt} + vanlig økt-cookie (hl_sid).
@@ -489,12 +490,9 @@ meSessionsApi.get('/me/sessions', authOrToken, (c) => {
 
 /* ---------------- GET /l/:code (universal link / systemkameraet) ---------------- */
 
-export function qrLinkHandler(c) {
-  const code = String(c.req.param('code') ?? '');
-  const m = code.match(/^([A-Za-z0-9_-]{16,64})\.([A-Za-z0-9_-]{16,64})$/);
-  if (!m || !/iPhone|iPad|iPod|Android|Mobile/i.test(c.req.header('user-agent') ?? '')) return c.redirect('/login');
-  return c.redirect(`/finans/#/l/${code}`);
-}
+// Mobil: en liten side som åpner Skjoldlab-appen (intent:// på Android, homelab://login?c= på iPhone) med «Fortsett i
+// nettleseren» som reserve. Datamaskin og ugyldig kode: /login. Se qr-lenke-side.js.
+export { qrLinkHandler } from './qr-lenke-side.js';
 
 export const _qr38 = { qrs, createHits, scanFails, qrTickets, sweep };
 
