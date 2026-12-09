@@ -109,7 +109,8 @@
             </intent-filter>
             <!-- Skjold Cloud (eierens domene): https://<navn>.skjold-lab.com/l/<kode> og /join/<kode>, f.eks. kalender-hjemme.skjold-lab.com.
                  Eget filter, så en annen server kan bytte eller fjerne det uten å røre de andre vertene. Med jokertegn henter Android
-                 assetlinks.json fra rotdomenet (skjold-lab.com/.well-known/assetlinks.json), ikke fra hver undervert. Er filen ikke der,
+                 assetlinks.json fra rotdomenet (skjold-lab.com/.well-known/assetlinks.json), ikke fra hver undervert. Skjold Cloud svarer der
+                 når fingeravtrykket er lagt inn (Valhalla › Tjenesten › App-lenker). Er filen ikke der,
                  åpnes lenken i nettleseren – og siden på /l/ åpner da appen med intent:// (server/auth/qr-lenke-side.js). -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />

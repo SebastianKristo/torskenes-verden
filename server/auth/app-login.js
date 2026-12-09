@@ -16,7 +16,7 @@
 // Web: GET /app-auth?client=kalender&redirect=…&state=…&cc=… → godkjenningssiden (public/app-auth.html når den finnes, ellers – eller med &basic=1 – en enkel side uten skript)
 //      POST /app-auth (skjema fra den enkle siden: approve/deny) → 302 til redirect med code&state (eller error=access_denied&state)
 // Utlogging: POST /api/logout (login.js) og POST /finans/api/auth/logout (Homelab-appen) tilbakekaller Kalender-tokenene (companion-tokens) til brukeren.
-// /.well-known (qr38.js): APPLE_TEAM_ID/APPLE_APP_ID og ANDROID_CERT_SHA256 fra miljøet, tomt/404 når de ikke er satt.
+// /.well-known (qr-login.js): APPLE_TEAM_ID/APPLE_APP_ID og ANDROID_CERT_SHA256 fra miljøet, ellers fra Skjold Cloud når serveren er koblet; tomt/404 uten.
 import { createHash, randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';

@@ -63,6 +63,7 @@ import { db as fhDb } from '../finans/db.js';
 import { issueToken, SCOPES as FH_SCOPES } from '../finans/routes.js';
 import { issueCompanion41 } from './app-login.js';
 import { originOf46, hostOf46 } from './server-address.js';
+import { appLenkerFraCloud } from '../cloud/kobling.js';
 
 export const QR_TTL_MS = 60_000, QR_SCANNED_MS = 90_000, QR_APPROVED_MS = 60_000;
 const sha = (s) => createHash('sha256').update(String(s ?? '')).digest();
@@ -496,22 +497,37 @@ export { qrLinkHandler } from './qr-lenke-side.js';
 
 export const _qr38 = { qrs, createHits, scanFails, qrTickets, sweep };
 
-/* ---------------- Universal links / App Links for /l/* ---------------- */
-// GET /.well-known/assetlinks.json → [] uten ANDROID_CERT_SHA256, ellers Android-appen (no.kristo.finanshub) med fingeravtrykket.
-// GET /.well-known/apple-app-site-association → 404 uten APPLE_APP_ID (f.eks. TEAMID.no.kristo.finanshub), ellers applinks for /l/*.
+/* ---------------- Universal links / App Links for /l/* og /join/* ---------------- */
+// GET /.well-known/assetlinks.json → [] uten fingeravtrykk, ellers Android-appen (ANDROID_PACKAGE, ellers no.kristo.finanshub).
+// GET /.well-known/apple-app-site-association → 404 uten Team ID / APPLE_APP_ID (f.eks. TEAMID.no.kristo.finanshub), ellers applinks.
+// Verdiene: APPLE_TEAM_ID og ANDROID_CERT_SHA256 i env vinner. Uten dem brukes det eieren av Skjold Cloud har satt i
+// Valhalla › Tjenesten › App-lenker, når Skjoldlab er koblet til Skjold Cloud (server/cloud/kobling.js, hentAppLenker).
 const WK_HEADERS = { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=3600' };
+const SHA256_RE = /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/;
+const fraCloud = () => { try { return appLenkerFraCloud(); } catch { return null; } };
+/** Fingeravtrykkene: ANDROID_CERT_SHA256 (kommaliste) når den har minst ett gyldig, ellers fra Skjold Cloud. */
+export function androidFingeravtrykk(env = process.env) {
+  const fps = String(env.ANDROID_CERT_SHA256 ?? '').split(',').map((s) => s.trim().toUpperCase()).filter((s) => SHA256_RE.test(s));
+  return fps.length ? fps : (fraCloud()?.androidSha256 ?? []).filter((s) => SHA256_RE.test(s));
+}
+/** Apple Team ID: APPLE_TEAM_ID når den er gyldig, ellers fra Skjold Cloud, ellers null. */
+export function appleTeamId(env = process.env) {
+  if (/^[A-Z0-9]{10}$/.test(env.APPLE_TEAM_ID ?? '')) return env.APPLE_TEAM_ID;
+  const t = fraCloud()?.teamId ?? '';
+  return /^[A-Z0-9]{10}$/.test(t) ? t : null;
+}
 export function assetLinksHandler(c) {
-  const fps = String(process.env.ANDROID_CERT_SHA256 ?? '').split(',').map((s) => s.trim().toUpperCase()).filter((s) => /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(s));
+  const fps = androidFingeravtrykk();
   const pkg = /^[a-z][\w.]{2,100}$/i.test(process.env.ANDROID_PACKAGE ?? '') ? process.env.ANDROID_PACKAGE : 'no.kristo.finanshub';
   const body = fps.length ? [{ relation: ['delegate_permission/common.handle_all_urls'], target: { namespace: 'android_app', package_name: pkg, sha256_cert_fingerprints: fps } }] : [];
   return c.body(JSON.stringify(body), 200, WK_HEADERS);
 }
 export function appleAssociationHandler(c) {
-  // Prompt 41: APPLE_TEAM_ID gir appene no.kristo.finanshub (Homelab, fanger /app-auth) og no.kristo.kalender (delt innlogging / webcredentials).
-  const team = /^[A-Z0-9]{10}$/.test(process.env.APPLE_TEAM_ID ?? '') ? process.env.APPLE_TEAM_ID : null;
+  // Prompt 41: Team ID-en gir appene no.kristo.finanshub (Homelab, fanger /app-auth) og no.kristo.kalender (delt innlogging / webcredentials).
+  const team = appleTeamId();
   const ids = [...new Set([...String(process.env.APPLE_APP_ID ?? '').split(',').map((s) => s.trim()), ...(team ? [`${team}.no.kristo.finanshub`] : [])].filter((s) => /^[A-Z0-9]{10}\.[\w.-]+$/.test(s)))];
   if (!ids.length) return c.body(JSON.stringify({ error: 'Ikke satt opp' }), 404, WK_HEADERS);
-  const paths = ['/l/*', '/app-auth', '/app-auth/*'];
+  const paths = ['/l/*', '/join/*', '/app-auth', '/app-auth/*'];
   const web = [...ids, ...(team ? [`${team}.no.kristo.kalender`, `${team}.no.kristo.kalender.mac`] : [])];
   return c.body(JSON.stringify({ applinks: { apps: [], details: ids.map((appID) => ({ appID, appIDs: [appID], paths, components: paths.map((p) => ({ '/': p })) })) }, webcredentials: { apps: web } }), 200, WK_HEADERS);
 }

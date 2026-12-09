@@ -71,8 +71,8 @@ targets:
         # domenene er eierens (andre servere har egne). TestFlight legger dem inn fra variabelen IOS_ASSOCIATED_DOMAINS
         # (.github/workflows/testflight.yml, se docs/testflight.md). Eierens verdier, f.eks.:
         #   com.apple.developer.associated-domains: [applinks:*.skjold-lab.com, applinks:home.kristo.no, webcredentials:*.skjold-lab.com]
-        # Serveren svarer på /.well-known/apple-app-site-association først når APPLE_TEAM_ID er satt. Med jokertegn henter iOS filen
-        # fra rotdomenet (skjold-lab.com); før den finnes der, åpner siden på /l/ appen med homelab://login?c= i stedet.
+        # Med jokertegn henter iOS /.well-known/apple-app-site-association fra rotdomenet (skjold-lab.com). Skjold Cloud svarer der når
+        # Team ID-en er lagt inn (Valhalla › Tjenesten › App-lenker); før det åpner siden på /l/ appen med homelab://login?c= i stedet.
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: no.kristo.finanshub

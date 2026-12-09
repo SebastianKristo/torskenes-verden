@@ -161,6 +161,23 @@ Testene ligger i `test/google-skjold-konto.test.js`.
 - Er serverhemmeligheten byttet (backup fra en annen server), kan koblingen ikke leses. Siden sier det, og eieren kobler fra
   og til på nytt.
 
+## App-lenker (universal links og App Links)
+
+QR-koden (`/l/<kode>`) og invitasjoner (`/join/<kode>`) på Skjold Cloud-adressene (`*.skjold-lab.com`) åpner Skjoldlab-appen
+direkte når appene kan verifisere domenet. Verdiene settes ett sted, i Skjold Cloud: **Valhalla › Tjenesten › App-lenker**
+(Apple Team ID og SHA-256 for Android-signeringen; bundle-ID-ene og pakkene har standardverdier). Bare tjenesteeieren kan endre dem.
+
+- **Rotdomenet:** appene bruker jokertegn (`applinks:*.skjold-lab.com`, Android-filter for `*.skjold-lab.com`). Da henter iOS og
+  Android `apple-app-site-association` og `assetlinks.json` fra `skjold-lab.com`, ikke fra hver undervert. Skjold Cloud svarer
+  på akkurat de to stiene der (egne Worker-ruter foran nettsiden), med bare `/l/*` og `/join/*`.
+- **Tunnelvertene** (f.eks. `lab-hjemme.skjold-lab.com`) går rett til Skjoldlab, som svarer selv på `/.well-known/`. Når
+  Skjoldlab er koblet, henter den verdiene med `GET /api/cloud/servers/<id>/app-lenker` (Basic, høyst én gang i timen, i
+  planleggerjobben) og bruker dem når `APPLE_TEAM_ID` og `ANDROID_CERT_SHA256` ikke står i env. Env vinner alltid. Feiler
+  hentingen, brukes de forrige verdiene. Kobles Skjoldlab fra, glemmes de.
+- Verdiene er ikke hemmelige: filene er offentlige.
+- Det Skjold Cloud ikke kan gjøre: **Associated Domains** må slås på for app-ID-ene i Apple Developer, og iOS-appen må bygges
+  med `applinks:*.skjold-lab.com` (`IOS_ASSOCIATED_DOMAINS` i TestFlight, se [testflight.md](testflight.md#associated-domains-valgfritt)).
+
 ## Innstillinger
 
 | Variabel | Standard | Hva |
@@ -169,6 +186,7 @@ Testene ligger i `test/google-skjold-konto.test.js`.
 | `SKJOLD_CLOUD_KEY` | – | Koblingsnøkkel (`skk_…`). Kobler begge ved oppstart |
 | `SKJOLD_TAILSCALE_URL` | – | Tailscale-adressen, hvis den ikke skal hentes fra tailscaled |
 | `KALENDER_HOST` | – | Vertsnavn for Skjold Kalender (kommaliste). `/` sender videre til `/kalender/` på disse |
+| `APPLE_TEAM_ID`, `ANDROID_CERT_SHA256` | fra Skjold Cloud | Valgfrie. Overstyrer app-lenkene fra Skjold Cloud (se [App-lenker](#app-lenker-universal-links-og-app-links)) |
 
 ## API
 

@@ -2,6 +2,13 @@
 
 Alle merkbare endringer i Homelab OS, FinansHub og mobilappene. Nyeste øverst. Versjonene med APK og IPA ligger under [Releases](https://github.com/SebastianKristo/torskenes-verden/releases).
 
+## [5.10.4] – 09.12.2026 · App-lenkene settes i Skjold Cloud
+- **QR-innlogging og invitasjoner:** at lenkene på Skjold Cloud-adressene (`*.skjold-lab.com`) åpner Skjoldlab-appen direkte, settes nå ett sted, i Skjold Cloud (Valhalla › Tjenesten › App-lenker). Serveren trenger ikke lenger `APPLE_TEAM_ID` og `ANDROID_CERT_SHA256` i env.
+  - Er serveren koblet til Skjold Cloud, henter den Team ID-en og fingeravtrykket derfra (høyst én gang i timen). Står de i env, vinner de som før.
+  - Skjold Cloud svarer også for rotdomenet `skjold-lab.com`, der iPhone og Android henter filene når appene bruker jokertegn.
+  - Invitasjonslenker (`/join/`) åpner nå også appen på iPhone, ikke bare QR-koden (`/l/`).
+  - På iPhone må eieren fortsatt slå på Associated Domains i Apple Developer. Se [Skjold Cloud](docs/skjold-cloud.md#app-lenker-universal-links-og-app-links).
+
 ## [5.10.3] – 09.12.2026 · Riktig versjonsnummer i appene
 - **Appene:** Skjoldlab og Skjold Kalender bygget i Xcode eller Android Studio viser nå samme versjon som serveren (for eksempel 5.10.3), ikke 4.0. Versjonen hentes fra endringsloggen hver gang prosjektet lages med `xcodegen` eller Gradle. Build-nummeret i Xcode er tidspunktet, så hver opplasting til TestFlight får et nytt nummer (iOS, Mac, Android).
 
