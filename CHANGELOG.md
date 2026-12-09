@@ -2,6 +2,10 @@
 
 Alle merkbare endringer i Homelab OS, FinansHub og mobilappene. Nyeste øverst. Versjonene med APK og IPA ligger under [Releases](https://github.com/SebastianKristo/torskenes-verden/releases).
 
+## [5.9.0] – 09.12.2026 · Skjold-adresse og flytting til Unraid
+- **Skjold Cloud:** Skjoldlab og Skjold Kalender kan få Skjold-adressen (`lab.skjold-lab.com` og `kalender.skjold-lab.com`). Slås på under Innstillinger → Konto og sikkerhet → Skjold Cloud, eller med `SKJOLD_ADRESSE=1`. Tunnelen kjører i containeren, og fra internett kreves fortsatt passord.
+- **Unraid:** malen har backupmappe, koblingsnøkkel og Skjold-adresse. Ny veiledning for å flytte fra Proxmox med backupen ([Flytt til Unraid](docs/flytt-til-unraid.md)).
+
 ## [5.8.0] – 08.12.2026 · Levende værbakgrunn og mykere overganger
 - **Overganger:** sidene beveger seg likt overalt, med overgangen fra Oversikt til Ruter som mal (alle).
   - Nye sider glir inn fra høyre, og tilbake glir inn fra venstre. Fanebytter på iPhone gjør dette igjen (ble borte i en tidligere versjon).

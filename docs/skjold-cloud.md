@@ -65,10 +65,12 @@ Skjold Cloud får navn, versjon, port og adressene. Ingen data fra Skjoldlab.
 - **«Logg inn med Skjold»** er ikke med. Skjoldlab sender `redirect_uris`, men bare for å koble Skjold-kontoen per bruker (under).
   Innlogging med Skjold-kontoen ville sluppet brukeren inn fra internett uten Skjoldlab-passordet og 2FA, og det bryter
   innloggingsreglene i [sikkerhet.md](sikkerhet.md). Se åpne spørsmål.
-- **Skjold-adressen (tunnel)** brukes ikke. Skjoldlab har allerede sin egen adresse bak Cloudflare Tunnel, og containeren har
-  ikke `cloudflared`. Både kode og nøkkel ber om `remote: {enabled: false}`, så `/koble` tilbyr ikke Skjold-adresse, og Skjold
-  Cloud lager verken tunnel eller token. Gir en eldre Skjold Cloud likevel en tunnel, slår Skjoldlab den av igjen med en gang
-  (`PUT /api/cloud/servers/<id>/remote`), og tunnel-tokenet lagres aldri.
+- **Skjold-adressen (tunnel)** er valgfri. Den er av som standard, og slås på i Innstillinger → Skjold Cloud → **Skjold-adresse**
+  eller med `SKJOLD_ADRESSE=1`. Da ber koblingen om `remote.enabled=true`, og tokenet hentes med `PUT /api/cloud/servers/<id>/remote`.
+  Containeren kjører én cloudflared per tjeneste (`server/cloud/tunnel.js`). Tokenet lagres kryptert og sendes aldri til nettleseren.
+  Tunneltrafikken har `CF-Connecting-IP`, så den regnes aldri som lokal: internett krever passord som før. Uten egen `PUBLIC_URL`
+  meldes Skjold-adressen som den offentlige adressen. Er den av, sier Skjoldlab nei som før, og en tunnel Skjold Cloud likevel lager,
+  slås av igjen. Se [Flytt til Unraid](flytt-til-unraid.md).
 - **Medlemmer** fra Skjold Cloud synkes ikke. Brukerne lages fortsatt under Husstand.
 
 ## Kalender på eget vertsnavn (sti i tunneladressen)

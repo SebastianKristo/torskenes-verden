@@ -59,9 +59,13 @@ export async function alleAdresser(opts) {
   return { lab, kalender: medKalenderSti(lab) };
 }
 
-/** Vertsnavnene som åpner Skjold Kalender på «/» (KALENDER_HOST, kommaliste). Små bokstaver, uten port. */
+let tunnelVerter = [];
+/** Vertsnavnet til Skjold-adressen for Kalender (kalender.skjold-lab.com), satt av kobling.js. */
+export function settTunnelKalenderVerter(liste) { tunnelVerter = (liste ?? []).map((h) => String(h).trim().toLowerCase()).filter(Boolean); }
+/** Vertsnavnene som åpner Skjold Kalender på «/» (KALENDER_HOST, kommaliste, og Skjold-adressen til Kalender). Små bokstaver, uten port. */
 export function kalenderVerter(env = process.env) {
-  return String(env.KALENDER_HOST ?? '').split(',').map((h) => h.trim().toLowerCase().replace(/:\d+$/, '').replace(/\.$/, '')).filter((h) => /^[a-z0-9.-]{1,253}$/.test(h));
+  const fraMiljo = String(env.KALENDER_HOST ?? '').split(',').map((h) => h.trim().toLowerCase().replace(/:\d+$/, '').replace(/\.$/, ''));
+  return [...new Set([...fraMiljo, ...tunnelVerter])].filter((h) => /^[a-z0-9.-]{1,253}$/.test(h));
 }
 /** Skal «/» sendes til /kalender/ for denne Host-headeren? */
 export function erKalenderVert(host, env = process.env) {

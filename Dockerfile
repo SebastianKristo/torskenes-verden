@@ -22,6 +22,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certifi
   && curl -fsSL -o /tmp/restic.bz2 "https://github.com/restic/restic/releases/download/v${RESTIC_VERSION}/restic_${RESTIC_VERSION}_linux_${ARCH}.bz2" \
   && echo "$SUM  /tmp/restic.bz2" | sha256sum -c - && bunzip2 /tmp/restic.bz2 && install -m 0755 /tmp/restic /usr/local/bin/restic
 
+# cloudflared: Skjold-adressen (lab.skjold-lab.com og kalender.skjold-lab.com). Serveren starter den når koblingen til Skjold Cloud
+# gir et tunnel-token (server/cloud/tunnel.js). Samme versjon og sjekksum som i Skjold Drive.
+FROM node:22-bookworm-slim AS cloudflared
+ARG TARGETARCH
+ARG CLOUDFLARED_VERSION=2026.10.7
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates && rm -rf /var/lib/apt/lists/* \
+  && ARCH="${TARGETARCH:-amd64}" \
+  && case "$ARCH" in amd64) SUM=1f99fb518b83dec2ba8d870a7cc991d82a77e6196295a3d2754ba17ab9f91872 ;; arm64) SUM=3df43aedc9ff291d1735b5cb576cb97e0b157488796db2e32b28aecabb445775 ;; *) echo "cloudflared: ukjent arkitektur $ARCH" >&2; exit 1 ;; esac \
+  && curl -fsSL -o /usr/local/bin/cloudflared "https://github.com/cloudflare/cloudflared/releases/download/${CLOUDFLARED_VERSION}/cloudflared-linux-${ARCH}" \
+  && echo "$SUM  /usr/local/bin/cloudflared" | sha256sum -c - && chmod 755 /usr/local/bin/cloudflared
+
 FROM node:22-bookworm-slim
 ENV NODE_ENV=production TZ=Europe/Oslo DATA_DIR=/data PORT=3000 OCR_FALLBACK=on
 # smbclient: backup av FinansHub til SMB-share (Innstillinger → Backup og data).
@@ -35,6 +46,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends smbclient tesse
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=restic /usr/local/bin/restic /usr/local/bin/restic
+COPY --from=cloudflared /usr/local/bin/cloudflared /usr/local/bin/cloudflared
 COPY package.json CHANGELOG.md ./
 COPY server ./server
 COPY shared ./shared

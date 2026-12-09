@@ -22,9 +22,12 @@
 // Det Skjoldlab ikke bruker fra Skjold Cloud (se docs/skjold-cloud.md):
 //   - «Logg inn med Skjold»: OIDC-klienten gir aldri en økt i Skjoldlab. Innlogging uten Skjoldlab-passordet ville brutt regelen om at
 //     internett alltid krever passord (og 2FA).
-//   - Skjold-adressen (tunnel): Skjoldlab har sin egen adresse (PUBLIC_URL bak Cloudflare Tunnel) og kjører ikke cloudflared. Både kode og
-//     nøkkel ber om remote.enabled=false, så /koble tilbyr den ikke. Gir Skjold Cloud likevel en tunnel (eldre versjon), slås den av igjen,
-//     og tokenet lagres aldri. Kalender sender remote.path=/kalender/, så adressen blir riktig hvis tunnelen noen gang slås på.
+//
+// Skjold-adressen (lab.skjold-lab.com og kalender.skjold-lab.com) er valgfri: Innstillinger → Skjold Cloud, eller SKJOLD_ADRESSE=1.
+// Er den på, ber koblingen om remote.enabled=true, og tokenet hentes med PUT /api/cloud/servers/<id>/remote. cloudflared kjøres i
+// containeren (server/cloud/tunnel.js), én per tjeneste. Kalender sender remote.path=/kalender/, og «/» på Kalender-vertsnavnet sendes
+// videre til /kalender/ (adresser.js). Er den av, sier Skjoldlab nei som før (har sin egen adresse bak Cloudflare Tunnel), og en tunnel
+// Skjold Cloud likevel lager, slås av igjen.
 //
 // Hemmeligheter: server_secret og koblingsnøkkelen lagres kryptert (sealSecret, «enc1:», samme nøkkel som integrasjonsinnstillingene).
 // De sendes aldri til nettleseren, står aldri i en feilmelding og logges aldri.
@@ -34,7 +37,8 @@ import { kv, OWNER } from '../db.js';
 import { config } from '../config.js';
 import { sealSecret, openSecret } from '../settings.js';
 import { jobsAllowed } from '../jobs/index.js';
-import { alleAdresser, KALENDER_STI } from './adresser.js';
+import { alleAdresser, KALENDER_STI, settTunnelKalenderVerter } from './adresser.js';
+import { settTunnel, tunnelStatus, stoppAlle } from './tunnel.js';
 
 export const STANDARD_CLOUD_URL = 'https://hjem.skjold-lab.com';
 export const TJENESTER = {
@@ -69,7 +73,8 @@ function egenVersjon() {
 
 /* ---------------- Lagring (kv hos eieren) ---------------- */
 // {instanser:{lab, kalender}, kalender:bool, cloudUrl?, servere:{lab?, kalender?}, nokkel?:enc1, nokkelFeil?:hash, nokkelAv?:hash, meldt:{hvem:{at, ok, status, fp}}}
-// server = {serverId, hemmelighet:enc1, konto:{email, name}, kobletAt, auto, skjoldAdresseAv?}
+// server = {serverId, hemmelighet:enc1, konto:{email, name}, kobletAt, auto, skjoldAdresseAv?, tunnel?:{hostname, url, token:enc1}}
+// skjoldAdresse:bool (Skjold-adressen på; SKJOLD_ADRESSE=1 i miljøet slår den på uansett)
 function les() {
   const v = kv.get(OWNER, KV, null);
   const s = v && typeof v === 'object' ? v : {};
@@ -99,6 +104,9 @@ const miljoNokkel = (env = process.env) => String(env.SKJOLD_CLOUD_KEY ?? '').tr
 const aktivNokkel = (s, env = process.env) => openSecret(s.nokkel ?? '') || miljoNokkel(env) || '';
 /** Tjenestene som skal være koblet nå. */
 const onsket = (s) => (s.kalender ? ['lab', 'kalender'] : ['lab']);
+const miljoAdresse = (env = process.env) => /^(1|true|ja|on)$/i.test(String(env.SKJOLD_ADRESSE ?? '').trim());
+/** Skal Skjoldlab bruke Skjold-adressen (tunnel fra Skjold Cloud)? */
+const adressePa = (s, env = process.env) => miljoAdresse(env) || s.skjoldAdresse === true;
 
 /* ---------------- Tilstand i minnet ---------------- */
 const M = {
@@ -153,7 +161,10 @@ export const kontoRedirects = (a) => [...new Set([a?.remote, ...(a?.local ?? [])
 
 /** Det Skjoldlab melder om seg selv. Skjoldlab (ikke Kalender) sender redirect_uris for koblingen av Skjold-kontoen per bruker. */
 async function info(hvem, adresser) {
-  const a = adresser ?? (await alleAdresser())[hvem];
+  const a0 = adresser ?? (await alleAdresser())[hvem];
+  // Uten egen offentlig adresse (PUBLIC_URL) er Skjold-adressen den offentlige, når den er på.
+  const st = les(), tun = adressePa(st) ? st.servere[hvem]?.tunnel?.url : '';
+  const a = !a0.remote && tun ? { ...a0, remote: hvem === 'kalender' ? trim(tun).replace(/\/kalender$/, '') + KALENDER_STI : trim(tun) } : a0;
   const t = TJENESTER[hvem];
   const redirects = hvem === 'lab' ? kontoRedirects(a) : [];
   return { kind: t.kind, name: t.navn, version: egenVersjon(), port: config.port, upstream: '127.0.0.1', urls: { remote: a.remote, local: a.local }, ...(redirects.length ? { redirect_uris: redirects } : {}) };
@@ -161,7 +172,7 @@ async function info(hvem, adresser) {
 
 /** Det som sendes ved kobling (start og auto): info, instans-id og nei til Skjold-adresse. Kalender oppgir stien sin. */
 async function parInfo(hvem, adresser) {
-  return { ...(await info(hvem, adresser)), instance_id: instans(hvem), remote: { enabled: false, ...(hvem === 'kalender' ? { path: KALENDER_STI } : {}) } };
+  return { ...(await info(hvem, adresser)), instance_id: instans(hvem), remote: { enabled: adressePa(les()), ...(hvem === 'kalender' ? { path: KALENDER_STI } : {}) } };
 }
 /** Kroppen til pair/start og pair/auto: `servers` for flere, med den første også øverst (en eldre Skjold Cloud leser bare den). */
 async function parKropp(hvemListe, adresser) {
@@ -189,15 +200,56 @@ async function lagreKobling(hvem, d, auto) {
   delete s.meldt[hvem];
   lagre(s);
   console.info(`[skjold-cloud] ${TJENESTER[hvem].navn} er koblet til${auto ? ' med nøkkel' : ' med kode'}`);
-  // Skjold-adressen (tunnel) brukes ikke, og Skjoldlab sier nei til den (remote.enabled=false). Kom den med likevel (en eldre Skjold Cloud
-  // tilbød den på /koble), slås den av igjen.
-  if (d.remote?.enabled) {
-    const k = kobling(s, hvem);
-    const res = await kall(s, 'PUT', `/api/cloud/servers/${encodeURIComponent(k.serverId)}/remote`, { enabled: false }, basic(k));
-    s.servere[hvem].skjoldAdresseAv = res.status === 200 ? 'av' : 'feil';
+  // Skjold-adressen: tokenet fra koblingen brukes når den er på. Er den av, og Skjold Cloud likevel ga en tunnel, slås den av igjen.
+  if (d.remote?.enabled && adressePa(s) && d.remote.tunnel_token) {
+    s.servere[hvem].tunnel = { hostname: String(d.remote.hostname ?? ''), url: String(d.remote.url ?? ''), token: sealSecret(String(d.remote.tunnel_token)) };
     lagre(s);
   }
+  await synkAdresse(hvem);
   await meld(hvem, { tving: true });
+}
+
+/* ---------------- Skjold-adressen ---------------- */
+const adresseFeil = {}; // hvem → feiltekst fra Skjold Cloud (i minnet)
+/**
+ * Sørger for at Skjold-adressen er slik innstillingen sier for en koblet tjeneste: på → hent token (PUT …/remote {enabled:true}) når det
+ * mangler, og kjør cloudflared. Av → slå den av i Skjold Cloud og stopp cloudflared.
+ */
+export async function synkAdresse(hvem, { env = process.env } = {}) {
+  const s = les(), k = kobling(s, hvem);
+  if (!k) { settTunnel(hvem, null); return; }
+  const pa = adressePa(s, env);
+  let t = s.servere[hvem].tunnel;
+  if (pa && !openSecret(t?.token ?? '')) {
+    const res = await kall(s, 'PUT', `/api/cloud/servers/${encodeURIComponent(k.serverId)}/remote`, { enabled: true }, basic(k));
+    if (res.status === 200 && res.data?.enabled && res.data.tunnel_token) {
+      const n = les();
+      t = n.servere[hvem].tunnel = { hostname: String(res.data.hostname ?? ''), url: String(res.data.url ?? ''), token: sealSecret(String(res.data.tunnel_token)) };
+      delete n.servere[hvem].skjoldAdresseAv;
+      lagre(n);
+      delete adresseFeil[hvem];
+    } else {
+      adresseFeil[hvem] = feiltekst(res, 'Skjold Cloud ga ingen Skjold-adresse');
+      console.warn(`[skjold-cloud] fikk ikke slått på Skjold-adressen for ${TJENESTER[hvem].navn} (${res.status || 'nettfeil'})`);
+    }
+  } else if (!pa && (t || s.servere[hvem].skjoldAdresseAv === undefined)) {
+    // Av: si nei i Skjold Cloud (også når en eldre kobling kan ha fått en tunnel), og glem tokenet.
+    const res = await kall(s, 'PUT', `/api/cloud/servers/${encodeURIComponent(k.serverId)}/remote`, { enabled: false }, basic(k));
+    const n = les();
+    if (n.servere[hvem]) {
+      n.servere[hvem].skjoldAdresseAv = res.status === 200 ? 'av' : 'feil';
+      if (res.status === 200) delete n.servere[hvem].tunnel;
+      lagre(n);
+    }
+    t = res.status === 200 ? null : t;
+    delete adresseFeil[hvem];
+  }
+  settTunnel(hvem, pa ? openSecret(les().servere[hvem]?.tunnel?.token ?? '') || null : null);
+  oppdaterKalenderVert();
+}
+function oppdaterKalenderVert() {
+  const s = les();
+  settTunnelKalenderVerter(adressePa(s) ? [s.servere.kalender?.tunnel?.hostname].filter(Boolean) : []);
 }
 
 /* ---------------- Kobling med nøkkel ---------------- */
@@ -370,6 +422,7 @@ export async function jobb({ env = process.env } = {}) {
   const s = les();
   const mangler = onsket(s).some((h) => !kobling(s, h) && !ulesbar(s, h));
   if (mangler && aktivNokkel(s, env) && Date.now() >= M.nesteForsok && !['ugyldig', 'feil'].includes(M.auto)) await kobleMedNokkel({ env });
+  for (const hvem of Object.keys(TJENESTER)) await synkAdresse(hvem, { env });
   await meldAlle();
 }
 
@@ -384,6 +437,8 @@ async function fjern(hvem) {
   const n = les();
   delete n.servere[hvem]; delete n.meldt[hvem];
   lagre(n);
+  settTunnel(hvem, null);
+  oppdaterKalenderVert();
   for (const [id, kode] of Object.entries(M.koder)) if (kode.tjenester.includes(hvem)) delete M.koder[id];
   return feil;
 }
@@ -395,6 +450,7 @@ export async function kobleFra({ env = process.env } = {}) {
   delete s.nokkel; delete s.nokkelFeil;
   if (miljoNokkel(env)) s.nokkelAv = sha(miljoNokkel(env));
   lagre(s);
+  stoppAlle();
   avbrytKode();
   M.auto = 'av'; M.forsok = 0; M.nesteForsok = 0;
   M.melding = feil.length ? `Koblet fra her, men Skjold Cloud svarte ikke for ${feil.join('; ')}. Fjern serverne i Skjold Cloud.` : miljoNokkel(env) ? 'Koblet fra. SKJOLD_CLOUD_KEY brukes ikke igjen før du bytter nøkkelen eller legger den inn her.' : '';
@@ -411,6 +467,12 @@ export async function endreInnstillinger(b = {}) {
     if (u && !/^https:\/\/[^\s/?#]+$/i.test(u)) throw Object.assign(new Error('Adressen til Skjold Cloud må starte med https:// og være uten sti.'), { status: 400 });
     if (u && u !== STANDARD_CLOUD_URL) s.cloudUrl = u; else delete s.cloudUrl;
     lagre(s);
+  }
+  if (typeof b.skjoldAdresse === 'boolean' && b.skjoldAdresse !== (s.skjoldAdresse === true)) {
+    s.skjoldAdresse = b.skjoldAdresse;
+    lagre(s);
+    for (const hvem of Object.keys(TJENESTER)) await synkAdresse(hvem);
+    await meldAlle({ tving: true });
   }
   if (typeof b.kalender === 'boolean' && b.kalender !== s.kalender) {
     s.kalender = b.kalender;
@@ -455,6 +517,8 @@ export async function status({ env = process.env } = {}) {
       konto: k?.konto ?? null,
       skjoldKonto: hvem === 'lab' ? !!k?.oidc?.clientId : undefined, // brukerne kan koble Skjold-kontoen sin (OIDC-klienten finnes)
       skjoldAdresseAv: k?.skjoldAdresseAv ?? null,
+      skjoldAdresse: k?.tunnel?.hostname ? { hostname: k.tunnel.hostname, url: k.tunnel.url, ...tunnelStatus(hvem) } : null,
+      skjoldAdresseFeil: adresseFeil[hvem] ?? '',
       adresser: adresser[hvem],
       sistMeldt: m ? { at: new Date(m.at).toISOString(), ok: !!m.ok, feil: m.feil || '' } : null,
     };
@@ -463,6 +527,8 @@ export async function status({ env = process.env } = {}) {
   return {
     koblet: lab.koblet,
     kalender: s.kalender,
+    skjoldAdresse: adressePa(s, env),
+    skjoldAdresseFraMiljo: miljoAdresse(env),
     cloudUrl: cloudUrl(s, env),
     cloudUrlFraMiljo: !!trim(env.SKJOLD_CLOUD_URL),
     standardCloudUrl: STANDARD_CLOUD_URL,

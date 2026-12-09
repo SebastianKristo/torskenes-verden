@@ -27,6 +27,17 @@ const cloud = await import('../server/cloud/kobling.js');
 const appStatus = await import('../server/cloud/status.js');
 const { kv, OWNER } = await import('../server/db.js');
 const { createUser } = await import('../server/auth/session.js');
+const tunnel = await import('../server/cloud/tunnel.js');
+import { EventEmitter } from 'node:events';
+/** Falsk cloudflared: husker tokenet og om den er stoppet. */
+const startet = [];
+tunnel._setSpawn((cmd, args, opts) => {
+  const c = new EventEmitter();
+  c.stderr = new EventEmitter();
+  c.kill = () => { c.drept = true; };
+  startet.push({ cmd, args, token: opts.env.TUNNEL_TOKEN, c });
+  return c;
+});
 
 /* ---------------- Den falske Skjold Cloud ---------------- */
 const NOKKEL = 'skk_testnokkel1234567890ABCDEF';
@@ -72,7 +83,11 @@ function falskCloud(url, init = {}) {
   if (m) {
     const srv = F.servere.get(m[1]);
     if (!srv || auth !== `Basic ${Buffer.from(`${m[1]}:${hemmelighet(m[1])}`).toString('base64')}`) return svar({ error: 'invalid_client' }, 401);
-    if (m[2]) return svar({ enabled: false });
+    if (m[2]) {
+      if (!body?.enabled) return svar({ enabled: false });
+      const vert = srv.kind === 'skjold-kalender' ? 'kalender.skjold-lab.com' : 'lab.skjold-lab.com';
+      return svar({ enabled: true, hostname: vert, url: `https://${vert}${srv.kind === 'skjold-kalender' ? '/kalender/' : ''}`, tunnel_id: `t_${m[1]}`, tunnel_token: `tunnel-token-${m[1]}` });
+    }
     if (init.method === 'PUT') { Object.assign(srv, { name: body.name, urls: body.urls, version: body.version }); return svar({ ok: true, server_id: m[1] }); }
     if (init.method === 'DELETE') { F.servere.delete(m[1]); return svar({ ok: true }); }
   }
@@ -104,6 +119,9 @@ const utenHemmeligheter = (text) => {
 };
 
 beforeEach(async () => {
+  tunnel.stoppAlle();
+  startet.length = 0;
+  delete process.env.SKJOLD_ADRESSE;
   cloud._nullstillCloud();
   appStatus._nullstillAppStatus();
   kv.del(OWNER, 'skjold_cloud');
@@ -291,6 +309,67 @@ test('Skjold-adresse (tunnel) fra en eldre Skjold Cloud slås av og tokenet lagr
   assert.equal(F.kall.filter((k) => /\/remote$/.test(k.sti) && k.body?.enabled === false).length, 2);
   assert.equal(r.body.servere[0].skjoldAdresseAv, 'av');
   assert.ok(!JSON.stringify(kv.get(OWNER, 'skjold_cloud')).includes('tunnel-token'));
+});
+
+test('Skjold-adresse på: token fra Skjold Cloud, cloudflared per tjeneste, «/» på kalender.skjold-lab.com går til /kalender/, av stopper', async () => {
+  await A('/key', 'PUT', { key: NOKKEL });
+  let r = await A('', 'GET');
+  assert.equal(r.body.koblet, true);
+  assert.equal(r.body.skjoldAdresse, false);
+  assert.equal(startet.length, 0, 'ingen tunnel når Skjold-adressen er av');
+  r = await A('/settings', 'PUT', { skjoldAdresse: true });
+  assert.equal(r.status, 200);
+  utenHemmeligheter(r.text);
+  assert.equal(r.body.skjoldAdresse, true);
+  assert.deepEqual(r.body.servere.map((x) => x.skjoldAdresse?.hostname), ['lab.skjold-lab.com', 'kalender.skjold-lab.com']);
+  assert.equal(F.kall.filter((k) => /\/remote$/.test(k.sti) && k.body?.enabled === true).length, 2);
+  assert.equal(startet.length, 2);
+  assert.ok(startet.every((x) => x.cmd === 'cloudflared' && /^tunnel-token-srv_/.test(x.token)));
+  assert.ok(!JSON.stringify(kv.get(OWNER, 'skjold_cloud')).includes('tunnel-token'), 'tokenet lagres kryptert');
+  // Tilkoblingen er oppe når cloudflared sier det
+  startet[0].c.stderr.emit('data', 'INF Registered tunnel connection connIndex=0');
+  assert.equal((await A('', 'GET')).body.servere[0].skjoldAdresse.tilstand, 'oppe');
+  // Kalender-vertsnavnet sender «/» til /kalender/
+  const k = await app.request('/', { headers: { host: 'kalender.skjold-lab.com' } });
+  assert.equal(k.status, 302);
+  assert.equal(k.headers.get('location'), '/kalender/');
+  // Planleggeren starter ingen nye når alt er som før
+  await cloud.jobb();
+  assert.equal(startet.length, 2);
+  // Av: Skjold Cloud får nei, og cloudflared stoppes
+  F.kall.length = 0;
+  r = await A('/settings', 'PUT', { skjoldAdresse: false });
+  assert.equal(r.body.skjoldAdresse, false);
+  assert.ok(startet.every((x) => x.c.drept));
+  assert.equal(F.kall.filter((k) => /\/remote$/.test(k.sti) && k.body?.enabled === false).length, 2);
+  assert.equal((await app.request('/', { headers: { host: 'kalender.skjold-lab.com' } })).headers.get('location'), '/login');
+});
+
+test('SKJOLD_ADRESSE=1: koblingen ber om Skjold-adresse, og tokenet fra koblingen brukes med en gang', async () => {
+  process.env.SKJOLD_ADRESSE = '1';
+  F.tunnel = true;
+  await A('/key', 'PUT', { key: NOKKEL });
+  const auto = F.kall.find((k) => k.sti === '/api/cloud/pair/auto');
+  assert.ok(auto.body.servers.every((x) => x.remote.enabled === true));
+  assert.equal(auto.body.servers[1].remote.path, '/kalender/');
+  assert.equal(startet.length, 2);
+  assert.equal(startet[0].token, 'tunnel-token-hemmelig');
+  const r = await A('', 'GET');
+  utenHemmeligheter(r.text);
+  assert.equal(r.body.skjoldAdresseFraMiljo, true);
+});
+
+test('cloudflared som mangler i containeren gir en tydelig feil og ingen nye forsøk', async () => {
+  tunnel._setSpawn(() => { const c = new EventEmitter(); c.kill = () => {}; setImmediate(() => c.emit('error', Object.assign(new Error('spawn cloudflared ENOENT'), { code: 'ENOENT' }))); return c; });
+  try {
+    tunnel.settTunnel('lab', 'tunnel-token-x');
+    await new Promise((r) => setImmediate(r));
+    assert.equal(tunnel.tunnelStatus('lab').tilstand, 'nede');
+    assert.match(tunnel.tunnelStatus('lab').feil, /finnes ikke/);
+  } finally {
+    tunnel.stoppAlle();
+    tunnel._setSpawn((cmd, args, opts) => { const c = new EventEmitter(); c.stderr = new EventEmitter(); c.kill = () => { c.drept = true; }; startet.push({ cmd, args, token: opts.env.TUNNEL_TOKEN, c }); return c; });
+  }
 });
 
 test('Kalender av og på: av fjerner Kalender i Skjold Cloud, på kobler den igjen med nøkkelen', async () => {
