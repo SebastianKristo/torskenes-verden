@@ -200,7 +200,7 @@ export const INTEGRATIONS = [
     F('ha_token', 'Long-lived token', 'secret', cfgStore('ha_token', true), { required: true, help: 'Home Assistant → Profil → Sikkerhet → Long-lived access tokens' }),
   ] },
   { id: 'google', name: 'Google Kalender', group: 'Hjem', scope: S, test: testGoogle, fields: [
-    F('googleClientId', 'Klient-ID', 'text', cfgStore('googleClientId'), { required: true, help: 'OAuth-klient (Web application) fra Google Cloud Console. Brukes av Bursdager.' }),
+    F('googleClientId', 'Klient-ID', 'text', cfgStore('googleClientId'), { required: true, help: 'OAuth-klient (Web application) fra Google Cloud Console. Brukes av Kalender og Bursdager. Trengs ikke når Skjoldlab er koblet til Skjold Cloud (Google Kalender med ett klikk).' }),
     F('googleClientSecret', 'Klienthemmelighet', 'secret', cfgStore('googleClientSecret', true), { required: true }),
     F('googleRedirectUri', 'Omdirigerings-URI (valgfri)', 'url', cfgStore('googleRedirectUri'), { help: 'https://<din adresse>/api/birthdays/google/callback. Tom = adressen serveren nås på.' }),
   ] },
