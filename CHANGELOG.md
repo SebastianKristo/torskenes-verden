@@ -2,6 +2,15 @@
 
 Alle merkbare endringer i Homelab OS, FinansHub og mobilappene. Nyeste øverst. Versjonene med APK og IPA ligger under [Releases](https://github.com/SebastianKristo/torskenes-verden/releases).
 
+## [5.10.0] – 09.12.2026 · Google Kalender fra Skjold-kontoen
+- **Google Kalender:** kobler du Google Kalender én gang til Skjold-kontoen i Skjold Cloud, kan Skjoldlab bruke den uten å koble Google på nytt (web).
+  - Har du koblet brukeren din til Skjold-kontoen, står **«Bruk Google Kalender fra Skjold-kontoen»** under Innstillinger → Kalendere og i Bursdager. Ett klikk, og hovedkalenderen din er klar.
+  - Første gang bekrefter du i Skjold Cloud at Skjoldlab får bruke kalenderen. Har du ikke koblet Google til Skjold-kontoen ennå, gjør du det samme sted.
+  - Skjoldlab lagrer ingen Google-innlogging. Den henter korte tilgangstokens fra Skjold Cloud når det trengs.
+  - Er Google allerede koblet på en annen måte, kan du bytte til Skjold-kontoen. Den brukes da foran de andre.
+  - «Logg ut» stopper bare bruken i Skjoldlab. Koblingen og hvilke tjenester som får bruke den, styrer du under Skjold-konto › Google Kalender.
+  - Fjerner du tilgangen i Skjold Cloud eller i Google, blir du bedt om å koble til på nytt. «Koble til Google Kalender» og egen Google-klient virker som før.
+
 ## [5.9.0] – 09.12.2026 · Skjold-adresse, Google Kalender med ett klikk, Notat-synk og flytting til Unraid
 - **Skjold Cloud:** Skjoldlab og Skjold Kalender kan få Skjold-adressen (`lab.skjold-lab.com` og `kalender.skjold-lab.com`). Slås på under Innstillinger → Konto og sikkerhet → Skjold Cloud, eller med `SKJOLD_ADRESSE=1`. Tunnelen kjører i containeren, og fra internett kreves fortsatt passord.
 - **Unraid:** malen har backupmappe, koblingsnøkkel og Skjold-adresse. Ny veiledning for å flytte fra Proxmox med backupen ([Flytt til Unraid](docs/flytt-til-unraid.md)).
