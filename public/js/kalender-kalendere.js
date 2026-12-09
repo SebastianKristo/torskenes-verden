@@ -3,16 +3,18 @@
 // Data: GET /api/kalender/calendars → {calendars:[{id, name, color, visible, hidMenu, source, badge, builtin, writable}]},
 //   PATCH /api/kalender/calendars/:id {color?, visible?, hidMenu?}, POST /api/kalender/calendars/ical {url, name?, color?} → 201 {calendar},
 //   GET /api/kalender/ha/calendars → {connected, entities:[{entity_id, name, added}]}, POST /api/kalender/calendars/ha {entities} → {calendars},
-//   DELETE /api/kalender/calendars/:id (ical/ha). Feil vises som serveren sender dem.
+//   DELETE /api/kalender/calendars/:id (ical/ha/notat). Feil vises som serveren sender dem.
+//   Skjold Notat (server/kalender/notat.js): POST /api/kalender/notat/kobling {url, token} → 201 {calendar},
+//   POST /api/kalender/notat/nokkel → {token} (vises én gang, så Notat kan lese og lage hendelser her).
 import { api, esc } from './util.js';
 
-const M = { open: false, el: null, list: null, err: '', msg: '', add: null, ha: null, haErr: '', busy: false, onChange: null };
+const M = { open: false, el: null, list: null, err: '', msg: '', add: null, ha: null, haErr: '', busy: false, onChange: null, notatKey: '' };
 const COLORS = ['#b23a2a', '#2b5d8a', '#2f7a4f', '#a8661a', '#3d7f8a', '#8a3fa0', '#c0562a', '#5b4b8a', '#6b5a3a'];
 
 export function openCalManager({ onChange } = {}) {
   M.onChange = onChange ?? null;
   if (M.open) return;
-  M.open = true; M.add = null; M.msg = ''; M.err = '';
+  M.open = true; M.add = null; M.msg = ''; M.err = ''; M.notatKey = '';
   const el = document.createElement('div');
   el.className = 'km35';
   el.innerHTML = '<div class="km35-back" data-km-close></div><aside class="km35-panel" role="dialog" aria-modal="true" aria-label="Kalendere"><div class="km35-in"></div></aside>';
@@ -30,14 +32,14 @@ async function load() {
   paint();
 }
 
-const SRC = { builtin: 'Innebygd', own: 'Egen', ical: 'Abonnement', ha: 'HA', google: 'Google', caldav: 'CalDAV' };
+const SRC = { builtin: 'Innebygd', own: 'Egen', ical: 'Abonnement', ha: 'HA', google: 'Google', caldav: 'CalDAV', notat: 'Skjold Notat' };
 const sw = (on) => `<span class="gs-sw${on ? ' on' : ''}" aria-hidden="true"><i></i></span>`;
 function paint() {
   if (!M.el) return;
   const box = M.el.querySelector('.km35-in'), L = M.list;
   const rows = L == null ? '<p class="km35-note">Henter kalenderne …</p>' : L.length ? L.map((c) => {
     const badge = c.badge || (c.source && c.source !== 'builtin' && c.source !== 'own' ? SRC[c.source] ?? c.source : '');
-    const del = c.source === 'ical' || c.source === 'ha' || c.source === 'google'; // prompt 36: også Google (g-…)
+    const del = c.source === 'ical' || c.source === 'ha' || c.source === 'google' || c.kind === 'notat' || c.source === 'notat'; // prompt 36: også Google (g-…)
     return `<div class="km35-row${c.visible === false ? ' off' : ''}">
       <label class="km35-col" title="Velg farge"><input type="color" value="${esc(c.color || '#7a7468')}" data-km-color="${esc(c.id)}" aria-label="Farge for ${esc(c.name)}"><i style="background:${esc(c.color || '#7a7468')}"></i></label>
       <span class="km35-n"><b>${esc(c.name)}</b>${badge ? `<span class="km35-badge">${esc(badge)}</span>` : ''}</span>
@@ -50,7 +52,15 @@ function paint() {
   const add = M.add === 'ical' ? `<form class="km35-form" data-km-ical><b>Nytt iCal-abonnement</b><input name="url" type="url" required placeholder="https:// eller webcal://…/kalender.ics" autocomplete="off" spellcheck="false" aria-label="Adresse"><input name="name" placeholder="Navn (valgfritt)" autocomplete="off" aria-label="Navn"><span class="km35-fr"><button type="submit" class="gs-pill dark"${M.busy ? ' disabled' : ''}>${M.busy ? 'Legger til …' : 'Legg til'}</button><button type="button" class="gs-pill" data-km-add="">Avbryt</button></span><span class="km35-note">Hentes hver time. Hendelsene vises i alle visningene og i Glimt.</span></form>`
     : M.add === 'ha' ? `<div class="km35-form"><b>Kalendere fra Home Assistant</b>${M.ha == null ? `<span class="km35-note">${M.haErr ? esc(M.haErr) : 'Henter …'}</span>` : !M.ha.connected ? '<span class="km35-note">Home Assistant er ikke koblet til. Sett det opp under Innstillinger → Tilkoblinger.</span>'
       : `${(M.ha.entities ?? []).map((x) => `<label class="km35-ent"><input type="checkbox" value="${esc(x.entity_id)}"${x.added ? ' checked disabled' : ''}><span><b>${esc(x.name || x.entity_id)}</b><span>${esc(x.entity_id)}</span></span></label>`).join('') || '<span class="km35-note">Fant ingen kalendere i Home Assistant.</span>'}<span class="km35-fr"><button type="button" class="gs-pill dark" data-km-haadd${M.busy ? ' disabled' : ''}>${M.busy ? 'Legger til …' : 'Legg til valgte'}</button><button type="button" class="gs-pill" data-km-add="">Avbryt</button></span>`}</div>`
-      : `<span class="km35-fr"><button type="button" class="gs-pill" data-km-add="ical">+ iCal-abonnement</button><button type="button" class="gs-pill" data-km-add="ha">+ Home Assistant</button></span>`;
+      : M.add === 'notat' ? `<form class="km35-form" data-km-notat><b>Skjold Notat</b>
+        <span class="km35-note">Datoene i databasene i Notat blir kalenderen «Notat» her. Endrer du tittel eller dato på en av dem, endres raden i Notat. I Notat: Innstillinger → E-post og kalender → «Lag nøkkel». Lim inn adressen til Notat og nøkkelen.</span>
+        <input name="url" type="url" required placeholder="https://notat.eksempel.no" autocomplete="off" spellcheck="false" aria-label="Adressen til Skjold Notat">
+        <input name="token" type="password" required placeholder="marg_…" autocomplete="off" spellcheck="false" aria-label="Nøkkel fra Skjold Notat">
+        <span class="km35-fr"><button type="submit" class="gs-pill dark"${M.busy ? ' disabled' : ''}>${M.busy ? 'Kobler til …' : 'Koble til'}</button><button type="button" class="gs-pill" data-km-add="">Avbryt</button></span>
+        <b>Nøkkel for Skjold Notat</b>
+        <span class="km35-note">Lim den inn i Notat (Innstillinger → E-post og kalender), så Notat kan vise, lage og endre hendelsene dine her. Nøkkelen gir bare tilgang til Kalender.</span>
+        ${M.notatKey ? `<input readonly value="${esc(M.notatKey)}" aria-label="Nøkkel for Skjold Notat" data-km-keyval><span class="km35-note">Kopier nøkkelen nå. Den vises ikke igjen.</span>` : '<span class="km35-fr"><button type="button" class="gs-pill" data-km-notatkey>Lag nøkkel for Skjold Notat</button></span>'}</form>`
+      : `<span class="km35-fr"><button type="button" class="gs-pill" data-km-add="ical">+ iCal-abonnement</button><button type="button" class="gs-pill" data-km-add="ha">+ Home Assistant</button><button type="button" class="gs-pill" data-km-add="notat">+ Skjold Notat</button></span>`;
   box.innerHTML = `<div class="km35-head"><b>Kalendere</b><button type="button" class="gs-pill dark" data-km-close>Ferdig</button></div>
     <p class="km35-note">Velg farge, vis eller skjul kalendere, og skjul dem fra sidemenyen. Endringene gjelder også Kalender-appen.</p>
     ${M.err ? `<p class="km35-err">${esc(M.err)}</p>` : ''}
@@ -88,6 +98,11 @@ function bind(el) {
       if (M.add === 'ha') { M.ha = null; M.haErr = ''; paint(); try { M.ha = await api('/kalender/ha/calendars'); } catch (err) { M.haErr = err.message; } }
       paint(); if (M.add === 'ical') el.querySelector('[data-km-ical] input')?.focus(); return;
     }
+    if (t.closest('[data-km-notatkey]')) {
+      if (!confirm('Lage en ny nøkkel for Skjold Notat? En eldre nøkkel slutter å virke.')) return;
+      try { M.notatKey = (await api('/kalender/notat/nokkel', { method: 'POST' })).token ?? ''; } catch (err) { M.msg = err.message; }
+      paint(); el.querySelector('[data-km-keyval]')?.select(); return;
+    }
     if (t.closest('[data-km-haadd]')) {
       const ids = [...el.querySelectorAll('.km35-ent input:checked:not(:disabled)')].map((x) => x.value);
       if (!ids.length) { M.msg = 'Velg minst én kalender.'; return paint(); }
@@ -99,6 +114,16 @@ function bind(el) {
   });
   el.addEventListener('change', (e) => { const c = e.target.closest?.('[data-km-color]'); if (c) patch(c.dataset.kmColor, { color: c.value }); });
   el.addEventListener('submit', async (e) => {
+    const nf = e.target.closest('[data-km-notat]');
+    if (nf) {
+      e.preventDefault();
+      const url = nf.url.value.trim(), token = nf.token.value.trim();
+      if (!url || !token) return;
+      M.busy = true; paint();
+      try { await api('/kalender/notat/kobling', { method: 'POST', json: { url, token } }); M.changed = true; M.add = null; M.msg = 'Skjold Notat er koblet til. Datoene fra Notat vises nå i kalenderen «Notat».'; }
+      catch (err) { M.msg = err.message; }
+      M.busy = false; return load();
+    }
     const f = e.target.closest('[data-km-ical]'); if (!f) return;
     e.preventDefault();
     const url = f.url.value.trim().replace(/^webcal:\/\//i, 'https://'), name = f.name.value.trim();

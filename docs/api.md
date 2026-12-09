@@ -122,6 +122,31 @@ Kobler Skjoldlab (`skjold-lab`) og Skjold Kalender (`skjold-kalender`) til Skjol
 | GET | `/api/admin/cloud/status` | Status for appene, **også med app-token** (bare admin): tekstene ferdige i Oslo-tid, ingen hemmeligheter. Kontrakt: `shared/schemas/api/skjold-cloud-status.schema.json` |
 | POST | `/api/admin/cloud/status/report` | Send adressene nå, **også med app-token** (bare admin, høyst én gang i minuttet) → samme svar som over |
 
+## Synk med Skjold Notat (`/api/kalender/notat`)
+
+Toveis synk mellom Kalender og Skjold Notat, per bruker (`server/kalender/notat.js`; motstykket er kalender.js på Notat-serveren).
+
+- **Notat → Kalender:** brukeren lager en nøkkel i Notat (Innstillinger → E-post og kalender, `marg_…`, gjelder bare Notats
+  `/api/kalender/notat/*`) og kobler til under Kalendere → **+ Skjold Notat**. Datoene i Notat-databasene blir kalenderen «Notat»
+  (`notat-kalender`, `kind: 'notat'`) i alle hendelseslistene. Hendelsene har id `notat-r-<rad>-<dato>`; `PATCH` og `DELETE` på
+  `/api/kalender/events/:id` skrives tilbake til Notat (sletting tar bare bort datoen på raden). Navn, farge, vis/skjul og fjern via
+  `/api/kalender/calendars/notat-kalender`, som for iCal.
+- **Kalender → Notat:** «Lag nøkkel for Skjold Notat» gir et `fh_`-token med bare tilgangen `kalender:synk`. Notat lagrer det kryptert
+  og bruker rutene under. Tokenet gir ikke tilgang til resten av Skjoldlab.
+- Nøkkelen til Notat lagres kryptert (`enc1:`) og sendes aldri til klientene eller i logger. Notat-adressen hentes bare når den er
+  offentlig eller verten er godkjent av en administrator (samme liste som iCal), og omdirigeringer følges ikke.
+
+| Metode | Sti | Tilgang | Beskrivelse |
+|---|---|---|---|
+| GET | `/kobling` | økt | `{connected, url?, name?, color?, fetchedAt?, error?, keyIssued}` |
+| POST | `/kobling` | økt | `{url, token, name?, color?}` → 201 `{calendar}`. 400 når Notat ikke svarer eller avviser nøkkelen, 403 for lokal vert uten godkjenning |
+| DELETE | `/kobling` | økt | Kobler fra |
+| POST | `/nokkel` | økt | → 201 `{token}` (vises én gang; den forrige trekkes tilbake) |
+| GET | `/hendelser?from&to` | økt eller `kalender:synk` | `{from, to, events:[{id, title, date, allDay, start, end, startTime, endTime, time, location, note, calendar, color, editable}]}` uten Notats egne rader. Maks 400 dager |
+| POST | `/hendelser` | økt eller `kalender:synk` | `{title, date, start?, end?, allDay?, location?, note?}` → 201 `{ok, event}` i Personlig (Privat) |
+| PATCH | `/hendelser/:id` | økt eller `kalender:synk` | Samme felt → `{ok, event}` (bare egne hendelser) |
+| DELETE | `/hendelser/:id` | økt eller `kalender:synk` | → `{ok}` |
+
 ## Helse (`/api/helse`, sesjon eller app-token)
 
 Brukerens egne helsedata fra Apple Helse til Helse-siden, Glimt og Brief. Bare for brukeren selv; andre i husstanden ser bare

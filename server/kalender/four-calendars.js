@@ -194,9 +194,10 @@ function shape(u, c) {
     else if (c.id === 'helligdager') { source = 'builtin'; const cc = COUNTRIES[o.country] ? o.country : 'NO'; sourceLabel = COUNTRIES[cc]; extra = { country: cc, fridagerOnly: true }; }
   } else if (kind === 'ical') sourceLabel = `${hostOf(c.url) ?? 'iCal'} · ${INTERVAL_LABEL['1h']}`;
   else if (kind === 'ha') sourceLabel = 'Home Assistant';
+  else if (kind === 'notat') source = 'url', sourceLabel = `Skjold Notat · ${hostOf(c.url) ?? 'Notat'}`; // notat.js
   else if (kind === 'google') sourceLabel = 'Google';
   else if (c.builtin) source = 'builtin', sourceLabel = 'Skjoldlab';
-  const badge = kind === 'ha' ? 'HA' : BADGE[source] ?? 'EGEN';
+  const badge = kind === 'ha' ? 'HA' : kind === 'notat' ? 'NOTAT' : BADGE[source] ?? 'EGEN';
   const nDef = NOTIFY_DEFAULT[c.id] ?? true;
   return { ...c, kind, source, sourceLabel, badge, notify: typeof o.notify === 'boolean' ? o.notify : nDef, notifyLabel: (typeof o.notify === 'boolean' ? o.notify : nDef) ? NOTIFY_LABEL[c.id] ?? '15 min før' : 'Av',
     showInBrief: typeof o.showInBrief === 'boolean' ? o.showInBrief : true, removable: !c.builtin, relinkOnly: c.id === 'personlig', shape39: true, ...extra };

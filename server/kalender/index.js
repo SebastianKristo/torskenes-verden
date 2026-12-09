@@ -18,6 +18,7 @@
 //   glimt-search.js   – søk med Glimt (POST /api/kalender/glimt/search) og testvarsel
 //   quick.js          – rask time (AI-jobbkø)
 //   app-update.js     – oppdatering av Kalender-appen (GitHub-releasene)
+//   notat.js          – synk med Skjold Notat (kalenderen «Notat», skriving tilbake og API-et Notat bruker)
 //   birthdays.js      – Bursdager (Google, Home Assistant, påminnelser, widget)
 //   birthday-photos.js – bilder av personer i Bursdager
 import { authOrToken } from '../mobile.js';
@@ -35,6 +36,7 @@ import { kal44Api, kalEventsMw44 } from './invites.js';
 import { haApi as kal35HaApi } from './external.js';
 import { describeApi as calendarDescribeApi, searchAiMiddleware as calendarSearchAi } from './glimt.js';
 import { calendarsApi as kalCalendarsApi, weatherApi as kalWeatherApi, eventsMiddleware as kalEventsMw, widgetApi as calendarWidgetApi, companionApi } from './calendars.js';
+import { notatApi, notatEventsMw } from './notat.js'; // etter calendars.js: kalenderen «Notat» registrerer seg i external.js
 
 /** Bursdager (per bruker, Google Kalender og Home Assistant) med bilder av personer, widget-svaret og oppdatering av Kalender-appen. */
 export function mountBirthdays(app) {
@@ -46,6 +48,7 @@ export function mountBirthdays(app) {
 
 /** Rutene som må stå før /api/kalender og før de innebygde kalenderne (Media, Abonnementer). */
 export function mountKalenderFront(app) {
+  app.route('/api/kalender/notat', notatApi); // synk med Skjold Notat: egen tilgang (økt eller kalender:synk), før authOrToken i events.js
   app.route('/api', kal44Api); // /kalender/events/:id/invite, /kalender/invites, /users/directory, /geo/address
   app.route('/api', kalender41Api); // /kalender/glimt/search, /calendar/ask, /kalender/notify/test, /push/test
   app.route('/api/kalender/describe', calendarDescribeApi); // «Beskriv med Glimt»
@@ -63,6 +66,7 @@ export function mountKalender(app) {
   app.route('/api/kalender/weather', kalWeatherApi);
   // Hendelser: først invites.js (attendees og geo, etag-konflikter, avlysning ved sletting), så calendars.js (appCalendar,
   // sanntid «kalender»), så handlerne i events.js.
+  app.use('/api/kalender/events/*', notatEventsMw); // Notat-hendelser endres i Notat (skrives tilbake), før de andre
   app.use('/api/kalender/events', kalEventsMw44, kalEventsMw);
   app.use('/api/kalender/events/*', kalEventsMw44, kalEventsMw);
   app.route('/api/tokens/companion', companionApi); // «Logg inn med Homelab-appen»: eget token for Kalender (økt eller token med finance:write)
