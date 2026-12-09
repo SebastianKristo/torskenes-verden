@@ -22,6 +22,9 @@ final class Update28Model {
     var state: String = "idle"
     var running: Bool = false
     var latestError: String = ""
+    /// Hva brukeren gjør når oppdatering fra appen ikke er satt opp (fra serveren, passer oppsettet: Proxmox, Unraid eller Docker).
+    var setupShort: String = ""
+    var setupText: String = ""
 
     static func isAdmin(_ store: Store) -> Bool {
         let r: String = store.me?.role ?? store.account?.role ?? ""
@@ -61,6 +64,9 @@ final class Update28Model {
             state = (st["state"] as? String) ?? "idle"
             running = (obj["running"] as? Bool) ?? false
             latestError = (obj["latestError"] as? String) ?? ""
+            let setup: [String: Any] = (obj["setup"] as? [String: Any]) ?? [:]
+            setupShort = (setup["short"] as? String) ?? ""
+            setupText = (setup["text"] as? String) ?? ""
             missing = false
             error = ""
             loaded = true
@@ -129,12 +135,15 @@ struct Update28Page: View {
         if m.running {
             out.append(PaperLinkRow(name: "Status", sub: "Følg med i nettleseren", value: "Pågår …", valueColor: p.lab) {})
         } else if !m.available {
-            out.append(PaperLinkRow(name: "Oppdatering fra appen", sub: "Kjør update.sh én gang fra Proxmox", value: "Ikke satt opp", valueColor: p.mut) {})
+            out.append(PaperLinkRow(name: "Oppdatering fra appen", sub: m.setupShort.isEmpty ? "Kjør update.sh én gang fra Proxmox" : m.setupShort, value: "Ikke satt opp", valueColor: p.mut) {})
         }
         return out
     }
 
     private var note: String {
+        if m.loaded && !m.available && !m.setupText.isEmpty {
+            return m.setupText
+        }
         if m.missing || (m.loaded && !m.available) {
             return "Kjør update.sh én gang fra Proxmox for å slå på oppdatering fra appen. Kommandoen finnes på nettsiden under Innstillinger → Server → System."
         }

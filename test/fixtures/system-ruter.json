@@ -1318,6 +1318,7 @@
    "changes": [],
    "checkedAt": "",
    "codename": "",
+   "installMode": "",
    "installed": {
     "at": "",
     "sha": "",
@@ -1342,6 +1343,15 @@
     "require_password": ""
    },
    "settingsLog": [],
+   "setup": {
+    "command": "",
+    "commandLabel": "",
+    "docs": "",
+    "mode": "",
+    "restart": "",
+    "short": "",
+    "text": ""
+   },
    "status": {
     "abortLabel": "",
     "actions": [],

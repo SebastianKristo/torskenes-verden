@@ -7,6 +7,8 @@ import { reloadOnce } from './upd-reload.js';
 
 const BASE = '/api/system/update';
 export const UPD_CMD = 'bash -c "$(curl -fsSL https://raw.githubusercontent.com/SebastianKristo/torskenes-verden/main/deploy/proxmox/update.sh)"';
+// Serveren sier hvordan «Oppdater nå» slås på i dette oppsettet (Proxmox, Unraid eller Docker). Uten setup: Proxmox-teksten.
+export const setupInfo = () => ({ text: 'Kjør update.sh én gang fra Proxmox for å slå dette på. Da startes også den lille updater-containeren som gjør selve oppdateringen.', command: UPD_CMD, ...(U.d?.setup && typeof U.d.setup === 'object' ? U.d.setup : {}) });
 export const STEPS = [['downloading', 'Laster ned'], ['building', 'Bygger'], ['restarting', 'Starter på nytt'], ['done', 'Ferdig']];
 const RUNNING = ['downloading', 'building', 'restarting'];
 
@@ -113,10 +115,11 @@ export async function loadLog() {
 export function toggleLog() { U.logOpen = !U.logOpen; emit(); if (U.logOpen && !running()) loadLog(); }
 
 export async function copyCmd() {
-  try { await navigator.clipboard.writeText(UPD_CMD); U.copied = true; }
+  const cmd = setupInfo().command || UPD_CMD;
+  try { await navigator.clipboard.writeText(cmd); U.copied = true; }
   catch {
     // Reserve uten utklippstavle-API (http på lokalt nett): kopier via et skjult tekstfelt.
-    const ta = document.createElement('textarea'); ta.value = UPD_CMD; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+    const ta = document.createElement('textarea'); ta.value = cmd; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
     document.body.appendChild(ta); ta.select();
     try { U.copied = document.execCommand('copy'); } catch { U.copied = false; }
     ta.remove();

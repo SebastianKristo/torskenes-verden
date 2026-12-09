@@ -27,7 +27,7 @@ import { sessionUser, isAdmin, checkPassword, clientIp, loginBlocked, loginFaile
 import { bearerOk } from '../finans/routes.js';
 import { consumeReauth } from '../auth/reauth.js';
 import { notifyUser } from '../notify.js';
-import { DB_SCHEMA, parseChangelog, updateNow, updateSettings, updaterAvailable, preUpdateBackup, shortName } from './update.js';
+import { DB_SCHEMA, parseChangelog, updateNow, updateSettings, updaterAvailable, setupHint, preUpdateBackup, shortName } from './update.js';
 import { dbHealth51, tableSizes51, migrationLog51, maintLog51, runMaintenance51, recordMigrations51, integrityOf51, maintRunning51 } from './db-maintenance.js';
 import { backupCard51, settingsOut51, saveBackupSettings51, revealKey51, startBackup51, startRestoreTest51, backupRuns51, getRun51, restoreTests51, getRestoreTest51,
   backupSettings51, backupRunning51 } from './restic-backup.js';
@@ -269,7 +269,7 @@ for (const action of ACTIONS) {
     const g = writeGuard(c); if (g) return g;
     const b = await c.req.json().catch(() => ({}));
     if (action !== 'discard') { const p = await passwordGuard(c, b); if (p) return p; }
-    if (!updaterAvailable()) return c.json({ error: 'Updateren svarer ikke. Kjør update.sh én gang fra Proxmox for å slå den på.' }, 409);
+    if (!updaterAvailable()) return c.json({ error: `Updateren svarer ikke. ${setupHint().short}.` }, 409);
     const st = stagingOut51();
     if (updateNow().updating || st.job?.state === 'staging' || st.staging?.state === 'running') return c.json({ error: 'En oppdatering pågår allerede' }, 409);
     if (action === 'promote' && !st.staging?.canPromote) return c.json({ error: 'Ingen versjon er klar i staging' }, 409);
