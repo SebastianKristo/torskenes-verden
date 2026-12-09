@@ -116,10 +116,12 @@ applinks:*.skjold-lab.com webcredentials:*.skjold-lab.com
 
 - TestFlight-jobben legger dem i entitlements for Skjoldlab og Kalender (iPhone/iPad). Er variabelen tom, skjer ingenting.
 - Slå på **Associated Domains** for `no.kristo.finanshub` og `no.kristo.kalender` under Identifiers i Apple Developer.
-- Sett `APPLE_TEAM_ID` (Team ID fra steg 1) på **serveren** (Unraid-malen, `.env` eller Compose). Da svarer serveren på
-  `/.well-known/apple-app-site-association`. Team-ID-en står aldri i koden.
-- Med jokertegn (`*.skjold-lab.com`) henter iOS filen fra rotdomenet (`skjold-lab.com`). Svarer ikke rotdomenet med den,
-  legg heller inn de faktiske vertene, f.eks. `applinks:kalender-hjemme.skjold-lab.com`.
+- Legg inn Team ID-en (fra steg 1) i **Skjold Cloud**: Valhalla › Tjenesten › App-lenker. Da svarer `skjold-lab.com` og
+  serverne som er koblet til Skjold Cloud på `/.well-known/apple-app-site-association`. En server uten Skjold Cloud kan
+  bruke `APPLE_TEAM_ID` i env (Unraid-malen, `.env` eller Compose), som også overstyrer Cloud. Team-ID-en står aldri i koden.
+- Med jokertegn (`*.skjold-lab.com`) henter iOS filen fra rotdomenet (`skjold-lab.com`), og den svarer Skjold Cloud for.
+  Sjekk med `curl https://skjold-lab.com/.well-known/apple-app-site-association`. Apple mellomlagrer filen, så det kan ta
+  en stund før en endring virker.
 - Uten dette virker QR-innloggingen likevel: siden på `/l/` har knappen «Åpne i Skjoldlab-appen» (`homelab://login?c=…`).
 
 ### Sertifikat (anbefalt)

@@ -2,6 +2,13 @@
 
 Alle merkbare endringer i Homelab OS, FinansHub og mobilappene. Nyeste øverst. Versjonene med APK og IPA ligger under [Releases](https://github.com/SebastianKristo/torskenes-verden/releases).
 
+## [5.10.3] – 09.12.2026 · App-lenkene settes i Skjold Cloud
+- **QR-innlogging og invitasjoner:** at lenkene på Skjold Cloud-adressene (`*.skjold-lab.com`) åpner Skjoldlab-appen direkte, settes nå ett sted, i Skjold Cloud (Valhalla › Tjenesten › App-lenker). Serveren trenger ikke lenger `APPLE_TEAM_ID` og `ANDROID_CERT_SHA256` i env.
+  - Er serveren koblet til Skjold Cloud, henter den Team ID-en og fingeravtrykket derfra (høyst én gang i timen). Står de i env, vinner de som før.
+  - Skjold Cloud svarer også for rotdomenet `skjold-lab.com`, der iPhone og Android henter filene når appene bruker jokertegn.
+  - Invitasjonslenker (`/join/`) åpner nå også appen på iPhone, ikke bare QR-koden (`/l/`).
+  - På iPhone må eieren fortsatt slå på Associated Domains i Apple Developer. Se [Skjold Cloud](docs/skjold-cloud.md#app-lenker-universal-links-og-app-links).
+
 ## [5.10.2] – 09.12.2026 · QR-innlogging åpner Skjoldlab-appen
 - **QR-innlogging:** skanner du QR-koden på innloggingssiden med kameraet på mobilen, åpnes nå Skjoldlab-appen, der du godkjenner innloggingen. Før havnet du i nettleseren på mobilen, der du ikke var logget inn.
   - Android: appen åpnes med en gang. Uten appen går du videre i nettleseren.

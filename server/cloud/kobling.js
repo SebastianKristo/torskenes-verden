@@ -72,7 +72,8 @@ function egenVersjon() {
 }
 
 /* ---------------- Lagring (kv hos eieren) ---------------- */
-// {instanser:{lab, kalender}, kalender:bool, cloudUrl?, servere:{lab?, kalender?}, nokkel?:enc1, nokkelFeil?:hash, nokkelAv?:hash, meldt:{hvem:{at, ok, status, fp}}}
+// {instanser:{lab, kalender}, kalender:bool, cloudUrl?, servere:{lab?, kalender?}, nokkel?:enc1, nokkelFeil?:hash, nokkelAv?:hash, meldt:{hvem:{at, ok, status, fp}},
+//  appLenker?:{at, verdi:{teamId, androidSha256}|null}}
 // server = {serverId, hemmelighet:enc1, konto:{email, name}, kobletAt, auto, skjoldAdresseAv?, tunnel?:{hostname, url, token:enc1}}
 // skjoldAdresse:bool (Skjold-adressen på; SKJOLD_ADRESSE=1 i miljøet slår den på uansett)
 function les() {
@@ -424,6 +425,43 @@ export async function jobb({ env = process.env } = {}) {
   if (mangler && aktivNokkel(s, env) && Date.now() >= M.nesteForsok && !['ugyldig', 'feil'].includes(M.auto)) await kobleMedNokkel({ env });
   for (const hvem of Object.keys(TJENESTER)) await synkAdresse(hvem, { env });
   await meldAlle();
+  await hentAppLenker().catch(() => null);
+}
+
+/* ---------------- App-lenker fra Skjold Cloud ---------------- */
+// Apple Team ID og Android-fingeravtrykk til /.well-known/apple-app-site-association og assetlinks.json (server/auth/qr-login.js),
+// så universal links og App Links virker uten APPLE_TEAM_ID og ANDROID_CERT_SHA256 i env. Eieren av Skjold Cloud setter dem i
+// Valhalla › Tjenesten › App-lenker. Verdiene er ikke hemmelige (filene er offentlige), men hentes bare når Skjoldlab er koblet
+// (Basic server_id:server_secret). Env vinner alltid. Lagres i kv sammen med koblingen og glemmes når Skjoldlab kobles fra.
+export const APP_LENKER_MS = 60 * MIN;
+const TEAM_RE = /^[A-Z0-9]{10}$/;
+const SHA_RE = /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/;
+/** Svaret fra Skjold Cloud → {teamId, androidSha256:[…]}. Ugyldige verdier forkastes. */
+export function renAppLenker(d = {}) {
+  const team = String(d?.apple_team_id ?? '').trim().toUpperCase();
+  const sha = Array.isArray(d?.android_sha256_cert_fingerprints) ? d.android_sha256_cert_fingerprints : [];
+  return { teamId: TEAM_RE.test(team) ? team : '', androidSha256: [...new Set(sha.map((x) => String(x).trim().toUpperCase()).filter((x) => SHA_RE.test(x)))].slice(0, 10) };
+}
+/**
+ * Henter app-lenkene fra Skjold Cloud når Skjoldlab er koblet, høyst én gang i timen (tving: nå). Feiler kallet, beholdes de
+ * forrige verdiene til neste forsøk. → verdiene eller null (ikke koblet).
+ */
+export async function hentAppLenker({ tving = false } = {}) {
+  const s = les(), k = kobling(s, 'lab');
+  if (!k) return null;
+  if (!tving && s.appLenker?.at && Date.now() - s.appLenker.at < APP_LENKER_MS) return s.appLenker.verdi ?? null;
+  const res = await kall(s, 'GET', `/api/cloud/servers/${encodeURIComponent(k.serverId)}/app-lenker`, undefined, basic(k));
+  const n = les();
+  // 404: en eldre Skjold Cloud uten app-lenker. Da finnes ingen verdier der.
+  const verdi = res.status === 200 ? renAppLenker(res.data) : res.status === 404 ? null : (n.appLenker?.verdi ?? null);
+  n.appLenker = { at: Date.now(), verdi };
+  lagre(n);
+  return verdi;
+}
+/** Verdiene sist hentet fra Skjold Cloud ({teamId, androidSha256}), eller null når Skjoldlab ikke er koblet. Leser bare lagringen. */
+export function appLenkerFraCloud() {
+  const s = les();
+  return s.servere.lab?.serverId ? (s.appLenker?.verdi ?? null) : null;
 }
 
 /* ---------------- Koble fra og innstillinger ---------------- */
@@ -436,6 +474,7 @@ async function fjern(hvem) {
   }
   const n = les();
   delete n.servere[hvem]; delete n.meldt[hvem];
+  if (hvem === 'lab') delete n.appLenker;
   lagre(n);
   settTunnel(hvem, null);
   oppdaterKalenderVert();
