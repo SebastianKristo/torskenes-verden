@@ -16,6 +16,10 @@
 // Prompt 27 (Kalender v2): scope calendar.events lagres fra token-svaret (gconf.scope); googleCanWrite, googleCalendarIds
 // (Privat = valgt kalender, Familie = familyCalendarId eller en skrivbar «Famil…»-kalender) og googleEventWrite brukes av events.js.
 // MOCK_DATA=1 uten Google-klient eller HA-token: innebygd Google og HA i minnet (per bruker), så klientene kan utvikles.
+// Google Kalender med ett klikk (google-megler.js): uten egen Google-klient, men med Skjoldlab koblet til Skjold Cloud, går innloggingen
+// via Skjold Cloud. /google/auth sender da til Googles samtykkeside via Cloud, og GET /google/cloud-callback henter håndtaket (lagret
+// kryptert som gconf.megler med sealSecret). accessToken() er det eneste stedet tilgangstokens lages, og alle kall mot Google går
+// gjennom gapi() → accessToken(), så begge måtene virker for Bursdager, Kalender og Glimt.
 import { Hono } from 'hono';
 import { createHash, randomBytes } from 'node:crypto';
 import WebSocket from 'ws';
@@ -24,6 +28,8 @@ import { cfg } from '../settings.js';
 import { sessionUser, userInfo, listUsers, isAdmin } from '../auth/session.js';
 import { bearerOk } from '../finans/routes.js';
 import { seal, unseal } from '../finans/db.js';
+import { sealSecret, openSecret } from '../settings.js';
+import { meglerKlar, meglerStart, meglerClaim, meglerToken, meglerFjern, returBase, MEGLER_CALLBACK } from './google-megler.js';
 import { broadcast } from '../realtime.js';
 import { notifyOf } from '../notify.js';
 import { photoUrl41 } from './birthday-photos.js'; // prompt 41: bilder av personer
@@ -195,7 +201,13 @@ const gconf = (user) => ({ calendarId: null, writeNew: true, contacts: true, syn
 /** Prompt 35: valgte kalendere (minst én). calendarId (= første) beholdes for eldre klienter. */
 const calIdsOf = (g) => (Array.isArray(g.calendarIds) && g.calendarIds.length ? g.calendarIds : [g.calendarId || 'primary']);
 const setG = (user, patch) => kv.set(user, 'bd_google', { ...gconf(user), ...patch });
-const gConnected = (user) => !!gconf(user).refresh;
+/** Koblet til Google: med egen klient (refresh) eller via Skjold Cloud (megler). */
+const linked = (g) => !!(g.refresh || g.megler);
+const gConnected = (user) => linked(gconf(user));
+/** Hvordan nye koblinger lages: 'egen' (GOOGLE_CLIENT_ID), 'demo' (MOCK_DATA) eller 'skjold-cloud' (Google-megleren). null = ikke satt opp. */
+const connectVia = () => (googleClient().id ? 'egen' : mockGoogle() ? 'demo' : meglerKlar() ? 'skjold-cloud' : null);
+const linkVia = (g) => (g.megler ? 'skjold-cloud' : g.refresh ? 'egen' : null);
+const UTLOPT = 'Google-innloggingen er utløpt eller trukket tilbake. Koble til på nytt.';
 
 const accessCache = new Map(); // user → { token, exp }
 async function tokenCall(params) {
@@ -204,9 +216,24 @@ async function tokenCall(params) {
   if (!r.ok) throw Object.assign(new Error(j.error_description || j.error || `Google svarte ${r.status}`), { code: j.error, status: r.status });
   return j;
 }
+/** Det eneste stedet tilgangstokens til Google lages (via Skjold Cloud eller med egen klient). Alle kall går via gapi(). */
 async function accessToken(user) {
   const hit = accessCache.get(user);
   if (hit && hit.exp > Date.now() + 30_000) return hit.token;
+  const g = gconf(user);
+  if (g.megler) {
+    const handle = openSecret(g.megler);
+    if (!handle) throw Object.assign(new Error('Google-koblingen kan ikke leses fordi serverhemmeligheten er endret. Koble til på nytt.'), { status: 409 });
+    try {
+      const j = await meglerToken(handle);
+      accessCache.set(user, { token: j.access_token, exp: Date.now() + (Number(j.expires_in) || 3600) * 1000 });
+      if (j.scope && j.scope !== g.scope) setG(user, { scope: String(j.scope) });
+      return j.access_token;
+    } catch (e) {
+      if (e.code === 'invalid_grant') { setG(user, { megler: null, error: UTLOPT }); accessCache.delete(user); }
+      throw e;
+    }
+  }
   const refresh = unseal(gconf(user).refresh);
   if (!refresh) throw Object.assign(new Error('Ikke logget inn med Google'), { status: 409 });
   const { id, secret } = googleClient();
@@ -216,7 +243,7 @@ async function accessToken(user) {
     if (j.scope && j.scope !== gconf(user).scope) setG(user, { scope: String(j.scope) }); // prompt 27: tilgangene tokenet faktisk har
     return j.access_token;
   } catch (e) {
-    if (e.code === 'invalid_grant') { setG(user, { refresh: null, error: 'Google-innloggingen er utløpt eller trukket tilbake. Logg inn på nytt.' }); accessCache.delete(user); }
+    if (e.code === 'invalid_grant') { setG(user, { refresh: null, error: UTLOPT }); accessCache.delete(user); }
     throw e;
   }
 }
@@ -339,7 +366,7 @@ export function syncGoogle(user, { full = false } = {}) {
 export function calendarLinks(user) {
   const g = gconf(user), h = haConf(user);
   return {
-    google: { connected: !!g.refresh, configured: !!googleClient().id || mockGoogle(), email: g.email ?? null, calendarId: g.calendarId ?? (g.refresh ? 'primary' : null), error: g.error ?? null },
+    google: { connected: linked(g), configured: !!connectVia(), via: connectVia(), linkVia: linkVia(g), email: g.email ?? null, calendarId: g.calendarId ?? (linked(g) ? 'primary' : null), error: g.error ?? null },
     ha: { connected: !!h.entityId, entityId: h.entityId ?? null, configured: !!(haBase() && haToken()) || mockHa(), allowed: isAdmin(user) },
   };
 }
@@ -441,6 +468,24 @@ function redirectUri(c) {
   const proto = c.req.header('x-forwarded-proto')?.split(',')[0].trim() || u.protocol.replace(':', '');
   const host = c.req.header('x-forwarded-host')?.split(',')[0].trim() || c.req.header('host') || u.host;
   return `${proto}://${host}/api/birthdays/google/callback`;
+}
+
+/** Google Kalender med ett klikk: Skjold Cloud lager samtykkesiden, og nettleseren kommer tilbake til /google/cloud-callback. */
+async function cloudAuth(c) {
+  const side = (status, tekst) => c.html(`<!doctype html><meta charset="utf-8"><title>Google Kalender</title><p>${String(tekst).replace(/[&<>"]/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[x])}</p>`, status);
+  let ret = c.get('ret') ?? safeReturn(c.req.query('return'), originOf(c));
+  if (ret.startsWith('/')) ret = `${originOf(c)}${ret}`;
+  const base = await returBase(originOf(c));
+  if (!base) return side(409, 'Skjoldlab har ikke meldt noen adresse til Skjold Cloud ennå. Sett PUBLIC_URL eller LOCAL_URL og prøv igjen om et par minutter.');
+  const state = b64u(randomBytes(18));
+  pending.set(state, { user: c.get('user'), ret, via: 'skjold-cloud', exp: Date.now() + 10 * 60_000 });
+  try {
+    const url = await meglerStart({ returnUrl: `${base}${MEGLER_CALLBACK}?state=${state}`, scopes: G_SCOPES, loginHint: gconf(c.get('user')).email || undefined });
+    return c.redirect(url);
+  } catch (e) {
+    pending.delete(state);
+    return side(e.status && e.status < 500 ? e.status : 502, e.message || 'Kunne ikke starte innloggingen hos Google');
+  }
 }
 
 /* ---------------- Innebygd Google i minnet (MOCK_DATA=1 uten Google-klient) ---------------- */
@@ -712,10 +757,10 @@ const auth = async (c, next) => {
 const adminHa = (c) => (isAdmin(c.get('user')) ? null : c.json({ error: 'Home Assistant er serveroppsett. Bare administratorer kan importere fra og skrive til Home Assistant.', restricted: true }, 403));
 
 function stateOut(user) {
-  const items = listFor(user), g = gconf(user), h = haConf(user), client = googleClient();
+  const items = listFor(user), g = gconf(user), h = haConf(user);
   return {
     items, next: nextOf(items),
-    google: { connected: !!g.refresh, configured: !!client.id || mockGoogle(), calendarId: g.calendarId ?? (g.refresh ? 'primary' : null), calendarIds: g.refresh || g.calendarIds ? calIdsOf(g) : [], email: g.email ?? null,
+    google: { connected: linked(g), configured: !!connectVia(), via: connectVia(), linkVia: linkVia(g), calendarId: g.calendarId ?? (linked(g) ? 'primary' : null), calendarIds: linked(g) || g.calendarIds ? calIdsOf(g) : [], email: g.email ?? null,
       writeNew: g.writeNew !== false, contacts: g.contacts !== false, syncedAt: g.syncedAt ?? null, error: g.error ?? null, mock: mockGoogle() || undefined },
     ha: { entityId: h.entityId ?? null, twoWay: !!h.twoWay, syncedAt: h.syncedAt ?? null, error: h.error ?? null, allowed: isAdmin(user), configured: !!(haBase() && haToken()) || mockHa() },
     relations: RELATIONS.map((id) => ({ id, label: RELATION_LABEL[id], color: RELATION_COLOR[id] })), reminders: [0, 1, 7, null],
@@ -737,12 +782,41 @@ api.get('/google/callback', async (c) => {
     const cur = gconf(st.user);
     const refresh = j.refresh_token ? seal(j.refresh_token) : cur.refresh;
     if (!refresh) throw new Error('Google ga ikke noe refresh-token. Fjern tilgangen under myaccount.google.com → Sikkerhet og prøv igjen.');
-    setG(st.user, { refresh, email, connectedAt: new Date().toISOString(), error: null, syncToken: null, syncTokenContacts: null, calendarId: cur.calendarId ?? 'primary', scope: j.scope ? String(j.scope) : (mockGoogle() ? G_SCOPES.join(' ') : null) });
+    const viaCloud = openSecret(cur.megler ?? '');
+    if (viaCloud) meglerFjern(viaCloud).catch(() => {}); // byttet fra Skjold Cloud til egen klient
+    setG(st.user, { refresh, megler: null, email, connectedAt: new Date().toISOString(), error: null, syncToken: null, syncTokenContacts: null, calendarId: cur.calendarId ?? 'primary',
+      mainCalendarId: cur.mainCalendarId || cur.calendarId || 'primary', scope: j.scope ? String(j.scope) : (mockGoogle() ? G_SCOPES.join(' ') : null) }); // klar med en gang: hovedkalenderen er valgt
     accessCache.set(st.user, { token: j.access_token, exp: Date.now() + (Number(j.expires_in) || 3600) * 1000 });
     syncGoogle(st.user).catch(() => {});
     return c.redirect(withQuery(st.ret, { ok: '1', google: 'ok' }));
   } catch (e) {
     return c.redirect(withQuery(st.ret, { error: e.message.slice(0, 200), google: 'error' }));
+  }
+});
+
+// Google Kalender via Skjold Cloud: Skjold Cloud sender nettleseren hit med ?state= (vår) og ?google_code= (engangs, og bare gyldig med
+// Skjoldlabs egen nøkkel i Skjold Cloud). Åpen rute som /google/callback; tilstanden binder koblingen til brukeren som startet.
+const CLOUD_FEIL = { access_denied: 'Du ga ikke tilgang i Google. Ingenting er endret.', no_refresh_token: 'Google ga ikke varig tilgang. Fjern Skjold under myaccount.google.com → Sikkerhet og prøv igjen.',
+  unavailable: 'Google Kalender er ikke satt opp i Skjold Cloud ennå.', server_gone: 'Skjoldlab er ikke koblet til Skjold Cloud lenger.' };
+api.get('/google/cloud-callback', async (c) => {
+  sweep();
+  const key = c.req.query('state') ?? '', st = pending.get(key);
+  if (!st || st.via !== 'skjold-cloud') return c.html('<!doctype html><meta charset="utf-8"><title>Google Kalender</title><p>Innloggingen er utløpt. Gå tilbake til appen og prøv igjen.</p>', 400);
+  pending.delete(key);
+  const err = c.req.query('google_error');
+  if (err) return c.redirect(withQuery(st.ret, { error: CLOUD_FEIL[err] ?? `Google-innloggingen feilet (${String(err).replace(/[^a-z_]/gi, '').slice(0, 40)})`, google: 'error' }));
+  try {
+    const { handle, email, scopes } = await meglerClaim(c.req.query('google_code'));
+    const cur = gconf(st.user);
+    const old = openSecret(cur.megler ?? '');
+    if (old && old !== handle) meglerFjern(old).catch(() => {}); // den forrige koblingen trengs ikke lenger
+    setG(st.user, { megler: sealSecret(handle), refresh: null, email, connectedAt: new Date().toISOString(), error: null, syncToken: null, syncTokenContacts: null,
+      calendarId: cur.calendarId ?? 'primary', mainCalendarId: cur.mainCalendarId || cur.calendarId || 'primary', scope: scopes.length ? scopes.join(' ') : null });
+    accessCache.delete(st.user);
+    syncGoogle(st.user).catch(() => {});
+    return c.redirect(withQuery(st.ret, { ok: '1', google: 'ok' }));
+  } catch (e) {
+    return c.redirect(withQuery(st.ret, { error: String(e.message).slice(0, 200), google: 'error' }));
   }
 });
 
@@ -755,7 +829,9 @@ api.get('/google/auth', async (c, next) => {
   return auth(c, next);
 }, (c) => {
   const client = googleClient();
-  if (!client.id && !mockGoogle()) return c.html('<!doctype html><meta charset="utf-8"><title>Bursdager</title><p>Google Kalender er ikke satt opp. En administrator må legge inn klient-ID og hemmelighet under Innstillinger → Tilkoblinger → Google Kalender.</p>', 409);
+  const via = connectVia();
+  if (!via) return c.html('<!doctype html><meta charset="utf-8"><title>Bursdager</title><p>Google Kalender er ikke satt opp. En administrator kobler Skjoldlab til Skjold Cloud (Konto og sikkerhet → Skjold Cloud), eller legger inn en egen klient-ID og hemmelighet under Innstillinger → Tilkoblinger → Google Kalender.</p>', 409);
+  if (via === 'skjold-cloud') return cloudAuth(c);
   const verifier = b64u(randomBytes(32)), state = b64u(randomBytes(18));
   const redirect = redirectUri(c);
   let ret = c.get('ret') ?? safeReturn(c.req.query('return'), originOf(c));
@@ -884,10 +960,11 @@ api.post('/google/sync', async (c) => {
 });
 // Logg ut: trekker tilbake tokenet hos Google og glemmer det. Bursdagene beholdes (som lokale), ingenting slettes.
 api.delete('/google', async (c) => {
-  const user = c.get('user'), refresh = unseal(gconf(user).refresh);
+  const user = c.get('user'), refresh = unseal(gconf(user).refresh), handle = openSecret(gconf(user).megler ?? '');
   if (refresh) await fetchG(`${G_REVOKE}?token=${encodeURIComponent(refresh)}`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' } }).catch(() => {});
+  if (handle) await meglerFjern(handle).catch(() => {}); // trekker tilbake hos Google via Skjold Cloud
   accessCache.delete(user);
-  setG(user, { refresh: null, email: null, syncToken: null, syncTokenContacts: null, syncedAt: null, error: null });
+  setG(user, { refresh: null, megler: null, email: null, syncToken: null, syncTokenContacts: null, syncedAt: null, error: null });
   q("UPDATE birthdays SET source='local' WHERE user_id=? AND source='google'").run(user);
   q('UPDATE birthdays SET google_event_id=NULL, google_cal=NULL WHERE user_id=?').run(user);
   return c.json(stateOut(user));
