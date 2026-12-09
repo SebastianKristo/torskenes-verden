@@ -5,6 +5,9 @@
 //   → {connected, configured, email, main:{id, name}|null,
 //      calendars:[{id:'primary'|'<google-id>', name, primary, color, writable, access, main, shown, appId:'g-…'|null}]}
 //   Uten kobling: {connected:false, configured, calendars:[]}.
+//   Alltid også skjoldKonto (kan bruke Google Kalender fra Skjold-kontoen: POST /api/birthdays/google/skjold-konto) og linkVia
+//   ('skjold-konto' | 'skjold-cloud' | 'egen' | null), så Kalender-klientene kan vise «Bruk Google Kalender fra Skjold-kontoen».
+//   ?kort=1 → bare statusen (calendars:[]), uten kall mot Google.
 // PUT /api/kalender/calendars/google {main?:'primary'|'<google-id>', show?:['<google-id>', …]} → samme som GET
 //   main = hovedkalenderen: hendelsene vises i Personlig, og nye hendelser i Personlig/Jobb/Helse … lagres der.
 //   show = andre Google-kalendere som vises som egne kalendere (id 'g-…', badge 'Google', farge fra Google).
@@ -30,22 +33,24 @@ export function googleCalendarsOf(user) {
 
 const mainOf = (user) => { const g = googleConfOf(user); return g.mainCalendarId || g.calendarId || 'primary'; };
 
-async function overview(user) {
+async function overview(user, kort = false) {
   const links = calendarLinks(user).google;
-  if (!googleConnected(user)) return { connected: false, configured: links.configured, email: null, main: null, calendars: [] };
+  const status = { configured: links.configured, skjoldKonto: links.skjoldKonto, linkVia: links.linkVia };
+  if (!googleConnected(user)) return { connected: false, ...status, email: null, main: null, calendars: [] };
+  if (kort) return { connected: true, ...status, email: links.email, main: null, calendars: [] };
   const list = await googleCalendarList(user);
   const main = mainOf(user);
   const shown = new Map(googleExtraOf(user).map((x) => [x.calId, x]));
   const calendars = list.map((x) => ({ ...x, main: x.id === main || x.googleId === main, shown: shown.has(x.id) || shown.has(x.googleId), appId: shown.get(x.id)?.id ?? shown.get(x.googleId)?.id ?? null }));
   const m = calendars.find((x) => x.main) ?? calendars.find((x) => x.primary) ?? null;
-  return { connected: true, configured: links.configured, email: links.email, main: m ? { id: m.id, name: m.name } : null, calendars };
+  return { connected: true, ...status, email: links.email, main: m ? { id: m.id, name: m.name } : null, calendars };
 }
 
 export const googleKalApi = new Hono();
 const bad = (c, error, status = 400) => c.json({ error }, status);
 
 googleKalApi.get('/', async (c) => {
-  try { return c.json(await overview(c.get('user'))); } catch (e) { return bad(c, e.message || 'Kunne ikke hente Google-kalendere', e.status && e.status < 500 ? e.status : 502); }
+  try { return c.json(await overview(c.get('user'), c.req.query('kort') === '1')); } catch (e) { return bad(c, e.message || 'Kunne ikke hente Google-kalendere', e.status && e.status < 500 ? e.status : 502); }
 });
 
 googleKalApi.put('/', async (c) => {

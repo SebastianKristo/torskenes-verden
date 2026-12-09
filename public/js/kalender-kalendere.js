@@ -6,9 +6,11 @@
 //   DELETE /api/kalender/calendars/:id (ical/ha/notat). Feil vises som serveren sender dem.
 //   Skjold Notat (server/kalender/notat.js): POST /api/kalender/notat/kobling {url, token} → 201 {calendar},
 //   POST /api/kalender/notat/nokkel → {token} (vises én gang, så Notat kan lese og lage hendelser her).
+//   Google Kalender fra Skjold-kontoen: GET /api/kalender/calendars/google?kort=1 → {connected, skjoldKonto, linkVia} (uten kall mot Google),
+//   POST /api/birthdays/google/skjold-konto {return} → {ok} eller {consent, url} til samtykkesiden i Skjold Cloud (sender tilbake hit).
 import { api, esc } from './util.js';
 
-const M = { open: false, el: null, list: null, err: '', msg: '', add: null, ha: null, haErr: '', busy: false, onChange: null, notatKey: '' };
+const M = { open: false, el: null, list: null, err: '', msg: '', add: null, ha: null, haErr: '', busy: false, onChange: null, notatKey: '', g: null, gBusy: false };
 const COLORS = ['#b23a2a', '#2b5d8a', '#2f7a4f', '#a8661a', '#3d7f8a', '#8a3fa0', '#c0562a', '#5b4b8a', '#6b5a3a'];
 
 export function openCalManager({ onChange } = {}) {
@@ -27,9 +29,20 @@ export function openCalManager({ onChange } = {}) {
 function close() { if (!M.open) return; M.open = false; M.el?.remove(); M.el = null; if (M.changed) M.onChange?.(); M.changed = false; }
 
 async function load() {
+  const g = api('/kalender/calendars/google?kort=1').catch(() => null); // bare status: vises knappen for Skjold-kontoen?
   try { const r = await api('/kalender/calendars'); M.list = r.calendars ?? []; M.err = ''; }
   catch (e) { M.list = []; M.err = e.message; }
+  M.g = await g;
   paint();
+}
+
+/** «Bruk Google Kalender fra Skjold-kontoen»: når Skjoldlab og brukeren er koblet til Skjold-kontoen, og Google ikke allerede kommer derfra. */
+function kontoHtml() {
+  const g = M.g;
+  if (!g?.skjoldKonto || g.linkVia === 'skjold-konto') return '';
+  return `<div class="km35-form"><b>Google Kalender</b>
+    <span class="km35-note">${g.connected ? 'Google er koblet til på en annen måte. Med Skjold-kontoen bruker Kalender den samme koblingen som de andre Skjold-tjenestene.' : 'Koblet én gang på Skjold-kontoen, brukt i alle Skjold-tjenestene du velger. Første gang bekrefter du i Skjold Cloud.'}</span>
+    <span class="km35-fr"><button type="button" class="gs-pill dark" data-km-gkonto${M.gBusy ? ' disabled' : ''}>${M.gBusy ? 'Kobler til …' : g.connected ? 'Bruk Google Kalender fra Skjold-kontoen i stedet' : 'Bruk Google Kalender fra Skjold-kontoen'}</button></span></div>`;
 }
 
 const SRC = { builtin: 'Innebygd', own: 'Egen', ical: 'Abonnement', ha: 'HA', google: 'Google', caldav: 'CalDAV', notat: 'Skjold Notat' };
@@ -64,7 +77,7 @@ function paint() {
   box.innerHTML = `<div class="km35-head"><b>Kalendere</b><button type="button" class="gs-pill dark" data-km-close>Ferdig</button></div>
     <p class="km35-note">Velg farge, vis eller skjul kalendere, og skjul dem fra sidemenyen. Endringene gjelder også Kalender-appen.</p>
     ${M.err ? `<p class="km35-err">${esc(M.err)}</p>` : ''}
-    <div class="km35-list">${rows}</div>${M.msg ? `<p class="km35-msg">${esc(M.msg)}</p>` : ''}${add}
+    <div class="km35-list">${rows}</div>${M.msg ? `<p class="km35-msg">${esc(M.msg)}</p>` : ''}${M.add ? '' : kontoHtml()}${add}
     <button type="button" class="km35-more" data-km-set>Flere valg i Innstillinger → Tilkoblinger → Kalender og gjøremål ›</button>`;
 }
 
@@ -97,6 +110,16 @@ function bind(el) {
       M.add = ad.dataset.kmAdd || null; M.msg = '';
       if (M.add === 'ha') { M.ha = null; M.haErr = ''; paint(); try { M.ha = await api('/kalender/ha/calendars'); } catch (err) { M.haErr = err.message; } }
       paint(); if (M.add === 'ical') el.querySelector('[data-km-ical] input')?.focus(); return;
+    }
+    if (t.closest('[data-km-gkonto]')) {
+      // Har Skjoldlab ikke fått tilgang ennå, sender serveren adressen til samtykkesiden i Skjold Cloud. Den sender tilbake til Kalender.
+      M.gBusy = true; M.msg = ''; paint();
+      try {
+        const r = await api('/birthdays/google/skjold-konto', { method: 'POST', json: { return: '/#/kalender' } });
+        if (r?.consent && r.url) { location.assign(r.url); return; }
+        M.changed = true; M.msg = 'Bruker Google Kalender fra Skjold-kontoen. Hendelsene hentes nå.';
+      } catch (err) { M.msg = err.message; }
+      M.gBusy = false; return load();
     }
     if (t.closest('[data-km-notatkey]')) {
       if (!confirm('Lage en ny nøkkel for Skjold Notat? En eldre nøkkel slutter å virke.')) return;

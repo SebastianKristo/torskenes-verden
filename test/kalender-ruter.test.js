@@ -128,7 +128,7 @@ test('søk, rask time, Glimt og «Beskriv med Glimt»', async () => {
 
 test('kalenderappens øvrige ruter: google, ha, mapping, vær, fag, geo, invitasjoner, brukere, companion, appoppdatering', async () => {
   const want = {
-    '/api/kalender/calendars/google': ['calendars', 'configured', 'connected', 'email', 'main'],
+    '/api/kalender/calendars/google': ['calendars', 'configured', 'connected', 'email', 'linkVia', 'main', 'skjoldKonto'],
     '/api/kalender/google/mapping': ['calendars', 'configured', 'connected', 'email', 'holidays', 'job', 'note', 'preview', 'school'],
     '/api/kalender/ha/calendars': ['allowed', 'connected', 'entities', 'mock'],
     '/api/kalender/weather': ['credit', 'days', 'place', 'source', 'updatedAt'],
