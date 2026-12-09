@@ -52,6 +52,24 @@ struct BirthdayCalendars24: View {
                 .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(p.line, lineWidth: 1))
         }
         if !m.gConnected {
+            // Google Kalender fra Skjold-kontoen: koblet én gang i Skjold Cloud, brukt her med ett klikk.
+            if m.gSkjoldKonto {
+                Button { Haptics.shared.tap(); Task { await m.googleKonto(store) } } label: {
+                    HStack(spacing: 10) {
+                        GoogleG(size: 18)
+                        Text(m.busy == "gkonto" ? "Kobler til …" : "Bruk Google Kalender fra Skjold-kontoen").font(PF.ui(14.5, .semibold)).foregroundStyle(Color(hex: "#1f1f1f"))
+                            .lineLimit(1).minimumScaleFactor(0.8)
+                    }
+                    .frame(maxWidth: .infinity).frame(height: 46)
+                    .background(Color.white, in: Capsule())
+                    .overlay(Capsule().stroke(p.line, lineWidth: 1))
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .disabled(!m.busy.isEmpty)
+                Text("Koblet én gang på Skjold-kontoen, brukt i alle Skjold-tjenestene du velger.")
+                    .font(PF.ui(12)).foregroundStyle(p.mut).fixedSize(horizontal: false, vertical: true)
+            }
             Button { Haptics.shared.tap(); m.googleLogin(store) } label: {
                 HStack(spacing: 10) {
                     GoogleG(size: 18)

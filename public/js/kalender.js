@@ -1269,7 +1269,7 @@ export function render() {
     if (qh.has('settings') || g) {
       history.replaceState(null, '', location.pathname + '#/kalender');
       openSettings(qh.get('settings') || 'kal');
-      if (g) setTimeout(() => flash(/^(ok|1|true|connected)$/.test(g) ? 'Koblet til Google Kalender' : `Google: ${qs.get('message') || qh.get('message') || 'innloggingen ble avbrutt'}`), 300);
+      if (g) setTimeout(() => flash(/^(ok|1|true|connected)$/.test(g) ? 'Koblet til Google Kalender' : `Google: ${qs.get('message') || qh.get('message') || qs.get('error') || 'innloggingen ble avbrutt'}`), 300);
     }
     applyHash();
     loadPrefs().then(() => { if (DAY_RE.test(location.hash)) applyHash(); paint(); });

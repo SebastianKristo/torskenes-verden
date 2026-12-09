@@ -126,6 +126,8 @@ final class BirthdayModel24 {
 
     var gConnected: Bool = false
     var gEmail: String = ""
+    /// Brukeren kan bruke Google Kalender fra Skjold-kontoen (Skjoldlab og brukeren er koblet til Skjold-kontoen).
+    var gSkjoldKonto: Bool = false
     var gCalendarId: String = ""
     var gWriteNew: Bool = true
     var gContacts: Bool = true
@@ -192,6 +194,7 @@ final class BirthdayModel24 {
         if let g = JS.dict(o, "google") {
             gConnected = JS.bool(g, "connected") ?? false
             gEmail = JS.str(g, "email") ?? ""
+            gSkjoldKonto = JS.bool(g, "skjoldKonto") ?? false
             gCalendarId = JS.str(g, "calendarId") ?? gCalendarId
             let ids: [String] = JS.strings(g, "calendarIds").isEmpty ? JS.strings(g, "cals") : JS.strings(g, "calendarIds")
             gCalendarIds = ids.isEmpty ? (gCalendarId.isEmpty ? [] : [gCalendarId]) : ids
@@ -331,6 +334,46 @@ final class BirthdayModel24 {
                     await self.loadGoogleCalendars(store)
                 }
             }
+        }
+    }
+
+    /// «Bruk Google Kalender fra Skjold-kontoen»: ett klikk, eller samtykkesiden i Skjold Cloud første gang. Samtykkesiden åpnes i
+    /// ASWebAuthenticationSession som den vanlige innloggingen; serveren sender tilbake til finanshub://bursdager.
+    func googleKonto(_ store: Store) async {
+        guard !offline else { store.flash("Google Kalender krever at Skjoldlab er oppdatert"); return }
+        busy = "gkonto"
+        do {
+            let d: Data = try await store.api.callAt("/api", "POST", "/birthdays/google/skjold-konto", json: ["return": "finanshub://bursdager"], timeout: 25)
+            let o: [String: Any] = JS.obj(d)
+            if JS.bool(o, "consent") == true {
+                guard let u = JS.str(o, "url"), u.hasPrefix("https://"), let url = URL(string: u) else {
+                    busy = ""
+                    store.flash("Fikk ikke åpnet samtykkesiden i Skjold Cloud")
+                    return
+                }
+                BirthdayWebAuth24.shared.start(url) { [weak self] in
+                    Task { @MainActor in
+                        guard let self else { return }
+                        self.busy = ""
+                        await self.load(store)
+                        if self.gConnected {
+                            store.flash("Bruker Google Kalender fra Skjold-kontoen")
+                            await self.loadGoogleCalendars(store)
+                        }
+                    }
+                }
+                return
+            }
+            busy = ""
+            await load(store)
+            store.flash("Bruker Google Kalender fra Skjold-kontoen")
+            await loadGoogleCalendars(store)
+        } catch let e as APIError {
+            busy = ""
+            store.flash(e.message)
+        } catch {
+            busy = ""
+            store.flash(error.localizedDescription)
         }
     }
 

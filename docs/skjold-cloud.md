@@ -126,6 +126,10 @@ Koden ligger i `server/cloud/konto.js`, testene i `test/skjold-konto.test.js`.
 
 Brukeren kobler Google Kalender én gang til Skjold-kontoen (Skjold Cloud › Skjold-konto › Google Kalender). Er brukeren i
 Skjoldlab koblet til Skjold-kontoen, viser Bursdager og Innstillinger → Kalendere **«Bruk Google Kalender fra Skjold-kontoen»**.
+Knappen finnes også i Skjold Kalender (web: Kalendere-panelet; iPhone, Mac og Android: Google Kalender under Konto) og i
+Skjoldlab-appene (Bursdager og Innstillinger → Kalendere). Klientene ser om den skal vises på `skjoldKonto` i `GET /api/birthdays`
+og `GET /api/kalender/calendars/google` (`?kort=1` gir bare statusen, uten kall mot Google). Appene åpner samtykkesiden i nettleseren
+som den vanlige Google-innloggingen; Skjoldlab-appene får svaret tilbake på `finanshub://bursdager`.
 
 - Ett klikk: `POST /api/birthdays/google/skjold-konto {return}` ber Skjold Cloud om et tilgangstoken for brukerens `sub`
   (`POST <Cloud>/api/cloud/servers/<id>/google/konto-token`, med Skjoldlabs egen nøkkel). Har brukeren gitt Skjoldlab tilgang,

@@ -6,6 +6,8 @@ import Foundation
 //   calendars:[{id:'primary'|'<id>', googleId, name, primary, color, writable, access, main, shown, appId}]}
 // PUT /api/kalender/calendars/google {main?, show?:[googleId…]} → samme (400 når main ikke er skrivbar, 409 uten kobling).
 // Innloggingen skjer i Homelab: POST /api/birthdays/google/start gir en engangs-URL (2 min) som åpnes i nettleseren.
+// Google Kalender fra Skjold-kontoen (skjoldKonto i GET): POST /api/birthdays/google/skjold-konto {return} → {ok} (koblet med en gang)
+//   eller {consent:true, url} til samtykkesiden i Skjold Cloud (åpnes i nettleseren, som den vanlige innloggingen).
 
 struct KalGCal36: Identifiable, Hashable {
     /// 'primary' eller Google-id-en.
@@ -31,6 +33,10 @@ struct KalGoogle36 {
     var mainName: String = ""
     var calendars: [KalGCal36] = []
     var error: String = ""
+    /// Brukeren kan bruke Google Kalender fra Skjold-kontoen (Skjoldlab og brukeren er koblet til Skjold-kontoen).
+    var skjoldKonto: Bool = false
+    /// Hvordan Google er koblet: «skjold-konto», «skjold-cloud», «egen» eller tom.
+    var linkVia: String = ""
 
     /// Skrivbare kalendere (kan være hovedkalender), primary først.
     var writable: [KalGCal36] {
@@ -58,6 +64,8 @@ enum KalGoogleAPI36 {
         out.connected = KalParse.bool(o, "connected") ?? false
         out.configured = KalParse.bool(o, "configured") ?? false
         out.email = KalParse.str(o, "email")
+        out.skjoldKonto = KalParse.bool(o, "skjoldKonto") ?? false
+        out.linkVia = KalParse.str(o, "linkVia")
         if let m = o["main"] as? [String: Any] {
             out.mainId = KalParse.str(m, "id")
             out.mainName = KalParse.str(m, "name")
@@ -124,6 +132,24 @@ enum KalGoogleAPI36 {
         if path.hasPrefix("http") { return URL(string: path) }
         if path.hasPrefix("/") { return URL(string: base + path) }
         return URL(string: base)
+    }
+
+    /// «Bruk Google Kalender fra Skjold-kontoen». → (koblet nå, samtykkesiden som skal åpnes, feilmelding).
+    static func useSkjoldKonto(returnTo: String = "/") async -> (Bool, URL?, String) {
+        do {
+            let d: Data = try await KalNet.send("POST", "/api/birthdays/google/skjold-konto", json: ["return": returnTo], timeout: 25)
+            let o: [String: Any] = ((try? JSONSerialization.jsonObject(with: d)) as? [String: Any]) ?? [:]
+            if KalParse.bool(o, "consent") == true {
+                let u: String = KalParse.str(o, "url")
+                if u.hasPrefix("https://"), let url = URL(string: u) { return (false, url, "") }
+                return (false, nil, "Fikk ikke åpnet samtykkesiden i Skjold Cloud.")
+            }
+            return (true, nil, "")
+        } catch let e as KalNetError {
+            return (false, nil, e.status == 404 ? "Serveren støtter ikke Google Kalender fra Skjold-kontoen ennå. Oppdater Skjoldlab." : e.message)
+        } catch {
+            return (false, nil, error.localizedDescription)
+        }
     }
 
     /// Tekst under en kalender i lista.
