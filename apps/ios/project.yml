@@ -1,5 +1,6 @@
 name: FinansHub
 options:
+  preGenCommand: ./versjon.sh
   bundleIdPrefix: no.kristo
   deploymentTarget:
     iOS: "17.0"
@@ -7,14 +8,15 @@ options:
     macOS: "14.0"
 # Team-ID-en kommer fra Config/Local.xcconfig (ignoreres av Git, lages med ./lagre-team.sh), så xcodegen ikke nullstiller
 # signeringen. Uten den er DEVELOPMENT_TEAM tom. Ikke sett DEVELOPMENT_TEAM under settings: det overstyrer xcconfig-fila.
+# Versjonen (MARKETING_VERSION) og build-nummeret står i Config/Versjon.xcconfig, som versjon.sh lager fra den øverste
+# «## [x.y.z]» i CHANGELOG.md hver gang xcodegen kjører (preGenCommand). Ikke sett dem under settings: det overstyrer fila.
+# CI setter begge på kommandolinja.
 configFiles:
   Debug: Config/Signing.xcconfig
   Release: Config/Signing.xcconfig
 settings:
   base:
     SWIFT_VERSION: "5.10"
-    MARKETING_VERSION: "4.0"
-    CURRENT_PROJECT_VERSION: "4"
 targets:
   FinansHub:
     type: application

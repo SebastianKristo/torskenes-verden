@@ -8,8 +8,8 @@ plugins {
 // Samme versjonering og signering som :app og :kalender:
 //   ./gradlew :wear:assembleDebug                                         (CI – bygges også av ./gradlew assembleDebug)
 //   ./gradlew :wear:assembleRelease -PversionName=4.2 -PversionCode=42    (utgivelse → wear/build/outputs/apk/release/wear-release.apk)
-val appVersionName = providers.gradleProperty("versionName").orNull?.takeIf { it.isNotBlank() } ?: "4.0"
-val appVersionCode = providers.gradleProperty("versionCode").orNull?.toIntOrNull() ?: 4
+val appVersionName = providers.gradleProperty("versionName").orNull?.takeIf { it.isNotBlank() } ?: rootProject.extra["appVersjon"] as String
+val appVersionCode = providers.gradleProperty("versionCode").orNull?.toIntOrNull() ?: 4 // CI setter 1000 + kjøringens nummer
 
 // Signering fra miljøet (ANDROID_KEYSTORE_*), regnet ut én gang i ../build.gradle.kts. Samme nøkkel for :app, :kalender og :wear.
 // Uten egen nøkkel (tomt kart) brukes Androids standard debug-nøkkel for debug, og release-bygg stopper. Se docs/android-signering.md.

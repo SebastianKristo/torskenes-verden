@@ -102,7 +102,8 @@ test('Android: Innstillinger → Widgets og introkortet', () => {
   assert.match(code(`${KT}/ui/KalRoot.kt`), /Intro70Host\(vm\)/);
 });
 
-test('versjonsnumre er ikke endret (CI og releasene setter dem)', () => {
-  assert.match(read('apps/android/kalender/build.gradle.kts'), /\?: "4\.0"/);
+test('versjonsnumre er ikke endret for hånd (CHANGELOG.md, CI og releasene setter dem)', () => {
+  // Uten -PversionName fra CI brukes den øverste versjonen i CHANGELOG.md (test/app-versjon.test.js).
+  assert.match(read('apps/android/kalender/build.gradle.kts'), /\?: rootProject\.extra\["appVersjon"\]/);
   assert.doesNotMatch(read(`${IOS}/project.yml`), /MARKETING_VERSION: "1\.1/);
 });

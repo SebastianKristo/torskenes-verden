@@ -4,9 +4,9 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-// Versjon kan overstyres fra CI: ./gradlew assembleRelease -PversionName=4.1 -PversionCode=41
-val appVersionName = providers.gradleProperty("versionName").orNull?.takeIf { it.isNotBlank() } ?: "4.0"
-val appVersionCode = providers.gradleProperty("versionCode").orNull?.toIntOrNull() ?: 4
+// Versjon kan overstyres fra CI: ./gradlew assembleRelease -PversionName=5.10.2 -PversionCode=1042 (uten: versjonen i CHANGELOG.md)
+val appVersionName = providers.gradleProperty("versionName").orNull?.takeIf { it.isNotBlank() } ?: rootProject.extra["appVersjon"] as String
+val appVersionCode = providers.gradleProperty("versionCode").orNull?.toIntOrNull() ?: 4 // CI setter 1000 + kjøringens nummer
 
 // Signering fra miljøet (ANDROID_KEYSTORE_*), regnet ut én gang i ../build.gradle.kts. Samme nøkkel for :app, :kalender og :wear.
 // Uten egen nøkkel (tomt kart) brukes Androids standard debug-nøkkel for debug, og release-bygg stopper. Se docs/android-signering.md.
