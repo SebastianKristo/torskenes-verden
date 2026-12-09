@@ -2,6 +2,13 @@
 
 Alle merkbare endringer i Homelab OS, FinansHub og mobilappene. Nyeste øverst. Versjonene med APK og IPA ligger under [Releases](https://github.com/SebastianKristo/torskenes-verden/releases).
 
+## [5.9.0] – 09.12.2026 · Kalender og Skjold Notat i synk
+- **Kalender – Skjold Notat:** Kalender og Notat viser hverandres datoer, og endringer går begge veier (web; kalenderen vises i alle appene).
+  - Kalendere → **+ Skjold Notat**: lim inn adressen til Notat og en nøkkel laget i Notat. Datoene i Notat-databasene blir kalenderen «Notat».
+  - Endrer du tittel, dato eller klokkeslett på en Notat-hendelse i Kalender, endres raden i Notat. Sletter du den, tas bare datoen bort i Notat.
+  - «Lag nøkkel for Skjold Notat» gir Notat tilgang til hendelsene dine, så du ser dem og kan lage, endre og slette dem fra Notat. Nøkkelen gir ikke tilgang til noe annet.
+  - Nøkkelen fra Notat lagres kryptert på serveren. Adresser på lokalnettet må en administrator legge inn første gang.
+
 ## [5.8.0] – 08.12.2026 · Levende værbakgrunn og mykere overganger
 - **Overganger:** sidene beveger seg likt overalt, med overgangen fra Oversikt til Ruter som mal (alle).
   - Nye sider glir inn fra høyre, og tilbake glir inn fra venstre. Fanebytter på iPhone gjør dette igjen (ble borte i en tidligere versjon).
