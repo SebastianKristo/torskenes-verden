@@ -46,3 +46,4 @@ __pycache__/
 
 # Midlertidige git-worktrees for agenter
 .claude/worktrees/
+apps/ios/Config/Versjon.xcconfig

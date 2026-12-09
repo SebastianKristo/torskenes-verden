@@ -2,6 +2,9 @@
 
 Alle merkbare endringer i Homelab OS, FinansHub og mobilappene. Nyeste øverst. Versjonene med APK og IPA ligger under [Releases](https://github.com/SebastianKristo/torskenes-verden/releases).
 
+## [5.10.3] – 09.12.2026 · Riktig versjonsnummer i appene
+- **Appene:** Skjoldlab og Skjold Kalender bygget i Xcode eller Android Studio viser nå samme versjon som serveren (for eksempel 5.10.3), ikke 4.0. Versjonen hentes fra endringsloggen hver gang prosjektet lages med `xcodegen` eller Gradle. Build-nummeret i Xcode er tidspunktet, så hver opplasting til TestFlight får et nytt nummer (iOS, Mac, Android).
+
 ## [5.10.2] – 09.12.2026 · QR-innlogging åpner Skjoldlab-appen
 - **QR-innlogging:** skanner du QR-koden på innloggingssiden med kameraet på mobilen, åpnes nå Skjoldlab-appen, der du godkjenner innloggingen. Før havnet du i nettleseren på mobilen, der du ikke var logget inn.
   - Android: appen åpnes med en gang. Uten appen går du videre i nettleseren.
