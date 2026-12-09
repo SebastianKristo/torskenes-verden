@@ -5,12 +5,16 @@ options:
     iOS: "17.0"
     # Prompt 34: Kalender for Mac (KalenderMac). Fase 4 (Q28): macOS 14, så Mac-appen kan bruke @Observable som iOS.
     macOS: "14.0"
+# Team-ID-en kommer fra Config/Local.xcconfig (ignoreres av Git, lages med ./lagre-team.sh), så xcodegen ikke nullstiller
+# signeringen. Uten den er DEVELOPMENT_TEAM tom. Ikke sett DEVELOPMENT_TEAM under settings: det overstyrer xcconfig-fila.
+configFiles:
+  Debug: Config/Signing.xcconfig
+  Release: Config/Signing.xcconfig
 settings:
   base:
     SWIFT_VERSION: "5.10"
     MARKETING_VERSION: "4.0"
     CURRENT_PROJECT_VERSION: "4"
-    DEVELOPMENT_TEAM: ""
 targets:
   FinansHub:
     type: application

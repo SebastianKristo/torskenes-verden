@@ -121,6 +121,10 @@ DTO-ene i `apps/ios/SharedNet/APIModels.swift`. Eksemplene lages på nytt med `n
 (`test/kontrakt-eksempler.test.js` sjekker at de følger skjemaene). Lokalt: `xcodegen` i `apps/ios/`, så
 `xcodebuild test -scheme HomelabTests -destination 'platform=iOS Simulator,name=iPhone 16'`.
 
+**Signering på egen iPhone:** `xcodegen` nullstiller Team hver gang. Velg Team én gang under Signing & Capabilities i
+Xcode, og kjør så `./lagre-team.sh` i `apps/ios/` (eller `./lagre-team.sh ABCDE12345`). Team-ID-en lagres i
+`apps/ios/Config/Local.xcconfig`, som Git ignorerer, og `project.yml` henter den derfra via `Config/Signing.xcconfig`.
+
 **Android-enhetstester** (Q25): `./gradlew :felles:test :kalender:testDebugUnitTest` i `apps/android` (CI-steget
 «Enhetstester (JUnit)» i «Mobilapper»). `:felles` er ren Kotlin og kjører `serveradresse.json`, `idag.json` og
 `shared/schemas/eksempler` uten Android SDK; `:kalender` kjører `datoer.json` mot den lokale hurtigtolkingen (ikke streng, se under).

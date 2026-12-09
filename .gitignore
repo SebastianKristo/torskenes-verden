@@ -24,6 +24,7 @@ apps/android/felles-android/build/
 apps/android/local.properties
 apps/ios/FinansHub.xcodeproj/
 apps/ios/build/
+apps/ios/Config/Local.xcconfig
 
 # MkDocs-bygg (dokumentasjonssiden)
 /site/
