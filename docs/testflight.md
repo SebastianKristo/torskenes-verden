@@ -103,6 +103,25 @@ IPA-en i `release.yml`.
 I workflowen skrives nøkkelen til `$RUNNER_TEMP`, med tilgang bare for eieren, og slettes i et eget steg som alltid kjører
 (også når bygget feiler). Verdiene skrives aldri til loggen.
 
+### Associated domains (valgfritt)
+
+For at QR-koden for innlogging (`https://<vert>/l/<kode>`) og invitasjonslenker åpner Skjoldlab-appen direkte, trenger appen
+associated domains for serverens adresser. De ligger ikke i `apps/ios/project.yml`, fordi domenene er eierens og fordi usignerte
+bygg (sideloading) ikke tåler dem. Legg dem inn som en **variabel** (ikke hemmelighet): Settings → Secrets and variables →
+Actions → **Variables** → `IOS_ASSOCIATED_DOMAINS`, med verdiene skilt med mellomrom eller komma, f.eks.:
+
+```
+applinks:*.skjold-lab.com webcredentials:*.skjold-lab.com
+```
+
+- TestFlight-jobben legger dem i entitlements for Skjoldlab og Kalender (iPhone/iPad). Er variabelen tom, skjer ingenting.
+- Slå på **Associated Domains** for `no.kristo.finanshub` og `no.kristo.kalender` under Identifiers i Apple Developer.
+- Sett `APPLE_TEAM_ID` (Team ID fra steg 1) på **serveren** (Unraid-malen, `.env` eller Compose). Da svarer serveren på
+  `/.well-known/apple-app-site-association`. Team-ID-en står aldri i koden.
+- Med jokertegn (`*.skjold-lab.com`) henter iOS filen fra rotdomenet (`skjold-lab.com`). Svarer ikke rotdomenet med den,
+  legg heller inn de faktiske vertene, f.eks. `applinks:kalender-hjemme.skjold-lab.com`.
+- Uten dette virker QR-innloggingen likevel: siden på `/l/` har knappen «Åpne i Skjoldlab-appen» (`homelab://login?c=…`).
+
 ### Sertifikat (anbefalt)
 
 Uten et fast sertifikat lager Xcode et nytt «Apple Development»-sertifikat på hver kjøring, fordi maskinen er ny hver gang. Kontoen har et tak, og da stopper bygget med «Your account has reached the maximum number of certificates».

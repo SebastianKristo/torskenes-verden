@@ -129,12 +129,27 @@ IP-en leses fra tilkoblingen, eller fra `CF-Connecting-IP` bak Cloudflare. Den l
   sikkerhetskopier, og gamle verdier flyttes ved oppstart.
 - **WebSocket:** tokenet sendes i `Authorization`-headeren, ikke i URL-en (som havner i tilgangslogger).
 
+## QR-innlogging fra systemkameraet
+
+- **`GET /l/<sid>.<nonce>`** er adressen i QR-koden. Koden er ikke et token: den kan bare *be om* godkjenning, og det skjer i
+  Skjoldlab-appen på en mobil som alt er logget inn (biometri eller passord). Siden godkjenner aldri noe selv.
+- **Mobil** får en liten side (`server/auth/qr-lenke-side.js`) som åpner appen: Android med `intent://login?c=…` (pakken fra
+  `ANDROID_PACKAGE`, ellers `no.kristo.finanshub`) og PWA-en som `browser_fallback_url`, iPhone og iPad med knappen
+  «Åpne i Skjoldlab-appen» (`homelab://login?c=…`). «Fortsett i nettleseren» går til PWA-en (`/finans/#/l/<kode>`).
+  Siden har egen CSP (`default-src 'none'`, bare det ene innebygde skriptet via sha256, ingen fetch, ingen skjema, ingen ramme),
+  `Referrer-Policy: no-referrer` og `Cache-Control: no-store`. **Datamaskin** og ugyldig kode går til `/login`.
+- **Universal links / App Links** gjør at kameraet åpner appen uten denne siden. Det krever `APPLE_TEAM_ID` på serveren
+  (`/.well-known/apple-app-site-association`) og associated domains i iOS-appen (`IOS_ASSOCIATED_DOMAINS` i TestFlight, se
+  [testflight.md](testflight.md)), og `ANDROID_CERT_SHA256` for Android. Team-ID-en står aldri i koden.
+
 ## Android-appene på nettet
 
 - **Signering:** release signeres bare med nøkkelen i GitHub-hemmelighetene. Det finnes ingen nøkkel i repoet, se
   [android-signering.md](android-signering.md).
-- **App Links** (`/l/`, `/join/`, `/app-auth`) gjelder standardadressen `os.smarthjemeksperten.no` og den eldre `home.kristo.no`. Serveren svarer på
-  `/.well-known/assetlinks.json` når `ANDROID_CERT_SHA256` har fingeravtrykket til signeringsnøkkelen.
+- **App Links** (`/l/`, `/join/`, `/app-auth`) gjelder standardadressen `os.smarthjemeksperten.no` og den eldre `home.kristo.no`, og
+  `/l/` og `/join/` også Skjold Cloud-adressene (`*.skjold-lab.com`, eget intent-filter). Serveren svarer på
+  `/.well-known/assetlinks.json` når `ANDROID_CERT_SHA256` har fingeravtrykket til signeringsnøkkelen. Med jokertegn henter Android
+  filen fra rotdomenet (`skjold-lab.com`), ikke fra hver undervert.
 
 - **Klartekst bare hjemme:** `http://` og `ws://` godtas bare til lokalt nett (`:felles`, `LokaltNett`, samme fasit som
   `shared/testvektorer/serveradresse.json`). Et lokalt *navn* (`nas.lan`, `homelab`) må i tillegg peke til en lokal adresse når

@@ -321,6 +321,27 @@ test('GET /l/:code: datamaskin og ugyldig kode går til /login som før', async 
   assert.equal(_qr38.qrs.get(q.sid).state, 'pending', 'GET godkjenner aldri');
 });
 
+test('Skjold Cloud: App Links for *.skjold-lab.com (/l/, /join/), associated domains bare via IOS_ASSOCIATED_DOMAINS, sidens CSS uten hex', async () => {
+  const { readFileSync } = await import('node:fs');
+  const man = readFileSync('apps/android/app/src/main/AndroidManifest.xml', 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+  for (const p of ['/l/', '/join/']) assert.ok(man.includes(`android:host="*.skjold-lab.com" android:pathPrefix="${p}"`), p);
+  // Appen tar imot homelab://login (det siden på /l/ åpner).
+  assert.match(man, /<data android:scheme="homelab" android:host="login" \/>/);
+  // iOS: ingen aktive associated domains i project.yml (usignerte bygg), men TestFlight legger dem inn fra variabelen.
+  const yml = readFileSync('apps/ios/project.yml', 'utf8');
+  assert.ok(!/^\s*com\.apple\.developer\.associated-domains:/m.test(yml), 'bare som kommentar');
+  assert.match(yml, /#\s+com\.apple\.developer\.associated-domains: \[applinks:\*\.skjold-lab\.com/);
+  assert.match(yml, /CFBundleURLSchemes: \[finanshub, homelab, papir\]/);
+  const tf = readFileSync('.github/workflows/testflight.yml', 'utf8');
+  assert.match(tf, /vars\.IOS_ASSOCIATED_DOMAINS != ''/);
+  assert.ok(!tf.includes('skjold-lab.com\n') && !/DOMENER: [^$]/.test(tf), 'domenet står ikke fast i jobben');
+  // Team-ID-en står aldri i serverkoden.
+  assert.ok(!/[A-Z0-9]{10}\.no\.kristo/.test(readFileSync('server/auth/qr-login.js', 'utf8').replace(/\/\/.*$/gm, '')));
+  const css = readFileSync('public/css/pages/qr-lenke.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.ok(!/#[0-9a-f]{3,8}\b/i.test(css), 'bare tokens');
+  assert.ok(!/!important/.test(css));
+});
+
 /* ---------------- App-økt for Kalender på Mac ---------------- */
 
 test('POST /api/auth/app-session: companion-token eller finance:write gir økt-cookie; lese-token og tull avvises; logges', async () => {
