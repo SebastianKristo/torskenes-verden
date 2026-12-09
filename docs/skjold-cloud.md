@@ -141,6 +141,12 @@ som den vanlige Google-innloggingen; Skjoldlab-appene får svaret tilbake på `f
   foretrekkes; den forrige koblingen (håndtak eller egen klient) trekkes tilbake når brukeren bytter.
 - «Logg ut» i Skjoldlab stopper bare bruken her. Koblingen på Skjold-kontoen og tilgangen styres i Skjold Cloud («Fjern tilgang»).
   Fjernes tilgangen der, eller trekkes den tilbake i Google, ber Skjoldlab brukeren koble til på nytt.
+- **Av seg selv (5.10.1):** har brukeren koblet Skjold-kontoen og ikke Google på en annen måte, prøver Skjoldlab Skjold-kontoen
+  automatisk (`googleKontoAuto` i `server/kalender/birthdays.js`): når Bursdager, Kalender eller Kalendere-statusen lastes, hvert
+  15. minutt i planleggeren, og rett etter at Skjold-kontoen kobles. Skjold Cloud gir tilgang av seg selv når kontoen eier Skjoldlab
+  eller har logget inn der med Skjold, så knappen og samtykkesiden trengs sjelden. Svarer Cloud nei, vises alt som før (knappen
+  står der som reserve), uten feilmelding, og Cloud spørres tidligst igjen etter 10 minutter. «Logg ut» huskes (`kontoAv`), så
+  Skjold-kontoen kobles ikke inn igjen av seg selv før brukeren trykker knappen.
 - De andre måtene (egen Google-klient, demodata og «Koble til Google Kalender» via Skjold Cloud per server) virker som før.
 
 Testene ligger i `test/google-skjold-konto.test.js`.

@@ -41,7 +41,7 @@ function kontoHtml() {
   const g = M.g;
   if (!g?.skjoldKonto || g.linkVia === 'skjold-konto') return '';
   return `<div class="km35-form"><b>Google Kalender</b>
-    <span class="km35-note">${g.connected ? 'Google er koblet til på en annen måte. Med Skjold-kontoen bruker Kalender den samme koblingen som de andre Skjold-tjenestene.' : 'Koblet én gang på Skjold-kontoen, brukt i alle Skjold-tjenestene du velger. Første gang bekrefter du i Skjold Cloud.'}</span>
+    <span class="km35-note">${g.connected ? 'Google er koblet til på en annen måte. Med Skjold-kontoen bruker Kalender den samme koblingen som de andre Skjold-tjenestene.' : 'Koblet én gang på Skjold-kontoen, brukt i alle Skjold-tjenestene du velger.'}</span>
     <span class="km35-fr"><button type="button" class="gs-pill dark" data-km-gkonto${M.gBusy ? ' disabled' : ''}>${M.gBusy ? 'Kobler til …' : g.connected ? 'Bruk Google Kalender fra Skjold-kontoen i stedet' : 'Bruk Google Kalender fra Skjold-kontoen'}</button></span></div>`;
 }
 
