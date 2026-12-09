@@ -54,12 +54,17 @@
 #    oppdateres ved neste oppdatering.
 #  Miljø: UPDATE_STAGING (0/1), STAGING_PORT (tom = ingen port), STAGING_BIND (127.0.0.1), STAGING_MIN_RAM_MB (1536),
 #  STAGING_MAX_AGE (86400 s), STAGING_URL (for tester; standard http://homelab-os-staging51:3000).
+#
+# Image-modus (UPDATE_MODE=image, for Unraid og andre oppsett som kjører det ferdige imaget fra ghcr.io): ingen kildekode og ingen
+# bygging. Updateren henter imaget med docker pull og gjenskaper hovedcontaineren med nøyaktig samme oppsett. Se updater-image.sh.
+# Samme filprotokoll, lås, vakt, tidsavbrudd og rydding som over. Miljø: UPDATE_MODE=image, IMAGE, TARGET_CONTAINER, DATA_DIR (/data).
 set -u
 umask 022
 
 HOST_DIR="${HOST_DIR:-}"
 UPDATE_REPO="${UPDATE_REPO:-SebastianKristo/torskenes-verden}"
 UPDATE_BRANCH="${UPDATE_BRANCH:-main}"
+HEALTH_URL_SET="${HEALTH_URL:+1}"   # image-modus: uten egen HEALTH_URL spørres containeren selv (docker exec)
 HEALTH_URL="${HEALTH_URL:-http://os:3000/healthz}"
 HEALTH_TIMEOUT="${HEALTH_TIMEOUT:-90}"
 TAGS_INTERVAL="${TAGS_INTERVAL:-3600}"   # sekunder mellom hver gang taggene leses fra GitHub (0 = aldri)
@@ -78,6 +83,7 @@ BUILD_TIMEOUT="${BUILD_TIMEOUT:-1200}"
 UP_TIMEOUT="${UP_TIMEOUT:-90}"
 STALL_TIMEOUT="${STALL_TIMEOUT:-180}"
 WATCH_SLEEP="${WATCH_SLEEP:-2}"
+MIN_DISK_ENV="${MIN_DISK_MB:-}"; MIN_RAM_ENV="${MIN_RAM_MB:-}"
 MIN_DISK_MB="${MIN_DISK_MB:-3072}"
 MIN_RAM_MB="${MIN_RAM_MB:-1024}"
 LOCK_MAX_AGE="${LOCK_MAX_AGE:-1800}"
@@ -103,24 +109,48 @@ LOG_MAX=200000
 say() { printf '%s [updater] %s\n' "$(date '+%F %T')" "$*" >&2; }
 die() { say "$*"; exit 1; }
 
+# source = bygg fra kildekoden med compose (Proxmox), image = hent ferdig image og gjenskap containeren (Unraid).
+UPDATE_MODE="${UPDATE_MODE:-source}"
+case "$UPDATE_MODE" in source|image) ;; *) die "Ugyldig UPDATE_MODE (source eller image)." ;; esac
+
 # ---------- Sjekk oppsettet før noe skrives ----------
+PROJECT=""
+if [ "$UPDATE_MODE" = image ]; then
+  # Image-modus: IMAGE, TARGET_CONTAINER og DATA_DIR kommer bare fra miljøet her (aldri fra forespørselen).
+  IMAGE="${IMAGE:-ghcr.io/sebastiankristo/torskenes-verden:latest}"
+  TARGET_CONTAINER="${TARGET_CONTAINER:-}"
+  DATA_PATH="${DATA_DIR:-/data}"; DATA_PATH="${DATA_PATH%/}"
+  DOCKER_SOCK="${DOCKER_SOCK:-/var/run/docker.sock}"
+  STOP_TIMEOUT="${STOP_TIMEOUT:-30}"
+  [[ "$IMAGE" =~ ^[a-z0-9][a-z0-9._/-]{0,200}:[A-Za-z0-9._-]{1,64}$ && "$IMAGE" != *..* ]] || die "Ugyldig IMAGE (f.eks. ghcr.io/sebastiankristo/torskenes-verden:latest)."
+  [[ "$TARGET_CONTAINER" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]{0,62}$ ]] || die "TARGET_CONTAINER mangler eller er ugyldig (navnet på Skjoldlab-containeren, f.eks. skjoldlab)."
+  case "$DATA_PATH" in /*) ;; *) die "DATA_DIR må være en absolutt sti." ;; esac
+  [[ "$DOCKER_SOCK" =~ ^/[A-Za-z0-9._/-]+$ ]] || die "Ugyldig DOCKER_SOCK."
+  [[ "$STOP_TIMEOUT" =~ ^[0-9]{1,4}$ ]] || die "Ugyldig STOP_TIMEOUT."
+  [ -d "$DATA_PATH" ] || die "Fant ikke $DATA_PATH. Monter Skjoldlab-dataene (samme mappe som /data i $TARGET_CONTAINER) på $DATA_PATH."
+  # Henting tar lite minne og disken til Docker er en annen enn datamappen, så kravene er lavere enn ved bygging.
+  [ -n "${MIN_DISK_ENV:-}" ] || MIN_DISK_MB="${MIN_DISK_MB_IMAGE:-512}"
+  [ -n "${MIN_RAM_ENV:-}" ] || MIN_RAM_MB="${MIN_RAM_MB_IMAGE:-256}"
+  UPDATE_STAGING=0; SELF_UPDATE=0
+else
 case "$HOST_DIR" in /*) ;; *) die "HOST_DIR må være en absolutt sti (prosjektmappen på verten). Er compose kjørt fra prosjektmappen?" ;; esac
 HOST_DIR="${HOST_DIR%/}"
 [ -f "$HOST_DIR/docker-compose.yml" ] || die "Fant ikke $HOST_DIR/docker-compose.yml. Prosjektmappen må monteres på samme sti som på verten."
 [ -d "$HOST_DIR/data" ] || die "Fant ikke $HOST_DIR/data."
-[[ "$UPDATE_REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || die "Ugyldig UPDATE_REPO."
 [[ "$UPDATE_BRANCH" =~ ^[A-Za-z0-9._/-]+$ && "$UPDATE_BRANCH" != *..* ]] || die "Ugyldig UPDATE_BRANCH."
+DATA_PATH="$HOST_DIR/data"
+fi
+[[ "$UPDATE_REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || die "Ugyldig UPDATE_REPO."
 
-UPD="$HOST_DIR/data/update"
+UPD="$DATA_PATH/update"
 LOG="$UPD/log.txt"
 mkdir -p "$UPD" || die "Kan ikke lage $UPD."
 # Serveren (PUID, vanligvis 1000) skal kunne skrive request.json, så mappen får samme eier som data/.
-chown "$(stat -c %u:%g "$HOST_DIR/data")" "$UPD" 2>/dev/null || true
+chown "$(stat -c %u:%g "$DATA_PATH")" "$UPD" 2>/dev/null || true
 
 # Prosjektnavnet: helst fra compose-etiketten på vår egen container, så vi treffer det som faktisk kjører.
-PROJECT=""
 SELF="${HOSTNAME:-}"
-if [ -n "$SELF" ]; then
+if [ "$UPDATE_MODE" = source ] && [ -n "$SELF" ]; then
   PROJECT=$(docker inspect --format '{{ index .Config.Labels "com.docker.compose.project" }}' "$SELF" 2>/dev/null || true)
   WORKDIR=$(docker inspect --format '{{ index .Config.Labels "com.docker.compose.project.working_dir" }}' "$SELF" 2>/dev/null || true)
   if [ -n "$WORKDIR" ] && [ "$WORKDIR" != "<no value>" ] && [ "${WORKDIR%/}" != "$HOST_DIR" ]; then
@@ -268,7 +298,7 @@ run_watched() { # sekunder kommando…
 # Prompt 46: ledig disk (prosjektmappen = samme disk som Docker i LXC-en) og minne. → 0 ok, 1 for lite (feilet).
 fmt_gb() { awk -v m="$1" 'BEGIN { s = sprintf("%.1f", m / 1024); sub(/\./, ",", s); print s }'; }
 check_resources() {
-  DISK_MB=$(df -Pm "$HOST_DIR" 2>/dev/null | awk 'NR==2 {print $4}')
+  DISK_MB=$(df -Pm "$DATA_PATH" 2>/dev/null | awk 'NR==2 {print $4}')
   RAM_MB=$(awk '/^MemAvailable:/ {print int($2 / 1024)}' /proc/meminfo 2>/dev/null)
   [[ "$DISK_MB" =~ ^[0-9]+$ ]] || DISK_MB=""
   [[ "$RAM_MB" =~ ^[0-9]+$ ]] || RAM_MB=""
@@ -288,12 +318,12 @@ check_resources() {
 # aldri navngitte bilder. Status: data/update/maint.json {id, action:'prune', state, at, freedMb, diskFreeMb}.
 run_prune() { # id
   local id="$1" before after
-  before=$(df -Pm "$HOST_DIR" 2>/dev/null | awk 'NR==2 {print $4}'); [[ "$before" =~ ^[0-9]+$ ]] || before=0
+  before=$(df -Pm "$DATA_PATH" 2>/dev/null | awk 'NR==2 {print $4}'); [[ "$before" =~ ^[0-9]+$ ]] || before=0
   jq -n --arg id "$id" --argjson at "$(now_ms)" '{id:$id, action:"prune", state:"running", at:$at}' >"$UPD/.maint.tmp" && mv -f "$UPD/.maint.tmp" "$UPD/maint.json"
   log "Rydder: docker image prune -f · docker builder prune -f --filter until=72h"
   timeout -k 10 "$PRUNE_TIMEOUT" docker image prune -f >>"$LOG" 2>&1 || true
   timeout -k 10 "$PRUNE_TIMEOUT" docker builder prune -f --filter until=72h >>"$LOG" 2>&1 || true
-  after=$(df -Pm "$HOST_DIR" 2>/dev/null | awk 'NR==2 {print $4}'); [[ "$after" =~ ^[0-9]+$ ]] || after=0
+  after=$(df -Pm "$DATA_PATH" 2>/dev/null | awk 'NR==2 {print $4}'); [[ "$after" =~ ^[0-9]+$ ]] || after=0
   local freed=$(( after - before )); [ "$freed" -lt 0 ] && freed=0
   log "Ryddet $freed MB. Ledig nå: $after MB."
   jq -n --arg id "$id" --argjson at "$(now_ms)" --argjson f "$freed" --argjson d "$after" '{id:$id, action:"prune", state:"done", at:$at, freedMb:$f, diskFreeMb:$d}' >"$UPD/.maint.tmp" && mv -f "$UPD/.maint.tmp" "$UPD/maint.json"
@@ -337,9 +367,9 @@ sha_for_version() {
 # Backupen tatt rett før oppdateringen bort fra versjon $1 (serverens pre-update-*.json med fromVersion), eller tomt.
 backup_for_version() {
   semver_ok "$1" || return 0
-  local idx="$HOST_DIR/data/backups/update-backups.json" name
+  local idx="$DATA_PATH/backups/update-backups.json" name
   name=$(jq -r --arg v "$1" '[.items[]? | select(type=="object" and .fromVersion==$v and ((.name // "")|test("^pre-update-[A-Za-z0-9-]{1,60}\\.db$")))] | sort_by(.at // 0) | reverse | .[0].name // empty' "$idx" 2>/dev/null || true)
-  [ -n "$name" ] && [ -f "$HOST_DIR/data/backups/$name" ] && printf '%s' "$name"
+  [ -n "$name" ] && [ -f "$DATA_PATH/backups/$name" ] && printf '%s' "$name"
   return 0
 }
 # Første gang: ta med det som allerede er installert (installed.json fra før historikken fantes).
@@ -936,9 +966,19 @@ write_config51() {
     '{staging:($st=="1"), stagingPort:(if $port=="" then null else ($port|tonumber) end), minRamMb:$ram, at:$at}' >"$UPD/.config51.tmp" 2>/dev/null && mv -f "$UPD/.config51.tmp" "$UPD/config51.json"
 }
 
+# ---------- Image-modus (Unraid): egne jobber, samme byggeklosser som over ----------
+if [ "$UPDATE_MODE" = image ]; then
+  # shellcheck source=updater-image.sh
+  . "$(dirname "$(readlink -f "$0")")/updater-image.sh" || die "Fant ikke updater-image.sh ved siden av updater.sh."
+fi
+
 # ---------- Hovedløkke ----------
-cd "$HOST_DIR" || die "Kan ikke gå til $HOST_DIR."
-export PWD="$HOST_DIR"   # docker-compose.yml bruker ${PWD} for updaterens egen montering
+if [ "$UPDATE_MODE" = image ]; then
+  cd "$DATA_PATH" || die "Kan ikke gå til $DATA_PATH."
+else
+  cd "$HOST_DIR" || die "Kan ikke gå til $HOST_DIR."
+  export PWD="$HOST_DIR"   # docker-compose.yml bruker ${PWD} for updaterens egen montering
+fi
 
 # Prompt 46: låsen er en FIL med «PID tid». Den gamle mappe-låsen ble liggende i containerens /tmp etter en hard omstart
 # (OOM, LXC-omstart), og da døde den nye updateren i en omstartsløkke i opptil en time. Nå ryddes låsen når prosessen ikke
@@ -965,6 +1005,8 @@ trap 'exit 0' INT TERM
 # Hjerteslag også mens en jobb kjører (bygg kan ta minutter). Prompt 46: fornyer også låsen.
 write_heartbeat
 if [ -z "${ONCE:-}" ]; then ( while sleep "$INTERVAL"; do write_heartbeat; write_lock 2>/dev/null; done ) & HB_PID=$!; fi
+# Image-modus: rett opp et avbrutt bytte og sjekk oppsettet (etter låsen, så bare én updater gjør det).
+[ "$UPDATE_MODE" = image ] && image_check_setup
 
 LAST_ID=$(jq -r '.id // empty' "$UPD/status.json" 2>/dev/null || true)
 # En jobb som var i gang da updateren stoppet (omstart av LXC-en e.l.) er avbrutt.
@@ -992,7 +1034,8 @@ case "$(jq -r '.state // empty' "$UPD/staging51-job.json" 2>/dev/null)" in downl
 esac
 STAGE_LAST_ID=$(jq -r '.id // empty' "$UPD/staging51-job.json" 2>/dev/null || true)
 write_config51
-say "Klar. Prosjekt $PROJECT i $HOST_DIR, repo $UPDATE_REPO ($UPDATE_BRANCH)${UPDATE_STAGING:+, staging $([ "$UPDATE_STAGING" = 1 ] && echo på || echo av)}."
+[ "$UPDATE_MODE" = image ] && say "Klar (image-modus). Container $TARGET_CONTAINER, image $IMAGE, data $DATA_PATH."
+[ "$UPDATE_MODE" = source ] && say "Klar. Prosjekt $PROJECT i $HOST_DIR, repo $UPDATE_REPO ($UPDATE_BRANCH)${UPDATE_STAGING:+, staging $([ "$UPDATE_STAGING" = 1 ] && echo på || echo av)}."
 write_versions
 [ -n "${TAGS_ONCE:-}" ] && refresh_tags
 
@@ -1020,6 +1063,8 @@ while :; do
           say "Ignorerer gammel forespørsel $id ($age s)."
         elif [ "$act" = abort ]; then
           say "Ingen jobb kjører – ingenting å avbryte ($id)."
+        elif [ "$UPDATE_MODE" = image ]; then
+          image_dispatch "$id" "$by" "$act" "$tgt" "$rst"
         elif [ "$act" = prune ]; then
           say "Rydder gamle bilder ($id)."; run_prune "$id"; trim_log
         elif [ "$act" = stage ]; then
@@ -1048,6 +1093,6 @@ while :; do
   fi
   [ -n "${ONCE:-}" ] && break
   # Prompt 44: les taggene (tidligere versjoner) selv, sjelden.
-  if [ "$TAGS_INTERVAL" -gt 0 ] && [ $(( $(date +%s) - ${TAGS_AT:-0} )) -ge "$TAGS_INTERVAL" ]; then TAGS_AT=$(date +%s); refresh_tags; expire_staging; fi
+  if [ "$TAGS_INTERVAL" -gt 0 ] && [ $(( $(date +%s) - ${TAGS_AT:-0} )) -ge "$TAGS_INTERVAL" ]; then TAGS_AT=$(date +%s); refresh_tags; [ "$UPDATE_MODE" = source ] && expire_staging; fi
   sleep "$INTERVAL"
 done
