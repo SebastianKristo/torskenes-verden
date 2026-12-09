@@ -47,6 +47,10 @@ Finn entitets-ID-ene under **Innstillinger → Enheter og tjenester → Entitete
 
 Brukes av **Bursdager** (egen kalender og bursdager fra kontakter) og av **Kalender**. Admin lager én OAuth-klient for hele serveren. Etterpå logger hver bruker inn med sin egen Google-konto.
 
+!!! tip "Enklest: via Skjold Cloud"
+
+    Er Skjoldlab koblet til Skjold Cloud (Konto og sikkerhet → Skjold Cloud), trenger du ingen egen klient. Hver bruker trykker **Innstillinger → Kalendere → Google Kalender → Koble til Google Kalender**, logger inn hos Google, og hovedkalenderen er klar med en gang. Skjold Cloud står for innloggingen hos Google og gir Skjoldlab korte tilgangstokens. Refresh-tokenet blir i Skjold Cloud, kryptert. Trinnene under trengs bare hvis du vil bruke din egen Google-klient. En egen klient går foran Skjold Cloud.
+
 !!! warning "Viktig"
 
     Google godtar bare **https med et offentlig domenenavn** som omdirigeringsadresse (eller `http://localhost`). En privat IP som `http://192.168.1.60:3000` gir feilen

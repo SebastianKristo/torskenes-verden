@@ -2,9 +2,14 @@
 
 Alle merkbare endringer i Homelab OS, FinansHub og mobilappene. Nyeste øverst. Versjonene med APK og IPA ligger under [Releases](https://github.com/SebastianKristo/torskenes-verden/releases).
 
-## [5.9.0] – 09.12.2026 · Skjold-adresse og flytting til Unraid
+## [5.9.0] – 09.12.2026 · Skjold-adresse, Google Kalender med ett klikk og flytting til Unraid
 - **Skjold Cloud:** Skjoldlab og Skjold Kalender kan få Skjold-adressen (`lab.skjold-lab.com` og `kalender.skjold-lab.com`). Slås på under Innstillinger → Konto og sikkerhet → Skjold Cloud, eller med `SKJOLD_ADRESSE=1`. Tunnelen kjører i containeren, og fra internett kreves fortsatt passord.
 - **Unraid:** malen har backupmappe, koblingsnøkkel og Skjold-adresse. Ny veiledning for å flytte fra Proxmox med backupen ([Flytt til Unraid](docs/flytt-til-unraid.md)).
+- **Google Kalender:** er Skjoldlab koblet til Skjold Cloud, kobler du til Google Kalender med ett klikk, uten å lage noe i Google Cloud (alle).
+  - Knappen heter «Koble til Google Kalender» under Innstillinger → Kalendere og i Bursdager. Du logger inn hos Google, og hovedkalenderen din er valgt og klar med en gang.
+  - Skjold Cloud står for innloggingen hos Google. Skjoldlab lagrer bare et kryptert håndtak per bruker og henter korte tilgangstokens når det trengs.
+  - Har administratoren lagt inn en egen Google-klient, brukes den som før.
+  - Trekker du tilbake tilgangen i Google-kontoen, blir du bedt om å koble til på nytt.
 
 ## [5.8.0] – 08.12.2026 · Levende værbakgrunn og mykere overganger
 - **Overganger:** sidene beveger seg likt overalt, med overgangen fra Oversikt til Ruter som mal (alle).

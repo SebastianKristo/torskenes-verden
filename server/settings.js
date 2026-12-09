@@ -64,7 +64,7 @@ export const SCHEMA = [
     ['ha_sensor_price', 'Strømpris-sensor', e('HA_SENSOR_PRICE', 'sensor.nordpool_kwh_oslo_nok')],
   ]],
   // Prompt 24: Bursdager. OAuth-klienten (type «Web application») lages i Google Cloud Console; hver bruker logger inn selv.
-  ['Google Kalender', { id: 'google', domain: 'calendar.google.com', help: 'Brukes av Bursdager. Lag en OAuth-klient (Web application) i Google Cloud Console → APIs & Services → Credentials, slå på Google Calendar API, og legg inn omdirigerings-URI-en https://<din adresse>/api/birthdays/google/callback.', guide: [
+  ['Google Kalender', { id: 'google', domain: 'calendar.google.com', help: 'Brukes av Kalender og Bursdager. Valgfri når Skjoldlab er koblet til Skjold Cloud: da kobler hver bruker Google Kalender med ett klikk via Skjold Cloud, og du trenger ikke lage noe i Google Cloud. En egen klient her går foran Skjold Cloud. Lag en OAuth-klient (Web application) i Google Cloud Console → APIs & Services → Credentials, slå på Google Calendar API, og legg inn omdirigerings-URI-en https://<din adresse>/api/birthdays/google/callback.', guide: [
     ['Lag klienten', 'console.cloud.google.com → APIs & Services → Credentials → Create credentials → OAuth client ID → Web application.'],
     ['Omdirigering', 'Under «Authorized redirect URIs» legger du inn BEGGE: https://<din adresse>/api/birthdays/google/callback (Kalender og Bursdager) og https://<din adresse>/api/gsc/callback (Search Console). Tomt felt for omdirigerings-URI her betyr at serveren bruker adressen den blir nådd på.'],
     ['Search Console', 'Slå også på «Google Search Console API» under APIs & Services → Library, og legg til scopet webmasters.readonly på samtykkeskjermen.'],
