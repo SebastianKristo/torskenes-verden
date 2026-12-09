@@ -149,14 +149,16 @@ function list(L) {
 
 function calendars() {
   const g = S.d?.google ?? {}, ha = S.d?.ha ?? {};
-  const gst = g.connected ? `${g.email || 'Google'} · ${g.syncedAt ? `synket ${hmTxt(g.syncedAt)}` : 'ikke synket ennå'}` : 'Ikke koblet til';
+  const gst = g.connected ? `${g.email || 'Google'}${g.linkVia === 'skjold-konto' ? ' · fra Skjold-kontoen' : ''} · ${g.syncedAt ? `synket ${hmTxt(g.syncedAt)}` : 'ikke synket ennå'}` : 'Ikke koblet til';
+  // Google Kalender fra Skjold-kontoen: koblet én gang i Skjold Cloud, brukes her med ett klikk (og foretrekkes når den finnes).
+  const kontoKnapp = (tekst) => `<button type="button" class="bd-glogin" data-bd-act="gkonto"${S.busy === 'gkonto' ? ' disabled' : ''}>${G_SVG}${S.busy === 'gkonto' ? 'Kobler til …' : tekst}</button>`;
   const gOn = g.connected ? `<span class="bd-lbl">Kalender</span><div class="bd-chips">${(S.gcals ?? []).length ? S.gcals.map((c) => chip(g.calendarId === c.id, `data-bd-gcal="${esc(c.id)}"`, c.name)).join('') : `<span class="bd-note">${S.gcals ? 'Fant ingen kalendere.' : 'Henter kalendere …'}</span>`}</div>
       ${tog(g.writeNew !== false, 'data-bd-gtog="writeNew"', 'Skriv nye bursdager til Google', 'Årlig heldagshendelse med påminnelse')}
       ${tog(g.contacts !== false, 'data-bd-gtog="contacts"', 'Hent bursdager fra Google-kontakter', 'Fra kontaktlisten din')}
-      <div class="bd-gb"><button type="button" class="bd-btn bd-grow lab" data-bd-act="gsync"${S.busy === 'gsync' ? ' disabled' : ''}>${S.busy === 'gsync' ? 'Synker …' : '↻ Synk nå'}</button><button type="button" class="bd-btn" data-bd-act="glogout">Logg ut</button></div>`
+      <div class="bd-gb"><button type="button" class="bd-btn bd-grow lab" data-bd-act="gsync"${S.busy === 'gsync' ? ' disabled' : ''}>${S.busy === 'gsync' ? 'Synker …' : '↻ Synk nå'}</button><button type="button" class="bd-btn" data-bd-act="glogout">Logg ut</button></div>${g.skjoldKonto && g.linkVia !== 'skjold-konto' ? `${kontoKnapp('Bruk Google Kalender fra Skjold-kontoen i stedet')}<span class="bd-note">Da bruker Skjoldlab koblingen på Skjold-kontoen din, den samme som de andre Skjold-tjenestene.</span>` : ''}`
     : g.configured === false ? `<span class="bd-note">Google Kalender er ikke satt opp ennå. ${isAdmin() ? 'Koble Skjoldlab til Skjold Cloud under Konto og sikkerhet → Skjold Cloud, så holder det med ett klikk her. Du kan også legge inn en egen klient-ID og hemmelighet under Innstillinger → Tilkoblinger → Google Kalender.' : 'Settes opp av administrator.'}</span>`
     // Via Skjold Cloud (g.via 'skjold-cloud'): ett klikk, ingen klient å lage i Google Cloud. Hovedkalenderen velges av seg selv.
-    : `<button type="button" class="bd-glogin" data-bd-act="glogin"${S.busy === 'glogin' ? ' disabled' : ''}>${G_SVG}${S.busy === 'glogin' ? 'Kobler til …' : g.via === 'skjold-cloud' ? 'Koble til Google Kalender' : 'Logg inn med Google'}</button>${g.via === 'skjold-cloud' ? '<span class="bd-note">Via Skjold Cloud. Du logger inn hos Google, og hovedkalenderen din er klar med en gang.</span>' : ''}`;
+    : `${g.skjoldKonto ? `${kontoKnapp('Bruk Google Kalender fra Skjold-kontoen')}<span class="bd-note">Koblet én gang på Skjold-kontoen, brukt i alle Skjold-tjenestene du velger. Første gang bekrefter du i Skjold Cloud.</span>` : ''}<button type="button" class="bd-glogin" data-bd-act="glogin"${S.busy === 'glogin' ? ' disabled' : ''}>${G_SVG}${S.busy === 'glogin' ? 'Kobler til …' : g.via === 'skjold-cloud' ? 'Koble til Google Kalender' : 'Logg inn med Google'}</button>${g.via === 'skjold-cloud' ? '<span class="bd-note">Via Skjold Cloud. Du logger inn hos Google, og hovedkalenderen din er klar med en gang.</span>' : ''}`;
   const hst = ha.entityId ? `${ha.entityId}${ha.syncedAt ? ` · importert ${hmTxt(ha.syncedAt)}` : ''}` : 'Velg kalender og importer';
   const ents = S.hacals ?? [];
   const haBody = S.haErr ? `<span class="bd-note">${esc(S.haErr)}</span>`
@@ -339,6 +341,15 @@ async function act(a) {
       // Innloggingen går gjennom serveren (OAuth med PKCE), som sender tilbake til #/bursdager.
       S.busy = 'glogin'; paint();
       location.assign('/api/birthdays/google/auth?return=' + encodeURIComponent(from === 'set' ? '/#/kalender?settings=kal' : '/#/kalender/bursdager'));
+      return;
+    case 'gkonto':
+      // Har Skjoldlab ikke fått tilgang ennå, sender serveren adressen til samtykkesiden i Skjold Cloud. Den sender tilbake hit.
+      S.busy = 'gkonto'; paint();
+      try {
+        const r = await api('/birthdays/google/skjold-konto', { method: 'POST', json: { return: from === 'set' ? '/#/kalender?settings=kal' : '/#/kalender/bursdager' } });
+        if (r?.consent && r.url) { location.assign(r.url); return; }
+        S.busy = ''; S.gcals = null; await reload(); flash('Bruker Google Kalender fra Skjold-kontoen');
+      } catch (e) { S.busy = ''; paint(); flash(e.message); }
       return;
     case 'gsync':
       S.busy = 'gsync'; paint();

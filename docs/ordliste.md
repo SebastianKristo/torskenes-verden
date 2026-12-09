@@ -94,6 +94,7 @@ Når du finner et begrep som mangler eller brukes ulikt, legg det til her i samm
 | **Tjenestenøkkel** (nøkkel en annen Skjold-tjeneste bruker mot Skjoldlab) og raden **Skjold-tjenester** i AI → Tjenester | servicenøkkel, service-token, API-nøkkel (om disse) | Ollama-inngangen, se [ollama-inngang.md](ollama-inngang.md). «Ekstern» er køprioriteten i AI → Jobber |
 | **Skjold-konto** (brukerens konto i Skjold Cloud) og **Koble til** / **Koble fra Skjold-kontoen** | Skjold-ID, Cloud-konto, «Logg inn med Skjold» (om koblingen) | Bare identitet, aldri innlogging. Se [skjold-cloud.md](skjold-cloud.md#skjold-kontoen-per-bruker) |
 | **Koble til Google Kalender** (via Skjold Cloud, ett klikk) | Logg inn med Google-megler, Cloud-innlogging | «Logg inn med Google» står fortsatt når serveren har sin egen Google-klient |
+| **Bruk Google Kalender fra Skjold-kontoen** | Logg inn med Skjold-Google, konto-Google | Koblingen på Skjold-kontoen, brukt av alle Skjold-tjenestene brukeren velger |
 | **Skjold Glimt** (chat-appen) og **Glimt i Skjoldlab** (siden i Skjold Glimt som kobler til) | Glimt-appen, Glimt Chat | Samme Glimt: minnet og samtalene bor i Skjoldlab. Se [glimt-tjeneste.md](glimt-tjeneste.md) |
 | **La Skjold Glimt bruke Glimt-minnet og samtalene mine** (bryteren) og **Glimt for brukere** (rettigheten på tjenestenøkkelen) | Del med Glimt, Glimt-deling | Begge må være på |
 | **Holdt tilbake** (minne og samtaler Skjold Glimt ikke får se: økonomi, helse og hemmeligheter) | Skjult, sensurert, filtrert | |

@@ -122,6 +122,25 @@ før dette fantes, har den ingen klient: raden sier «Ikke klar», og admin kobl
 
 Koden ligger i `server/cloud/konto.js`, testene i `test/skjold-konto.test.js`.
 
+### Google Kalender fra Skjold-kontoen
+
+Brukeren kobler Google Kalender én gang til Skjold-kontoen (Skjold Cloud › Skjold-konto › Google Kalender). Er brukeren i
+Skjoldlab koblet til Skjold-kontoen, viser Bursdager og Innstillinger → Kalendere **«Bruk Google Kalender fra Skjold-kontoen»**.
+
+- Ett klikk: `POST /api/birthdays/google/skjold-konto {return}` ber Skjold Cloud om et tilgangstoken for brukerens `sub`
+  (`POST <Cloud>/api/cloud/servers/<id>/google/konto-token`, med Skjoldlabs egen nøkkel). Har brukeren gitt Skjoldlab tilgang,
+  er Google koblet med en gang (`{ok, …}`).
+- Første gang svarer serveren `{consent: true, url}`. Nettleseren åpner samtykkesiden i Skjold Cloud, og kommer tilbake til
+  `GET /api/birthdays/google/konto-callback?state=…&google_konto=ok|avvist`. `state` er bundet til brukeren (10 minutter, engangs),
+  og tokenet hentes på nytt fra Skjold Cloud, aldri fra adressen.
+- Skjoldlab lagrer verken token eller håndtak, bare at brukeren bruker koblingen på kontoen (`linkVia: 'skjold-konto'`). Denne måten
+  foretrekkes; den forrige koblingen (håndtak eller egen klient) trekkes tilbake når brukeren bytter.
+- «Logg ut» i Skjoldlab stopper bare bruken her. Koblingen på Skjold-kontoen og tilgangen styres i Skjold Cloud («Fjern tilgang»).
+  Fjernes tilgangen der, eller trekkes den tilbake i Google, ber Skjoldlab brukeren koble til på nytt.
+- De andre måtene (egen Google-klient, demodata og «Koble til Google Kalender» via Skjold Cloud per server) virker som før.
+
+Testene ligger i `test/google-skjold-konto.test.js`.
+
 ## Sikkerhet
 
 - Bare administrator med økt (ikke app-token, og ikke under «Logg inn som») kan endre koblingen. Appene kan lese statusen og

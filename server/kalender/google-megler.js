@@ -6,6 +6,10 @@
 //   claim   POST …/google/claim {code} → {refresh_handle, email, scopes}  (koden kommer tilbake som ?google_code= i nettleseren)
 //   token   POST …/google/token {refresh_handle} → {access_token, expires_in, scope}
 //   fjern   DELETE …/google/<gr_id> {refresh_handle}
+//   konto   POST …/google/konto-token {sub, return_url?} → {access_token, expires_in, scope, email}
+//           Google Kalender fra Skjold-kontoen: brukeren har koblet Google én gang i Skjold Cloud (konto-siden) og gitt Skjoldlab
+//           tilgang. sub er Skjold-kontoen brukeren har koblet i Skjoldlab (server/cloud/konto.js). Uten tilgang: 403
+//           consent_required med {connected, url} til samtykkesiden i Skjold Cloud. Refresh-tokenet blir i Skjold Cloud.
 // Alle kallene bruker Skjoldlabs egen nøkkel i Skjold Cloud (Basic server_id:server_secret, lagret kryptert i kv 'skjold_cloud' av
 // server/cloud/kobling.js). Refresh-tokenet og Googles klienthemmelighet blir i Skjold Cloud. Skjoldlab lagrer bare håndtaket,
 // kryptert per bruker (sealSecret i birthdays.js). Håndtaket, nøkkelen og tokenene logges aldri og sendes aldri til nettleseren.
@@ -49,7 +53,13 @@ async function kall(method, sti, body) {
   // Feilteksten fra Skjold Cloud har aldri hemmeligheter. 401 = nøkkelen er ikke gyldig lenger (koblet fra i Skjold Cloud).
   const tekst = r.status === 401 ? 'Skjold Cloud kjenner ikke igjen Skjoldlab lenger. Admin må koble Skjoldlab til Skjold Cloud på nytt.'
     : String(data.error_description || data.error || `Skjold Cloud svarte ${r.status}`).slice(0, 300);
-  throw feil(tekst, r.status === 401 ? 409 : r.status >= 500 ? 502 : r.status, data.error);
+  const e = feil(tekst, r.status === 401 ? 409 : r.status >= 500 ? 502 : r.status, data.error);
+  // Samtykke kreves (Google Kalender fra Skjold-kontoen): adressen til samtykkesiden, bare når den ligger på Skjold Cloud
+  if (data.error === 'consent_required') {
+    const url = String(data.url ?? '');
+    Object.assign(e, { connected: !!data.connected, samtykkeUrl: url.startsWith(`${k.base}/google/konto?`) ? url : null });
+  }
+  throw e;
 }
 
 /** Adressen nettleseren skal tilbake til: den brukeren er på, når den er meldt til Skjold Cloud, ellers den offentlige. */
@@ -83,4 +93,12 @@ export async function meglerFjern(handle) {
   const id = String(handle ?? '').split('.')[0];
   if (!/^gr_[a-z2-7]{16}$/.test(id)) return;
   await kall('DELETE', id, { refresh_handle: handle });
+}
+/** Google Kalender fra Skjold-kontoen: tilgangstoken for Skjold-kontoen `sub` → {access_token, expires_in, scope, email}.
+ *  Feil med code 'consent_required' (med samtykkeUrl og connected) betyr at brukeren må gi Skjoldlab tilgang i Skjold Cloud;
+ *  'invalid_grant' betyr at Google-koblingen på kontoen er borte. */
+export async function meglerKontoToken(sub, returnUrl) {
+  const d = await kall('POST', 'konto-token', { sub: String(sub ?? ''), ...(returnUrl ? { return_url: returnUrl } : {}) });
+  if (!d.access_token) throw feil('Skjold Cloud ga ikke noe tilgangstoken', 502);
+  return { access_token: String(d.access_token), expires_in: Number(d.expires_in) || 3600, scope: d.scope ? String(d.scope) : null, email: d.email ? String(d.email) : null };
 }

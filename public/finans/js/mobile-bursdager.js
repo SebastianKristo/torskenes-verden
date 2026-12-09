@@ -90,7 +90,7 @@ export function calCard() {
     ${gOn ? `<span class="p24-fl">Kalendere · ${gSel(G).length} valgt</span><div class="p24-chips">${(BD.cals ?? []).map(cal).map((c) => chip(gSel(G).includes(c.id), `data-p24="gcal" data-v="${esc(c.id)}"`, `${gSel(G).includes(c.id) ? '✓ ' : ''}${c.n}`)).join('') || '<span class="p24-mut">Henter kalendere …</span>'}</div>
       ${P36.gcalSection()}${tog(G.writeNew !== false, 'data-p24="gtog" data-k="writeNew"', 'Skriv nye bursdager til Google', 'Årlig heldagshendelse med påminnelse')}${tog(G.contacts !== false, 'data-p24="gtog" data-k="contacts"', 'Hent bursdager fra Google-kontakter', 'Fra kontaktlisten din')}
       <div class="p24-row8"><button class="p24-b lab m-grow" data-p24="gsync" ${BD.busy === 'g' ? 'disabled' : ''}>${BD.busy === 'g' ? 'Synker …' : '↻ Synk nå'}</button><button class="p24-b" data-p24="glogout">Logg ut</button></div>`
-    : `<button class="p24-glog" data-p24="glogin" ${BD.local ? 'disabled' : ''}>${GSVG}${G.via === 'skjold-cloud' ? 'Koble til Google Kalender' : 'Logg inn med Google'}</button>${G.configured === false ? '<span class="p24-mut">Google Kalender er ikke satt opp. Admin kobler Skjoldlab til Skjold Cloud (Konto og sikkerhet → Skjold Cloud), eller legger inn en egen klient under Innstillinger → Tilkoblinger → Google Kalender.</span>' : G.via === 'skjold-cloud' ? '<span class="p24-mut">Via Skjold Cloud. Hovedkalenderen din er klar med en gang.</span>' : ''}`}${G.error ? `<span class="p24-mut" style="color:var(--pp-lab)">${esc(G.error)}</span>` : ''}
+    : `${G.skjoldKonto && !BD.local ? `<button class="p24-glog" data-p24="gkonto">${GSVG}Bruk Google Kalender fra Skjold-kontoen</button><span class="p24-mut">Koblet én gang på Skjold-kontoen, brukt i alle Skjold-tjenestene du velger.</span>` : ''}<button class="p24-glog" data-p24="glogin" ${BD.local ? 'disabled' : ''}>${GSVG}${G.via === 'skjold-cloud' ? 'Koble til Google Kalender' : 'Logg inn med Google'}</button>${G.configured === false ? '<span class="p24-mut">Google Kalender er ikke satt opp. Admin kobler Skjoldlab til Skjold Cloud (Konto og sikkerhet → Skjold Cloud), eller legger inn en egen klient under Innstillinger → Tilkoblinger → Google Kalender.</span>' : G.via === 'skjold-cloud' ? '<span class="p24-mut">Via Skjold Cloud. Hovedkalenderen din er klar med en gang.</span>' : ''}`}${G.error ? `<span class="p24-mut" style="color:var(--pp-lab)">${esc(G.error)}</span>` : ''}
     ${haOk ? `    <i class="p24-hr"></i>
     <div class="p24-ch"><span class="p24-ci ha"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg></span><span class="m-grow"><b>Home Assistant</b><small style="color:${hOn ? 'var(--pp-pos)' : 'var(--pp-mut)'}">${hOn ? `${esc(H.entityId)}${H.syncedAt ? ` · importert ${hm(H.syncedAt)}` : ''}` : 'Velg kalender og importer'}</small></span></div>
     ${ents.length ? `<span class="p24-fl">Kalender i Home Assistant</span><div class="p24-chips">${ents.map((e) => chip(H.entityId === e, `data-p24="haent" data-v="${esc(e)}"`, e).replace('p24-chip', 'p24-chip mono')).join('')}</div>` : isAdmin() || BD.local ? '' : '<span class="p24-mut">Bare administrator kan velge kalender i Home Assistant.</span>'}
@@ -187,6 +187,13 @@ export async function bdClick(k, x, e) {
       const ret = `${location.origin}/finans/#/${m.screen === 'set' ? 'set/kal' : 'bd'}`;
       try { const r = await hlApi('/birthdays/google/start', { method: 'POST', json: { return: ret } }); location.href = r.url; }
       catch { location.href = `/api/birthdays/google/auth?return=${encodeURIComponent(ret)}`; }
+      return true;
+    }
+    // Google Kalender fra Skjold-kontoen: ett klikk, eller samtykkesiden i Skjold Cloud første gang (den sender tilbake hit).
+    case 'gkonto': {
+      const ret = `${location.origin}/finans/#/${m.screen === 'set' ? 'set/kal' : 'bd'}`;
+      try { const r = await hlApi('/birthdays/google/skjold-konto', { method: 'POST', json: { return: ret } }); if (r?.consent && r.url) { location.href = r.url; return true; } BD.cals = null; await bdWrite(async () => {}, 'Bruker Google Kalender fra Skjold-kontoen'); }
+      catch (e) { flash(e.message); }
       return true;
     }
     // Prompt 35: velg flere kalendere (calendarIds/cals), minst én. calendarId = den første (eldre server).
