@@ -2,6 +2,13 @@
 
 Alle merkbare endringer i Homelab OS, FinansHub og mobilappene. Nyeste øverst. Versjonene med APK og IPA ligger under [Releases](https://github.com/SebastianKristo/torskenes-verden/releases).
 
+## [5.9.0] – 09.12.2026 · Google Kalender med ett klikk
+- **Google Kalender:** er Skjoldlab koblet til Skjold Cloud, kobler du til Google Kalender med ett klikk, uten å lage noe i Google Cloud (alle).
+  - Knappen heter «Koble til Google Kalender» under Innstillinger → Kalendere og i Bursdager. Du logger inn hos Google, og hovedkalenderen din er valgt og klar med en gang.
+  - Skjold Cloud står for innloggingen hos Google. Skjoldlab lagrer bare et kryptert håndtak per bruker og henter korte tilgangstokens når det trengs.
+  - Har administratoren lagt inn en egen Google-klient, brukes den som før.
+  - Trekker du tilbake tilgangen i Google-kontoen, blir du bedt om å koble til på nytt.
+
 ## [5.8.0] – 08.12.2026 · Levende værbakgrunn og mykere overganger
 - **Overganger:** sidene beveger seg likt overalt, med overgangen fra Oversikt til Ruter som mal (alle).
   - Nye sider glir inn fra høyre, og tilbake glir inn fra venstre. Fanebytter på iPhone gjør dette igjen (ble borte i en tidligere versjon).
