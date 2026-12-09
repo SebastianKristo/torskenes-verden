@@ -2,6 +2,13 @@
 
 Alle merkbare endringer i Homelab OS, FinansHub og mobilappene. Nyeste øverst. Versjonene med APK og IPA ligger under [Releases](https://github.com/SebastianKristo/torskenes-verden/releases).
 
+## [5.10.1] – 09.12.2026 · QR-innlogging åpner Skjoldlab-appen
+- **QR-innlogging:** skanner du QR-koden på innloggingssiden med kameraet på mobilen, åpnes nå Skjoldlab-appen, der du godkjenner innloggingen. Før havnet du i nettleseren på mobilen, der du ikke var logget inn.
+  - Android: appen åpnes med en gang. Uten appen går du videre i nettleseren.
+  - iPhone og iPad: trykk **«Åpne i Skjoldlab-appen»**. **«Fortsett i nettleseren»** finnes fortsatt.
+  - Siden godkjenner ingenting selv. Du godkjenner i appen med Face ID, fingeravtrykk eller passordet, som før.
+- **Skjold Cloud-adressene** (`*.skjold-lab.com`) kan åpne appen direkte fra QR-koder og invitasjoner (Android). På iPhone krever det at eieren setter `APPLE_TEAM_ID` på serveren og associated domains i appen. Se [Sikkerhet](docs/sikkerhet.md#qr-innlogging-fra-systemkameraet) og [TestFlight](docs/testflight.md#associated-domains-valgfritt).
+
 ## [5.10.0] – 09.12.2026 · Google Kalender fra Skjold-kontoen
 - **Google Kalender:** kobler du Google Kalender én gang til Skjold-kontoen i Skjold Cloud, kan Skjoldlab bruke den uten å koble Google på nytt (web).
   - Har du koblet brukeren din til Skjold-kontoen, står **«Bruk Google Kalender fra Skjold-kontoen»** under Innstillinger → Kalendere og i Bursdager. Ett klikk, og hovedkalenderen din er klar.
