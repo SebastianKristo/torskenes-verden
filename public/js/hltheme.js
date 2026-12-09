@@ -91,10 +91,10 @@ export async function paintPhoto(force) {
   const hr = new Date().getHours(), tod = hr >= 5 && hr < 9 ? 'morgen' : hr >= 9 && hr < 17 ? 'dag' : hr >= 17 && hr < 21 ? 'kveld' : 'natt';
   document.querySelectorAll('.pw').forEach((el) => { if (t === 'weather') el.dataset.wx52 = tod; else delete el.dataset.wx52; });
   // Prompt 27: «Planeter» vises som hele kloden (~62 % bredde) sentrert på svart på Dashboard, ikke beskåret med cover.
-  // Værvideo: spilles i .pw-img over bildet. Den viser selv regn og snø og har egen tid på døgnet, så da droppes partikler og toning.
+  // Værvideo: spilles i .pw-img over bildet. Den har egen tid på døgnet, så da droppes toningen. Regn og snø tegnes over, for videoene viser lite nedbør selv.
   const video = t === 'weather' ? e.r?.video ?? null : null;
   document.querySelectorAll('.pw-img').forEach((el) => bgVideo(el, video));
-  document.querySelectorAll('.pw').forEach((el) => { el.classList.toggle('pw-video', !!video && videoAllowed()); el.classList.toggle('pw-light', !!light); el.classList.toggle('pw-planet', t === 'planets' && !!e.url); particles(el, (e.url || t === 'weather') && !(video && videoAllowed()) ? e.r?.particles ?? null : null); });
+  document.querySelectorAll('.pw').forEach((el) => { el.classList.toggle('pw-video', !!video && videoAllowed()); el.classList.toggle('pw-light', !!light); el.classList.toggle('pw-planet', t === 'planets' && !!e.url); particles(el, e.url || t === 'weather' ? e.r?.particles ?? null : null); });
   const cr = creditOf(e);
   document.querySelectorAll('.pw-credit').forEach((el) => {
     el.innerHTML = cr.url ? `<a href="${esc(cr.url)}" target="_blank" rel="noopener noreferrer">${esc(cr.text)}</a>` : esc(cr.text);
