@@ -55,3 +55,10 @@ if (sign86.isEmpty()) {
     logger.lifecycle("Signering: egen nøkkel fra miljøet brukes for :app, :kalender og :wear.")
 }
 extra["sign86"] = sign86
+
+// Versjonen er den øverste «## [x.y.z]» i CHANGELOG.md, som serveren og TestFlight bruker. CI kan fortsatt overstyre
+// med -PversionName. Uten CHANGELOG (f.eks. bare apps/android sjekket ut) blir det 0.0.0.
+val appVersjon: String = rootDir.resolve("../../CHANGELOG.md").takeIf { it.isFile }?.useLines { linjer ->
+    linjer.firstNotNullOfOrNull { Regex("""^## \[(\d+\.\d+\.\d+)]""").find(it)?.groupValues?.get(1) }
+} ?: "0.0.0"
+extra["appVersjon"] = appVersjon
