@@ -115,7 +115,9 @@ Anbefalt oppsett er **ingen åpne porter**:
 
 Flytter du fra Proxmox, se [Flytt til Unraid](flytt-til-unraid.md).
 
-Imaget `ghcr.io/sebastiankristo/torskenes-verden` bygges av [`.github/workflows/docker.yml`](../.github/workflows/docker.yml) ved hver push til `main`. Data havner i `/mnt/user/appdata/homelab-os`.
+Imaget `ghcr.io/sebastiankristo/torskenes-verden` bygges av [`.github/workflows/docker.yml`](../.github/workflows/docker.yml) ved hver push til `main`, med taggene `latest` og versjonen fra CHANGELOG (f.eks. `:5.10.1`). Data havner i `/mnt/user/appdata/homelab-os`.
+
+«Oppdater nå» i appen trenger Skjold Oppdaterer på Unraid. Se [Oppdatering](#oppdatering).
 
 ## Første oppstart
 
@@ -128,8 +130,31 @@ Imaget `ghcr.io/sebastiankristo/torskenes-verden` bygges av [`.github/workflows/
 | Oppsett | Kommando |
 |---|---|
 | Proxmox | `bash -c "$(curl -fsSL https://raw.githubusercontent.com/SebastianKristo/torskenes-verden/main/deploy/proxmox/update.sh)"` (på verten, `CTID=<id>` foran om navnet er endret) |
-| Docker | `git pull && docker compose --profile tunnel up -d --build` |
-| Unraid | *Check for updates* på containeren |
+| Docker (fra kildekoden) | `git pull && docker compose --profile tunnel up -d --build` |
+| Unraid | Docker-fanen → **Check for updates** → **apply update** på `skjoldlab` |
+| Unraid og Docker (ferdig image), «Oppdater nå» i appen | Skjold Oppdaterer, én gang (se under) |
+
+**«Oppdater nå» med det ferdige imaget (Unraid og Docker).** Skjold Oppdaterer er en liten container med Docker-socketen.
+Den henter nytt image og lager Skjoldlab-containeren på nytt med samme oppsett (miljø, mapper, porter, nett, restart),
+sjekker at den svarer, og går tilbake til forrige versjon hvis ikke. Den har ingen porter, og image og container kommer bare
+fra dens egne variabler, aldri fra appen. Kjør dette én gang i terminalen på Unraid (eller verten), med navnet på
+Skjoldlab-containeren der det står `skjoldlab`:
+
+```bash
+docker run -d --name skjoldlab-oppdaterer --restart unless-stopped \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  -v "$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/data"}}{{.Source}}{{end}}{{end}}' skjoldlab)":/data \
+  -e UPDATE_MODE=image -e TARGET_CONTAINER=skjoldlab \
+  -e IMAGE=ghcr.io/sebastiankristo/torskenes-verden:latest -e TZ=Europe/Oslo \
+  ghcr.io/sebastiankristo/torskenes-verden-oppdaterer:latest
+```
+
+På Unraid kan du i stedet bruke malen [`deploy/unraid/skjoldlab-oppdaterer.xml`](../deploy/unraid/skjoldlab-oppdaterer.xml).
+`Data` må være samme mappe som i `skjoldlab`. Updateren sjekker det ved oppstart og stopper med en melding hvis ikke.
+Tidligere versjoner hentes med versjonstaggen (`:5.10.0`) eller fra updaterens egen historikk. Selve oppdatereren oppdateres
+med **Check for updates** på `skjoldlab-oppdaterer`.
+
+Uten oppdatereren viser appen hvordan du oppdaterer i ditt oppsett (`INSTALL_MODE=unraid` i Unraid-malen).
 
 Oppdateringsskriptet for Proxmox laster ned koden som en tarball (ingen git eller innlogging), bygger imaget på nytt og rører ikke `.env` eller `data/`. Databasen migreres automatisk ved oppstart.
 

@@ -10,13 +10,14 @@
   <Project>https://github.com/SebastianKristo/torskenes-verden</Project>
   <Overview>Skjoldlab og Skjold Kalender – personlig homelab-dashboard med Ruter, vær, timeplan, Trading 212, Home Assistant, økonomi og offentlig CV. Generer APP_PASSWORD_HASH med: docker run --rm ghcr.io/sebastiankristo/torskenes-verden node scripts/hash-password.js 'passord'</Overview>
   <Category>HomeAutomation: Tools:</Category>
-  <Description>Skjoldlab og Skjold Kalender. Flytting fra Proxmox: se docs/flytt-til-unraid.md</Description>
+  <Description>Skjoldlab og Skjold Kalender. Flytting fra Proxmox: se docs/flytt-til-unraid.md. «Oppdater nå» i appen: legg til skjoldlab-oppdaterer (deploy/unraid/skjoldlab-oppdaterer.xml)</Description>
   <WebUI>http://[IP]:[PORT:3000]/</WebUI>
   <Icon>https://raw.githubusercontent.com/SebastianKristo/torskenes-verden/main/public/icons/icon-512.png</Icon>
   <ExtraParams>--restart unless-stopped</ExtraParams>
   <Config Name="WebUI-port" Target="3000" Default="3000" Mode="tcp" Description="Port for dashboardet" Type="Port" Display="always" Required="true" Mask="false">3000</Config>
   <Config Name="Data" Target="/data" Default="/mnt/user/appdata/homelab-os" Mode="rw" Description="Database og opplastinger" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/homelab-os</Config>
   <Config Name="Backup" Target="/srv/backup" Default="/mnt/user/backup/skjoldlab" Mode="rw" Description="Systembackupen (restic). Sett BACKUP_DIR=/srv/backup. Legg backupen fra Proxmox her for å gjenopprette den" Type="Path" Display="always" Required="false" Mask="false">/mnt/user/backup/skjoldlab</Config>
+  <Config Name="INSTALL_MODE" Target="INSTALL_MODE" Default="unraid" Description="Oppsettet (unraid). Gir riktig hjelp når «Oppdater nå» ikke er satt opp. Slå på «Oppdater nå» med malen skjoldlab-oppdaterer" Type="Variable" Display="advanced" Required="false" Mask="false">unraid</Config>
   <Config Name="BACKUP_DIR" Target="BACKUP_DIR" Default="/srv/backup" Description="Der systembackupen lagres i containeren" Type="Variable" Display="advanced" Required="false" Mask="false">/srv/backup</Config>
   <Config Name="SKJOLD_CLOUD_KEY" Target="SKJOLD_CLOUD_KEY" Default="" Description="Koblingsnøkkel fra Skjold Cloud (skk_…). Kobler Skjoldlab og Skjold Kalender av seg selv" Type="Variable" Display="always" Required="false" Mask="true"/>
   <Config Name="SKJOLD_ADRESSE" Target="SKJOLD_ADRESSE" Default="1" Description="1 = Skjold-adressen (lab.skjold-lab.com og kalender.skjold-lab.com) gjennom Skjold Cloud. Kan også slås på i Innstillinger" Type="Variable" Display="always" Required="false" Mask="false">1</Config>
