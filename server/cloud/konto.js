@@ -154,6 +154,8 @@ skjoldKontoApi.get('/callback', async (c) => {
   const r = lagreSkjoldKonto(u, { sub: info.sub, email: info.email ?? '', name: info.name ?? '' });
   if (r.error) return side(c, r.status, 'Ikke koblet', r.error);
   console.info('[skjold-konto] en bruker koblet Skjold-kontoen sin');
+  // Google Kalender fra Skjold-kontoen kobles av seg selv når Skjold Cloud gir tilgang (dynamisk import: birthdays.js importerer denne fila)
+  import('../kalender/birthdays.js').then((m) => m.googleKontoAuto(u, { tving: true })).catch(() => {});
   return c.redirect(INNSTILLINGER_LENKE, 302);
 });
 

@@ -2,6 +2,11 @@
 
 Alle merkbare endringer i Homelab OS, FinansHub og mobilappene. Nyeste øverst. Versjonene med APK og IPA ligger under [Releases](https://github.com/SebastianKristo/torskenes-verden/releases).
 
+## [5.10.1] – 09.12.2026 · Google Kalender fra Skjold-kontoen kobles av seg selv
+- **Google Kalender:** har du koblet brukeren din til Skjold-kontoen, og Google Kalender er koblet på Skjold-kontoen, bruker Skjoldlab og Skjold Kalender den av seg selv. Du trenger ikke trykke «Bruk Google Kalender fra Skjold-kontoen» eller bekrefte i Skjold Cloud.
+  - Skjold Cloud gir tjenester du eier eller har logget inn på med Skjold tilgang av seg selv. Fjerner du tilgangen der, får tjenesten den ikke igjen før du gir den selv.
+  - Er Google koblet på en annen måte, eller har du trykket «Logg ut», endres ingenting. Knappen står der fortsatt hvis du vil koble selv.
+
 ## [5.10.0] – 09.12.2026 · Google Kalender fra Skjold-kontoen
 - **Google Kalender:** kobler du Google Kalender én gang til Skjold-kontoen i Skjold Cloud, kan Skjoldlab bruke den uten å koble Google på nytt (web).
   - Har du koblet brukeren din til Skjold-kontoen, står **«Bruk Google Kalender fra Skjold-kontoen»** under Innstillinger → Kalendere og i Bursdager. Ett klikk, og hovedkalenderen din er klar.
