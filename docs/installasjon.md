@@ -107,11 +107,13 @@ Anbefalt oppsett er **ingen åpne porter**:
 ## Unraid
 
 1. Kopier [`deploy/unraid/homelab-os.xml`](../deploy/unraid/homelab-os.xml) til `/boot/config/plugins/dockerMan/templates-user/`.
-2. **Docker → Add Container** → velg malen `homelab-os`.
+2. **Docker → Add Container** → velg malen `skjoldlab`.
 3. Lag passord-hashen og lim den inn i `APP_PASSWORD_HASH`:
    ```bash
    docker run --rm ghcr.io/sebastiankristo/torskenes-verden node scripts/hash-password.js 'passord'
    ```
+
+Flytter du fra Proxmox, se [Flytt til Unraid](flytt-til-unraid.md).
 
 Imaget `ghcr.io/sebastiankristo/torskenes-verden` bygges av [`.github/workflows/docker.yml`](../.github/workflows/docker.yml) ved hver push til `main`. Data havner i `/mnt/user/appdata/homelab-os`.
 

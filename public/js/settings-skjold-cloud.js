@@ -54,6 +54,17 @@ export function cloudGroup(row, group) {
     rader.push(row({ t: x.navn, k: `skjold cloud adresser ${x.kind} tailscale lokal offentlig`, s: `${adr.length ? adr.join(' · ') : 'Ingen adresser funnet'}${x.koblet && sist ? ` · ${sist}` : ''}`,
       v: x.koblet ? 'I Skjold Cloud' : d.koblet ? 'Ikke koblet' : 'Sendes', vc: x.koblet && x.sistMeldt && !x.sistMeldt.ok ? 'var(--ds-danger)' : undefined }));
   }
+  if (d.koblet || d.skjoldAdresse) {
+    const adrS = [lab, kal].filter((x) => x.onsket);
+    const tilstand = { oppe: 'oppe', starter: 'starter', nede: 'nede', av: 'av' };
+    const deler = d.skjoldAdresse
+      ? adrS.map((x) => x.skjoldAdresse ? `${x.skjoldAdresse.hostname} (${tilstand[x.skjoldAdresse.tilstand] ?? x.skjoldAdresse.tilstand}${x.skjoldAdresse.feil ? `: ${x.skjoldAdresse.feil}` : ''})` : x.skjoldAdresseFeil ? `${x.navn}: ${x.skjoldAdresseFeil}` : `${x.navn}: venter`)
+      : [];
+    const nede = d.skjoldAdresse && adrS.some((x) => x.skjoldAdresseFeil || (x.skjoldAdresse && x.skjoldAdresse.tilstand === 'nede'));
+    rader.push(row({ t: 'Skjold-adresse', k: 'skjold cloud adresse tunnel skjold-lab.com ute', tog: !!d.skjoldAdresse, act: 'data-cloud-adr', disabled: S.travel || d.skjoldAdresseFraMiljo || !d.koblet,
+      s: d.skjoldAdresse ? `${deler.join(' · ')}${d.skjoldAdresseFraMiljo ? ' · slått på med SKJOLD_ADRESSE' : ''}` : 'Skjoldlab og Kalender på en adresse fra Skjold Cloud (lab.skjold-lab.com og kalender.skjold-lab.com). Fra internett kreves fortsatt passord.',
+      v: d.skjoldAdresse ? (nede ? 'Feil' : 'På') : '', vc: nede ? 'var(--ds-danger)' : d.skjoldAdresse ? 'var(--ds-success)' : undefined }));
+  }
   rader.push(row({ t: 'Skjold Kalender som egen tjeneste', k: 'skjold cloud kalender egen tjeneste', s: 'Kalender-siden (/kalender/) får sin egen flis i Skjold Cloud.', tog: !!d.kalender, act: 'data-cloud-kal', disabled: S.travel }));
   if (d.koblet) {
     if (d.koder.length) rader.push(row({ t: 'Kode som venter', s: d.koder.map((k) => `${k.navn}: ${k.kode}`).join(' · '), btn: 'Vis koden', act: 'data-cloud-vis' }));
@@ -62,7 +73,7 @@ export function cloudGroup(row, group) {
   }
   rader.push(kort);
   const melding = d.melding ? ` <b>${esc(d.melding)}</b>` : '';
-  return group('Skjold Cloud', rader, `Skjold Cloud får navn, versjon og adressene over, ingenting annet. Innloggingen er som før: «Logg inn med Skjold» og Skjold-adresse brukes ikke av Skjoldlab.${melding}`);
+  return group('Skjold Cloud', rader, `Skjold Cloud får navn, versjon og adressene over, ingenting annet. Innloggingen er som før: «Logg inn med Skjold» brukes ikke av Skjoldlab, og fra internett kreves alltid passord.${melding}`);
 }
 
 /* ---------------- Arket (kode med QR, eller nøkkel) ---------------- */
@@ -121,12 +132,13 @@ document.addEventListener('click', async (e) => {
   const t = e.target;
   if (!(t instanceof Element)) return;
   const i = (sel) => t.closest(sel);
-  if (i('#settings') && i('[data-cloud-start],[data-cloud-vis],[data-cloud-nokkel],[data-cloud-kal],[data-cloud-meld],[data-cloud-fra]')) {
+  if (i('#settings') && i('[data-cloud-start],[data-cloud-vis],[data-cloud-nokkel],[data-cloud-kal],[data-cloud-adr],[data-cloud-meld],[data-cloud-fra]')) {
     e.preventDefault(); e.stopPropagation();
     if (i('[data-cloud-start]')) { S.ark = 'kode'; tegnArk(); if (await kall('/pair')) startPoll(); return; }
     if (i('[data-cloud-vis]')) { S.ark = 'kode'; tegnArk(); startPoll(); return; }
     if (i('[data-cloud-nokkel]')) { S.ark = 'nokkel'; S.arkFeil = ''; tegnArk(); return; }
     if (i('[data-cloud-kal]')) { if (await kall('/settings', 'PUT', { kalender: !S.d?.kalender }) && venter().length) { S.ark = 'kode'; tegnArk(); startPoll(); } return; }
+    if (i('[data-cloud-adr]')) { await kall('/settings', 'PUT', { skjoldAdresse: !S.d?.skjoldAdresse }); return; }
     if (i('[data-cloud-meld]')) {
       S.travel = true; rerender();
       try { const r = await api('/admin/cloud/report', { method: 'POST' }); S.d = r.status; S.feil = ''; } catch (err) { S.feil = err.message; }
