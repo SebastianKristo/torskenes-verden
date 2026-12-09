@@ -46,6 +46,9 @@ import org.json.JSONObject
  * writable, access, main, shown, appId}]}. PUT {main?, show?:[googleId…]} → samme (400 ikke skrivbar, 409 uten kobling).
  * Koblet til: e-posten, «Hovedkalender» (radioliste med skrivbare kalendere, primary først) og «Vis også» (brytere for de
  * andre, fargeprikk, «Bare lesing»). Ikke koblet: «Koble til Google» åpner Homelab-appen eller innloggingen i nettleseren.
+ * Google Kalender fra Skjold-kontoen (skjoldKonto i GET): «Bruk Google Kalender fra Skjold-kontoen» → POST
+ * /api/birthdays/google/skjold-konto {return} → {ok} (koblet med en gang) eller {consent, url} til samtykkesiden i Skjold Cloud,
+ * som åpnes i nettleseren slik den vanlige innloggingen gjør («Oppdater» henter statusen etterpå).
  */
 
 data class KGCal36(
@@ -56,6 +59,8 @@ data class KGCal36(
 data class KGoogle36(
     val connected: Boolean = false, val configured: Boolean = false, val email: String? = null,
     val cals: List<KGCal36> = emptyList(), val error: String? = null,
+    /** Brukeren kan bruke Google Kalender fra Skjold-kontoen. */
+    val skjoldKonto: Boolean = false,
 ) {
     /** Skrivbare (kan være hovedkalender), primary først. */
     val writable: List<KGCal36> get() = cals.filter { it.writable }.sortedBy { if (it.primary) 0 else 1 }
@@ -85,7 +90,7 @@ object KalGoogle36Repo {
             KGCal36(id, gid, x.str("name") ?: gid, x.optBoolean("primary", false), hexIn(x.str("color")),
                 x.optBoolean("writable", false), x.str("access") ?: "", x.optBoolean("main", false), x.optBoolean("shown", false), x.str("appId"))
         }
-        return KGoogle36(o.optBoolean("connected", false), o.optBoolean("configured", false), x(o, "email"), l)
+        return KGoogle36(o.optBoolean("connected", false), o.optBoolean("configured", false), x(o, "email"), l, skjoldKonto = o.optBoolean("skjoldKonto", false))
     }
 
     private fun x(o: JSONObject, k: String): String? = o.str(k)
@@ -118,6 +123,38 @@ object KalGoogle36Repo {
             if (u.startsWith("http")) u else root + u
         } catch (e: Exception) {
             root
+        }
+    }
+}
+
+/** «Bruk Google Kalender fra Skjold-kontoen»: ett klikk, eller samtykkesiden i Skjold Cloud i nettleseren første gang. */
+fun KalVm.googleKonto() {
+    val st = g36
+    if (st.busy) return
+    Hap.tick()
+    val s = session ?: return
+    val c = getApplication<Application>()
+    st.busy = true
+    st.err = null
+    viewModelScope.launch {
+        try {
+            val o = JSONObject(s.api.post("/api/birthdays/google/skjold-konto", JSONObject().put("return", "/")))
+            val url = o.str("url")
+            if (o.optBoolean("consent", false)) {
+                if (url == null || !url.startsWith("https://")) { st.err = "Fikk ikke åpnet samtykkesiden i Skjold Cloud."; return@launch }
+                st.waiting = true
+                if (runCatching { c.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isFailure) st.err = "Fikk ikke åpnet nettleseren."
+            } else {
+                showToast("Bruker Google Kalender fra Skjold-kontoen")
+                st.g = KalGoogle36Repo.fetch(this@googleKonto)
+                refresh()
+            }
+        } catch (e: KalApiException) {
+            st.err = if (e.status == 404) "Serveren støtter ikke Google Kalender fra Skjold-kontoen ennå. Oppdater Skjoldlab." else (e.message ?: "Kunne ikke koble til")
+        } catch (e: Exception) {
+            st.err = "Uventet svar fra serveren"
+        } finally {
+            st.busy = false
         }
     }
 }
@@ -216,8 +253,12 @@ private fun GoogleNotConnected36(vm: KalVm, g: KGoogle36) {
         else "Google Kalender er ikke satt opp på serveren ennå (Skjoldlab → Innstillinger → Tilkoblinger).",
         man(KType.footnote, FontWeight.Medium, k.mut, 16.sp), maxLines = 4,
     )
+    if (g.skjoldKonto) {
+        InkPill("Bruk Google Kalender fra Skjold-kontoen", { vm.googleKonto() }, padH = 16.dp, fs = KType.subheadline)
+        Tx("Koblet én gang på Skjold-kontoen, brukt i alle Skjold-tjenestene du velger.", man(KType.footnote, FontWeight.Medium, k.mut, 16.sp), maxLines = 3)
+    }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        InkPill("Koble til Google", { vm.googleLogin() }, padH = 16.dp, fs = KType.subheadline)
+        if (g.skjoldKonto) LinePill("Koble til Google", { vm.googleLogin() }) else InkPill("Koble til Google", { vm.googleLogin() }, padH = 16.dp, fs = KType.subheadline)
         if (vm.g36.waiting) LinePill("Oppdater", { Hap.tick(); vm.g36.waiting = false; vm.googleLoad(force = true) })
     }
 }

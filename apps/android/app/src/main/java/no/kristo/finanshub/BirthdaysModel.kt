@@ -43,7 +43,9 @@ data class Bd24(
 data class BdGoogle24(val connected: Boolean = false, val calendarId: String? = null, val email: String? = null, val writeNew: Boolean = true, val contacts: Boolean = true,
     val syncedAt: String? = null, val configured: Boolean = true, val error: String? = null,
     /** Prompt 35: flere kalendere som hentes (g.cals). */
-    val calendarIds: List<String> = emptyList())
+    val calendarIds: List<String> = emptyList(),
+    /** Brukeren kan bruke Google Kalender fra Skjold-kontoen (Skjoldlab og brukeren er koblet til Skjold-kontoen). */
+    val skjoldKonto: Boolean = false)
 /** allowed = false for andre enn administrator (HA-import er bare for admin). */
 data class BdHa24(val entityId: String? = null, val twoWay: Boolean = true, val syncedAt: String? = null, val allowed: Boolean = true, val error: String? = null)
 data class BdCal24(val id: String, val name: String)
@@ -182,7 +184,7 @@ fun AppViewModel.loadBirthdays24(quiet: Boolean = false) {
             s.error = null
             o?.optJSONObject("google")?.let { g ->
                 s.google = BdGoogle24(g.optBoolean("connected", false), g.optStr("calendarId"), g.optStr("email"), g.optBoolean("writeNew", true), g.optBoolean("contacts", true),
-                    g.optStr("syncedAt"), g.optBoolean("configured", true), g.optStr("error"), calIds35(g))
+                    g.optStr("syncedAt"), g.optBoolean("configured", true), g.optStr("error"), calIds35(g), g.optBoolean("skjoldKonto", false))
             }
             o?.optJSONObject("ha")?.let { h -> s.ha = BdHa24(h.optStr("entityId"), h.optBoolean("twoWay", true), h.optStr("syncedAt"), h.optBoolean("allowed", true), h.optStr("error")) }
                 ?: run { if (o != null && !o.has("ha")) s.ha = s.ha.copy(allowed = false) }
@@ -285,6 +287,32 @@ fun AppViewModel.googleLogin24(ctx: Context) {
             else -> root + (if (u.startsWith("/")) u else "/$u")
         }
         openCustomTab24(ctx, url)
+    }
+}
+
+/**
+ * «Bruk Google Kalender fra Skjold-kontoen»: POST /api/birthdays/google/skjold-konto {return} → {ok} (koblet med en gang) eller
+ * {consent, url} til samtykkesiden i Skjold Cloud, som åpnes i Custom Tab. Serveren sender tilbake til finanshub://bursdager.
+ */
+fun AppViewModel.googleKonto24(ctx: Context) {
+    val s = bd24
+    if (s.localOnly) { flash("Google Kalender trenger en nyere Skjoldlab-server"); return }
+    if (s.busy.isNotEmpty()) return
+    s.busy = "gkonto"
+    launch24a {
+        try {
+            val o = JSONObject(api24a { hlPost("/birthdays/google/skjold-konto", JSONObject().put("return", BD_RETURN)) })
+            val url = o.optStr("url")
+            if (o.optBoolean("consent", false)) {
+                if (url == null || !url.startsWith("https://")) { flash("Fikk ikke åpnet samtykkesiden i Skjold Cloud"); return@launch24a }
+                s.authAt = System.currentTimeMillis()
+                openCustomTab24(ctx, url)
+            } else {
+                // Koblet med en gang: hent statusen. pollGoogle24 sier fra og henter kalenderne når «connected» er kommet.
+                s.authAt = System.currentTimeMillis()
+                loadBirthdays24(quiet = true)
+            }
+        } finally { s.busy = "" }
     }
 }
 

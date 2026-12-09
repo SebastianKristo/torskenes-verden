@@ -135,6 +135,37 @@ test('første gang: samtykkesiden i Skjold Cloud, så tilbake og koblet', async 
   assert.ok(G.kall.some((k) => k.url.includes('/users/me/calendarList') && k.auth === 'Bearer at-konto'));
 });
 
+test('Kalender-klientene ser knappen: skjoldKonto og linkVia i /api/kalender/calendars/google, ?kort=1 uten kall mot Google', async () => {
+  let r = await A('/api/kalender/calendars/google');
+  assert.equal(r.status, 200, r.text);
+  assert.equal(r.body.skjoldKonto, true);
+  assert.equal(r.body.linkVia, 'skjold-konto');
+  G.kall.length = 0;
+  bd._setGoogleFetch(falskGoogle); // tøm token-cachen
+  F.kall.length = 0;
+  r = await A('/api/kalender/calendars/google?kort=1');
+  assert.equal(r.status, 200, r.text);
+  assert.deepEqual({ connected: r.body.connected, skjoldKonto: r.body.skjoldKonto, linkVia: r.body.linkVia, calendars: r.body.calendars }, { connected: true, skjoldKonto: true, linkVia: 'skjold-konto', calendars: [] });
+  assert.equal(G.kall.length, 0, 'ingen kall mot Google');
+  assert.equal(F.kall.length, 0, 'ingen token hentes for bare statusen');
+  assert.ok(!r.text.includes('at-konto'), 'tokenet sendes aldri til klienten');
+});
+
+test('appene: samtykkesiden og tilbake til finanshub://bursdager', async () => {
+  await A('/api/birthdays/google', 'DELETE');
+  F.tilgang = false;
+  const p = await A('/api/birthdays/google/skjold-konto', 'POST', { return: 'finanshub://bursdager' });
+  assert.equal(p.body.consent, true, p.text);
+  const retur = new URL(new URL(p.body.url).searchParams.get('retur'));
+  F.tilgang = true;
+  retur.searchParams.set('google_konto', 'ok');
+  const r = await A(retur.pathname + retur.search);
+  assert.equal(r.status, 302, r.text);
+  assert.match(r.headers.get('location'), /^finanshub:\/\/bursdager\?.*google=ok/);
+  const k = await A('/api/kalender/calendars/google?kort=1');
+  assert.equal(k.body.connected, true);
+});
+
 test('ett klikk når tilgangen allerede er gitt', async () => {
   await A('/api/birthdays/google', 'DELETE');
   const p = await A('/api/birthdays/google/skjold-konto', 'POST', { return: RETUR });

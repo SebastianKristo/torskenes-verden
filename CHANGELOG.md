@@ -10,6 +10,7 @@ Alle merkbare endringer i Homelab OS, FinansHub og mobilappene. Nyeste øverst. 
   - Er Google allerede koblet på en annen måte, kan du bytte til Skjold-kontoen. Den brukes da foran de andre.
   - «Logg ut» stopper bare bruken i Skjoldlab. Koblingen og hvilke tjenester som får bruke den, styrer du under Skjold-konto › Google Kalender.
   - Fjerner du tilgangen i Skjold Cloud eller i Google, blir du bedt om å koble til på nytt. «Koble til Google Kalender» og egen Google-klient virker som før.
+  - Knappen finnes også i Skjold Kalender (Kalendere-panelet på web, og Google Kalender under Konto i appene for iPhone, Mac og Android) og i Bursdager i Skjoldlab-appene for iPhone og Android. Første gang åpnes samtykkesiden i nettleseren.
 - **Oppdatering på Unraid:** «Oppdater nå» kan slås på når Skjoldlab kjører det ferdige imaget (Unraid og Docker). Se [Flytt til Unraid](docs/flytt-til-unraid.md#5-slå-på-oppdater-nå).
   - Ny Skjold Oppdaterer (`ghcr.io/sebastiankristo/torskenes-verden-oppdaterer`, malen `skjoldlab-oppdaterer`): henter nytt image og lager containeren på nytt med samme oppsett. Svarer ikke den nye versjonen, går den tilbake av seg selv.
   - «Gå tilbake» og «Tidligere versjoner» virker også her. Imaget får nå versjonen som tagg (f.eks. `:5.10.0`) i tillegg til `latest`.
