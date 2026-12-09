@@ -43,7 +43,12 @@ export const _setKal35Fetch = (fn) => { F = fn ?? ((u, i) => fetch(u, i)); injec
 const store = (u) => { const v = kv.get(u, 'kal35_ext', null) ?? {}; return { ical: Array.isArray(v.ical) ? v.ical : [], ha: Array.isArray(v.ha) ? v.ha : [] }; };
 const save = (u, s) => kv.set(u, 'kal35_ext', s);
 const icsFile = (id) => join(config.dataDir, 'ical35', `${id.replace(/[^\w-]/g, '')}.ics`);
-export const isExtId = (id) => /^(ical|ha)-[\w.-]+$/.test(String(id ?? ''));
+// Andre kilder med egen lagring (Skjold Notat i notat.js) registrerer seg her, så lista, PATCH og DELETE virker likt.
+// kind = {isId(id), list(u) → [calendar], patch(u, id, b) → {calendar}|{error, status}, remove(u, id) → bool}
+const kinds = [];
+export const addExtKind = (kind) => { kinds.push(kind); };
+const kindOf = (id) => kinds.find((k) => k.isId(String(id ?? '')));
+export const isExtId = (id) => /^(ical|ha)-[\w.-]+$/.test(String(id ?? '')) || !!kindOf(id);
 
 /** Tekstfarger fra fargen (mørk tx = 28 % mot svart, lys lt = 45 % mot hvit). */
 export function shades(hex) {
@@ -55,7 +60,7 @@ const calOut = (x, source) => ({ id: x.id, key: x.id, name: x.name, color: x.col
   builtin: false, writable: false, source, badge: source === 'ical' ? 'Abonnement' : 'HA', ...(source === 'ical' ? { url: x.url } : { entity: x.entity }),
   fetchedAt: x.fetchedAt ? new Date(x.fetchedAt).toISOString() : null, error: x.error ?? null });
 /** iCal- og HA-kalendrene til u (samme form som appCalendarsOf). */
-export function extCalendarsOf(u) { const s = store(u); return [...s.ical.map((x) => calOut(x, 'ical')), ...s.ha.map((x) => calOut(x, 'ha'))]; }
+export function extCalendarsOf(u) { const s = store(u); return [...s.ical.map((x) => calOut(x, 'ical')), ...s.ha.map((x) => calOut(x, 'ha')), ...kinds.flatMap((k) => k.list(u))]; }
 const nextColor = (u, used = []) => { const taken = new Set([...BUILTIN_COLORS, ...extCalendarsOf(u).map((c) => c.color), ...used]); return PALETTE.find((c) => !taken.has(c)) ?? PALETTE[(extCalendarsOf(u).length + used.length) % PALETTE.length]; };
 
 /* ---------------- iCal ---------------- */
@@ -199,6 +204,7 @@ async function haEvents(row, fromMs, toMs) {
 /* ---------------- Felles ---------------- */
 
 export function patchExt(u, id, b) {
+  if (kindOf(id)) return kindOf(id).patch(u, id, b);
   const s = store(u), list = id.startsWith('ical-') ? s.ical : s.ha, x = list.find((c) => c.id === id);
   if (!x) return { error: 'Fant ikke kalenderen', status: 404 };
   if (b.name !== undefined) { const n = String(b.name ?? '').replace(/\s+/g, ' ').trim(); if (!n || n.length > 40) return { error: 'Navnet må være 1–40 tegn' }; x.name = n; }
@@ -208,6 +214,7 @@ export function patchExt(u, id, b) {
   return { calendar: extCalendarsOf(u).find((c) => c.id === id) };
 }
 export function removeExt(u, id) {
+  if (kindOf(id)) return kindOf(id).remove(u, id);
   const s = store(u);
   const n = s.ical.length + s.ha.length;
   s.ical = s.ical.filter((c) => c.id !== id); s.ha = s.ha.filter((c) => c.id !== id);
