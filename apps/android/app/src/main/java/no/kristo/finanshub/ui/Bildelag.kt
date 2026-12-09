@@ -79,8 +79,7 @@ internal fun BoxScope.BgLayer(vm: AppViewModel, bmp: Bitmap?) {
     val s = if (light) Color.White else Color.Black
     Box(Modifier.matchParentSize().background(Brush.verticalGradient(0f to s.copy(alpha = if (light) .35f else .25f), .35f to Color.Transparent, 1f to s.copy(alpha = if (light) .55f else .45f))))
     if (bmp != null) PaperGrain(Modifier.matchParentSize())
-    // Videoen viser selv regn og snø.
-    val kind = vm.bgInfo?.particles?.takeIf { no.kristo.finanshub.Vaervideo.fil == null || vm.photoKind != "weather" }
+    val kind = vm.bgInfo?.particles // også over værvideoen: den viser nesten ingen nedbør selv
     if (kind != null && vm.bgAnimate && !vm.bgReduceMotion()) BgParticles(kind, Modifier.matchParentSize())
 }
 

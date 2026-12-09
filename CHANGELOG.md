@@ -2,12 +2,18 @@
 
 Alle merkbare endringer i Homelab OS, FinansHub og mobilappene. Nyeste øverst. Versjonene med APK og IPA ligger under [Releases](https://github.com/SebastianKristo/torskenes-verden/releases).
 
-## [5.10.1] – 09.12.2026 · QR-innlogging åpner Skjoldlab-appen
+## [5.10.2] – 09.12.2026 · QR-innlogging åpner Skjoldlab-appen
 - **QR-innlogging:** skanner du QR-koden på innloggingssiden med kameraet på mobilen, åpnes nå Skjoldlab-appen, der du godkjenner innloggingen. Før havnet du i nettleseren på mobilen, der du ikke var logget inn.
   - Android: appen åpnes med en gang. Uten appen går du videre i nettleseren.
   - iPhone og iPad: trykk **«Åpne i Skjoldlab-appen»**. **«Fortsett i nettleseren»** finnes fortsatt.
   - Siden godkjenner ingenting selv. Du godkjenner i appen med Face ID, fingeravtrykk eller passordet, som før.
 - **Skjold Cloud-adressene** (`*.skjold-lab.com`) kan åpne appen direkte fra QR-koder og invitasjoner (Android). På iPhone krever det at eieren setter `APPLE_TEAM_ID` på serveren og associated domains i appen. Se [Sikkerhet](docs/sikkerhet.md#qr-innlogging-fra-systemkameraet) og [TestFlight](docs/testflight.md#associated-domains-valgfritt).
+
+## [5.10.1] – 09.12.2026 · Google Kalender fra Skjold-kontoen kobles av seg selv, og snø over værvideoen
+- **Bakgrunn – Vær nå:** regn og snø faller nå også over værvideoen. Videoene for regn og snø viser nesten ingen nedbør selv, så bakgrunnen så ut som et stillbilde (alle).
+- **Google Kalender:** har du koblet brukeren din til Skjold-kontoen, og Google Kalender er koblet på Skjold-kontoen, bruker Skjoldlab og Skjold Kalender den av seg selv. Du trenger ikke trykke «Bruk Google Kalender fra Skjold-kontoen» eller bekrefte i Skjold Cloud.
+  - Skjold Cloud gir tjenester du eier eller har logget inn på med Skjold tilgang av seg selv. Fjerner du tilgangen der, får tjenesten den ikke igjen før du gir den selv.
+  - Er Google koblet på en annen måte, eller har du trykket «Logg ut», endres ingenting. Knappen står der fortsatt hvis du vil koble selv.
 
 ## [5.10.0] – 09.12.2026 · Google Kalender fra Skjold-kontoen
 - **Google Kalender:** kobler du Google Kalender én gang til Skjold-kontoen i Skjold Cloud, kan Skjoldlab bruke den uten å koble Google på nytt (web).

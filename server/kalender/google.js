@@ -7,7 +7,8 @@
 //   Uten kobling: {connected:false, configured, calendars:[]}.
 //   Alltid også skjoldKonto (kan bruke Google Kalender fra Skjold-kontoen: POST /api/birthdays/google/skjold-konto) og linkVia
 //   ('skjold-konto' | 'skjold-cloud' | 'egen' | null), så Kalender-klientene kan vise «Bruk Google Kalender fra Skjold-kontoen».
-//   ?kort=1 → bare statusen (calendars:[]), uten kall mot Google.
+//   ?kort=1 → bare statusen (calendars:[]), uten kall mot Google. Uten Google-kobling prøves Skjold-kontoen først av seg selv
+//   (googleKontoAuto i birthdays.js), så linkVia kan bli 'skjold-konto' uten at brukeren trykker knappen.
 // PUT /api/kalender/calendars/google {main?:'primary'|'<google-id>', show?:['<google-id>', …]} → samme som GET
 //   main = hovedkalenderen: hendelsene vises i Personlig, og nye hendelser i Personlig/Jobb/Helse … lagres der.
 //   show = andre Google-kalendere som vises som egne kalendere (id 'g-…', badge 'Google', farge fra Google).
@@ -15,7 +16,7 @@
 // PATCH/DELETE /api/kalender/calendars/:id for 'g-…' (farge, visible, hidMenu / fjern fra visning) går via patchGoogleCal/removeGoogleCal.
 import { Hono } from 'hono';
 import { createHash } from 'node:crypto';
-import { googleConnected, googleConfOf, googleConfSet, googleCalendarList, calendarLinks } from './birthdays.js';
+import { googleConnected, googleConfOf, googleConfSet, googleCalendarList, calendarLinks, googleKontoAuto } from './birthdays.js';
 import { clearCalendarCache, googleExtraOf } from './events.js';
 import { shades, PALETTE } from './external.js';
 
@@ -34,6 +35,7 @@ export function googleCalendarsOf(user) {
 const mainOf = (user) => { const g = googleConfOf(user); return g.mainCalendarId || g.calendarId || 'primary'; };
 
 async function overview(user, kort = false) {
+  await googleKontoAuto(user); // Skjold-kontoen av seg selv, når Google ikke er koblet på annen måte
   const links = calendarLinks(user).google;
   const status = { configured: links.configured, skjoldKonto: links.skjoldKonto, linkVia: links.linkVia };
   if (!googleConnected(user)) return { connected: false, ...status, email: null, main: null, calendars: [] };

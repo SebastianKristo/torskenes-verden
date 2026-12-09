@@ -243,3 +243,75 @@ test('«Logg ut» stopper bare bruken her, og en frakoblet Skjold-konto slår av
   assert.equal(s.body.google.connected, false);
   assert.equal(s.body.google.skjoldKonto, false);
 });
+
+/* ---------------- Av seg selv (5.10.1) ---------------- */
+const kontoKall = () => F.kall.filter((k) => k.sti.endsWith('/google/konto-token')).length;
+const nullstill = (g = {}) => { kv.set(OWNER, 'bd_google', g); bd._setGoogleFetch(falskGoogle); F.kall.length = 0; }; // tømmer også forsøkene
+
+test('av seg selv: Skjold-kontoen brukes uten knappen når Skjold Cloud gir tilgang', async () => {
+  assert.deepEqual(lagreSkjoldKonto(OWNER, { sub: SUB, email: 'kari@eksempel.no' }), { ok: true });
+  nullstill();
+  F.tilgang = true;
+  const r = await A('/api/birthdays');
+  assert.equal(r.status, 200, r.text);
+  assert.equal(r.body.google.connected, true);
+  assert.equal(r.body.google.linkVia, 'skjold-konto');
+  assert.equal(r.body.google.email, 'kari@gmail.com');
+  assert.equal(kontoKall(), 1);
+  assert.ok(!r.text.includes('at-konto'), 'tokenet sendes aldri til klienten');
+  const lagret = kv.get(OWNER, 'bd_google', {});
+  assert.ok(lagret.konto && !lagret.megler && !lagret.refresh);
+});
+
+test('av seg selv i Kalender: ?kort=1 viser koblet fra Skjold-kontoen', async () => {
+  nullstill();
+  F.tilgang = true;
+  const r = await A('/api/kalender/calendars/google?kort=1');
+  assert.equal(r.status, 200, r.text);
+  assert.equal(r.body.connected, true);
+  assert.equal(r.body.linkVia, 'skjold-konto');
+});
+
+test('av seg selv: nei fra Skjold Cloud vises som før, og Cloud spørres høyst hvert 10. minutt', async () => {
+  nullstill();
+  F.tilgang = false;
+  let r = await A('/api/birthdays');
+  assert.equal(r.body.google.connected, false);
+  assert.equal(r.body.google.skjoldKonto, true, 'knappen står der som reserve');
+  assert.equal(r.body.google.error, null, 'ingen feilmelding for et automatisk forsøk');
+  await A('/api/birthdays');
+  await A('/api/kalender/calendars/google?kort=1');
+  assert.equal(kontoKall(), 1, 'ikke spam mot Skjold Cloud');
+  // Gir Cloud tilgang senere, plukkes det opp etter pausen (her: forsøkene tømt)
+  F.tilgang = true;
+  assert.equal((await A('/api/birthdays')).body.google.connected, false, 'fortsatt i pausen');
+  bd._setGoogleFetch(falskGoogle);
+  assert.equal((await A('/api/birthdays')).body.google.linkVia, 'skjold-konto');
+});
+
+test('av seg selv overstyrer ikke en annen Google-kobling eller «Logg ut»', async () => {
+  // Koblet via håndtaket per server: beholdes
+  nullstill({ megler: sealSecret(HANDTAK), email: 'kari@gmail.com', calendarId: 'primary' });
+  F.tilgang = true;
+  let r = await A('/api/birthdays');
+  assert.equal(r.body.google.linkVia, 'skjold-cloud');
+  assert.equal(kontoKall(), 0);
+
+  // «Logg ut» huskes: ikke koblet igjen av seg selv
+  nullstill();
+  assert.equal((await A('/api/birthdays')).body.google.linkVia, 'skjold-konto');
+  r = await A('/api/birthdays/google', 'DELETE');
+  assert.equal(r.body.google.connected, false);
+  bd._setGoogleFetch(falskGoogle);
+  F.kall.length = 0;
+  r = await A('/api/birthdays');
+  assert.equal(r.body.google.connected, false);
+  assert.equal(r.body.google.skjoldKonto, true);
+  await A('/api/kalender/calendars/google?kort=1');
+  assert.equal(kontoKall(), 0, 'ingen forsøk etter at brukeren har logget ut');
+
+  // Knappen slår det på igjen
+  const p = await A('/api/birthdays/google/skjold-konto', 'POST', { return: RETUR });
+  assert.equal(p.body.ok, true, p.text);
+  assert.equal(kv.get(OWNER, 'bd_google', {}).kontoAv, false);
+});

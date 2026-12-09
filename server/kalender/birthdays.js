@@ -25,6 +25,11 @@
 // /google/skjold-konto) henter et tilgangstoken med meglerKontoToken; mangler samtykket, sendes brukeren til samtykkesiden i Skjold Cloud
 // og tilbake til GET /google/konto-callback. Da lagres bare gconf.konto = true (ingen token eller håndtak her), og accessToken()
 // foretrekker denne måten. De andre måtene (egen klient, demo og megleren per server) virker som før.
+// Av seg selv (5.10.1, googleKontoAuto): en bruker som har koblet Skjold-kontoen og ikke har Google koblet på annen måte, prøver
+// Skjold-kontoen automatisk (når Bursdager, Kalender eller Innstillinger lastes, i planleggeren og når Skjold-kontoen kobles).
+// Skjold Cloud gir tjenester brukeren har logget inn på med Skjold tilgang av seg selv, så knappen og samtykkesiden trengs
+// sjelden. Svarer Cloud nei (consent_required, ikke koblet), vises alt som før, og nytt forsøk tidligst etter 10 minutter.
+// «Logg ut» huskes (gconf.kontoAv), så en bruker som har logget ut ikke kobles igjen av seg selv før hen trykker knappen.
 import { Hono } from 'hono';
 import { createHash, randomBytes } from 'node:crypto';
 import WebSocket from 'ws';
@@ -198,7 +203,7 @@ const G_CAL = 'https://www.googleapis.com/calendar/v3';
 const G_SCOPES = ['openid', 'email', 'https://www.googleapis.com/auth/calendar.events', 'https://www.googleapis.com/auth/calendar.readonly'];
 
 let gFetch = null; // satt av testene
-export const _setGoogleFetch = (fn) => { gFetch = fn; accessCache.clear(); };
+export const _setGoogleFetch = (fn) => { gFetch = fn; accessCache.clear(); kontoForsok.clear(); };
 const googleClient = () => ({ id: cfg('googleClientId').trim(), secret: cfg('googleClientSecret').trim(), redirect: cfg('googleRedirectUri').trim() });
 const mockGoogle = () => MOCK && !gFetch && !googleClient().id;
 const fetchG = (url, init) => (gFetch ?? (mockGoogle() ? fakeGoogle : fetch))(url, { ...init, signal: init?.signal ?? AbortSignal.timeout(15_000) });
@@ -217,6 +222,35 @@ const linkVia = (g) => (g.konto ? 'skjold-konto' : g.megler ? 'skjold-cloud' : g
 const kontoKlar = (user) => meglerKlar() && !!skjoldKontoFor(user);
 const KONTO_BORTE = 'Skjoldlab har ikke lenger tilgang til Google Kalender fra Skjold-kontoen. Trykk «Bruk Google Kalender fra Skjold-kontoen» igjen.';
 const UTLOPT = 'Google-innloggingen er utløpt eller trukket tilbake. Koble til på nytt.';
+/** Siste forsøk på å koble Skjold-kontoen av seg selv, per bruker (i minnet): {at, p?}. Hindrer at Skjold Cloud spørres for ofte. */
+const KONTO_AUTO_PAUSE = 10 * 60_000;
+const kontoForsok = new Map();
+
+/**
+ * Google Kalender fra Skjold-kontoen av seg selv: når brukeren har koblet Skjold-kontoen, ikke har Google koblet på annen måte
+ * og ikke har logget ut (kontoAv), spørres Skjold Cloud om et token. Gir Cloud det, brukes Skjold-kontoen (som med knappen).
+ * Ellers skjer ingenting synlig, og nytt forsøk tidligst etter KONTO_AUTO_PAUSE. tving: se bort fra pausen (Skjold-kontoen ble
+ * akkurat koblet). → true når Google ble koblet nå.
+ */
+export async function googleKontoAuto(user, { tving = false } = {}) {
+  const g = gconf(user);
+  if (linked(g) || g.kontoAv || !kontoKlar(user)) return false;
+  const f = kontoForsok.get(user);
+  if (f?.p) return f.p;
+  if (!tving && f && Date.now() - f.at < KONTO_AUTO_PAUSE) return false;
+  const k = skjoldKontoFor(user);
+  const p = meglerKontoToken(k.sub).then((j) => {
+    const now = gconf(user);
+    if (linked(now) || now.kontoAv) return false; // koblet eller logget ut i mellomtiden
+    brukKonto(user, j);
+    console.info('[bursdager] Google Kalender fra Skjold-kontoen ble koblet av seg selv');
+    return true;
+  }, () => false); // consent_required, ikke koblet eller nettfeil: som før, knappen står der
+  kontoForsok.set(user, { at: Date.now(), p });
+  const ok = await p;
+  if (ok) kontoForsok.delete(user); else kontoForsok.set(user, { at: Date.now() });
+  return ok;
+}
 
 const accessCache = new Map(); // user → { token, exp }
 async function tokenCall(params) {
@@ -239,7 +273,7 @@ async function accessToken(user) {
       if ((j.scope && j.scope !== g.scope) || (j.email && j.email !== g.email)) setG(user, { ...(j.scope ? { scope: j.scope } : {}), ...(j.email ? { email: j.email } : {}) });
       return j.access_token;
     } catch (e) {
-      if (e.code === 'invalid_grant' || e.code === 'consent_required') { setG(user, { konto: false, error: e.code === 'invalid_grant' ? UTLOPT : KONTO_BORTE }); accessCache.delete(user); }
+      if (e.code === 'invalid_grant' || e.code === 'consent_required') { setG(user, { konto: false, error: e.code === 'invalid_grant' ? UTLOPT : KONTO_BORTE }); accessCache.delete(user); kontoForsok.set(user, { at: Date.now() }); }
       throw e;
     }
   }
@@ -748,6 +782,7 @@ export function startBirthdayWorker() {
     if (++ticks % 15 !== 0) return; // hvert 15. minutt: Google (inkrementelt) og HA med «Synk to veier»
     for (const u of listUsers()) {
       if (gConnected(u.id)) syncGoogle(u.id).catch(() => {});
+      else googleKontoAuto(u.id).catch(() => {}); // Skjold-kontoen av seg selv (høyst hvert 10. minutt ved nei)
       const h = haConf(u.id);
       if (h.twoWay && h.entityId && isAdmin(u.id)) importHa(u.id).catch((e) => setHa(u.id, { error: e.message }));
     }
@@ -852,7 +887,7 @@ function brukKonto(user, j) {
   const refresh = unseal(cur.refresh);
   if (refresh) fetchG(`${G_REVOKE}?token=${encodeURIComponent(refresh)}`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' } }).catch(() => {});
   const nyKonto = j.email && cur.email && j.email !== cur.email;
-  setG(user, { konto: true, megler: null, refresh: null, email: j.email ?? cur.email ?? null, connectedAt: new Date().toISOString(), error: null,
+  setG(user, { konto: true, kontoAv: false, megler: null, refresh: null, email: j.email ?? cur.email ?? null, connectedAt: new Date().toISOString(), error: null,
     ...(nyKonto || !linked(cur) ? { syncToken: null, syncTokenContacts: null } : {}),
     calendarId: cur.calendarId ?? 'primary', mainCalendarId: cur.mainCalendarId || cur.calendarId || 'primary', scope: j.scope ?? cur.scope ?? null });
   accessCache.set(user, { token: j.access_token, exp: Date.now() + j.expires_in * 1000 });
@@ -903,7 +938,7 @@ api.get('/google/auth', async (c, next) => {
 
 api.use('*', auth);
 
-api.get('/', (c) => { seedMock(c.get('user')); return c.json(stateOut(c.get('user'))); });
+api.get('/', async (c) => { const user = c.get('user'); seedMock(user); await googleKontoAuto(user); return c.json(stateOut(user)); });
 api.get('/reminders', (c) => c.json({ items: listFor(c.get('user')).filter((x) => x.remindAt).map((x) => ({ id: x.id, name: x.name, remindAt: x.remindAt, nextDate: x.nextDate, daysLeft: x.daysLeft, reminderDays: x.reminderDays, age: x.age })) }));
 
 function input(b, cur) {
@@ -1045,7 +1080,8 @@ api.delete('/google', async (c) => {
   if (handle) await meglerFjern(handle).catch(() => {}); // trekker tilbake hos Google via Skjold Cloud
   accessCache.delete(user);
   // Fra Skjold-kontoen: bare denne bruken stopper her. Koblingen i Skjold Cloud brukes av andre tjenester, og styres på Skjold-kontoen.
-  setG(user, { refresh: null, megler: null, konto: false, email: null, syncToken: null, syncTokenContacts: null, syncedAt: null, error: null });
+  // kontoAv: brukeren har logget ut, så Skjold-kontoen kobles ikke inn igjen av seg selv (bare med knappen).
+  setG(user, { refresh: null, megler: null, konto: false, kontoAv: true, email: null, syncToken: null, syncTokenContacts: null, syncedAt: null, error: null });
   q("UPDATE birthdays SET source='local' WHERE user_id=? AND source='google'").run(user);
   q('UPDATE birthdays SET google_event_id=NULL, google_cal=NULL WHERE user_id=?').run(user);
   return c.json(stateOut(user));

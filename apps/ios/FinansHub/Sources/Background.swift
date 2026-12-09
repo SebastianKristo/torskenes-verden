@@ -253,8 +253,8 @@ struct BgPhotoLayer: View {
     }
 
     private var particleKind: String? {
-        // Videoen viser selv regn og snø.
-        guard store.bgPrefs.animate, videoURL == nil else { return nil }
+        // Regn og snø tegnes også over videoen: videoene viser nesten ingen nedbør selv.
+        guard store.bgPrefs.animate, !reduceMotion else { return nil }
         let k = store.bgInfo?.particles ?? ""
         return k == "rain" || k == "snow" ? k : nil
     }

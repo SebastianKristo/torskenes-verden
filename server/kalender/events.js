@@ -37,7 +37,7 @@ import { userCfg, userCfgSet } from '../settings.js';
 import { cached } from '../cache.js';
 import { authOrToken, layoutOf } from '../mobile.js';
 import { guardedFetch86 } from '../net/local-fetch.js'; // prompt 86: SSRF-vern for iCal-adresser
-import { listFor as birthdaysOf, googleCalendarEvents, googleConnected, googleCalendarIds, googleEventWrite, googleCanWrite, googleConfOf } from './birthdays.js';
+import { listFor as birthdaysOf, googleCalendarEvents, googleConnected, googleKontoAuto, googleCalendarIds, googleEventWrite, googleCanWrite, googleConfOf } from './birthdays.js';
 /** Prompt 36b: ekstra Google-kalendere som vises som egne kalendere ({id:'g-…', calId, name, color, visible, hidMenu, writable}). */
 export const googleExtraOf = (user) => { const v = googleConfOf(user).extraCalendars; return Array.isArray(v) ? v : []; };
 import { parseIcs, expandIcs as expandCal } from './ical.js';
@@ -373,6 +373,8 @@ export async function eventsFor(user, fromDate, toDate) {
   sources.push({ id: 'birthdays', name: 'Bursdager', configured: true, ok: true, count: bd.length });
   try {
     // Privat = valgt Google-kalender, Familie = familiekalenderen (prompt 27).
+    // Uten Google-kobling: Skjold-kontoen av seg selv (høyst hvert 10. minutt ved nei). Ny kobling = ny cache.
+    if (await googleKontoAuto(user)) clearCalendarCache(user);
     const items = await cached(`kal:${user}:${genOf(user)}:google:${fromDate}:${toDate}`, 15 * 60_000, async () => {
       if (!googleConnected(user)) return { list: null };
       const ids = await googleCalendarIds(user);
