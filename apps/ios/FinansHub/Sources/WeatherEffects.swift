@@ -60,7 +60,7 @@ struct WxFx28: View {
 
     var body: some View {
         let paused: Bool = reduceMotion || phase != .active
-        TimelineView(.animation(minimumInterval: 1.0 / 60.0, paused: paused)) { tl in
+        TimelineView(.animation(minimumInterval: nil, paused: paused)) { tl in
             WxFxCanvas28(sim: sim, date: tl.date, cfg: cfg, still: reduceMotion, sunF: sunF(tl.date))
         }
         .allowsHitTesting(false)
