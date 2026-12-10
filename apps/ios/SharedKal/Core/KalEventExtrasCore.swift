@@ -29,10 +29,10 @@ struct KalAtt44: Codable, Hashable, Identifiable {
     var status: String = ""
     var id: String { (userId ?? "") + "|" + (email ?? "") }
 
-    /// «Ikke sendt · Invitert · Ja · Kanskje · Nei».
+    /// «Ikke sendt · Venter (på svar) · Ja · Kanskje · Nei».
     var statusLabel: String {
         switch status {
-        case "invited", "needs-action", "sent": return "Invitert"
+        case "invited", "needs-action", "sent": return "Venter"
         case "accepted", "yes": return "Ja"
         case "declined", "no": return "Nei"
         case "tentative", "maybe": return "Kanskje"

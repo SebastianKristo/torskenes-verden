@@ -4,18 +4,20 @@
 //   Hendelser (POST/PATCH /api/kalender/events[/:id]) godtar attendees:[{userId|email, name?, status?}] og geo:{lat, lon, label?}.
 //   Alle hendelser i svarene får attendees:[{userId?, email?, name, status:'invited'|'accepted'|'declined'|'tentative'|'pending', kind:'user'|'email', sentAt?}]
 //   og geo når det finnes (lagret per eier i kv kal44_ev, nøkkel = hendelses-id uten dato-suffiks).
-//   POST /api/kalender/events/:id/invite {attendees?, message?} → {ok, sent:[{to, kind, via:'app'|'smtp'|'gmail'|'mock', status}], failed:[{to, error}],
-//        attendees, from, text}. Brukere i appen: hendelsen legges i deres kalender (kilde «invites») + varsel. Andre: e-post med
-//        invite.ics (METHOD:REQUEST, ORGANIZER = brukerens adresse, ATTENDEE;RSVP=TRUE, UID = hendelses-id, SEQUENCE).
-//        Sletting av en hendelse med deltakere sender METHOD:CANCEL.
+//   POST /api/kalender/events/:id/invite {attendees?, message?, only?:[e-post|userId]} → {ok, sent:[{to, kind, via:'app'|'smtp'|'cloud'|'mock',
+//        status, mail?}], failed:[{to, error}], attendees, from, text, transport:{klar, via, melding}}. Brukere i appen: hendelsen legges i
+//        deres kalender (kilde «invites») + varsel. Andre: kalender-e-post (utsending.js: egen SMTP, ellers Skjold Post via Skjold Cloud)
+//        med invite.ics (METHOD:REQUEST, stabil UID, SEQUENCE som øker når hendelsen er endret) og svarlenker (svar.js).
+//        Sletting av en hendelse med deltakere, eller en gjest som fjernes, sender METHOD:CANCEL.
+//   POST/PATCH /api/kalender/events[/:id] godtar også emailInvites:bool (bryteren «Send invitasjon på e-post»: nye gjester og endringer
+//        sendes når hendelsen lagres) og emailReminder:'none'|'10m'|'1h'|'day' (påminnelse på e-post, paminnelser.js).
+//   GET  /api/kalender/invitasjon-status → {klar, via, melding} (kan invitasjoner sendes på e-post nå?)
 //   GET  /api/kalender/invites → {items:[{id, eventId, from:{id,name}, title, date, start, end, allDay, place, status}]}
 //   POST /api/kalender/invites/:id/respond {status:'accepted'|'declined'|'tentative'} → {ok, status}
 //   GET  /api/users/directory → {users:[{id, name, displayName, color, email, avatarUrl, me}]}  (alle innloggede; husstanden på serveren)
 //   GET  /api/geo/address?q= → [{label, street, postcode, city, lat, lon, source:'kartverket'|'osm'}] (fra 3 tegn, maks 6, cache 30 d)
 import { Hono } from 'hono';
-import { connect as netConnect } from 'node:net';
-import { connect as tlsConnect } from 'node:tls';
-import { randomBytes, createHash } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { parseQuick, osloTodayISO } from '../dates/quick.js'; // dato og tid fra den felles tolkeren
 import { db, q, kv } from '../db.js';
 import { userInfo, listUsers } from '../auth/session.js';
@@ -24,10 +26,11 @@ import { userCfg } from '../settings.js';
 import { notifyUser } from '../notify.js';
 import { addEventDecorator, addEventSource, findEvent } from './events.js';
 import { NOMINATIM_UA } from '../familie/positions.js';
-import { dtf } from '../intl-format.js'; // gjenbrukte Intl.DateTimeFormat
+import { buildInviteIcs } from './ics.js'; // iCalendar (RFC 5545/5546)
+import { naarTekst } from './invitasjon-epost.js';
+import { sendKalenderEpost, utsendingStatus, transport, arrangor, lagSvarToken, svarLenker, lenkeBase, nyNonce, setLeveringHook, smtpReady, _setSmtp, utboks, IKKE_KLAR } from './utsending.js';
 
 const MOCK = () => process.env.MOCK_DATA === '1';
-const TZ = 'Europe/Oslo';
 db.exec(`CREATE TABLE IF NOT EXISTS geo44_cache (q TEXT PRIMARY KEY, result TEXT NOT NULL, ts INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS kal44_invites (id INTEGER PRIMARY KEY AUTOINCREMENT, organizer TEXT NOT NULL, event_id TEXT NOT NULL, attendee TEXT NOT NULL, snapshot TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'invited', created INTEGER NOT NULL, updated INTEGER NOT NULL, UNIQUE(organizer, event_id, attendee));
@@ -40,6 +43,8 @@ const STATUSES = ['invited', 'accepted', 'declined', 'tentative', 'pending'];
 
 const evMap = (u) => kv.get(u, 'kal44_ev', {}) ?? {};
 const saveEv = (u, id, patch) => { const m = evMap(u), k = baseId(id); m[k] = { ...(m[k] ?? {}), ...patch, at: Date.now() }; if (patch === null) delete m[k]; const keys = Object.keys(m); if (keys.length > 3000) for (const x of keys.slice(0, keys.length - 3000)) delete m[x]; kv.set(u, 'kal44_ev', m); return m[k]; };
+/** Det serveren eier hos en gjest og som klienten ikke kan sette: sendt, leveringsstatus, svartidspunkt og svar-nonce. */
+const keepOf = (old) => Object.fromEntries(['sentAt', 'mail', 'answeredAt', 'rsvp'].filter((k) => old?.[k]).map((k) => [k, old[k]]));
 /** Gyldige deltakere fra klienten. Ukjente brukere og ugyldige e-poster avvises (kaster {status:400}). */
 export function attendeesInput44(list, prev = [], organizer = null) {
   if (!Array.isArray(list)) throw Object.assign(new Error('attendees må være en liste'), { status: 400 });
@@ -52,14 +57,14 @@ export function attendeesInput44(list, prev = [], organizer = null) {
       if (u.id === organizer || seen.has(`u:${u.id}`)) continue;
       seen.add(`u:${u.id}`);
       const old = prev.find((p) => p.userId === u.id);
-      out.push({ kind: 'user', userId: u.id, name: u.displayName ?? u.name, status: old?.status ?? 'pending', ...(old?.sentAt ? { sentAt: old.sentAt } : {}) });
+      out.push({ kind: 'user', userId: u.id, name: u.displayName ?? u.name, status: old?.status ?? 'pending', ...keepOf(old) });
     } else {
       const email = String(x.email ?? '').trim().toLowerCase();
       if (!EMAIL.test(email)) throw Object.assign(new Error(`Ugyldig e-post: ${String(x.email ?? '').slice(0, 80)}`), { status: 400, field: 'email' });
       if (seen.has(`e:${email}`)) continue;
       seen.add(`e:${email}`);
       const old = prev.find((p) => p.email === email);
-      out.push({ kind: 'email', email, name: String(x.name ?? old?.name ?? '').trim().slice(0, 80) || email.split('@')[0], status: old?.status ?? 'pending', ...(old?.sentAt ? { sentAt: old.sentAt } : {}) });
+      out.push({ kind: 'email', email, name: String(x.name ?? old?.name ?? '').trim().slice(0, 80) || email.split('@')[0], status: old?.status ?? 'pending', ...keepOf(old) });
     }
   }
   return out;
@@ -70,8 +75,11 @@ const geoInput = (g) => {
   if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) throw Object.assign(new Error('geo må være {lat, lon}'), { status: 400 });
   return { lat: Math.round(lat * 1e6) / 1e6, lon: Math.round(lon * 1e6) / 1e6, ...(g.label ? { label: String(g.label).slice(0, 160) } : {}) };
 };
-const statusText = { pending: 'Ikke sendt', invited: 'Invitert', accepted: 'Ja', tentative: 'Kanskje', declined: 'Nei' };
-const attOut = (a) => ({ ...a, statusText: statusText[a.status] ?? a.status });
+export const EMAIL_REMINDERS = ['none', '10m', '1h', 'day'];
+const statusText = { pending: 'Ikke sendt', invited: 'Venter', accepted: 'Ja', tentative: 'Kanskje', declined: 'Nei' };
+const MAIL_TEXT = { sent: 'Sendt', queued: 'Venter på sending', failed: 'Feilet' };
+/** Gjesten i svarene. Svar-nonce (rsvp) er hemmelig og sendes aldri ut. */
+const attOut = ({ rsvp, ...a }) => ({ ...a, statusText: statusText[a.status] ?? a.status, ...(a.mail ? { mailText: MAIL_TEXT[a.mail] ?? a.mail } : {}) });
 
 // Alle hendelser i svarene får deltakere og koordinater.
 /** Prompt 44: etag for en hendelse (tittel, tid, sted, notat, gjentakelse, deltakere). PATCH med etag/If-Match → 412 ved konflikt. */
@@ -84,6 +92,8 @@ addEventDecorator((user, events) => {
     if (!x) { e.etag = etagOf44(e); continue; }
     if (!x) continue;
     if (x.attendees?.length) e.attendees = x.attendees.map(attOut);
+    if (x.epost) e.emailInvites = true;
+    if (x.epostVarsel) e.emailReminder = x.epostVarsel;
     e.etag = etagOf44(e);
     if (x.geo && !e.geo) { e.geo = x.geo; if (!e.map) e.map = { lat: x.geo.lat, lon: x.geo.lon, label: x.geo.label ?? e.room ?? '', appleUrl: `https://maps.apple.com/?ll=${x.geo.lat},${x.geo.lon}&q=${encodeURIComponent(x.geo.label ?? e.room ?? '')}`, googleUrl: `https://www.google.com/maps/search/?api=1&query=${x.geo.lat},${x.geo.lon}` }; }
   }
@@ -97,86 +107,25 @@ addEventSource(async (u, from, to) => {
 
 /* ---------------- .ics ---------------- */
 
-const icsEsc = (s) => String(s ?? '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
-const fold = (line) => { const out = []; let s = line; while (Buffer.byteLength(s) > 74) { let n = 74; while (Buffer.byteLength(s.slice(0, n)) > 74) n--; out.push(s.slice(0, n)); s = ` ${s.slice(n)}`; } out.push(s); return out.join('\r\n'); };
-const utc = (ms) => new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-const dateOnly = (d) => String(d).replace(/-/g, '');
-const addDay = (d, n) => new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10) + n)).toISOString().slice(0, 10);
-/** invite.ics for en hendelse. method: REQUEST | CANCEL. */
+/** Prompt 44-signaturen, beholdt for kallere og tester: organizer er en adresse. Bygger med ics.js. */
 export function buildIcs44(ev, { organizer, organizerName, attendees = [], method = 'REQUEST', seq = 0, uid } = {}) {
-  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Nordlys OS//Kalender//NO', 'CALSCALE:GREGORIAN', `METHOD:${method}`, 'BEGIN:VEVENT',
-    `UID:${uid ?? `${baseId(ev.id)}@nordlys`}`, `DTSTAMP:${utc(Date.now())}`, `SEQUENCE:${seq}`];
-  if (ev.allDay) L.push(`DTSTART;VALUE=DATE:${dateOnly(ev.date)}`, `DTEND;VALUE=DATE:${dateOnly(ev.endDate && ev.endDate > ev.date ? addDay(ev.endDate, 1) : String(ev.end ?? '').length === 10 ? ev.end : addDay(ev.date, 1))}`);
-  else L.push(`DTSTART:${utc(Date.parse(ev.start))}`, `DTEND:${utc(Date.parse(ev.end ?? ev.start))}`);
-  L.push(`SUMMARY:${icsEsc(ev.title)}`);
-  if (ev.room || ev.location) L.push(`LOCATION:${icsEsc(ev.room ?? ev.location)}`);
-  if (ev.geo) L.push(`GEO:${ev.geo.lat};${ev.geo.lon}`);
-  if (ev.note) L.push(`DESCRIPTION:${icsEsc(ev.note)}`);
-  L.push(`ORGANIZER;CN=${icsEsc(organizerName ?? organizer)}:mailto:${organizer}`);
-  for (const a of attendees) if (a.email) L.push(`ATTENDEE;CN=${icsEsc(a.name ?? a.email)};ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=TRUE:mailto:${a.email}`);
-  if (method === 'CANCEL') L.push('STATUS:CANCELLED');
-  L.push('END:VEVENT', 'END:VCALENDAR');
-  return L.map(fold).join('\r\n') + '\r\n';
+  return buildInviteIcs(ev, { method, seq, uid: uid ?? icsUid(ev.id), organizer: { email: organizer, name: organizerName }, attendees });
 }
+/** Stabil UID per hendelse (samme i alle oppdateringer og avlysningen). Formatet er uendret siden prompt 44. */
+export const icsUid = (id) => `${baseId(id)}@nordlys`;
 
-/* ---------------- SMTP (uten avhengigheter) ---------------- */
+/* ---------------- E-post (utsending.js) ---------------- */
 
-let fakeSmtp = null;
 /** Bare for tester: (msg) → {ok} | kaster. */
-export const _setSmtp44 = (fn) => { fakeSmtp = fn; };
-const smtpConf = (u) => ({ host: userCfg(u, 'smtp_host'), port: +(userCfg(u, 'smtp_port') || 587), user: userCfg(u, 'smtp_user'), pass: userCfg(u, 'smtp_pass'), from: userCfg(u, 'smtp_from') });
-export const smtpReady44 = (u) => { const c = smtpConf(u); return !!(c.host && c.user && c.pass); };
-/** Én SMTP-økt: svar leses linje for linje (flerlinjesvar «250-…» til «250 …»). STARTTLS på 587, TLS direkte på 465. */
-async function smtpSend(conf, { from, to, raw }) {
-  let sock = conf.port === 465 ? tlsConnect({ host: conf.host, port: conf.port, servername: conf.host }) : netConnect({ host: conf.host, port: conf.port });
-  let buf = '', waiter = null, err = null;
-  const onData = (d) => { buf += d.toString('utf8'); pump(); };
-  const pump = () => { if (!waiter) return; const lines = buf.split('\r\n'); for (let i = 0; i < lines.length - 1; i++) if (/^\d{3} /.test(lines[i])) { const text = lines.slice(0, i + 1).join('\n'); buf = lines.slice(i + 1).join('\r\n'); const w = waiter; waiter = null; w.resolve({ code: +lines[i].slice(0, 3), text }); return; } };
-  const onErr = (e) => { err = e; if (waiter) { const w = waiter; waiter = null; w.reject(e); } };
-  const attach = (s) => { s.on('data', onData); s.on('error', onErr); s.setTimeout(20_000, () => s.destroy(new Error('SMTP svarte ikke i tide'))); };
-  attach(sock);
-  const read = () => new Promise((resolve, reject) => { if (err) return reject(err); waiter = { resolve, reject }; pump(); });
-  const cmd = async (line, ok, msg) => { if (line != null) sock.write(`${line}\r\n`); const r = await read(); if (!ok.includes(r.code)) throw new Error(`${msg} (SMTP ${r.code})`); return r; };
-  try {
-    await cmd(null, [220], 'SMTP-serveren svarte ikke riktig');
-    const host = process.env.HOSTNAME || 'nordlys.local';
-    let r = await cmd(`EHLO ${host}`, [250], 'EHLO feilet');
-    if (conf.port !== 465 && /STARTTLS/i.test(r.text)) {
-      await cmd('STARTTLS', [220], 'STARTTLS feilet');
-      sock.removeListener('data', onData);
-      sock = await new Promise((resolve, reject) => { const t = tlsConnect({ socket: sock, servername: conf.host }, () => resolve(t)); t.once('error', reject); });
-      attach(sock);
-      await cmd(`EHLO ${host}`, [250], 'EHLO etter TLS feilet');
-    }
-    await cmd('AUTH LOGIN', [334], 'SMTP godtok ikke innlogging');
-    await cmd(Buffer.from(conf.user).toString('base64'), [334], 'Brukernavnet ble avvist');
-    await cmd(Buffer.from(conf.pass).toString('base64'), [235], 'Feil brukernavn eller app-passord');
-    await cmd(`MAIL FROM:<${from}>`, [250], 'Avsenderen ble avvist');
-    await cmd(`RCPT TO:<${to}>`, [250, 251], 'Mottakeren ble avvist');
-    await cmd('DATA', [354], 'SMTP DATA feilet');
-    await cmd(`${raw.replace(/\r?\n\./g, '\r\n..')}\r\n.`, [250], 'Meldingen ble ikke godtatt');
-    sock.write('QUIT\r\n');
-    return { ok: true };
-  } finally { setTimeout(() => { try { sock.destroy(); } catch { /* */ } }, 200).unref?.(); }
-}
-const b64lines = (s) => Buffer.from(s).toString('base64').replace(/.{76}/g, '$&\r\n');
-const encWord = (s) => (/^[\x20-\x7e]*$/.test(s) ? s : `=?UTF-8?B?${Buffer.from(s).toString('base64')}?=`);
-function mime({ from, fromName, to, subject, text, html, ics, method }) {
-  const b = `nordlys_${randomBytes(8).toString('hex')}`;
-  return [`From: ${encWord(fromName ?? '')} <${from}>`, `To: <${to}>`, `Subject: ${encWord(subject)}`, `Date: ${new Date().toUTCString()}`, `Message-ID: <${randomBytes(12).toString('hex')}@nordlys>`, 'MIME-Version: 1.0',
-    `Content-Type: multipart/mixed; boundary="${b}"`, '', `--${b}`, 'Content-Type: multipart/alternative; boundary="alt_' + b + '"', '', `--alt_${b}`, 'Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: base64', '', b64lines(text),
-    `--alt_${b}`, 'Content-Type: text/html; charset=utf-8', 'Content-Transfer-Encoding: base64', '', b64lines(html), `--alt_${b}`, `Content-Type: text/calendar; charset=utf-8; method=${method}`, 'Content-Transfer-Encoding: base64', '', b64lines(ics), `--alt_${b}--`,
-    `--${b}`, `Content-Type: application/ics; name="invite.ics"`, 'Content-Disposition: attachment; filename="invite.ics"', 'Content-Transfer-Encoding: base64', '', b64lines(ics), `--${b}--`, ''].join('\r\n');
-}
-const fromOf = (u) => {
-  const c = smtpConf(u), m = String(c.from ?? '').match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
-  const addr = m?.[2] ?? (EMAIL.test(c.from ?? '') ? c.from : EMAIL.test(c.user ?? '') ? c.user : `${userInfo(u)?.username ?? 'homelab'}@${process.env.MAIL_DOMAIN || 'localhost'}`);
-  return { addr, name: m?.[1] || userInfo(u)?.displayName || userInfo(u)?.name || addr };
-};
+export const _setSmtp44 = (fn) => _setSmtp(fn);
+const smtpConf = (u) => ({ host: userCfg(u, 'smtp_host'), port: +(userCfg(u, 'smtp_port') || 587), user: userCfg(u, 'smtp_user'), pass: userCfg(u, 'smtp_pass') });
+export const smtpReady44 = (u) => smtpReady(u);
 export async function testSmtp44(u) {
   const c = smtpConf(u);
   if (!c.host || !c.user || !c.pass) return { ok: false, code: 'missing', message: 'Fyll inn SMTP-server, brukernavn og app-passord.' };
-  if (MOCK() || fakeSmtp) return { ok: true, mock: true, message: `✓ ${c.host}:${c.port} (demodata)` };
+  if (MOCK()) return { ok: true, mock: true, message: `✓ ${c.host}:${c.port} (demodata)` };
+  const { connect: netConnect } = await import('node:net');
+  const { connect: tlsConnect } = await import('node:tls');
   return new Promise((resolve) => {
     const t0 = Date.now();
     const s = c.port === 465 ? tlsConnect({ host: c.host, port: c.port, servername: c.host }) : netConnect({ host: c.host, port: c.port });
@@ -185,80 +134,141 @@ export async function testSmtp44(u) {
     s.on('error', (e) => resolve({ ok: false, message: `Fikk ikke kontakt med ${c.host}: ${e.message}` }));
   });
 }
-async function sendMail(u, msg) {
-  const f = fromOf(u);
-  const raw = mime({ ...msg, from: f.addr, fromName: f.name });
-  let via = 'smtp';
-  try {
-    if (fakeSmtp) { await fakeSmtp({ ...msg, from: f.addr, raw }); via = 'smtp'; }
-    else if (smtpReady44(u)) await smtpSend(smtpConf(u), { from: f.addr, to: msg.to, raw });
-    else if (MOCK()) via = 'mock';
-    else throw new Error('E-post er ikke satt opp. Innstillinger → Tilkoblinger → E-post (SMTP).');
-    q('INSERT INTO mail44_outbox(user_id, to_addr, subject, via, status, ics, created) VALUES(?,?,?,?,?,?,?)').run(u, msg.to, msg.subject, via, 'sent', msg.ics, Date.now());
-    console.log(`mail.send to=${msg.to} via=${via} status=sent`);
-    return { via };
-  } catch (e) {
-    q('INSERT INTO mail44_outbox(user_id, to_addr, subject, via, status, error, created) VALUES(?,?,?,?,?,?,?)').run(u, msg.to, msg.subject, via, 'failed', String(e.message).slice(0, 300), Date.now());
-    console.log(`mail.send to=${msg.to} via=${via} status=failed error=${String(e.message).slice(0, 120)}`);
-    throw e;
-  }
-}
-export const outbox44 = (u) => q('SELECT id, to_addr AS "to", subject, via, status, error, created FROM mail44_outbox WHERE user_id=? ORDER BY id DESC LIMIT 50').all(u);
+export const outbox44 = (u) => utboks(u);
+// Levert eller feilet for godt (også etter nye forsøk i bakgrunnen): leveringsstatusen hos gjesten oppdateres.
+setLeveringHook((u, eid, to, status) => {
+  if (!eid) return;
+  const m = evMap(u), x = m[eid], a = x?.attendees?.find((y) => y.email === to);
+  if (!a) return;
+  a.mail = status;
+  kv.set(u, 'kal44_ev', m);
+});
 
 /* ---------------- Invitasjon ---------------- */
 
-const fmtWhen = (ev) => {
-  const d = new Date(`${ev.date}T12:00:00Z`);
-  const day = dtf('nb-NO', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' }).format(d);
-  return ev.allDay ? day : `${day} ${dtf('nb-NO', { timeZone: TZ, hour: '2-digit', minute: '2-digit' }).format(new Date(ev.start))}`;
-};
 const snap = (ev) => ({ title: ev.title, date: ev.date, start: ev.start, end: ev.end, allDay: !!ev.allDay, endDate: ev.endDate ?? null, room: ev.room ?? ev.location ?? '', note: ev.note ?? '', geo: ev.geo ?? null, time: ev.time ?? null, inAllDayRow: !!ev.allDay, type: 'invite', color: '#2b5d8a' });
+/** Det gjestene ser av hendelsen (svarsiden og påminnelsene bruker denne, siden en Google-hendelse ikke kan slås opp uten dato). */
+const mailSnap = (ev, geo) => ({ id: ev.id, title: ev.title, date: ev.date, start: ev.start, end: ev.end, allDay: !!ev.allDay, room: ev.room ?? ev.location ?? '', note: ev.note ?? '',
+  recurrence: ev.recurrence ?? null, reminder: ev.reminder && ev.reminder !== 'none' ? ev.reminder : null, ...(geo ? { geo } : {}) });
+/** Innholdet som gjestene får (tid, sted, tekst, gjentakelse). Endres det, øker SEQUENCE og e-posten blir «Endret». */
+const contentKey = (ev) => createHash('sha1').update(JSON.stringify([ev.title, ev.allDay, ev.date, ev.start, ev.end, ev.room ?? ev.location ?? '', ev.note ?? '', ev.recurrence ?? null])).digest('hex').slice(0, 16);
+const isoDate = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(String(d ?? '')) ? d : '');
+
+/** Feltene til kalender-e-posten (Skjold Post-malen og egen SMTP). */
+function mailData(u, ev, atts, extra = {}) {
+  const org = arrangor(u);
+  return {
+    fraNavn: org.name, arrangor: org.name, ...(org.kjent ? { svarTil: org.email } : {}),
+    tittel: ev.title, naar: naarTekst(ev), dato: isoDate(ev.date), sted: ev.room ?? ev.location ?? '', beskrivelse: ev.note ?? '',
+    gjester: atts.map((a) => ({ navn: a.name || a.email || '', status: a.status })),
+    ...extra,
+  };
+}
+
+/**
+ * Sender invitasjonen: brukere i appen får hendelsen i sin kalender og et varsel, andre får kalender-e-post med svarlenker.
+ * body: {attendees?, message?, only?:[e-post|userId] (bare disse, f.eks. «Send på nytt»), auto?:true (bare nye gjester, og alle når
+ * hendelsen er endret siden sist)}. Endret hendelse → høyere SEQUENCE og e-posten «Endret» til dem som har fått den før.
+ */
 export async function invite44(u, id, body = {}) {
   const ev = await findEvent(u, id);
   if (!ev) throw Object.assign(new Error('Fant ikke hendelsen'), { status: 404 });
   const cur = evMap(u)[baseId(ev.id)] ?? {};
-  const atts = body.attendees ? attendeesInput44(body.attendees, cur.attendees ?? [], u) : cur.attendees ?? [];
+  const atts = body.attendees ? attendeesInput44(body.attendees, cur.attendees ?? [], u) : (cur.attendees ?? []).map((a) => ({ ...a }));
   if (!atts.length) throw Object.assign(new Error('Legg til deltakere først'), { status: 400 });
-  const seq = (cur.seq ?? -1) + 1, f = fromOf(u), me = userInfo(u)?.displayName ?? 'Noen';
+  const geo = cur.geo ?? ev.geo ?? null;
+  const key = contentKey(ev), changed = !!cur.sentKey && cur.sentKey !== key;
+  const seq = cur.seq == null ? 0 : changed ? cur.seq + 1 : cur.seq;
+  const only = Array.isArray(body.only) ? new Set(body.only.map((x) => String(x).toLowerCase())) : null;
+  const targets = atts.filter((a) => (only ? only.has(String(a.userId ?? '').toLowerCase()) || only.has(String(a.email ?? '').toLowerCase()) : body.auto ? !a.sentAt || changed : true));
+  const org = arrangor(u), me = userInfo(u)?.displayName ?? 'Noen';
   const sent = [], failed = [];
-  const ics = buildIcs44({ ...ev, geo: cur.geo ?? ev.geo }, { organizer: f.addr, organizerName: f.name, attendees: atts.filter((a) => a.email), seq });
   const now = new Date().toISOString();
-  for (const a of atts) {
+  const status = utsendingStatus(u);
+  const base = targets.some((a) => a.kind !== 'user') && status.klar ? await lenkeBase(transport(u)) : '';
+  const snapMail = mailSnap(ev, geo);
+  for (const a of targets) {
     if (a.kind === 'user') {
       q(`INSERT INTO kal44_invites(organizer, event_id, attendee, snapshot, status, created, updated) VALUES(?,?,?,?,?,?,?)
         ON CONFLICT(organizer, event_id, attendee) DO UPDATE SET snapshot=excluded.snapshot, updated=excluded.updated, status=CASE WHEN kal44_invites.status='cancelled' THEN 'invited' ELSE kal44_invites.status END`)
-        .run(u, baseId(ev.id), a.userId, JSON.stringify(snap({ ...ev, geo: cur.geo ?? ev.geo })), 'invited', Date.now(), Date.now());
-      notifyUser(a.userId, { title: `${me} inviterte deg: ${ev.title}`, body: `${fmtWhen(ev)}${ev.room ? ` · ${ev.room}` : ''}`, url: `/#/kalender?date=${ev.date}`, tag: `invite-${baseId(ev.id)}`, category: 'kalender', data: { kind: 'calendar-invite', eventId: baseId(ev.id), organizer: u, actions: ['accepted', 'declined'] } }).catch(() => {});
+        .run(u, baseId(ev.id), a.userId, JSON.stringify(snap({ ...ev, geo })), 'invited', Date.now(), Date.now());
+      notifyUser(a.userId, { title: `${me} ${a.sentAt && changed ? 'endret' : 'inviterte deg'}: ${ev.title}`, body: `${naarTekst(ev)}${ev.room ? ` · ${ev.room}` : ''}`, url: `/#/kalender?date=${ev.date}`, tag: `invite-${baseId(ev.id)}`, category: 'kalender', data: { kind: 'calendar-invite', eventId: baseId(ev.id), organizer: u, actions: ['accepted', 'declined'] } }).catch(() => {});
       if (a.status === 'pending') a.status = 'invited';
       a.sentAt = now;
       sent.push({ to: a.name, userId: a.userId, kind: 'user', via: 'app', status: a.status });
-    } else {
-      try {
-        const text = `${me} inviterer deg til «${ev.title}» ${fmtWhen(ev)}${ev.room ? ` · ${ev.room}` : ''}.${body.message ? `\n\n${String(body.message).slice(0, 1000)}` : ''}\n\nSvar med Ja / Kanskje / Nei i kalenderen din (vedlagt invite.ics).`;
-        const html = `<p>${text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>')}</p>`;
-        const r = await sendMail(u, { to: a.email, subject: `Invitasjon: ${ev.title} · ${fmtWhen(ev)}`, text, html, ics, method: 'REQUEST' });
-        if (a.status === 'pending') a.status = 'invited';
-        a.sentAt = now;
-        sent.push({ to: a.email, kind: 'email', via: r.via, status: a.status });
-      } catch (e) { failed.push({ to: a.email, kind: 'email', error: e.message }); }
+      continue;
     }
+    if (!status.klar) { failed.push({ to: a.email, kind: 'email', error: status.melding, code: 'CLOUD_MANGLER' }); continue; }
+    a.rsvp ??= nyNonce();
+    const ics = buildInviteIcs({ ...snapMail }, { method: 'REQUEST', uid: icsUid(ev.id), seq, organizer: org, attendees: atts.filter((x) => x.email) });
+    const token = lagSvarToken(u, baseId(ev.id), a.rsvp), l = svarLenker(base, token);
+    try {
+      const r = await sendKalenderEpost(u, { type: a.sentAt && changed ? 'endring' : 'invitasjon', to: a.email, eventId: baseId(ev.id), ics, method: 'REQUEST',
+        data: mailData(u, ev, atts, { melding: body.message ? String(body.message).slice(0, 1000) : '', ...(l.ja ? { svar: { ja: l.ja, kanskje: l.kanskje, nei: l.nei }, leggTil: l.legg_til } : {}) }) });
+      if (r.status === 'failed') { failed.push({ to: a.email, kind: 'email', error: r.error }); a.mail = 'failed'; continue; }
+      if (a.status === 'pending') a.status = 'invited';
+      a.sentAt = now; a.mail = r.status;
+      sent.push({ to: a.email, kind: 'email', via: r.via, status: a.status, mail: r.status });
+    } catch (e) { failed.push({ to: a.email, kind: 'email', error: e.message, ...(e.code ? { code: e.code } : {}) }); }
   }
-  saveEv(u, ev.id, { attendees: atts, seq });
-  return { ok: !failed.length, sent, failed, attendees: atts.map(attOut), from: f.addr, text: `Invitasjon sendt til ${sent.length}${failed.length ? ` · ${failed.length} feilet` : ''}` };
+  saveEv(u, ev.id, { attendees: atts, seq, sentKey: key, eventId: ev.id, snap: snapMail });
+  const queued = sent.filter((x) => x.mail === 'queued').length;
+  return { ok: !failed.length, sent, failed, attendees: atts.map(attOut), from: org.email, transport: status, ...(failed.some((f) => f.code === 'CLOUD_MANGLER') ? { error: IKKE_KLAR } : {}),
+    text: `Invitasjon sendt til ${sent.length}${queued ? ` · ${queued} venter` : ''}${failed.length ? ` · ${failed.length} feilet` : ''}` };
+}
+
+/** METHOD:CANCEL til e-postgjestene i lista (de som har fått invitasjonen). */
+async function sendCancel(u, ev, list, seq) {
+  const org = arrangor(u);
+  let sent = 0;
+  for (const a of list.filter((x) => x.email && x.sentAt)) {
+    try {
+      const ics = buildInviteIcs(ev, { method: 'CANCEL', uid: icsUid(ev.id), seq, organizer: org, attendees: [a] });
+      const r = await sendKalenderEpost(u, { type: 'avlysning', to: a.email, eventId: baseId(ev.id), ics, method: 'CANCEL', data: mailData(u, ev, []) });
+      if (r.status !== 'failed') sent++;
+    } catch { /* logget i utboksen, eller ingen vei for e-post */ }
+  }
+  return sent;
 }
 /** Avlysning (METHOD:CANCEL) til eksterne og fjerning hos brukerne, når en hendelse med deltakere slettes. */
 export async function cancel44(u, id, ev = null) {
   const cur = evMap(u)[baseId(id)];
   if (!cur?.attendees?.length) return { sent: 0 };
   q("UPDATE kal44_invites SET status='cancelled', updated=? WHERE organizer=? AND event_id=?").run(Date.now(), u, baseId(id));
-  let sent = 0;
-  if (ev) {
-    const f = fromOf(u), ics = buildIcs44(ev, { organizer: f.addr, organizerName: f.name, attendees: cur.attendees.filter((a) => a.email), seq: (cur.seq ?? 0) + 1, method: 'CANCEL' });
-    for (const a of cur.attendees.filter((x) => x.email && x.sentAt)) { try { await sendMail(u, { to: a.email, subject: `Avlyst: ${ev.title}`, text: `«${ev.title}» er avlyst.`, html: `<p>«${ev.title}» er avlyst.</p>`, ics, method: 'CANCEL' }); sent++; } catch { /* logget */ } }
-  }
+  const sent = ev || cur.snap ? await sendCancel(u, ev ?? cur.snap, cur.attendees, (cur.seq ?? 0) + 1) : 0;
   saveEv(u, id, null);
   return { sent };
 }
+/** Gjester som er fjernet fra hendelsen: avlysning til dem (METHOD:CANCEL med bare dem som ATTENDEE), og bort fra kalenderen til brukerne. */
+async function cancelRemoved(u, ev, prev, next) {
+  const keyOf = (a) => (a.userId ? `u:${a.userId}` : `e:${a.email}`);
+  const keep = new Set(next.map(keyOf));
+  const removed = prev.filter((a) => a.sentAt && !keep.has(keyOf(a)));
+  if (!removed.length) return 0;
+  for (const a of removed.filter((x) => x.userId)) q("UPDATE kal44_invites SET status='cancelled', updated=? WHERE organizer=? AND event_id=? AND attendee=?").run(Date.now(), u, baseId(ev.id), a.userId);
+  const cur = evMap(u)[baseId(ev.id)] ?? {};
+  const seq = (cur.seq ?? 0) + 1;
+  const n = await sendCancel(u, mailSnap(ev, cur.geo), removed, seq);
+  if (removed.some((a) => a.email)) saveEv(u, ev.id, { seq });
+  return n;
+}
+
+/** Svar fra svarsiden (svar.js): finn gjesten med nonce og sett status. → {ev, attendee} eller null */
+export function setRsvpStatus44(org, eid, nonce, st) {
+  const m = evMap(org), x = m[eid], a = x?.attendees?.find((y) => y.rsvp === nonce);
+  if (!a) return null;
+  if (st) {
+    a.status = st; a.answeredAt = new Date().toISOString();
+    x.at = Date.now();
+    kv.set(org, 'kal44_ev', m);
+    notifyUser(org, { title: `${a.name || a.email} svarte ${statusText[st].toLowerCase()}`, body: x.snap?.title ?? '', category: 'kalender', tag: `invite-reply-${eid}-${a.email}` }).catch(() => {});
+  }
+  return { ev: x.snap ?? null, attendee: attOut(a), seq: x.seq ?? 0, eventId: x.eventId ?? eid, organizer: arrangor(org) };
+}
+/** Lagret tilstand for hendelsene til en bruker (påminnelsene leser denne). */
+export const eventStateOf44 = (u) => evMap(u);
+export const saveEventState44 = (u, id, patch) => saveEv(u, id, patch);
+export { baseId as baseId44 };
 
 /** Middleware på /api/kalender/events(/…): attendees og geo i POST/PATCH, avlysning ved DELETE. */
 export async function kalEventsMw44(c, next) {
@@ -267,11 +277,18 @@ export async function kalEventsMw44(c, next) {
   return authOrToken(c, async () => {
     const u = c.get('user');
     let b = null, atts, geo;
+    const flags = {};
     if (m !== 'DELETE') {
       b = await c.req.json().catch(() => null);
       try {
         if (b && 'attendees' in b) atts = b.attendees;
         if (b && 'geo' in b) geo = geoInput(b.geo);
+        // «Send invitasjon på e-post» (nye gjester og endringer sendes når hendelsen lagres) og påminnelse på e-post.
+        if (b && 'emailInvites' in b) { if (typeof b.emailInvites !== 'boolean') throw new Error('emailInvites må være true/false'); flags.epost = b.emailInvites; }
+        if (b && 'emailReminder' in b) {
+          if (!EMAIL_REMINDERS.includes(b.emailReminder ?? 'none')) throw new Error(`emailReminder må være ${EMAIL_REMINDERS.join(', ')}`);
+          flags.epostVarsel = b.emailReminder && b.emailReminder !== 'none' ? b.emailReminder : null;
+        }
       } catch (e) { c.res = c.json({ error: e.message }, 400); return; }
     }
     const id = decodeURIComponent(c.req.path.match(/\/events\/([^/]+)$/)?.[1] ?? '');
@@ -292,20 +309,27 @@ export async function kalEventsMw44(c, next) {
     await next();
     if (c.res.status >= 300) return;
     if (m === 'DELETE') { if (id) cancel44(u, id, before).catch(() => {}); return; }
-    if (atts === undefined && geo === undefined) return;
     try {
       const j = await c.res.clone().json();
       const ev = j?.event;
       if (!ev?.id) return;
       const prev = evMap(u)[baseId(ev.id)] ?? {};
-      const patch = {};
+      // Ingenting nytt for deltakerne, og ingen invitasjoner å oppdatere: svaret står som det er.
+      if (atts === undefined && geo === undefined && !Object.keys(flags).length && !prev.snap) return;
+      const patch = { ...flags };
       if (atts !== undefined) patch.attendees = attendeesInput44(atts, prev.attendees ?? [], u);
       if (geo !== undefined) patch.geo = geo;
+      if (prev.snap) patch.snap = mailSnap(ev, geo !== undefined ? geo : prev.geo);
       const x = saveEv(u, ev.id, patch);
-      // Sendes med en gang når klienten ber om det (appen: «invitasjonen sendes når du trykker Lagre»).
+      // Gjester som er fjernet, får avlysning (METHOD:CANCEL).
+      if (m === 'PATCH' && atts !== undefined) await cancelRemoved(u, ev, prev.attendees ?? [], x.attendees ?? []).catch(() => {});
+      // Sendes med en gang når klienten ber om det (appen: «invitasjonen sendes når du trykker Lagre»), eller når bryteren
+      // «Send invitasjon på e-post» er på: nye gjester, og alle når tid, sted eller tekst er endret (høyere SEQUENCE).
       let inv = null;
       if (b?.sendInvites === true && x.attendees?.length) inv = await invite44(u, ev.id).catch((e) => ({ ok: false, error: e.message }));
-      const out0 = { ...ev, ...(x.attendees ? { attendees: (inv?.attendees ?? x.attendees.map(attOut)) } : {}), ...(x.geo ? { geo: x.geo } : {}) };
+      else if (x.epost && x.attendees?.some((a) => !a.sentAt || (x.sentKey && x.sentKey !== contentKey(ev)))) inv = await invite44(u, ev.id, { auto: true }).catch((e) => ({ ok: false, error: e.message }));
+      const y = evMap(u)[baseId(ev.id)] ?? x;
+      const out0 = { ...ev, ...(y.attendees ? { attendees: (inv?.attendees ?? y.attendees.map(attOut)) } : {}), ...(y.geo ? { geo: y.geo } : {}), ...(y.epost ? { emailInvites: true } : {}), ...(y.epostVarsel ? { emailReminder: y.epostVarsel } : {}) };
       const out = { ...out0, etag: etagOf44(out0) };
       c.res = c.json({ ...j, event: out, ...(inv ? { invite: inv } : {}) }, c.res.status);
     } catch { /* lar svaret stå */ }
@@ -405,3 +429,4 @@ kal44Api.get('/geo/address', authOrToken, async (c) => {
   try { return c.json(await addressSearch44(c.req.query('q'))); } catch (e) { return fail(c, e); }
 });
 kal44Api.get('/kalender/outbox', authOrToken, (c) => c.json({ items: outbox44(c.get('user')) }));
+kal44Api.get('/kalender/invitasjon-status', authOrToken, (c) => c.json(utsendingStatus(c.get('user'))));

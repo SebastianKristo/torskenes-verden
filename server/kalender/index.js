@@ -14,6 +14,11 @@
 //   google.js         – Google-kalendere i Kalender-appen (hovedkalender og flere kalendere)
 //   subjects.js       – fagfarger, prøve/eksamen/frist og adresse + kart på hendelser
 //   invites.js        – deltakere og invitasjoner (.ics), konflikter (etag), brukerliste og adresseforslag
+//   ics.js            – iCalendar for invitasjoner (RFC 5545/5546: REQUEST, CANCEL og PUBLISH, VTIMEZONE, RRULE, VALARM)
+//   utsending.js      – kalender-e-post: egen SMTP eller Skjold Post (Skjold Cloud), utboks med nye forsøk, svartoken
+//   invitasjon-epost.js – tid på norsk og e-posten (HTML og tekst) for egen SMTP
+//   svar.js           – svarsiden for gjester (/kalender/svar/:token: Ja / Kanskje / Nei uten innlogging, invite.ics)
+//   paminnelser.js    – påminnelse på e-post før hendelsen (bakgrunnsjobben kalender-paminnelser)
 //   glimt.js          – «Beskriv med Glimt» og ✦ Spør i kalendersøket
 //   glimt-search.js   – søk med Glimt (POST /api/kalender/glimt/search) og testvarsel
 //   quick.js          – rask time (AI-jobbkø)
@@ -33,6 +38,8 @@ import { birthdays41Api } from './birthday-photos.js';
 import { kalender41Api } from './glimt-search.js';
 import { kalUpdate43Api } from './app-update.js';
 import { kal44Api, kalEventsMw44 } from './invites.js';
+import { mountKalenderSvar as mountSvar } from './svar.js';
+import './paminnelser.js'; // registrerer bakgrunnsjobben for påminnelser på e-post
 import { haApi as kal35HaApi } from './external.js';
 import { describeApi as calendarDescribeApi, searchAiMiddleware as calendarSearchAi } from './glimt.js';
 import { calendarsApi as kalCalendarsApi, weatherApi as kalWeatherApi, eventsMiddleware as kalEventsMw, widgetApi as calendarWidgetApi, companionApi } from './calendars.js';
@@ -45,6 +52,9 @@ export function mountBirthdays(app) {
   app.get('/api/widgets/birthdays', authOrToken, (c) => c.json(birthdaysWidget(c.get('user'))));
   app.route('/api/apps/kalender', kalUpdate43Api); // /latest?platform=mac|android&channel=stabil|beta (uinnlogget) og /:versjon/:fil
 }
+
+/** Svarsiden for gjester (/kalender/svar/:token), uten innlogging. Monteres i server/index.js FØR secureHeaders (egen CSP). */
+export function mountKalenderSvar(app) { mountSvar(app); }
 
 /** Rutene som må stå før /api/kalender og før de innebygde kalenderne (Media, Abonnementer). */
 export function mountKalenderFront(app) {

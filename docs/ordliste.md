@@ -53,6 +53,8 @@ Når du finner et begrep som mangler eller brukes ulikt, legg det til her i samm
 | **Kalender** med filtrene **Alle**, **Familie**, **Bursdager** og **Skole** | Familiekalender (som egen side) | `#/kalender/familie` og `#/kalender/bursdager`; `#/familiekalender` og `#/bursdager` videresendes. Bursdagsadministrasjonen er en visning under Kalender (Q5) |
 | Kalendervisningene **År**, **Måned**, **Uke**, **3 dager**, **Dag**, **Liste** (i den rekkefølgen) | Dag → År (motsatt rekkefølge), Mnd, 3 d | Kort form **Mnd** og **3 d** bare der plassen ikke strekker til (smale skjermer, widgets, klokka) |
 | **Hvem kjører?** (henting og bringing, under filteret Familie i Kalender) | Familiekalender | iOS: Mer og dyplenken `#/kalender/familie` (Q5) |
+| Gjestestatus **Venter**, **Ja**, **Kanskje**, **Nei** (invitasjoner i Kalender) | Invitert, Ikke svart | «Venter» til gjesten har svart |
+| **Send invitasjon på e-post**, **Send på nytt**, **Påminnelse på e-post** | Send invite, Send igjen, Varsel på e-post | Valgene per hendelse i Kalender |
 | **Helligdag** (offentlig høytidsdag, fri), **Merkedag** (Palmesøndag, Julaften, Nyttårsaften: ikke fri) | Offentlig høytidsdag (som type), Høytid | `type` i kalenderen og `/api/dates/holidays` (Q18) |
 
 ## Økonomi

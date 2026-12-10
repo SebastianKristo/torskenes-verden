@@ -175,7 +175,7 @@ function normalize(r) {
       addr: x.address || '', gmap: x.map && typeof x.map === 'object' ? x.map : null, k37: x.kind || '',
       // Prompt 44: koordinater for stedet, deltakere og Media-status (kalenderen «Media»).
       geo: x.geo && Number.isFinite(+x.geo.lat) ? { lat: +x.geo.lat, lon: +x.geo.lon } : Number.isFinite(+x.lat) && x.lat !== null && x.lat !== '' ? { lat: +x.lat, lon: +x.lon } : null,
-      att: Array.isArray(x.attendees) ? x.attendees : [],
+      att: Array.isArray(x.attendees) ? x.attendees : [], einv: !!x.emailInvites, erem: x.emailReminder || 'none',
       med: x.source === 'media' || x.calendar === 'media' ? { status: x.status ?? '', statusText: x.statusText ?? '', progress: x.progress ?? null, code: x.code ?? '', ep: x.episodeTitle ?? '', href: (() => { const m = String(x.deepLink ?? '').match(/media\/(sonarr|radarr)\/(\w+)/); return m ? `#/media?open=${m[1]}:${m[2]}` : '#/media'; })() } : null,
       // Prompt 39: én av de fire kalenderne (Personlig · Bursdager · Skole · Helligdager) eller en egen, og fagets tekstfarger.
       ac: k39.cal4({ ...x, cal, kind }), stx: x.subjectTextColor || '', slt: x.subjectLightColor || '', ...(isAb ? { ab: k42.subFields(x), editable: false, all: true } : {}) };
