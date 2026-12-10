@@ -2,6 +2,20 @@
 
 Alle merkbare endringer i Homelab OS, FinansHub og mobilappene. Nyeste øverst. Versjonene med APK og IPA ligger under [Releases](https://github.com/SebastianKristo/torskenes-verden/releases).
 
+## [5.10.6] – 10.12.2026 · Familieplan og booking-lenker
+- **Familieplan** (ny side under Kalender): hele uka for husstanden på én side, med middag, kjøring, aktiviteter og gjøremål. Hver person har sin farge (web).
+  - **Hvem tar det?** samler henting, levering og gjøremål som ingen har tatt. Trykk **Jeg tar det**, eller **Gi fra meg**.
+  - **Faste aktiviteter:** lag en mal som «Tirsdag: Ola har fotball 17–18, noen må kjøre». Hendelsene og kjøreoppgavene lages av seg selv åtte uker frem.
+  - **Varsler** kvelden før og/eller morgenen samme dag, med push og (valgfritt) e-post.
+  - Middagene kommer fra Matplan, gjøremålene fra Gjøremål og aktivitetene fra familiekalenderen.
+- **Booking-lenker** (ny side under Kalender): lag en side som «Book hytta» (hele uker, for eksempel fredag–fredag) eller «Book en samtale» (tider), og del lenken (web).
+  - Gjestene ser bare ledig og opptatt, og sender en forespørsel med navn og e-post. Siden følger lyst og mørkt tema.
+  - Regler: varighet, minst og høyst antall netter, bare hele uker, buffer, hvor tidlig og hvor langt frem. Valgfritt passord.
+  - Du godkjenner selv eller automatisk. Gjesten får da en ekte kalenderinvitasjon på e-post. **Avslå** og **Avlys** gir gjesten beskjed.
+  - Godkjente bookinger vises i kalenderen som «Bookinger», også i Skjold Kalender på iPhone og Android.
+  - Lenken er signert og kan byttes med **Ny lenke**. Roboter og for mange forespørsler stoppes.
+  - Se [Familieplan og booking](docs/familieplan-og-booking.md).
+
 ## [5.10.5] – 10.12.2026 · Kalenderinvitasjoner på e-post
 - **Kalender:** «Send invitasjon» sender nå en ekte kalenderinvitasjon på e-post. Mail, Outlook og Google Kalender viser den som en invitasjon, med **Ja**, **Kanskje** og **Nei** (web, Skjold Kalender).
   - E-posten sendes med Skjold Post via Skjold Cloud, eller med din egen SMTP hvis den er satt opp. Uten noen av dem står det «Koble til Skjold Cloud for å sende invitasjoner».

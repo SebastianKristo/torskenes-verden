@@ -122,6 +122,11 @@ Kobler Skjoldlab (`skjold-lab`) og Skjold Kalender (`skjold-kalender`) til Skjol
 | GET | `/api/admin/cloud/status` | Status for appene, **også med app-token** (bare admin): tekstene ferdige i Oslo-tid, ingen hemmeligheter. Kontrakt: `shared/schemas/api/skjold-cloud-status.schema.json` |
 | POST | `/api/admin/cloud/status/report` | Send adressene nå, **også med app-token** (bare admin, høyst én gang i minuttet) → samme svar som over |
 
+## Familieplan og booking (`/api/familieplan`, `/api/kalender/booking`)
+
+Uka for husstanden og booking-lenkene. Endepunktene står i [familieplan-og-booking.md](familieplan-og-booking.md).
+Gjestesiden `/book/:token` er offentlig, har streng CSP og er vernet med signert lenke, tidskontroll og takstgrense.
+
 ## Synk med Skjold Notat (`/api/kalender/notat`)
 
 Toveis synk mellom Kalender og Skjold Notat, per bruker (`server/kalender/notat.js`; motstykket er kalender.js på Notat-serveren).
