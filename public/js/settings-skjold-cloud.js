@@ -68,7 +68,7 @@ export function cloudGroup(row, group) {
   rader.push(row({ t: 'Skjold Kalender som egen tjeneste', k: 'skjold cloud kalender egen tjeneste', s: 'Kalender-siden (/kalender/) får sin egen flis i Skjold Cloud.', tog: !!d.kalender, act: 'data-cloud-kal', disabled: S.travel }));
   if (d.koblet) {
     if (d.koder.length) rader.push(row({ t: 'Kode som venter', s: d.koder.map((k) => `${k.navn}: ${k.kode}`).join(' · '), btn: 'Vis koden', act: 'data-cloud-vis' }));
-    rader.push(row({ t: 'Send adressene nå', k: 'skjold cloud adresser oppdater', s: 'Adressene sendes av seg selv når de endrer seg, og ellers hver 6. time.', btn: 'Send', act: 'data-cloud-meld', disabled: S.travel }));
+    rader.push(row({ t: 'Send adressene nå', k: 'skjold cloud adresser oppdater', s: 'Adressene, diskplassen og siste backup sendes av seg selv hvert 2. minutt.', btn: 'Send', act: 'data-cloud-meld', disabled: S.travel }));
     rader.push(row({ t: 'Koble fra Skjold Cloud', k: 'skjold cloud koble fra fjern', tc: 'var(--ds-danger)', s: 'Fjerner Skjoldlab og Skjold Kalender fra Skjold Cloud og glemmer koblingen her.', btn: 'Koble fra', act: 'data-cloud-fra', disabled: S.travel }));
   }
   rader.push(kort);

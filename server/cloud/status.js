@@ -8,7 +8,7 @@
 //     Appene trenger ingenting av det. Her er svaret bare det appene viser, og kallet sender aldri noe til Skjold Cloud.
 //   - Alt som endrer koblingen (kode, nøkkel, koble fra, Kalender av/på, Cloud-adressen) ligger fortsatt bak økt i api.js.
 //     Et app-token som kommer på avveie, kan dermed ikke koble serveren til en annen Skjold Cloud-konto eller fra.
-//   - «Send adressene nå» godtar app-token: den sender bare adressene Skjold Cloud allerede får hver 6. time, til den Skjold Cloud
+//   - «Send adressene nå» godtar app-token: den sender bare hjerteslaget Skjold Cloud allerede får hvert 2. minutt, til den Skjold Cloud
 //     serveren allerede er koblet til, med hemmeligheten som blir på serveren. Grensen på ett minutt hindrer at den brukes til å
 //     hamre på Skjold Cloud.
 // Bare administrator, og aldri under «Logg inn som». Ingen hemmeligheter: ikke server_secret, ikke koblingsnøkkelen, ikke serverId

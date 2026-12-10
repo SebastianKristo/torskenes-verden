@@ -94,8 +94,8 @@ IP-en leses fra tilkoblingen, eller fra `CF-Connecting-IP` bak Cloudflare. Den l
     nøkkeltilstand; statusen for appene sender ingenting til Skjold Cloud og har bare det appene viser (ingen `serverId`, koder
     eller nøkkel). Bare admin, aldri under «Logg inn som». Alt som endrer koblingen (kode, nøkkel, koble fra, Kalender av/på,
     Cloud-adressen) krever fortsatt økt, så et token på avveie kan ikke koble serveren til en annen konto eller fra.
-  - `POST /api/admin/cloud/status/report` («Send adressene nå») godtar app-token: den sender bare adressene Skjold Cloud allerede
-    får hver 6. time, til den Skjold Cloud serveren er koblet til, og hemmeligheten blir på serveren. Høyst én gang i minuttet
+  - `POST /api/admin/cloud/status/report` («Send adressene nå») godtar app-token: den sender bare hjerteslaget Skjold Cloud allerede
+    får hvert 2. minutt, til den Skjold Cloud serveren er koblet til, og hemmeligheten blir på serveren. Høyst én gang i minuttet
     (ellers 429).
 - **Google Kalender via Skjold Cloud:** uten egen Google-klient, men koblet til Skjold Cloud, går Google-innloggingen via Skjold Cloud (`server/kalender/google-megler.js`). Klienthemmeligheten og refresh-tokenet blir i Skjold Cloud (kryptert der). Skjoldlab lagrer bare et håndtak per bruker, kryptert med `sealSecret`, og henter korte tilgangstokens med serverens egen nøkkel. Tilbake-adressen må være en adresse Skjoldlab har meldt til Skjold Cloud, og engangskoden i nettleseren er verdiløs uten serverens nøkkel. Håndtaket sendes aldri til nettleseren og logges aldri. Kalenderhendelsene hentes fortsatt rett fra Google; de går ikke gjennom Skjold Cloud.
 - **Tredjeparts-JS:** CSP-en (`script-src 'self'`) blokkerer inline-skript og tredjeparts-JS.

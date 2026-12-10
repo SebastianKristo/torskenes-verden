@@ -2,6 +2,12 @@
 
 Alle merkbare endringer i Homelab OS, FinansHub og mobilappene. Nyeste øverst. Versjonene med APK og IPA ligger under [Releases](https://github.com/SebastianKristo/torskenes-verden/releases).
 
+## [5.10.7] – 10.12.2026 · Skjold Cloud: status, oppdatering og varsler
+- **Skjold Cloud:** Skjoldlab og Skjold Kalender melder seg hvert 2. minutt, så statussiden i Skjold Cloud ser at serveren er nede etter 10 minutter. Statussiden viser også diskplassen og når siste backup ble tatt.
+  - **Oppdater** og **Rull tilbake** i Skjold Cloud virker for Skjoldlab når Skjold Oppdaterer er satt opp. Hver kommando kjøres bare én gang, og Skjold Cloud får beskjed når den er ferdig eller feilet. Er «Krev passord for å oppdatere» på, må du oppdatere i Skjoldlab.
+  - **Varsler** i Skjold Cloud når en kalenderinvitasjon eller påminnelse ikke kunne sendes, når en planlagt backup feiler, når disken er nesten full, og når AI-maskinen (Ollama) ikke svarer. Varslene samles, så du får høyst ett per time eller per 12. time for samme sak.
+  - Uten kobling til Skjold Cloud skjer ingenting nytt.
+
 ## [5.10.6] – 10.12.2026 · Familieplan og booking-lenker
 - **Familieplan** (ny side under Kalender): hele uka for husstanden på én side, med middag, kjøring, aktiviteter og gjøremål. Hver person har sin farge (web).
   - **Hvem tar det?** samler henting, levering og gjøremål som ingen har tatt. Trykk **Jeg tar det**, eller **Gi fra meg**.

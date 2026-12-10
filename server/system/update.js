@@ -741,6 +741,50 @@ export async function autoUpdateTick(t = Date.now()) {
 registerJob('oppdatering.sjekk', 6 * 3_600_000, () => checkAndNotify().catch((e) => console.warn('[system-update] sjekk:', e.message)), { firstRunAfterMs: 60_000, note: 'Oppdatering: sjekk etter ny versjon og varsel' });
 registerJob('oppdatering.auto', 60_000, () => autoUpdateTick().catch((e) => console.warn('[system-update] auto:', e.message)), { note: 'Oppdatering: automatisk oppdatering i valgt tidsrom' });
 
+/* ---------------- Skjold Cloud: «Oppdater» og «Rull tilbake» (server/cloud/drift.js) ---------------- */
+// Skjold Cloud oppdaterer ingenting selv: kommandoen kommer i svaret på hjerteslaget, og her skrives den samme forespørselen som
+// «Oppdater nå» og «Gå tilbake» i Innstillinger skriver (bare id, hvem, når og action). Updateren bestemmer resten selv.
+// «Krev passord for å oppdatere» på: Skjold Cloud kan ikke oppdatere (knappen vises ikke, og en kommando avvises).
+
+/** Den tidligere versjonen «Rull tilbake» går til, når databasen tåler den uten å gjenopprette backup. → versjon eller null */
+function cloudForrige() {
+  const t = rollbackTarget();
+  if (!t?.version) return null;
+  const v = versions44().find((x) => x.version === t.version);
+  return v && !v.compatible ? null : t.version;
+}
+/**
+ * Oppdateringsfeltene i hjerteslaget. siste_versjon er den sjekken hver 6. time fant (aldri et nytt kall til GitHub her).
+ * → {siste_versjon?, kan_oppdatere, kan_rulle_tilbake, forrige_versjon?}
+ */
+export function cloudOppdatering() {
+  const kan = updaterAvailable() && !updateSettings().require_password;
+  const forrige = kan ? cloudForrige() : null;
+  const siste = latest?.value?.version ?? null;
+  return { ...(siste ? { siste_versjon: siste } : {}), kan_oppdatere: kan, kan_rulle_tilbake: !!forrige, ...(forrige ? { forrige_versjon: forrige } : {}) };
+}
+/** Starter en kommando fra Skjold Cloud. type: oppdater | rull-tilbake. → {id, target?} (id-en til jobben hos updateren). Kaster med en norsk feil. */
+export async function startFraCloud(type) {
+  if (updateSettings().require_password) throw new Error('«Krev passord for å oppdatere» er på i Skjoldlab. Oppdater fra Skjoldlab.');
+  if (!updaterAvailable()) throw new Error(setupHint().text);
+  if (isRunning()) throw new Error('En oppdatering pågår allerede');
+  const res = resources46();
+  if (res.low.includes('disk')) throw new Error(res.message);
+  let target = null;
+  if (type === 'rull-tilbake') {
+    target = cloudForrige();
+    if (!target) throw new Error('Fant ingen tidligere versjon å gå tilbake til uten å gjenopprette backup. Gjør det i Skjoldlab.');
+    // Som «Gå tilbake» i Innstillinger: automatiske oppdateringer settes på pause i 7 dager, så natten ikke oppdaterer igjen.
+    kv.set(OWNER, 'update_pause', { until: Date.now() + 7 * 86400_000, by: 'skjold-cloud', reason: `rollback til ${target}` });
+  } else if (type === 'oppdater') {
+    const l = await getLatest(true);
+    if (!availability(installed(), l.value)) throw new Error(l.error ? `Fant ikke ny versjon: ${l.error}` : 'Skjoldlab har allerede nyeste versjon');
+  } else throw new Error('Ukjent kommando');
+  const r = await writeRequest('skjold-cloud', type === 'rull-tilbake' ? 'rollback' : 'update', 'Skjold Cloud');
+  if (r.error) throw new Error(r.error);
+  return { id: r.id, ...(target ? { target } : {}) };
+}
+
 /* ---------------- Tidligere versjoner (prompt 44) ---------------- */
 
 /**
