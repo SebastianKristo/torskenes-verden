@@ -848,6 +848,12 @@ async function autoWeekTick() {
 }
 registerJob('mat.ukeplan', 10 * 60_000, autoWeekTick, { note: 'Mat: neste ukes plan søndag kveld (auto)' }); // felles planlegger: ikke i test/sandkasse
 
+/** Familieplanen (server/familie/familieplan.js): middagene i uka (felles plan, faste retter først). → [{date, name, dishId, cook, fixed}] */
+export function middagerIUka(date = day(new Date())) {
+  const s = state(HOUSEHOLD);
+  return weekDates(monday(date)).map((d) => { const e = entry(s, d), dish = dishOf(s, e.dish); return { date: d, name: dish?.name ?? null, dishId: dish?.id ?? null, cook: dish ? e.cook ?? null : null, fixed: !!dish && isFixed(s, d, e) }; });
+}
+
 /** Prompt 37: rettene og ingrediensene i ukas matplan (felles plan), for Glimt i Gjøremål («Legg ukas matplan i handlelisten»). */
 export function weekIngredients37(date = day(new Date())) {
   const s = state(HOUSEHOLD);

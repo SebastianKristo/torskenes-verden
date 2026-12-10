@@ -232,7 +232,7 @@ async function kjor(row, now = Date.now()) {
 /**
  * Legg én kalender-e-post i utboksen og prøv å sende den med en gang.
  * @param {string} u avsenderen (brukeren som eier hendelsen)
- * @param {{type:'invitasjon'|'endring'|'avlysning'|'paminnelse', to:string, eventId:string, data:object, ics?:string, method?:string}} m
+ * @param {{type:'invitasjon'|'endring'|'avlysning'|'paminnelse'|'plan', to:string, eventId:string, data:object, ics?:string, method?:string}} m
  *   data = feltene til malen: {fraNavn, tittel, naar, dato?, om?, sted?, beskrivelse?, melding?, arrangor?, gjester?, svar?, leggTil?, apne?}
  * → {status:'sent'|'queued'|'failed', via, error?}
  */
@@ -250,7 +250,8 @@ export async function sendKalenderEpost(u, { type, to, eventId, data, ics = null
   } else if (via === 'cloud') {
     const sv = data.svar ?? {};
     payload = { via, body: {
-      type, til: [to], fra_navn: data.fraNavn, ...(data.svarTil ? { svar_til: data.svarTil } : {}),
+      // Skjold Post kjenner ikke Familieplanen ennå: den sendes som en påminnelse med teksten i beskrivelsen.
+      type: type === 'plan' ? 'paminnelse' : type, til: [to], fra_navn: data.fraNavn, ...(data.svarTil ? { svar_til: data.svarTil } : {}),
       hendelse: { tittel: data.tittel, naar: data.naar, ...(data.dato ? { dato: data.dato } : {}), ...(data.om ? { om: data.om } : {}), ...(data.sted ? { sted: data.sted } : {}),
         ...(data.beskrivelse ? { beskrivelse: data.beskrivelse } : {}), ...(data.arrangor ? { arrangor: data.arrangor } : {}), gjester: data.gjester ?? [] },
       ...(data.melding ? { melding: data.melding } : {}), ...(ics ? { ics } : {}),
