@@ -92,7 +92,9 @@
         { "id": "alle", "navn": "Alle", "type": "filter", "rute": "#/kalender" },
         { "id": "familie", "navn": "Familie", "type": "filter", "rute": "#/kalender/familie", "aliaser": ["#/familiekalender"] },
         { "id": "bursdager", "navn": "Bursdager", "type": "filter", "rute": "#/kalender/bursdager", "aliaser": ["#/bursdager", "#/bursdag"] },
-        { "id": "skole", "navn": "Skole", "type": "filter", "rute": "#/kalender" }
+        { "id": "skole", "navn": "Skole", "type": "filter", "rute": "#/kalender" },
+        { "id": "familieplan", "navn": "Familieplan", "type": "fane", "rute": "#/kalender/familieplan", "aliaser": ["#/familieplan", "#/ukeplan"] },
+        { "id": "booking", "navn": "Booking", "type": "fane", "rute": "#/kalender/booking", "aliaser": ["#/booking"] }
       ]
     },
     {

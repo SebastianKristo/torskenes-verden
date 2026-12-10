@@ -1,4 +1,4 @@
-// Familie: monterer rutene under /api/family, /api/kart, /api/famcal51, /api/hjemlys og aliaset /api/velfremme. server/index.js
+// Familie: monterer rutene under /api/family, /api/kart, /api/famcal51, /api/familieplan, /api/hjemlys og aliaset /api/velfremme. server/index.js
 // kaller mountFamilie(app) der Familie-rutene sto (etter Media, Sporing og Mat, før Gjøremål). Rekkefølgen er bærende (Hono kjører
 // handlere og mellomvare i registreringsrekkefølge):
 //   1. zone-alerts.js       /api/family/zone-alerts og soneikonene, så HA-filteret (health-ha-devices.js) foran /health/ha
@@ -16,6 +16,8 @@
 //   where.js            «Hvor er Ingrid?» i Glimt
 //   map.js              Kart: holdeplasser, avganger og kjøretøy (Entur) for valgte soner, soner og personer
 //   famcal.js           familiekalenderen med «hvem kjører?»
+//   familieplan.js      Familieplanen: uka på én side (middager, kjøring, aktiviteter, gjøremål), maler og varsler (/api/familieplan)
+//   familieplan-uke.js  uka satt sammen og varselteksten (ren logikk)
 //   hjemlys.js          Vel fremme: økta, posisjon, ok/hjemme/avslutt (også admin), tokens, forslag, «Si fra»-beskjeder i GET /
 //   profiles.js         profiler i husstanden og onboarding (/api/profiles*, /api/onboarding/link, /api/users/:id/profile); montert
 //                       på /api fra server/index.js (etter Bibelvers, før mobil-API-et), og profileName() til hilsenen i Glimt og briefen
@@ -28,6 +30,7 @@ import { health42Api, familyHealthMw42 } from './health-ha.js';
 import familyApi from './positions.js';
 import { kart46Api } from './map.js';
 import { famcal51Api, sweepFamcal51 } from './famcal.js';
+import { familieplanApi } from './familieplan.js';
 import { hjemlys40Api } from './hjemlys.js';
 import { hjemlys41Api } from './hjemlys-notices.js';
 import './colors.js'; // fargene til Gjøremål, Økonomi og profilene
@@ -39,6 +42,7 @@ export function mountFamilie(app) {
   app.use('/api/family/health/ha', haHealthMw45); // HA-helse: bare mobile_app-enheter
   app.route('/api/kart', kart46Api); // holdeplasser, avganger, kjøretøy for valgte soner, soner og personer
   app.route('/api/famcal51', famcal51Api); // familiekalenderen
+  app.route('/api/familieplan', familieplanApi); // Familieplanen: uka, «Hvem tar det?», maler og varsler
   mountFamily50(app); // /api/family/places…, /people50, /today50, /health50…, /checkin… (før de eldre /api/family-rutene)
   app.route('/api/family/health/ha', health42Api); // helse fra Home Assistant
   app.use('/api/family/*', familyHealthMw42); // health.source/sourceDevice/limited/stale

@@ -629,4 +629,27 @@ api.delete('/lists/:id', (c) => {
   return c.json({ ok: true, movedTo: to, lists: lists(u) });
 });
 
+/* ---------------- Familieplanen (server/familie/familieplan.js) ---------------- */
+
+/** Oppgaver brukeren ser med forfall i perioden (fra og til er med), ikke arkivert. Med listenavn og om lista er delt. */
+export function oppgaverIPerioden(uid, fra, til) {
+  if (!uid || !DATE.test(String(fra)) || !DATE.test(String(til))) return [];
+  return q(`SELECT * FROM hl_tasks WHERE archived_at IS NULL AND due>=@fra AND due<=@til AND ${VISIBLE} ORDER BY due, time, id LIMIT 300`).all({ u: uid, fra, til }).map((r) => {
+    const l = r.list ? listRow(r.list) : null, delt = !!l && (!!l.household || memberIds(l.id).length > 0);
+    return { ...itemOut(r), listName: l?.name ?? null, listColor: l?.color ?? null, shared: delt };
+  });
+}
+/** «Hvem tar det?»: brukeren tar en oppgave i en delt liste som ingen har tatt. → {item} | {error, status} */
+export function taOppgave(uid, id) {
+  const cur = byId(+id);
+  if (!cur || !canSeeTask(cur, uid)) return { error: 'Fant ikke oppgaven', status: 404 };
+  if (cur.assignee && cur.assignee !== uid) return { error: `${person(cur.assignee).name} har allerede tatt oppgaven`, status: 409 };
+  if (cur.assignee === uid) return { item: itemOut(cur) };
+  q('UPDATE hl_tasks SET assignee=?, updated_at=? WHERE id=? AND assignee IS NULL').run(uid, Date.now(), cur.id);
+  const row = byId(cur.id), item = itemOut(row);
+  send(audienceOfTask(row), 'updated', { item });
+  if (!row.archived_at) haLocal('updated', cur, row);
+  return { item };
+}
+
 export default api;

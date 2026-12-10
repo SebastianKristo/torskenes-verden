@@ -258,6 +258,8 @@ const NAV = [
   [/oppdater|nordlys|ny versjon|versjon/, 'Server · System', 'set:system'],
   [/bursdag/, 'bursdager'],
   [/familiekalender/, 'familiekalender'],
+  [/familieplan|ukeplan|hvem henter|hvem tar det/, 'familieplan'],
+  [/booking|bookingside|book hytta/, 'booking'],
   [/kalender|timeplan/, 'kalender'],
   [/v(æ|ae)ret? ?(side|app)|værside|vaerside|^(vis( meg)?|åpne|gå til) v(æ|ae)r(et)?$|^v(æ|ae)r(et)?$/, 'vaer'],
   [/innstilling/, 'Innstillinger', 'set:konto'],
@@ -282,7 +284,7 @@ const NAV = [
   [/oversikt|dashboard|forside/, 'oversikt'],
 ];
 // Undersider med egen adresse: [modul-id, underside-id].
-const NAV_SUB = { bursdager: ['kalender', 'bursdager'], familiekalender: ['kalender', 'familie'], 'reise-kart': ['reise', 'kart'] };
+const NAV_SUB = { bursdager: ['kalender', 'bursdager'], familiekalender: ['kalender', 'familie'], familieplan: ['kalender', 'familieplan'], booking: ['kalender', 'booking'], 'reise-kart': ['reise', 'kart'] };
 /** [navn, adresse] for et treff i NAV, eller null når modulen ikke finnes for brukeren. */
 function navTarget(hit) {
   if (hit[2]) return [hit[1], hit[2]];

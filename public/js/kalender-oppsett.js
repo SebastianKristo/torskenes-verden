@@ -227,8 +227,9 @@ const VIEWS = () => {
   const l = (modul('kalender')?.undersider ?? []).filter((u) => u.type === 'visning' && HOTKEY[u.id]).map((u) => [u.id, u.navn, HOTKEY[u.id]]);
   return l.length ? l : VIEWS_FALLBACK.map(([k, n]) => [k, n, HOTKEY[k]]);
 };
-// Q5: filtrene Familie og Bursdager er egne visninger under Kalender (#/kalender/familie, #/kalender/bursdager).
-const FILTERS = () => (modul('kalender')?.undersider ?? []).filter((u) => u.type === 'filter' && u.rute !== '#/kalender');
+// Q5: filtrene Familie og Bursdager er egne visninger under Kalender (#/kalender/familie, #/kalender/bursdager), og fanene
+// Familieplan og Booking (#/kalender/familieplan, #/kalender/booking) står i samme linje.
+const FILTERS = () => (modul('kalender')?.undersider ?? []).filter((u) => (u.type === 'filter' || u.type === 'fane') && u.rute !== '#/kalender');
 const filterLinks = () => { const f = FILTERS(); return f.length ? `<nav class="k39-tabs k6-filt" aria-label="Filtre">${f.map((u) => `<a href="${esc(u.rute)}" data-k6-filter="${esc(u.id)}">${esc(u.navn)}</a>`).join('')}</nav>` : ''; };
 /** app: '' i Skjoldlab, 'mac' i Mac-appen (filtre og tema i appens menyer), 'web' i Skjold Kalender på /kalender/ (filtre og Innstillinger her). */
 export function toolbar(app) {

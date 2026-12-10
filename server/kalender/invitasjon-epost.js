@@ -56,6 +56,8 @@ const TYPER = {
   endring: { merke: 'Endret', emne: 'Endret', inn: (f) => `${f} har endret avtalen. Sjekk tid og sted.` },
   avlysning: { merke: 'Avlyst', emne: 'Avlyst', inn: (f) => `${f} har avlyst avtalen.` },
   paminnelse: { merke: 'Påminnelse', emne: 'Påminnelse', inn: () => '' },
+  // Familieplanen (server/familie/familieplan.js): oversikten for i morgen eller i dag. Tittelen er emnet.
+  plan: { merke: 'Familieplan', emne: 'Familieplan', inn: () => '' },
 };
 
 /**
@@ -71,10 +73,10 @@ export function kalenderEpost(d) {
   const arrangor = enLinje(d.arrangor) || fra;
   const beskrivelse = String(d.beskrivelse ?? '').trim().slice(0, 2000), melding = String(d.melding ?? '').trim().slice(0, 1000);
   const gjester = (d.gjester ?? []).slice(0, 30).map((g) => ({ navn: enLinje(g.navn), status: STATUS[g.status] ?? 'Venter' })).filter((g) => g.navn);
-  const avlyst = type === 'avlysning', svar = !avlyst && type !== 'paminnelse' ? d.svar : null;
+  const avlyst = type === 'avlysning', plan = type === 'plan', svar = !avlyst && type !== 'paminnelse' && !plan ? d.svar : null;
   const kart = sted ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(sted)}` : '';
   const inn = type === 'paminnelse' ? `«${tittel}» starter ${om || 'snart'}.` : T.inn(fra);
-  const emne = type === 'paminnelse' ? `Påminnelse: ${tittel}${om ? ` ${om}` : ''}` : `${T.emne}: ${tittel}${naar ? ` · ${naar}` : ''}`;
+  const emne = type === 'paminnelse' ? `Påminnelse: ${tittel}${om ? ` ${om}` : ''}` : type === 'plan' ? tittel : `${T.emne}: ${tittel}${naar ? ` · ${naar}` : ''}`;
   const F = `font-family:${SANS};`;
   const rad = (k, v) => `<tr><td valign="top" style="padding:10px 0;border-top:1px solid ${C('lineSubtle')};width:92px;font-family:${MONO};font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:${C('textTertiary')}">${esc(k)}</td><td valign="top" style="padding:10px 0 10px 12px;border-top:1px solid ${C('lineSubtle')};${F}font-size:15px;line-height:1.5;color:${C('textPrimary')}">${v}</td></tr>`;
   const pille = (s) => `<span style="display:inline-block;padding:1px 9px;border-radius:999px;font-family:${MONO};font-size:11px;background:${C(s === 'Ja' ? 'successSoft' : s === 'Nei' ? 'dangerSoft' : s === 'Kanskje' ? 'warningSoft' : 'surfaceChip')};color:${C(s === 'Ja' ? 'success' : s === 'Nei' ? 'danger' : s === 'Kanskje' ? 'warning' : 'textSecondary')}">${esc(s)}</span>`;
@@ -90,17 +92,17 @@ export function kalenderEpost(d) {
 <h1 style="margin:0 0 6px;${F}font-size:23px;line-height:1.3;font-weight:700;color:${C('textPrimary')}${avlyst ? ';text-decoration:line-through' : ''}">${esc(tittel)}</h1>
 ${inn ? `<p style="margin:0;${F}font-size:14.5px;line-height:1.5;color:${C('textSecondary')}">${esc(inn)}</p>` : ''}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:18px 0 4px;border-collapse:collapse">
-${naar ? rad('Når', esc(naar)) : ''}${sted ? rad('Hvor', `${esc(sted)}<br><a href="${esc(kart)}" style="font-family:${MONO};font-size:12.5px;color:${C('accent')};text-decoration:none">Vis i kart ›</a>`) : ''}${rad('Arrangør', esc(arrangor))}${gjester.length ? rad('Gjester', gjester.map((g) => `<div style="padding:2px 0">${esc(g.navn)} ${pille(g.status)}</div>`).join('')) : ''}
+${naar ? rad('Når', esc(naar)) : ''}${sted ? rad('Hvor', `${esc(sted)}<br><a href="${esc(kart)}" style="font-family:${MONO};font-size:12.5px;color:${C('accent')};text-decoration:none">Vis i kart ›</a>`) : ''}${plan ? '' : rad('Arrangør', esc(arrangor))}${gjester.length ? rad('Gjester', gjester.map((g) => `<div style="padding:2px 0">${esc(g.navn)} ${pille(g.status)}</div>`).join('')) : ''}
 </table>
 ${beskrivelse ? `<div style="margin:12px 0 0;padding:14px 16px;border-radius:14px;background:${C('surfaceSunken')};${F}font-size:14.5px;line-height:1.6;color:${C('textPrimary')};white-space:pre-wrap">${esc(beskrivelse)}</div>` : ''}
 ${melding ? `<div style="margin:14px 0 0;padding:12px 16px;border-left:3px solid ${C('accent')};background:${C('surfaceSunken')};${F}font-size:14.5px;line-height:1.6;color:${C('textPrimary')};white-space:pre-wrap">${esc(melding)}</div>` : ''}
 ${svarLenker.length ? `<p style="margin:22px 0 10px;${F}font-size:15px;font-weight:600;color:${C('textPrimary')}">Kommer du?</p><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>${svarLenker.map(([t, u, h]) => knapp(t, u, h)).join('')}</tr></table>` : ''}
 ${andre.length ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:${svarLenker.length ? 6 : 22}px"><tr>${andre.map(([t, u], i) => knapp(t, u, !svarLenker.length && i === 0)).join('')}</tr></table>` : ''}
 </td></tr>
-<tr><td style="padding:18px 8px 0;${F}font-size:12px;line-height:1.6;color:${C('textTertiary')}">${type === 'paminnelse' ? 'Du får denne påminnelsen fordi du har sagt ja til avtalen, eller fordi påminnelse på e-post er slått på.' : `Du får denne e-posten fordi ${esc(fra)} la deg til som gjest.`}${svarLenker.length ? '<br>Svarknappene virker uten innlogging. Du kan også svare fra kalenderprogrammet ditt.' : ''}<br>Sendt fra Skjold Kalender</td></tr>
+<tr><td style="padding:18px 8px 0;${F}font-size:12px;line-height:1.6;color:${C('textTertiary')}">${plan ? 'Du får denne e-posten fordi du har slått på e-post fra Familieplanen. Du slår den av i Kalender › Familieplan.' : type === 'paminnelse' ? 'Du får denne påminnelsen fordi du har sagt ja til avtalen, eller fordi påminnelse på e-post er slått på.' : `Du får denne e-posten fordi ${esc(fra)} la deg til som gjest.`}${svarLenker.length ? '<br>Svarknappene virker uten innlogging. Du kan også svare fra kalenderprogrammet ditt.' : ''}<br>Sendt fra Skjold Kalender</td></tr>
 </table></td></tr></table></body></html>`;
   const tekst = [`${T.merke.toUpperCase()}: ${tittel}`, '', ...(inn ? [inn, ''] : []), ...(naar ? [`Når: ${naar}`] : []), ...(sted ? [`Hvor: ${sted}`, `Kart: ${kart}`] : []),
-    `Arrangør: ${arrangor}`, ...(gjester.length ? ['Gjester:', ...gjester.map((g) => `  - ${g.navn} (${g.status})`)] : []), '',
+    ...(plan ? [] : [`Arrangør: ${arrangor}`]), ...(gjester.length ? ['Gjester:', ...gjester.map((g) => `  - ${g.navn} (${g.status})`)] : []), '',
     ...(beskrivelse ? [beskrivelse, ''] : []), ...(melding ? [`Melding fra ${fra}:`, melding, ''] : []),
     ...(svarLenker.length ? ['Kommer du?', ...svarLenker.map(([t, u]) => `  ${t}: ${u}`), ''] : []), ...andre.map(([t, u]) => `${t}: ${u}`), '', '--', 'Sendt fra Skjold Kalender'].join('\n');
   return { emne, tekst, html };
