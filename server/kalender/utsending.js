@@ -23,6 +23,7 @@ import { userInfo } from '../auth/session.js';
 import { sessionSecret86 } from '../auth/server-secret.js';
 import { skjoldKontoFor } from '../cloud/konto.js';
 import { postSomServer, postKobling, offentligAdresse } from '../cloud/kobling.js';
+import { varsleKalenderEpost } from '../cloud/drift.js';
 import { serverUrls47 } from '../system/server-urls.js';
 import { registerJob } from '../jobs/index.js';
 import { kalenderEpost } from './invitasjon-epost.js';
@@ -225,6 +226,8 @@ async function kjor(row, now = Date.now()) {
     q("UPDATE mail44_outbox SET status='failed', attempts=?, error=?, payload=NULL, next_at=NULL WHERE id=?").run(attempts, msg, row.id);
     console.log(`kalender.post id=${row.id} via=${row.via} status=failed forsok=${attempts}`);
     leveringHook?.(row.user_id, row.event_id, row.to_addr, 'failed');
+    // Eieren får et varsel i Skjold Cloud (gruppert: høyst ett i timen per slag), uten mottakerens adresse.
+    void varsleKalenderEpost(row.kind, msg);
     return { status: 'failed', via: row.via, error: msg };
   }
 }
