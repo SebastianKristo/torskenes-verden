@@ -54,17 +54,47 @@ satt, brukes den ikke igjen før du bytter den eller legger inn en nøkkel i Inn
 | Lokal (`urls.local`) | `LOCAL_URL`, ellers LAN-adressen serveren finner selv. Aldri en Docker- eller loopback-adresse |
 | Tailscale (`urls.local`) | `SKJOLD_TAILSCALE_URL`, ellers MagicDNS-navnet til denne maskinen fra tailscaled (LocalAPI), med porten fra den lokale adressen |
 
-Planleggeren (`cloud.adresser`, hvert 5. minutt) sender adressene med `PUT /api/cloud/servers/<id>` når de har endret seg, når
-forrige sending feilet, og ellers hver 6. time. **Send adressene nå** sender med en gang. Raden for hver tjeneste viser adressene
-og når de sist ble sendt.
+Planleggeren (`cloud.adresser`, hvert 2. minutt) sender et hjerteslag med `PUT /api/cloud/servers/<id>` for hver tjeneste: navn,
+versjon, port, adressene, helse og (for Skjoldlab) oppdatering. Statussiden i Skjold Cloud ser da at serveren er nede når det har
+gått over 10 minutter. **Send adressene nå** sender med en gang. Raden for hver tjeneste viser adressene og når de sist ble sendt.
 
-Skjold Cloud får navn, versjon, port og adressene. Ingen data fra Skjoldlab.
+Skjold Cloud får navn, versjon, port, adressene, diskplass og tiden for siste backup. Ingen data fra Skjoldlab.
+
+## Statussiden, oppdateringer og varsler
+
+Koden ligger i `server/cloud/drift.js`. Alt virker uten Skjold Cloud: er serveren ikke koblet, sendes ingenting.
+
+- **Helse** (begge tjenestene): `helse.disk` er disken til data-mappen (`data`), og backupmappen (`backup`, `BACKUP_DIR`) når den
+  ligger på en egen disk. `helse.backup_sist` er siste vellykkede backup (systembackupen eller restic), `null` når ingen er tatt.
+- **Oppdatering** (bare Skjoldlab; Kalender er samme server): `siste_versjon` er den sjekken hver 6. time fant (ingen egne kall til
+  GitHub). `kan_oppdatere` er sann når Skjold Oppdaterer svarer og «Krev passord for å oppdatere» er av. `kan_rulle_tilbake` og
+  `forrige_versjon` når updateren har en tidligere versjon som databasen tåler uten å gjenopprette backup.
+- **Oppdater og Rull tilbake** fra konto-appen kommer i svaret på hjerteslaget. Hver kommando-id lagres før noe startes, så den
+  kjøres bare én gang, også etter en omstart. Skjoldlab melder `startet` og skriver den samme forespørselen til updateren som
+  «Oppdater nå» og «Gå tilbake» i Innstillinger (bare id, hvem og når, aldri repo, branch, sha eller kommando). Serveren starter
+  på nytt under jobben, så `ok` (med versjonen) eller `feil` meldes ved første hjerteslag etter at updateren er ferdig. «Rull
+  tilbake» setter automatiske oppdateringer på pause i 7 dager, som i Innstillinger. Kan kommandoen ikke kjøres (ingen updater,
+  passordkrav, lite plass, allerede nyeste versjon), meldes `feil` med grunnen.
+- **Varsler** (`POST /api/cloud/servers/<id>/varsel`) til eieren:
+
+| Hendelse | Nivå | Fra | Grense |
+|---|---|---|---|
+| En kalenderinvitasjon (eller endring, avlysning) kunne ikke sendes etter alle forsøkene | advarsel | Skjold Kalender | én i timen |
+| Påminnelser (og Familieplanen) kunne ikke sendes på e-post | advarsel | Skjold Kalender | én i timen |
+| En planlagt backup feilet (systembackupen eller restic; delvis = advarsel) | kritisk | Skjoldlab | én per 12. time |
+| Disken er nesten full (90 %) eller snart full (95 %, eller full innen 3 dager) | advarsel/kritisk | Skjoldlab | én per 12. time per disk |
+| AI-maskinen (Ollama) har ikke svart i to driftsrunder på rad (over 15 min), når en Ollama-adresse er satt | advarsel | Skjoldlab | én per 12. time |
+
+Det som holdes tilbake av grensen, telles og nevnes i neste varsel. Høyst 20 varsler i timen til sammen (Skjold Cloud tar 30).
+Lenken peker på siden i Skjoldlab (eller Kalender), på adressen som er meldt til Skjold Cloud. Varslene har aldri e-postadresser
+eller hemmeligheter. Oppdatering ferdig eller feilet varsler Skjold Cloud selv.
 
 ## Det Skjoldlab ikke bruker
 
 - **«Logg inn med Skjold»** er ikke med. Skjoldlab sender `redirect_uris`, men bare for å koble Skjold-kontoen per bruker (under).
   Innlogging med Skjold-kontoen ville sluppet brukeren inn fra internett uten Skjoldlab-passordet og 2FA, og det bryter
-  innloggingsreglene i [sikkerhet.md](sikkerhet.md). Se åpne spørsmål.
+  innloggingsreglene i [sikkerhet.md](sikkerhet.md). Se åpne spørsmål. Derfor sender hjerteslaget ingen `oidc`-felt
+  (`backchannel_logout_uri`, `initiate_login_uri` …): det finnes ingen Skjold-økt i Skjoldlab å logge ut av eller starte.
 - **Skjold-adressen (tunnel)** er valgfri. Den er av som standard, og slås på i Innstillinger → Skjold Cloud → **Skjold-adresse**
   eller med `SKJOLD_ADRESSE=1`. Da ber koblingen om `remote.enabled=true`, og tokenet hentes med `PUT /api/cloud/servers/<id>/remote`.
   Containeren kjører én cloudflared per tjeneste (`server/cloud/tunnel.js`). Tokenet lagres kryptert og sendes aldri til nettleseren.
@@ -186,6 +216,9 @@ Koden ligger i `server/kalender/` (`ics.js`, `utsending.js`, `svar.js`, `paminne
   aldri. `device_code` blir på serveren; nettleseren får bare koden som skal vises.
 - Er serverhemmeligheten byttet (backup fra en annen server), kan koblingen ikke leses. Siden sier det, og eieren kobler fra
   og til på nytt.
+- **Oppdater fra Skjold Cloud** krever at eieren eller en administrator av serveren trykker i Skjold Cloud. Skjoldlab skriver bare
+  den vanlige forespørselen til updateren, og aldri når «Krev passord for å oppdatere» er på. Det er ingen ny vei inn: kommandoen
+  hentes av Skjoldlab selv i svaret på hjerteslaget, med serverens egen nøkkel.
 
 ## App-lenker (universal links og App Links)
 
@@ -255,7 +288,7 @@ venter, og sender koder, lenker og nøkkeltilstand som appene ikke trenger. `/st
 noe til Skjold Cloud og har ingen `serverId`, koder eller nøkkel. Tekstene lages på serveren i Oslo-tid, så appene er tynne.
 Koble til, koble fra, nøkkelen, Kalender av/på og Cloud-adressen krever fortsatt økt på web: et app-token på avveie skal ikke
 kunne koble serveren til en annen Skjold Cloud-konto eller fra. **Send adressene nå** er trygg med token fordi den bare sender
-adressene Skjold Cloud allerede får hver 6. time, til den Skjold Cloud serveren er koblet til, og grensen på ett minutt hindrer
+hjerteslaget Skjold Cloud allerede får hvert 2. minutt, til den Skjold Cloud serveren er koblet til, og grensen på ett minutt hindrer
 at den brukes til å hamre på Skjold Cloud. Se også [sikkerhet.md](sikkerhet.md).
 
 ## Åpne spørsmål
