@@ -115,8 +115,8 @@ app.get('/starting.html', async (c) => c.body(await readFile(join(resolve('publi
 // QR-innlogging: GET /l/<sid>.<nonce> fra systemkameraet. Mobil får en liten side som åpner Skjoldlab-appen (intent:// på
 // Android, homelab://login?c= på iPhone) med egen streng CSP, så den registreres også før secureHeaders. server/auth/qr-lenke-side.js.
 app.get('/l/:code', qrLinkHandler);
-// Kalender: svarsiden for gjester («Ja / Kanskje / Nei» i invitasjonen på e-post), uten innlogging og med egen streng CSP.
-// server/kalender/svar.js.
+// Kalender: svarsiden for gjester («Ja / Kanskje / Nei» i invitasjonen på e-post) og bookingsiden (/book/:token), uten innlogging
+// og med egen streng CSP. server/kalender/svar.js og booking.js.
 mountKalenderSvar(app);
 const UPLOADS = resolve(config.dataDir, 'uploads');
 const PUBLIC = resolve('public');
