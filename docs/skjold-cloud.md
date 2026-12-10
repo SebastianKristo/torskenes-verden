@@ -151,6 +151,32 @@ som den vanlige Google-innloggingen; Skjoldlab-appene får svaret tilbake på `f
 
 Testene ligger i `test/google-skjold-konto.test.js`.
 
+## Kalenderinvitasjoner på e-post
+
+Skjoldlab og Skjold Kalender sender ekte kalenderinvitasjoner (iCalendar, RFC 5545/5546) til gjestene. Gjesten får en e-post
+med tekst, HTML og `text/calendar`, og `invite.ics` som vedlegg. Mail, Outlook og Google Kalender viser den som en invitasjon.
+
+- **Hvordan e-posten sendes:** brukerens egen SMTP hvis den er satt opp (Innstillinger → Konto). Ellers Skjold Post via
+  Skjold Cloud (`POST /api/cloud/epost/kalender`, Basic `server_id:server_secret`). Skjold Kalender brukes når den er koblet,
+  ellers Skjoldlab. Uten noen av dem står det «Koble til Skjold Cloud for å sende invitasjoner.», og ingenting krasjer.
+- **Endringer:** samme `UID` hele tiden. `SEQUENCE` øker bare når innholdet endres (tittel, tid, sted, gjentakelse). Da
+  sendes en ny `REQUEST`. Avlyses hendelsen, eller fjernes en gjest, sendes `CANCEL`.
+- **Svar:** hver gjest får en signert lenke (`/kalender/svar/<token>`) med **Ja**, **Kanskje** og **Nei**. Siden trenger
+  ikke innlogging, endrer ingenting ved visning, og svarer 404 for ugyldige lenker. Svaret vises i Kalender som
+  **Venter**, **Ja**, **Kanskje** eller **Nei**. Svar på e-post (iTIP `REPLY`) leses ikke.
+- **Påminnelser på e-post:** valgfritt per hendelse (10 min, 1 time eller 1 dag før). De går til eieren og til gjestene som
+  har svart ja, fra bakgrunnsjobben `kalender-paminnelser`.
+- **Utboksen:** alt går gjennom samme utboks. Midlertidige feil prøves igjen etter 1, 5, 15 og 60 minutter (høyst 5 forsøk).
+- **Svarlenkene** må nås utenfra. Med Skjold Post brukes Ute-adressen Skjold Cloud kjenner, ellers `PUBLIC_URL`.
+- **Avsender:** e-posten kommer fra Skjold Post, med brukerens adresse som svar-til og `ORGANIZER`. Har brukeren ingen
+  e-post lagret, brukes `ikke-svar@skjold-lab.com`.
+- **Grenser i Skjold Cloud:** høyst 10 mottakere per e-post, 60 per time og 300 per døgn per server, og 10 per time til
+  samme mottaker. Bare Skjoldlab og Skjold Kalender kan bruke endepunktet. Skjold Cloud lager HTML-en selv fra sin mal;
+  serveren sender bare felt, `ics` og lenker til egne adresser.
+
+Koden ligger i `server/kalender/` (`ics.js`, `utsending.js`, `svar.js`, `paminnelser.js`), testene i
+`test/kalender-invitasjoner-epost.test.js`.
+
 ## Sikkerhet
 
 - Bare administrator med økt (ikke app-token, og ikke under «Logg inn som») kan endre koblingen. Appene kan lese statusen og

@@ -31,7 +31,7 @@ import java.time.LocalDate
 data class KAtt44(val userId: String? = null, val email: String? = null, val name: String = "", val status: String = "") {
     val id: String get() = (userId ?: "") + "|" + (email ?: "")
     val label: String get() = when (status) {
-        "invited", "needs-action", "sent" -> "Invitert"
+        "invited", "needs-action", "sent" -> "Venter"
         "accepted", "yes" -> "Ja"
         "declined", "no" -> "Nei"
         "tentative", "maybe" -> "Kanskje"

@@ -2,6 +2,15 @@
 
 Alle merkbare endringer i Homelab OS, FinansHub og mobilappene. Nyeste øverst. Versjonene med APK og IPA ligger under [Releases](https://github.com/SebastianKristo/torskenes-verden/releases).
 
+## [5.10.5] – 10.12.2026 · Kalenderinvitasjoner på e-post
+- **Kalender:** «Send invitasjon» sender nå en ekte kalenderinvitasjon på e-post. Mail, Outlook og Google Kalender viser den som en invitasjon, med **Ja**, **Kanskje** og **Nei** (web, Skjold Kalender).
+  - E-posten sendes med Skjold Post via Skjold Cloud, eller med din egen SMTP hvis den er satt opp. Uten noen av dem står det «Koble til Skjold Cloud for å sende invitasjoner».
+  - Endrer du tid, sted eller tittel, får gjestene en oppdatert invitasjon. Avlyser du, eller fjerner en gjest, får de en avlysning.
+  - Gjestene svarer på en egen side uten å logge inn. Svaret vises i Kalender: **Venter**, **Ja**, **Kanskje** eller **Nei** (web, iPhone, Android).
+  - Nytt per hendelse: **Send invitasjon på e-post** sender av seg selv når du legger til gjester, og **Påminnelse på e-post** (10 min, 1 time eller 1 dag før) går til deg og gjestene som har svart ja.
+  - Gjestefeltet foreslår brukerne på serveren. Hver gjest viser om e-posten er sendt, og har **Send på nytt**.
+  - Se [Skjold Cloud](docs/skjold-cloud.md#kalenderinvitasjoner-på-e-post).
+
 ## [5.10.4] – 09.12.2026 · App-lenkene settes i Skjold Cloud
 - **QR-innlogging og invitasjoner:** at lenkene på Skjold Cloud-adressene (`*.skjold-lab.com`) åpner Skjoldlab-appen direkte, settes nå ett sted, i Skjold Cloud (Valhalla › Tjenesten › App-lenker). Serveren trenger ikke lenger `APPLE_TEAM_ID` og `ANDROID_CERT_SHA256` i env.
   - Er serveren koblet til Skjold Cloud, henter den Team ID-en og fingeravtrykket derfra (høyst én gang i timen). Står de i env, vinner de som før.

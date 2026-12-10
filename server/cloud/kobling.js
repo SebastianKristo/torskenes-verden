@@ -464,6 +464,29 @@ export function appLenkerFraCloud() {
   return s.servere.lab?.serverId ? (s.appLenker?.verdi ?? null) : null;
 }
 
+/* ---------------- Skjold Post (kalenderinvitasjoner) ---------------- */
+/** Hvilken kobling kalender-e-post sendes med: Skjold Kalender når den er koblet, ellers Skjoldlab. → 'kalender' | 'lab' | null */
+export function postKobling() {
+  const s = les();
+  return kobling(s, 'kalender') ? 'kalender' : kobling(s, 'lab') ? 'lab' : null;
+}
+/**
+ * Den offentlige adressen Skjold Cloud kjenner for Skjoldlab (urls.remote: PUBLIC_URL, ellers Skjold-adressen når den er på).
+ * Lenker i e-post fra Skjold Post må peke dit. → url uten / til slutt, eller ''
+ */
+export async function offentligAdresse() {
+  try { return trim((await info('lab')).urls.remote); } catch { return ''; }
+}
+/**
+ * POST til Skjold Cloud som serveren (Basic server_id:server_secret), f.eks. /api/cloud/epost/kalender.
+ * → {status, data} (status 0 ved nettfeil), eller null når verken Skjold Kalender eller Skjoldlab er koblet.
+ */
+export async function postSomServer(sti, body) {
+  const s = les(), hvem = postKobling(), k = hvem ? kobling(s, hvem) : null;
+  if (!k) return null;
+  return kall(s, 'POST', sti, body, basic(k));
+}
+
 /* ---------------- Koble fra og innstillinger ---------------- */
 async function fjern(hvem) {
   const s = les(), k = kobling(s, hvem);
