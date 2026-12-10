@@ -2,6 +2,14 @@
 
 Alle merkbare endringer i Homelab OS, FinansHub og mobilappene. Nyeste øverst. Versjonene med APK og IPA ligger under [Releases](https://github.com/SebastianKristo/torskenes-verden/releases).
 
+## [5.10.5] – 10.12.2026 · Jevnere animasjoner
+- **Sidebytte (web):** den gamle siden toner over til den nye, og topplinja, menyen og bakgrunnen står helt stille. Glasskortene mister ikke lenger uskarpheten midt i overgangen, og siden byttes først når den er lastet.
+- **Sidebytte (iPhone):** ingen blink når en side åpnes. Fanebytter skjer uten glid, som i andre iPhone-apper.
+- **Bakgrunn:** værvideoen og bildet tegnes uten filter når du ikke har valgt uskarphet, så sider med video ruller jevnere. Regn og snø går i skjermens takt og er skarpe på Retina.
+- **Trykk:** kort og fliser går raskt ned når du trykker, og fjærer litt tilbake når du slipper.
+- **Animasjoner (iPhone):** ringer, lydstolper, regn, snø og festanimasjoner er ikke lenger låst til 20–30 bilder i sekundet.
+- **Ark (web):** dialogene glir inn uten at glasset blinker, og siden bak ruller ikke når arket åpnes.
+
 ## [5.10.4] – 09.12.2026 · App-lenkene settes i Skjold Cloud
 - **QR-innlogging og invitasjoner:** at lenkene på Skjold Cloud-adressene (`*.skjold-lab.com`) åpner Skjoldlab-appen direkte, settes nå ett sted, i Skjold Cloud (Valhalla › Tjenesten › App-lenker). Serveren trenger ikke lenger `APPLE_TEAM_ID` og `ANDROID_CERT_SHA256` i env.
   - Er serveren koblet til Skjold Cloud, henter den Team ID-en og fingeravtrykket derfra (høyst én gang i timen). Står de i env, vinner de som før.
