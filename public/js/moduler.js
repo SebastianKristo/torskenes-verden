@@ -62,7 +62,7 @@ export function aliasTil(hash) {
 }
 
 // Web-visningen for en adresse. Bare unntakene står her; ellers er visningen første ledd i adressen (#/matplan → matplan).
-const VIEW = { oversikt: 'dash', 'kalender/familie': 'familiekalender', 'kalender/bursdager': 'bursdager', 'reise/kart': 'kart' };
+const VIEW = { oversikt: 'dash', 'kalender/familie': 'familiekalender', 'kalender/bursdager': 'bursdager', 'kalender/familieplan': 'familieplan', 'kalender/booking': 'booking', 'reise/kart': 'kart' };
 /** Visningsnøkkelen (dash, kalender, bursdager …) for en adresse (#/kalender/bursdager). */
 export function viewOf(hash) {
   const p = path(hash);
@@ -98,12 +98,13 @@ export function gruppert(filter = () => true) {
 
 const escA = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 /**
- * Fanelinje for undersidene i en modul (Reise: Avganger · Kart, Kalender: Alle · Familie · Bursdager). type = 'fane' | 'filter'.
+ * Fanelinje for undersidene i en modul (Reise: Avganger · Kart, Kalender: Alle · Familie · Bursdager). type = 'fane' | 'filter',
+ * eller en liste med typer (Kalender: filtrene og fanene Familieplan og Booking i samme linje).
  * Undersider uten egen adresse (filteret Skole, som ennå ikke har en egen visning på web) tas ikke med.
  */
 export function subtabs(modId, cur, type = 'fane') {
-  const m = modul(modId);
-  const subs = (m?.undersider ?? []).filter((u) => u.type === type && (u.id === cur || u.rute !== m.rute || u === m.undersider.find((x) => x.type === type)));
+  const m = modul(modId), types = [].concat(type);
+  const subs = (m?.undersider ?? []).filter((u) => types.includes(u.type) && (u.id === cur || u.rute !== m.rute || u === m.undersider.find((x) => types.includes(x.type))));
   if (subs.length < 2) return '';
   return `<nav class="subtabs" aria-label="${escA(m.navn)}">${subs.map((u) => `<a href="${escA(u.rute)}" data-sub="${escA(u.id)}"${u.id === cur ? ' aria-current="page"' : ''}>${escA(u.navn)}</a>`).join('')}</nav>`;
 }
