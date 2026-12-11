@@ -1,0 +1,44 @@
+# Mac-jobbene i Release og TestFlight blir av og til avbrutt fordi GitHub ikke finner en ledig Mac-maskin i tide.
+# Jobben står da i kø og avsluttes som «cancelled» uten at noe er kjørt (5.10.7: Release ble rød, og TestFlight ble
+# hoppet over). Denne arbeidsflyten ser etter det når kjøringen er ferdig, og kjører de avbrutte jobbene på nytt, opptil
+# 3 ganger. Samme mønster som i Skjold Musikk.
+# Ekte feil prøves ikke på nytt. Heller ikke jobber som fikk en Mac og ble avbrutt. TestFlight prøves heller ikke på
+# nytt når en nyere TestFlight-kjøring finnes (en ny push avbrøt den): da ville den gamle kjøringen avbrutt den nye.
+name: Prøv Mac-bygg på nytt
+
+on:
+  workflow_run:
+    workflows: ['Release', 'TestFlight']
+    types: [completed]
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  retry:
+    if: github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.run_attempt < 4
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kjør avbrutte Mac-jobber på nytt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}
+          NAVN: ${{ github.event.workflow_run.name }}
+          WORKFLOW: ${{ github.event.workflow_run.workflow_id }}
+          FORSOK: ${{ github.event.workflow_run.run_attempt }}
+          REPO: ${{ github.repository }}
+        run: |
+          JOBBER=$(gh api "repos/$REPO/actions/runs/$RUN/jobs?filter=latest&per_page=100")
+          AVBRUTT=$(echo "$JOBBER" | jq -r '[.jobs[] | select(.conclusion=="cancelled" and (.labels|tostring|test("macos")) and ((.runner_name // "") == "")) | .name] | join(", ")')
+          FEIL=$(echo "$JOBBER" | jq -r '[.jobs[] | select(.conclusion=="failure") | .name] | join(", ")')
+          if [ -n "$FEIL" ]; then echo "::warning::Ekte feil i $NAVN: $FEIL. Prøver ikke på nytt automatisk."; exit 0; fi
+          if [ -z "$AVBRUTT" ]; then echo "Ingen avbrutte Mac-jobber i $NAVN."; exit 0; fi
+          if [ "$NAVN" = "TestFlight" ]; then
+            NYESTE=$(gh api "repos/$REPO/actions/workflows/$WORKFLOW/runs?per_page=1" --jq '.workflow_runs[0].id')
+            if [ "$NYESTE" != "$RUN" ]; then echo "En nyere TestFlight-kjøring ($NYESTE) finnes. Prøver ikke denne på nytt."; exit 0; fi
+          fi
+          echo "Avbrutt uten Mac-maskin i $NAVN: $AVBRUTT. Venter 2 minutter og kjører på nytt."
+          echo "### $NAVN: $AVBRUTT fikk ingen Mac. Kjører på nytt (forsøk $(( FORSOK + 1 )))." >> "$GITHUB_STEP_SUMMARY"
+          sleep 120
+          gh run rerun "$RUN" --failed -R "$REPO"
