@@ -2,13 +2,44 @@
 
 Alle merkbare endringer i Homelab OS, FinansHub og mobilappene. Nyeste øverst. Versjonene med APK og IPA ligger under [Releases](https://github.com/SebastianKristo/torskenes-verden/releases).
 
-## [5.10.5] – 10.12.2026 · Jevnere animasjoner
+## [5.10.8] – 11.12.2026 · Værvideo på Vær-siden og jevnere animasjoner
+- **Vær:** Vær-siden viser værvideoen for stedet du ser på, valgt etter været og tiden på døgnet der (de samme videoene som «Vær nå» på Oversikt). Regn, snø og lyn tegnes over videoen. Med «Reduser bevegelse», Strømsparing eller animasjon slått av står den tegnede himmelen som før.
 - **Sidebytte (web):** den gamle siden toner over til den nye, og topplinja, menyen og bakgrunnen står helt stille. Glasskortene mister ikke lenger uskarpheten midt i overgangen, og siden byttes først når den er lastet.
 - **Sidebytte (iPhone):** ingen blink når en side åpnes. Fanebytter skjer uten glid, som i andre iPhone-apper.
 - **Bakgrunn:** værvideoen og bildet tegnes uten filter når du ikke har valgt uskarphet, så sider med video ruller jevnere. Regn og snø går i skjermens takt og er skarpe på Retina.
 - **Trykk:** kort og fliser går raskt ned når du trykker, og fjærer litt tilbake når du slipper.
 - **Animasjoner (iPhone):** ringer, lydstolper, regn, snø og festanimasjoner er ikke lenger låst til 20–30 bilder i sekundet.
 - **Ark (web):** dialogene glir inn uten at glasset blinker, og siden bak ruller ikke når arket åpnes.
+- **Rettet (web):** regnanimasjonen på Vær-siden kunne gi en feil i første bilde etter et stedsbytte.
+
+## [5.10.7] – 10.12.2026 · Skjold Cloud: status, oppdatering og varsler
+- **Skjold Cloud:** Skjoldlab og Skjold Kalender melder seg hvert 2. minutt, så statussiden i Skjold Cloud ser at serveren er nede etter 10 minutter. Statussiden viser også diskplassen og når siste backup ble tatt.
+  - **Oppdater** og **Rull tilbake** i Skjold Cloud virker for Skjoldlab når Skjold Oppdaterer er satt opp. Hver kommando kjøres bare én gang, og Skjold Cloud får beskjed når den er ferdig eller feilet. Er «Krev passord for å oppdatere» på, må du oppdatere i Skjoldlab.
+  - **Varsler** i Skjold Cloud når en kalenderinvitasjon eller påminnelse ikke kunne sendes, når en planlagt backup feiler, når disken er nesten full, og når AI-maskinen (Ollama) ikke svarer. Varslene samles, så du får høyst ett per time eller per 12. time for samme sak.
+  - Uten kobling til Skjold Cloud skjer ingenting nytt.
+
+## [5.10.6] – 10.12.2026 · Familieplan og booking-lenker
+- **Familieplan** (ny side under Kalender): hele uka for husstanden på én side, med middag, kjøring, aktiviteter og gjøremål. Hver person har sin farge (web).
+  - **Hvem tar det?** samler henting, levering og gjøremål som ingen har tatt. Trykk **Jeg tar det**, eller **Gi fra meg**.
+  - **Faste aktiviteter:** lag en mal som «Tirsdag: Ola har fotball 17–18, noen må kjøre». Hendelsene og kjøreoppgavene lages av seg selv åtte uker frem.
+  - **Varsler** kvelden før og/eller morgenen samme dag, med push og (valgfritt) e-post.
+  - Middagene kommer fra Matplan, gjøremålene fra Gjøremål og aktivitetene fra familiekalenderen.
+- **Booking-lenker** (ny side under Kalender): lag en side som «Book hytta» (hele uker, for eksempel fredag–fredag) eller «Book en samtale» (tider), og del lenken (web).
+  - Gjestene ser bare ledig og opptatt, og sender en forespørsel med navn og e-post. Siden følger lyst og mørkt tema.
+  - Regler: varighet, minst og høyst antall netter, bare hele uker, buffer, hvor tidlig og hvor langt frem. Valgfritt passord.
+  - Du godkjenner selv eller automatisk. Gjesten får da en ekte kalenderinvitasjon på e-post. **Avslå** og **Avlys** gir gjesten beskjed.
+  - Godkjente bookinger vises i kalenderen som «Bookinger», også i Skjold Kalender på iPhone og Android.
+  - Lenken er signert og kan byttes med **Ny lenke**. Roboter og for mange forespørsler stoppes.
+  - Se [Familieplan og booking](docs/familieplan-og-booking.md).
+
+## [5.10.5] – 10.12.2026 · Kalenderinvitasjoner på e-post
+- **Kalender:** «Send invitasjon» sender nå en ekte kalenderinvitasjon på e-post. Mail, Outlook og Google Kalender viser den som en invitasjon, med **Ja**, **Kanskje** og **Nei** (web, Skjold Kalender).
+  - E-posten sendes med Skjold Post via Skjold Cloud, eller med din egen SMTP hvis den er satt opp. Uten noen av dem står det «Koble til Skjold Cloud for å sende invitasjoner».
+  - Endrer du tid, sted eller tittel, får gjestene en oppdatert invitasjon. Avlyser du, eller fjerner en gjest, får de en avlysning.
+  - Gjestene svarer på en egen side uten å logge inn. Svaret vises i Kalender: **Venter**, **Ja**, **Kanskje** eller **Nei** (web, iPhone, Android).
+  - Nytt per hendelse: **Send invitasjon på e-post** sender av seg selv når du legger til gjester, og **Påminnelse på e-post** (10 min, 1 time eller 1 dag før) går til deg og gjestene som har svart ja.
+  - Gjestefeltet foreslår brukerne på serveren. Hver gjest viser om e-posten er sendt, og har **Send på nytt**.
+  - Se [Skjold Cloud](docs/skjold-cloud.md#kalenderinvitasjoner-på-e-post).
 
 ## [5.10.4] – 09.12.2026 · App-lenkene settes i Skjold Cloud
 - **QR-innlogging og invitasjoner:** at lenkene på Skjold Cloud-adressene (`*.skjold-lab.com`) åpner Skjoldlab-appen direkte, settes nå ett sted, i Skjold Cloud (Valhalla › Tjenesten › App-lenker). Serveren trenger ikke lenger `APPLE_TEAM_ID` og `ANDROID_CERT_SHA256` i env.

@@ -74,6 +74,7 @@ import { manifestSecret91, compareSecret91, cleanSecret91, rekeyDb91, rekeyMessa
 
 const DATA = resolve(config.dataDir);
 import { registerJob } from '../jobs/index.js';
+import { varsleBackup } from '../cloud/drift.js';
 export const BACKUP_DIR = resolve(process.env.BACKUP_DIR || join(DATA, 'system-backups'));
 mkdirSync(BACKUP_DIR, { recursive: true });
 const TZ = 'Europe/Oslo';
@@ -488,6 +489,8 @@ export function startBackup({ scope = 'all', modules = null, kind = 'manual', by
       setJob(id, { state: 'failed', finished: Date.now(), error: msg, report: JSON.stringify({ target: st.smb.enabled && kind !== 'safety' ? 'smb' : 'local', verified: false, ms: Date.now() - t0, retention: [], ...(e.report ?? {}), error: msg }) });
       const job = jobOut(getJob(id));
       broadcast('system-backup', { action: 'failed', id, job, title: 'Backup feilet', body: `Backup feilet: ${msg}`, category: 'system', silent: !st.notifyFail });
+      // Planlagte backuper (ingen ser på) varsles også i Skjold Cloud når serveren er koblet.
+      if (kind === 'auto' && st.notifyFail !== false) void varsleBackup('system', msg);
       // Ingen e-posttjeneste for utgående post finnes på serveren: varselet går som sanntid/push til administratorene og loggen.
       return job;
     } finally {

@@ -22,6 +22,7 @@ import { health51, takeSamples51, proxmoxOut51, saveProxmox51 } from './health.j
 import { healOnce51, healOut51, saveHeal51, draft51, dismissDraft51 } from './heal.js';
 import { ntfyStatus51, addTopic51, removeTopic51, topicsOf51, publish51, ntfyNotify51 } from './ntfy.js';
 import { registerJob } from '../../jobs/index.js';
+import { varsleDrift } from '../../cloud/drift.js';
 
 const MOCK = () => process.env.MOCK_DATA === '1';
 const json = async (c) => { const b = await c.req.json().catch(() => null); return b && typeof b === 'object' && !Array.isArray(b) ? b : null; };
@@ -129,6 +130,10 @@ export async function alertRound51(now = Date.now()) {
   }
   for (const k of Object.keys(sent)) if (now - sent[k] > 7 * 86_400_000) delete sent[k];
   kv.set(OWNER, ALERT_KEY, sent);
+  // Skjold Cloud (når serveren er koblet): disk nesten full og AI-maskinen som ikke svarer, med egne grenser i cloud/drift.js.
+  let ollamaBrukes = false;
+  try { ollamaBrukes = !!backendConfig()?.ollama?.url; } catch { /* */ }
+  await varsleDrift(h.alerts, { ollamaBrukes }).catch(() => {});
   return out;
 }
 

@@ -53,6 +53,13 @@ Når du finner et begrep som mangler eller brukes ulikt, legg det til her i samm
 | **Kalender** med filtrene **Alle**, **Familie**, **Bursdager** og **Skole** | Familiekalender (som egen side) | `#/kalender/familie` og `#/kalender/bursdager`; `#/familiekalender` og `#/bursdager` videresendes. Bursdagsadministrasjonen er en visning under Kalender (Q5) |
 | Kalendervisningene **År**, **Måned**, **Uke**, **3 dager**, **Dag**, **Liste** (i den rekkefølgen) | Dag → År (motsatt rekkefølge), Mnd, 3 d | Kort form **Mnd** og **3 d** bare der plassen ikke strekker til (smale skjermer, widgets, klokka) |
 | **Hvem kjører?** (henting og bringing, under filteret Familie i Kalender) | Familiekalender | iOS: Mer og dyplenken `#/kalender/familie` (Q5) |
+| Gjestestatus **Venter**, **Ja**, **Kanskje**, **Nei** (invitasjoner i Kalender) | Invitert, Ikke svart | «Venter» til gjesten har svart |
+| **Send invitasjon på e-post**, **Send på nytt**, **Påminnelse på e-post** | Send invite, Send igjen, Varsel på e-post | Valgene per hendelse i Kalender |
+| **Familieplan** (uka for husstanden under Kalender, `#/kalender/familieplan`) | Ukeplan, Familieplanlegger (som sidenavn) | `#/familieplan` og `#/ukeplan` videresendes. Se [familieplan-og-booking.md](familieplan-og-booking.md) |
+| **Hvem tar det?** (ledige oppgaver i Familieplan), **Jeg tar det**, **Gi fra meg** | Ikke tildelt, Ta oppgave | Gjelder kjøring og gjøremål |
+| **Faste aktiviteter** (maler i Familieplan) | Gjentakende maler, Rutiner | |
+| **Booking** (siden), **bookingside**, **booking-lenke**, **forespørsel** | Bestilling, Reservasjon, Booking-request | `#/kalender/booking`. Typene **Tider** og **Dager**. Gjesten ser bare **Ledig** og **Opptatt** |
+| **Godkjenn**, **Avslå**, **Avlys** (forespørsler), **Ny lenke**, **Steng** | Aksepter, Avvis, Kanseller | |
 | **Helligdag** (offentlig høytidsdag, fri), **Merkedag** (Palmesøndag, Julaften, Nyttårsaften: ikke fri) | Offentlig høytidsdag (som type), Høytid | `type` i kalenderen og `/api/dates/holidays` (Q18) |
 
 ## Økonomi

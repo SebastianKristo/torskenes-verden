@@ -335,7 +335,7 @@ Gjenoppretting, SMB-backup og migreringer står i [Oppdatering og backup](https:
 
 **Referanse i repoet:** [installasjon](docs/installasjon.md) · [konfigurasjon (alle miljøvariabler)](docs/konfigurasjon.md) · [homelab](docs/homelab.md) · [økonomi](docs/finanshub.md) · [sikkerhet](docs/sikkerhet.md) · [backup](docs/backup.md) · [designsystem](docs/designsystem.md) · [ordliste](docs/ordliste.md) · [api](docs/api.md) · [utvikling](docs/utvikling.md) · [apps](apps/README.md) · [beslutninger](DECISIONS.md) · [endringslogg](CHANGELOG.md)
 
-**Verksted og lokale tjenester:** [3D-modellen](tools/skjoldlab3d/README.md) · [LED over skuffen](tools/skjoldlab-led/README.md) · [mediekontroll](docs/mediekontroll-51.md) · [tale til tekst](docs/nb-whisper-54.md) · [egne stemmer](docs/voxcpm-57.md) · [oMLX](docs/omlx-58.md) · [Ollama-inngangen](docs/ollama-inngang.md) · [Glimt-tjenesten](docs/glimt-tjeneste.md) · [Skjold Cloud](docs/skjold-cloud.md) · [Mac-OCR](tools/vision-ocr/README.md)
+**Verksted og lokale tjenester:** [3D-modellen](tools/skjoldlab3d/README.md) · [LED over skuffen](tools/skjoldlab-led/README.md) · [mediekontroll](docs/mediekontroll-51.md) · [tale til tekst](docs/nb-whisper-54.md) · [egne stemmer](docs/voxcpm-57.md) · [oMLX](docs/omlx-58.md) · [Ollama-inngangen](docs/ollama-inngang.md) · [Glimt-tjenesten](docs/glimt-tjeneste.md) · [Skjold Cloud](docs/skjold-cloud.md) · [Familieplan og booking](docs/familieplan-og-booking.md) · [Mac-OCR](tools/vision-ocr/README.md)
 
 ## 🧱 Teknologi
 

@@ -280,12 +280,12 @@ test('nøkkel: 503 gir nytt forsøk senere fra planleggeren', async () => {
   assert.equal((await A('')).body.koblet, true);
 });
 
-test('adressene: meldes på nytt når de endrer seg, ellers ikke før det har gått 6 timer', async () => {
+test('adressene: meldes på nytt når de endrer seg, ellers ikke før neste hjerteslag (2 min)', async () => {
   await A('/key', 'PUT', { key: NOKKEL });
   const puts = () => F.kall.filter((k) => k.metode === 'PUT' && /^\/api\/cloud\/servers\/srv_[a-z0-9]+$/.test(k.sti)).length;
   const n0 = puts();
   await cloud.jobb();
-  assert.equal(puts(), n0, 'uendrede adresser sendes ikke hvert femte minutt');
+  assert.equal(puts(), n0, 'uendrede adresser sendes ikke før det er tid for neste hjerteslag');
   process.env.LOCAL_URL = 'http://192.168.1.30:3000';
   try {
     await cloud.jobb();

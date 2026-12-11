@@ -27,6 +27,7 @@ import { sessionSecret86 } from '../auth/server-secret.js'; // prompt 86
 import { db, q, kv, OWNER } from '../db.js';
 import { seal, unseal } from '../finans/db.js';
 import { dbFiles51, integrityOf51 } from './db-maintenance.js';
+import { varsleBackup } from '../cloud/drift.js';
 
 const DATA = resolve(config.dataDir);
 const APP_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -283,6 +284,10 @@ export function startBackup51({ kind = 'manual', by = null } = {}) {
   running = { id, kind: 'backup', started: Date.now() };
   const p = runBackup(id, targets).catch((e) => {
     q("UPDATE ops51_backup_runs SET state='failed', finished=?, error=? WHERE id=?").run(Date.now(), String(e.message ?? e).slice(0, 500), id);
+  }).then(() => {
+    // Planlagte kjøringer som feilet helt eller delvis, varsles i Skjold Cloud når serveren er koblet (manuelle ser brukeren selv).
+    const r = kind !== 'manual' ? getRun51(id) : null;
+    if (r && r.state !== 'ok' && r.state !== 'running') void varsleBackup('restic', r.error, { delvis: r.state === 'partial' });
   }).finally(() => { running = null; });
   return { id, done: p };
 }

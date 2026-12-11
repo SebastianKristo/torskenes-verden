@@ -13,7 +13,9 @@
 //      id og hemmelighet per server.
 //   En eldre Skjold Cloud kjenner ikke `servers` og svarer uten. Da gjelder svaret (koden) bare den første, og resten kobles
 //   hver for seg som før (to koder, eller ett kall til per tjeneste med nøkkel).
-// Etterpå holder planleggeren (server/jobs/) adressene oppdatert med PUT /api/cloud/servers/<id> (Basic server_id:server_secret).
+// Etterpå sender planleggeren (server/jobs/) et hjerteslag hvert 2. minutt: PUT /api/cloud/servers/<id> (Basic server_id:server_secret)
+// med adressene, versjonen og helsen (disk og siste backup), så statussiden i Skjold Cloud ser at serveren er nede etter 10 min.
+// Oppdateringsfeltene, kommandoene i svaret og varslene står i server/cloud/drift.js (koblet på med settPulsHooks).
 //
 // Skjold-kontoen per bruker (server/cloud/konto.js): Skjoldlab sender redirect_uris (…/api/me/skjold-konto/callback) for lab, så Skjold
 // Cloud lager en OIDC-klient. Den brukes BARE til å koble en innlogget bruker til Skjold-kontoen sin (hvem er `sub`), aldri til å logge
@@ -48,8 +50,10 @@ export const TJENESTER = {
 const KV = 'skjold_cloud';
 const NOKKEL_RE = /^skk_[A-Za-z0-9_-]{8,200}$/;
 const MIN = 60_000;
-/** Adressene meldes når de endrer seg, og ellers minst så ofte (Skjold Cloud ser da at serveren lever). */
-export const MELD_MINST_MS = 6 * 60 * MIN;
+/** Hjerteslaget: planleggeren kjører hvert 2. minutt, og et hjerteslag sendes når det har gått minst så lenge siden forrige.
+ *  Skjold Cloud regner serveren som overvåket når den melder seg minst hvert 10. minutt, og som nede etter 10 min uten. */
+export const PULS_MS = 2 * MIN;
+export const MELD_MINST_MS = PULS_MS - 15_000;
 
 const sha = (s) => createHash('sha256').update(String(s)).digest('hex');
 const trim = (u) => String(u ?? '').trim().replace(/\/+$/, '');
@@ -389,10 +393,16 @@ function planleggPoll() {
   M.timer.unref?.();
 }
 
-/* ---------------- Adressene ---------------- */
+/* ---------------- Hjerteslaget ---------------- */
+// drift.js legger til helse og oppdatering i hjerteslaget, og tar imot kommandoene i svaret. Uten den er hjerteslaget som før.
+let pulsTillegg = null, pulsSvar = null;
+/** drift.js: tillegg(hvem) → ekstra felt i hjerteslaget; svar(hvem, data) → kalles med svaret når hjerteslaget gikk bra. */
+export function settPulsHooks({ tillegg = null, svar = null } = {}) { pulsTillegg = tillegg; pulsSvar = svar; }
+
 /**
- * Melder navn, versjon og adresser (PUT /api/cloud/servers/<id>) for én tjeneste, når de har endret seg, når siste melding feilet,
- * eller når det har gått MELD_MINST_MS. tving: send uansett. → {ok, status} eller null (ikke koblet / ikke nødvendig).
+ * Hjerteslaget for én tjeneste (PUT /api/cloud/servers/<id>): navn, versjon, adresser og det drift.js legger til. Sendes når adressene
+ * har endret seg, når siste hjerteslag feilet, eller når det har gått MELD_MINST_MS. tving: send uansett.
+ * → {ok, status} eller null (ikke koblet / ikke nødvendig).
  */
 export async function meld(hvem, { tving = false, adresser = null } = {}) {
   const s = les(), k = kobling(s, hvem);
@@ -402,8 +412,11 @@ export async function meld(hvem, { tving = false, adresser = null } = {}) {
   const sist = s.meldt[hvem];
   if (!tving && sist?.ok && sist.fp === fp && Date.now() - sist.at < MELD_MINST_MS) return null;
   const { kind, ...uten } = i; // typen kan ikke byttes etter kobling
-  const res = await kall(s, 'PUT', `/api/cloud/servers/${encodeURIComponent(k.serverId)}`, uten, basic(k));
+  let ekstra = {};
+  try { ekstra = (pulsTillegg && (await pulsTillegg(hvem))) || {}; } catch (e) { console.warn(`[skjold-cloud] helse/oppdatering: ${e?.message ?? e}`); }
+  const res = await kall(s, 'PUT', `/api/cloud/servers/${encodeURIComponent(k.serverId)}`, { ...uten, ...ekstra }, basic(k));
   const ok = res.status === 200;
+  if (ok && pulsSvar) { try { pulsSvar(hvem, res.data ?? {}); } catch (e) { console.warn(`[skjold-cloud] svaret på hjerteslaget: ${e?.message ?? e}`); } }
   const n = les();
   n.meldt[hvem] = { at: Date.now(), ok, status: res.status, fp, feil: ok ? '' : res.status === 401 ? 'Skjold Cloud kjenner ikke igjen serveren lenger. Koble fra og koble til på nytt.' : feiltekst(res, 'Skjold Cloud svarte ikke') };
   lagre(n);
@@ -462,6 +475,46 @@ export async function hentAppLenker({ tving = false } = {}) {
 export function appLenkerFraCloud() {
   const s = les();
   return s.servere.lab?.serverId ? (s.appLenker?.verdi ?? null) : null;
+}
+
+/* ---------------- Skjold Post (kalenderinvitasjoner) ---------------- */
+/** Hvilken kobling kalender-e-post sendes med: Skjold Kalender når den er koblet, ellers Skjoldlab. → 'kalender' | 'lab' | null */
+export function postKobling() {
+  const s = les();
+  return kobling(s, 'kalender') ? 'kalender' : kobling(s, 'lab') ? 'lab' : null;
+}
+/**
+ * Den offentlige adressen Skjold Cloud kjenner for Skjoldlab (urls.remote: PUBLIC_URL, ellers Skjold-adressen når den er på).
+ * Lenker i e-post fra Skjold Post må peke dit. → url uten / til slutt, eller ''
+ */
+export async function offentligAdresse() {
+  try { return trim((await info('lab')).urls.remote); } catch { return ''; }
+}
+/**
+ * POST til Skjold Cloud som serveren (Basic server_id:server_secret), f.eks. /api/cloud/epost/kalender.
+ * → {status, data} (status 0 ved nettfeil), eller null når verken Skjold Kalender eller Skjoldlab er koblet.
+ */
+export async function postSomServer(sti, body) {
+  const s = les(), hvem = postKobling(), k = hvem ? kobling(s, hvem) : null;
+  if (!k) return null;
+  return kall(s, 'POST', sti, body, basic(k));
+}
+
+/* ---------------- Kall som serveren (drift.js: kommandoer og varsler) ---------------- */
+/** Er tjenesten koblet (og kan hemmeligheten leses)? */
+export const erKoblet = (hvem) => !!kobling(les(), hvem);
+/**
+ * Kall til Skjold Cloud for serveren selv: `sti` er det som kommer etter /api/cloud/servers/<id>, f.eks. /varsel.
+ * → {status, data} (status 0 ved nettfeil), eller null når tjenesten ikke er koblet.
+ */
+export async function kallSomServer(hvem, method, sti, body) {
+  const s = les(), k = kobling(s, hvem);
+  if (!k) return null;
+  return kall(s, method, `/api/cloud/servers/${encodeURIComponent(k.serverId)}${sti}`, body, basic(k));
+}
+/** Adressen lenker i varsler bygges fra: den offentlige når den finnes, ellers den første lokale (de er meldt til Skjold Cloud). → '' uten */
+export async function meldtAdresse(hvem) {
+  try { const a = (await info(hvem)).urls; return trim(a.remote || a.local?.[0] || ''); } catch { return ''; }
 }
 
 /* ---------------- Koble fra og innstillinger ---------------- */
