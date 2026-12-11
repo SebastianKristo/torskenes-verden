@@ -1,8 +1,8 @@
 # TestFlight (iPhone og Mac)
 
 Workflowen **TestFlight** (`.github/workflows/testflight.yml`) bygger appene, signerer dem og laster dem opp til
-App Store Connect. Derfra installeres de med TestFlight-appen på iPhone, iPad og Mac, uten sideloading og uten at signaturen
-må fornyes hver 7. dag.
+App Store Connect. Så venter den til Apple har behandlet byggene, og legger dem i de interne testgruppene. Da dukker de opp
+i TestFlight-appen på iPhone, iPad og Mac av seg selv, uten sideloading og uten at signaturen må fornyes hver 7. dag.
 
 | App | Target | Bundle-id | Widgets |
 |---|---|---|---|
@@ -15,6 +15,16 @@ Den usignerte IPA-en og DMG-en i Releases (`release.yml`) lages som før.
 Signeringen gjøres av Xcode selv (automatisk signering) med en App Store Connect API-nøkkel. Xcode lager sertifikatet og
 profilene under bygget, så du trenger ingen `.p12`-fil eller profiler i GitHub. Du trenger et betalt medlemskap i
 Apple Developer Program.
+
+**Kort fortalt, det du må gjøre én gang:**
+
+1. Lag appene i App Store Connect (steg 2): Skjoldlab (`no.kristo.finanshub`) og Skjold Kalender (`no.kristo.kalender`,
+   med både iOS og macOS).
+2. Lag en **intern testgruppe** i hver av de to appene og legg deg selv til (steg 5). Gruppa i Skjold Kalender gjelder både
+   iPhone og Mac.
+3. Legg inn de fire hemmelighetene i GitHub (steg 3).
+
+Etter det bygges og deles appene ut av seg selv (steg 4).
 
 ## 1. Apple Developer
 
@@ -139,24 +149,60 @@ Uten et fast sertifikat lager Xcode et nytt «Apple Development»-sertifikat på
 
 Jobben legger sertifikatet i en midlertidig nøkkelring, bruker det til å signere, og sletter alt til slutt. Distribusjonssignaturen til App Store lager Xcode med API-nøkkelen (skybasert), så det trengs ikke noe eget distribusjonssertifikat. Appene bygges én om gangen.
 
+Sertifikatet er valgfritt. TestFlight virker uten det, så lenge kontoen ikke har nådd taket. I Release (`release.yml`) brukes
+`IOS_CERT_P12_BASE64` bare til den valgfrie signerte IPA-en. Mangler den, hoppes det steget over, og Release lager de
+usignerte filene som før.
+
 ## 4. Kjør jobben
 
-- **Manuelt:** Actions → **TestFlight** → Run workflow, og velg `alle`, `homelab`, `kalender` eller `kalender-mac`.
-- **Automatisk:** når **Release** (release.yml) er ferdig og grønn, starter TestFlight på samme commit og laster opp alle tre appene. Det gjelder både Run workflow i Release og en tag `vX.Y.Z` du pusher selv. Build-nummeret øker av seg selv; versjonen er den øverste i CHANGELOG.md.
+TestFlight starter av seg selv i disse tilfellene, og laster opp alle tre appene:
+
+- **Push til `main`** som endrer iPhone-, iPad- eller Mac-koden: `apps/ios/` (Skjoldlab, Skjold Kalender, Kalender for Mac,
+  widgetene og klokka) og `shared/schemas/` (modullisten og tilkoblingene ligger i appen). Kommer flere push tett, avbrytes
+  bygget som pågår, og bare det nyeste lages.
+- **Release** (`release.yml`) er ferdig, på samme commit. Det gjelder både Run workflow i Release og en tag `vX.Y.Z` du pusher
+  selv. TestFlight starter også når Release ikke ble grønn fordi iOS-jobben feilet eller ble avbrutt: TestFlight bygger og
+  signerer selv og trenger ikke filene fra Release. Oppsummeringen i kjøringen sier fra. TestFlight hoppes bare over når
+  - Android-jobben i Release feilet (ekte kodefeil), eller
+  - iOS-jobben i Release ikke fikk en Mac og kjøres på nytt (se under). Da starter TestFlight når den nye kjøringen er ferdig.
+- **For hånd:** Actions → **TestFlight** → Run workflow, og velg `alle`, `homelab`, `kalender` eller `kalender-mac`.
+
+En kjøring fra Release eller for hånd avbryter ikke en kjøring som pågår, men venter på den.
 
 Mangler en av hemmelighetene, hopper workflowen over opplastingen med «Mangler TestFlight-hemmeligheter» og er grønn.
 
 **Versjonen** (`MARKETING_VERSION`) er den øverste `## [x.y.z]` i `CHANGELOG.md`. Oppdater CHANGELOG før du kjører.
-**Build-nummeret** (`CURRENT_PROJECT_VERSION`) er kjøringens nummer og forsøk, f.eks. `57.1`, så det øker alltid.
+**Build-nummeret** (`CURRENT_PROJECT_VERSION`) er tidspunktet i norsk tid, `ååMMdd.TTmm` (f.eks. `261211.1432`), som når du
+bygger i Xcode (`apps/ios/versjon.sh`). Det øker for hver opplasting, så Apple godtar det. Bygg lastet opp før 11.12.2026 har
+nummeret til kjøringen (f.eks. `57.1`), og de nye er høyere.
 
-Etter opplastingen behandler Apple builden (vanligvis 5–30 minutter). Den vises da under appen → TestFlight.
+### Utdeling til testerne
+
+Etter opplastingen behandler Apple builden (vanligvis 5–30 minutter). Jobben **Del ut til testerne** (Linux,
+[`scripts/asc-testflight.mjs`](../scripts/asc-testflight.mjs)) venter på det, i opptil 45 minutter. Så
+
+- svarer den «Nei» på eksportsamsvaret hvis det mangler,
+- legger builden i alle de **interne testgruppene** i appen (Skjoldlab, Skjold Kalender for iPhone og for Mac), og
+- skriver status og gruppene i oppsummeringen.
+
+Den bruker den samme API-nøkkelen og trenger ingen npm-pakker. Har appen ingen intern testgruppe, står det i oppsummeringen
+(se steg 5). Er Apple ikke ferdig etter 45 minutter, kan du kjøre jobben på nytt, eller legge builden i gruppa for hånd.
+
+### Når det ikke finnes en ledig Mac
+
+Mac-jobbene blir av og til avbrutt fordi GitHub ikke finner en ledig Mac i tide (det skjedde med Release 5.10.7).
+Workflowen **Prøv Mac-bygg på nytt** (`.github/workflows/mac-nytt-forsok.yml`) kjører da de avbrutte jobbene i Release og
+TestFlight på nytt, opptil 3 ganger. Ekte feil prøves ikke på nytt, og heller ikke en TestFlight-kjøring som en nyere har
+erstattet.
 Appene svarer «Nei» på spørsmålet om kryptering (`ITSAppUsesNonExemptEncryption = NO` i `project.yml`), fordi de bare
 bruker vanlig HTTPS. Da trengs ingen eksportdokumentasjon.
 
 ## 5. Testere
 
 - **Interne testere** (opptil 100, må være brukere i App Store Connect-teamet): appen → TestFlight → Intern testing → **+**
-  for å lage en gruppe og legge til personer. Nye builds blir tilgjengelige med en gang de er behandlet, uten gjennomgang.
+  for å lage en gruppe og legge til personer. Lag én gruppe i Skjoldlab og én i Skjold Kalender (den gjelder både iPhone og
+  Mac). Jobben «Del ut til testerne» legger hver ny build i alle de interne gruppene, så de blir tilgjengelige med en gang de
+  er behandlet, uten gjennomgang. Slår du på «automatisk distribusjon» i gruppa, får den nye builds selv også.
 - **Eksterne testere** (opptil 10 000, hvem som helst med e-postadresse eller en offentlig lenke): appen → TestFlight →
   Ekstern testing → **+**. Den første builden i hver versjon må gjennom Apples beta-gjennomgang (vanligvis under ett døgn).
   Fyll ut «Testinformasjon» (beskrivelse, kontakt-e-post og en demokonto hvis gjennomgangen trenger innlogging). Husk at
@@ -171,7 +217,11 @@ bruker vanlig HTTPS. Da trengs ingen eksportdokumentasjon.
 | `ASC_KEY_P8 er ikke en .p8-nøkkel` | Feil innhold i hemmeligheten. Lim inn hele fila med BEGIN/END-linjene (eller base64 i `ASC_KEY_P8_BASE64`) |
 | `No profiles for 'no.kristo…' were found` / `Provisioning profile … doesn't include the … entitlement` | App ID-en mangler, eller App Group/HealthKit er ikke slått på (steg 1) |
 | `Cloud signing permission error` / `not authorized` | API-nøkkelen har ikke Admin-rollen (steg 2) |
-| `The bundle version must be higher than the previously uploaded version` | En build med høyere nummer er lastet opp fra et annet sted. Kjør jobben på nytt (nummeret øker) |
+| `The bundle version must be higher than the previously uploaded version` | En build med høyere nummer er lastet opp fra et annet sted. Kjør jobben på nytt (nummeret er tidspunktet og øker) |
+| `Appen … har ingen intern testgruppe` (i «Del ut til testerne») | Lag en intern testgruppe i appen og legg deg selv til (steg 5) |
+| `Fant ingen app med bundle-id …` | Appen er ikke opprettet i App Store Connect (steg 2) |
+| `Apple godtok ikke bygget (INVALID)` | Apple avviste builden etter opplastingen. Årsaken står i e-posten fra App Store Connect |
+| `TestFlight hoppet over: Android-jobben i Release feilet` | Rett feilen i Android-koden. TestFlight starter igjen ved neste push eller Release |
 | `No suitable application records were found` | Appen er ikke opprettet i App Store Connect (steg 2) |
 
 Hver kjøring kan lage et nytt utviklersertifikat i teamet. Blir det mange under Certificates, kan de gamle trekkes tilbake
