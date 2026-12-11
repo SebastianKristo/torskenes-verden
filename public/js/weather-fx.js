@@ -144,7 +144,9 @@ export function createWxFx(cv, init = {}) {
     if (!alive) return;
     if (!cv.isConnected) { stop(); return; }
     if (!W && !size()) { schedule(); return; }
-    const still = red(), dt = still ? 0 : Math.min(0.05, (now - last) / 1000); last = now;
+    // Tidsstempelet fra requestAnimationFrame er starten på bildet, og kan være litt før performance.now() i kick(). Uten
+    // max(0, …) ble dt negativ i første bilde etter en omstart, og regnsprutene fikk negativ radius (feil i ellipse).
+    const still = red(), dt = still ? 0 : Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
     const t = still ? 12 : (now - t0) / 1000, k = o.kind, day = o.day;
     px += (tx - px) * Math.min(1, dt * 2.5); py += (ty - py) * Math.min(1, dt * 2.5);
     ctx.clearRect(0, 0, W, Hh);
