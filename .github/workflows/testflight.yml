@@ -1,9 +1,15 @@
 # Laster opp appene til TestFlight: Homelab (FinansHub, no.kristo.finanshub, med FinansHubWidgets), Kalender for iPhone
 # (no.kristo.kalender, med KalenderWidgets) og Kalender for Mac (no.kristo.kalender.mac, med KalenderMacWidgets). Oppsettet i Apple Developer og App Store Connect: docs/testflight.md.
 #
-# Start: automatisk når Release (release.yml) er ferdig og grønn, på samme commit (alle tre appene). For hånd:
-# Actions → TestFlight → Run workflow (velg alle, homelab, kalender eller kalender-mac).
-# (En tagg laget av Release starter ikke andre workflows, derfor workflow_run og ikke push av tagger.)
+# Start (alle tre appene, se docs/testflight.md):
+# - push til main når iPhone-, iPad- eller Mac-koden endres (apps/ios/, og shared/schemas/ som ligger i appen).
+#   Kommer flere push tett, bygges bare den nyeste (concurrency under).
+# - når Release (release.yml) er ferdig, på samme commit. Også når iOS-jobben i Release ble avbrutt (ingen Mac) eller
+#   feilet: TestFlight bygger og signerer selv. Bare når Android-jobben feilet (ekte kodefeil), hoppes TestFlight over.
+#   (En tagg laget av Release starter ikke andre workflows, derfor workflow_run og ikke push av tagger.)
+# - for hånd: Actions → TestFlight → Run workflow (velg alle, homelab, kalender eller kalender-mac).
+# Etter opplastingen venter jobben «Del ut» (Linux) til Apple har behandlet byggene, og legger dem i de interne
+# testgruppene (scripts/asc-testflight.mjs). Da dukker de opp i TestFlight-appen av seg selv.
 #
 # Hemmeligheter (uten dem hopper workflowen over med «Mangler TestFlight-hemmeligheter», og kjøringen er grønn):
 #   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (hele .p8-fila) eller ASC_KEY_P8_BASE64 (base64 av den), IOS_TEAM_ID
@@ -12,6 +18,14 @@
 name: TestFlight
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/ios/**'
+      - 'shared/schemas/**'
+      - '.github/workflows/testflight.yml'
+      - '.github/ios-ExportOptions-testflight.plist'
+      - 'scripts/asc-testflight.mjs'
   workflow_run:
     workflows: ['Release']
     types: [completed]
@@ -25,21 +39,62 @@ on:
 
 permissions:
   contents: read
+  # For å lese jobbene i Release-kjøringen (hvorfor den ikke ble grønn).
+  actions: read
 
+# Én TestFlight-kjøring om gangen. En ny push avbryter kjøringen som pågår, så bare det nyeste bygget lages. En kjøring
+# fra Release eller for hånd avbryter ingenting, men venter. Venter det allerede en, erstattes den av den nyeste.
 concurrency:
-  group: testflight-${{ github.ref }}
-  cancel-in-progress: false
+  group: testflight
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
   hemmeligheter:
-    # Etter Release: bare når den gikk grønt.
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     outputs:
       klar: ${{ steps.sjekk.outputs.klar }}
       apper: ${{ steps.sjekk.outputs.apper }}
     steps:
+      - name: Sjekk Release
+        # Etter Release: TestFlight bygger og signerer selv, så den trenger ikke at iOS-jobben i Release (usignert IPA,
+        # DMG og den valgfrie signerte IPA-en med .p12) gikk bra. Den hoppes bare over når
+        # - Android-jobben feilet (ekte kodefeil), eller
+        # - iOS-jobben ble avbrutt fordi den aldri fikk en Mac, og «Prøv Mac-bygg på nytt» kjører Release igjen. Da starter
+        #   TestFlight når den nye kjøringen er ferdig, så det ikke lages to bygg av samme commit.
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HENDELSE: ${{ github.event_name }}
+          RUN: ${{ github.event.workflow_run.id }}
+          FORSOK: ${{ github.event.workflow_run.run_attempt }}
+          KONKLUSJON: ${{ github.event.workflow_run.conclusion }}
+        run: |
+          if [ "$HENDELSE" != workflow_run ] || [ "$KONKLUSJON" = success ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          JOBBER=$(gh api "repos/$REPO/actions/runs/$RUN/jobs?filter=latest&per_page=100")
+          FEIL=$(echo "$JOBBER" | jq -r '[.jobs[] | select(.conclusion=="failure") | .name] | join(", ")')
+          ANDROID=$(echo "$JOBBER" | jq -r '[.jobs[] | select(.name=="android" and .conclusion=="failure")] | length')
+          UTEN_MAC=$(echo "$JOBBER" | jq -r '[.jobs[] | select(.conclusion=="cancelled" and (.labels|tostring|test("macos")) and ((.runner_name // "") == "")) | .name] | join(", ")')
+          if [ "$ANDROID" != 0 ]; then
+            echo "::warning title=TestFlight::Android-jobben i Release feilet (kodefeil). Hopper over TestFlight."
+            echo "## TestFlight hoppet over: Android-jobben i Release feilet" >> "$GITHUB_STEP_SUMMARY"
+            echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if [ -z "$FEIL" ] && [ -n "$UTEN_MAC" ] && [ "$FORSOK" -lt 4 ]; then
+            echo "::notice title=TestFlight::$UTEN_MAC fikk ingen Mac. «Prøv Mac-bygg på nytt» kjører Release igjen, og TestFlight starter etter den."
+            echo "## TestFlight venter: $UTEN_MAC i Release fikk ingen Mac og kjøres på nytt" >> "$GITHUB_STEP_SUMMARY"
+            echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "::warning title=TestFlight::Release ble ikke grønn ($KONKLUSJON; feilet: ${FEIL:-ingen}; uten Mac: ${UTEN_MAC:-ingen}). TestFlight bygger likevel."
+          {
+            echo "## Release ble ikke grønn, TestFlight bygger likevel"
+            echo "Release: $KONKLUSJON. Feilet: ${FEIL:-ingen}. Avbrutt uten Mac: ${UTEN_MAC:-ingen}."
+            echo "TestFlight signerer selv med API-nøkkelen og trenger ikke iOS-filene fra Release."
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+
       - name: Sjekk TestFlight-hemmeligheter
+        if: steps.release.outputs.ok == 'true'
         id: sjekk
         env:
           # Bare 'true'/'false' – selve verdiene eksponeres ikke her.
@@ -100,12 +155,14 @@ jobs:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Versjon og build-nummer
-        # Marketing-versjonen er den øverste «## [x.y.z]» i CHANGELOG.md (som serveren). Build-nummeret er kjøringens
-        # nummer og forsøk (f.eks. 57.1), så det alltid øker og en ny kjøring av samme jobb ikke kolliderer med den forrige.
+        # Marketing-versjonen er den øverste «## [x.y.z]» i CHANGELOG.md (som serveren). Build-nummeret er tidspunktet i
+        # norsk tid, ååMMdd.TTmm (f.eks. 261211.1432), som i versjon.sh når du bygger i Xcode. Det øker for hver
+        # opplasting, også mellom push, Release, nye forsøk og bygg fra Xcode. Apple avviser et byggnummer som ikke er
+        # høyere enn det forrige i samme versjon. Appene bygges én om gangen, og iPhone og Mac er hver sin plattform.
         run: |
           V=$(grep -m1 -oE '^## \[[0-9]+\.[0-9]+\.[0-9]+\]' ../../CHANGELOG.md | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
           [ -n "$V" ] || { echo "::error title=Versjon::Fant ingen «## [x.y.z]» øverst i CHANGELOG.md."; exit 1; }
-          BUILD="${{ github.run_number }}.${{ github.run_attempt }}"
+          BUILD=$(TZ=Europe/Oslo date +%y%m%d.%H%M)
           if [ "${{ github.ref_type }}" = "tag" ] && [ "${{ github.ref_name }}" != "v$V" ]; then
             echo "::warning title=Versjon::Taggen ${{ github.ref_name }} er ikke lik versjonen i CHANGELOG.md ($V). TestFlight får $V."
           fi
@@ -280,8 +337,21 @@ jobs:
           [ $s -eq 0 ] || exit $s
           {
             echo "## ${{ matrix.navn }} $V ($BUILD) er lastet opp"
-            echo "Bundle-id \`${{ matrix.bundle }}\`. Builden dukker opp i App Store Connect → TestFlight etter behandlingen (vanligvis 5–30 minutter)."
+            echo "Bundle-id \`${{ matrix.bundle }}\`. Jobben «Del ut» venter til Apple har behandlet builden (vanligvis 5–30 minutter) og legger den i de interne testgruppene."
           } >> "$GITHUB_STEP_SUMMARY"
+          # Til jobben «Del ut»: hvilket bygg som ble lastet opp.
+          if [ "${{ matrix.mac }}" = "true" ]; then PLATTFORM=MAC_OS; else PLATTFORM=IOS; fi
+          printf '{"navn": "%s", "bundle": "%s", "plattform": "%s", "versjon": "%s", "bygg": "%s"}\n' \
+            "${{ matrix.navn }}" "${{ matrix.bundle }}" "$PLATTFORM" "$V" "$BUILD" > "$RUNNER_TEMP/testflight-$SCHEME.json"
+
+      - name: Husk bygget til utdelingen
+        uses: actions/upload-artifact@v4
+        with:
+          name: testflight-${{ matrix.scheme }}
+          path: ${{ runner.temp }}/testflight-${{ matrix.scheme }}.json
+          retention-days: 7
+          # Et nytt forsøk i samme kjøring erstatter filen fra det forrige.
+          overwrite: true
 
       - name: Slett nøkkelen og nøkkelringen
         if: always()
@@ -290,3 +360,48 @@ jobs:
         run: |
           rm -f "$RUNNER_TEMP"/AuthKey_*.p8 "$RUNNER_TEMP/ExportOptions-testflight.plist" "$RUNNER_TEMP/signering.p12"
           security delete-keychain "$RUNNER_TEMP/testflight.keychain-db" 2>/dev/null || true
+
+  # Venter (på en billig Linux-maskin) til Apple har behandlet byggene, og legger dem i de interne testgruppene for hver
+  # app (Skjoldlab, Skjold Kalender for iPhone og Mac), så de dukker opp i TestFlight-appen uten at noen gjør noe.
+  # Samme mønster som Skjold Musikk. Kjører også når én av appene feilet, for de andre.
+  distribute:
+    name: Del ut til testerne
+    needs: [hemmeligheter, testflight]
+    if: ${{ !cancelled() && needs.hemmeligheter.outputs.klar == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          sparse-checkout: scripts
+
+      - name: Byggene som ble lastet opp
+        # Ingen filer betyr at ingen app ble lastet opp. Da er det ingenting å dele ut.
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: testflight-*
+          path: ${{ runner.temp }}/bygg
+          merge-multiple: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Vent på Apple og del ut til testerne
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          WAIT_MIN: '45'
+        run: |
+          shopt -s nullglob
+          FILER=("$RUNNER_TEMP"/bygg/*.json)
+          if [ ${#FILER[@]} -eq 0 ]; then
+            echo "Ingen bygg ble lastet opp. Ingenting å dele ut."
+            echo "## Ingen bygg å dele ut" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          node scripts/asc-testflight.mjs "${FILER[@]}"
